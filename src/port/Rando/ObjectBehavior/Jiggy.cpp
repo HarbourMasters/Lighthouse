@@ -16,7 +16,7 @@ void PlaySpawnSound(RandoCheckId randoCheckId) {
     if (randoSaveCheck.obtained) {
         return;
     }
-    if (randoSaveCheck.randoItemId != RI_JIGGY) {
+    if (Rando::StaticData::Items[randoSaveCheck.randoItemId].randoItemType != RITYPE_JIGGY) {
         coMusicPlayer_playMusic(COMUSIC_2B_DING_B, 28000);
         return;
     }
@@ -143,7 +143,8 @@ void Rando::ObjectBehavior::InitJiggyBehavior() {
             return;
         }
 
-        if (Rando::Logic::GetShuffledObject(randoCheckId).randoItemId != RI_JIGGY) {
+        if (Rando::StaticData::Items[Rando::Logic::GetShuffledObject(randoCheckId).randoItemId].randoItemType !=
+            RITYPE_JIGGY) {
             *track = COMUSIC_2B_DING_B;
         }
     })
@@ -160,7 +161,7 @@ void Rando::ObjectBehavior::InitJiggyBehavior() {
         const int32_t level = map_getLevel(gsworld_getMap());
         bool inWorld = marker == NULL;
         for (const auto& object : Rando::Logic::shuffledPool) {
-            if (!object.isShuffled || object.randoItemId != RI_JIGGY ||
+            if (!object.isShuffled || Rando::StaticData::Items[object.randoItemId].randoItemType != RITYPE_JIGGY ||
                 Rando::StaticData::Checks[object.randoCheckId].worldId != level) {
                 continue;
             }
