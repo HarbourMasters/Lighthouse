@@ -9,6 +9,7 @@
 #include "port/UI/cvar_prefixes.h"
 
 #include "port/Rando/Logic/Logic.h"
+#include "port/Rando/CheckTracker/CheckTracker.h"
 #include "port/Rando/Spoiler/Spoiler.h"
 
 static bool sSeedGenerationFailed = false;
@@ -20,6 +21,10 @@ static void RefuseSeed(const char* message) {
         .prefixColor = ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
         .message = message,
     });
+}
+
+extern "C" {
+enum map_e gsworld_getMap(void);
 }
 
 void Rando::MiscBehavior::OnFileLoad() {
@@ -96,6 +101,7 @@ void Rando::MiscBehavior::OnFileLoad() {
     REGISTER_LISTENER(OnLoadFileSelect, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
         OnLoadFileSelect* ev = (OnLoadFileSelect*)event;
 
+        isCheckTrackerInitialized = false;
         selectedFileNum = DEFAULT_FILE_NUM;
     });
 }
