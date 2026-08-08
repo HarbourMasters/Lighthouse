@@ -118,39 +118,39 @@ static const WorldDef* SaveEditor_GetWorldDef(int32_t levelId) {
 }
 
 void SaveEditor_UpdateCheckTracker(RandoSaveCheck randoSaveCheck) {
-    if (randoSaveCheck.obtained) {
+    if (randoSaveCheck.eligible) {
         CustomObject::CheckObtainedEX(randoSaveCheck.randoCheckId);
     }
 
     for (auto& pool : Rando::Logic::shuffledPool) {
         if (pool.randoCheckId == randoSaveCheck.randoCheckId) {
             pool.isShuffled = randoSaveCheck.isShuffled;
-            pool.obtained = randoSaveCheck.obtained;
+            pool.eligible = randoSaveCheck.eligible;
             pool.skipped = randoSaveCheck.skipped;
             break;
         }
     }
 
-    int32_t itemIncr = randoSaveCheck.obtained ? 1 : -1;
+    int32_t itemIncr = randoSaveCheck.eligible ? 1 : -1;
 
     Rando::StaticData::RandoStaticItem randoItem = Rando::StaticData::Items[randoSaveCheck.randoItemId];
     switch (randoItem.randoItemType) {
         case RITYPE_JIGGY:
-            jiggyscore_setCollected(randoSaveCheck.randoCollectionId, randoSaveCheck.obtained);
+            jiggyscore_setCollected(randoSaveCheck.randoCollectionId, randoSaveCheck.eligible);
             item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, itemIncr);
             break;
         case RITYPE_EMPTY_HONEYCOMB:
-            SaveEditor_SetHoneycomb((honeycomb_e)randoSaveCheck.randoCollectionId, randoSaveCheck.obtained);
+            SaveEditor_SetHoneycomb((honeycomb_e)randoSaveCheck.randoCollectionId, randoSaveCheck.eligible);
             break;
         case RITYPE_MOLEHILL:
-            if (randoSaveCheck.obtained) {
+            if (randoSaveCheck.eligible) {
                 player_unlockAbility((ability_e)randoSaveCheck.randoCollectionId);
             } else {
                 ability_setLearned((ability_e)randoSaveCheck.randoCollectionId, 0);
             }
             break;
         case RITYPE_MUMBO_TOKEN:
-            mumboscore_set((mumbotoken_e)randoSaveCheck.randoCollectionId, randoSaveCheck.obtained);
+            mumboscore_set((mumbotoken_e)randoSaveCheck.randoCollectionId, randoSaveCheck.eligible);
             item_adjustByDiffWithoutHud(ITEM_1C_MUMBO_TOKEN, itemIncr);
             break;
         default:
@@ -511,9 +511,10 @@ void DrawRandoCheckEditor() {
         }
 
         if (ImGui::BeginChild("RandoToolsChild", ImVec2(ImGui::GetContentRegionAvail().x, 0))) {
-            if (ImGui::BeginTable("RandoSaveEditorTable", 6)) {
+            if (ImGui::BeginTable("RandoSaveEditorTable", 7)) {
                 ImGui::TableSetupColumn("shuffled", ImGuiTableColumnFlags_WidthFixed, 34.0f);
-                ImGui::TableSetupColumn("obtained", ImGuiTableColumnFlags_WidthFixed, 34.0f);
+                ImGui::TableSetupColumn("eligible", ImGuiTableColumnFlags_WidthFixed, 34.0f);
+                ImGui::TableSetupColumn("received", ImGuiTableColumnFlags_WidthFixed, 34.0f);
                 ImGui::TableSetupColumn("skipped", ImGuiTableColumnFlags_WidthFixed, 34.0f);
                 ImGui::TableSetupColumn("checkName", ImGuiTableColumnFlags_WidthFixed,
                                         (ImGui::GetContentRegionAvail().x - 34.0f) * 0.60f);
@@ -539,62 +540,69 @@ void DrawRandoCheckEditor() {
 
                     ImGui::PushID(check.randoCheckId);
                     bool flipShuffled = false;
-                    bool flipObtained = false;
+                    bool flipEligible = false;
+                    bool flipReceived = false;
                     bool flipSkipped = false;
                     bool isShuffled = check.isShuffled;
-                    bool obtained = check.obtained;
+                    bool eligible = check.eligible;
+                    bool received = check.received;
                     bool skipped = check.skipped;
 
+                    std::string checkId = std::to_string((uint32_t)check.randoCheckId);
+
                     if (UIWidgets::Checkbox(
-                            "isShuffled", &isShuffled,
+                            ("isShuffled##" + checkId).c_str(), &isShuffled,
                             UIWidgets::CheckboxOptions().LabelPosition(UIWidgets::LabelPositions::None))) {
                         flipShuffled = true;
                     }
                     ImGui::TableNextColumn();
                     if (UIWidgets::Checkbox(
-                            "obtained", &obtained,
+                            ("eligible##" + checkId).c_str(), &eligible,
                             UIWidgets::CheckboxOptions().LabelPosition(UIWidgets::LabelPositions::None))) {
-                        flipObtained = true;
+                        flipEligible = true;
                     }
                     ImGui::TableNextColumn();
                     if (UIWidgets::Checkbox(
-                            "skipped", &skipped,
+                            ("received##" + checkId).c_str(), &received,
+                            UIWidgets::CheckboxOptions().LabelPosition(UIWidgets::LabelPositions::None))) {
+                        flipReceived = true;
+                    }
+                    ImGui::TableNextColumn();
+                    if (UIWidgets::Checkbox(
+                            ("skipped##" + checkId).c_str(), &skipped,
                             UIWidgets::CheckboxOptions().LabelPosition(UIWidgets::LabelPositions::None))) {
                         flipSkipped = true;
                     }
 
-                    if (flipShuffled || flipObtained || flipSkipped) {
-                        Lighthouse::RunOnGameThread([id = check.randoCheckId, flipShuffled, flipObtained, flipSkipped] {
-                            RandoSaveCheck& saved = RANDO_SAVE_CHECKS[id];
-                            if (flipShuffled) {
-                                saved.isShuffled = !saved.isShuffled;
-                            }
-                            if (flipObtained) {
-                                saved.obtained = !saved.obtained;
-                            }
-                            if (flipSkipped) {
-                                saved.skipped = !saved.skipped;
-                            }
-                            SaveEditor_UpdateCheckTracker(saved);
-                        });
+                    if (flipShuffled || flipEligible || flipReceived || flipSkipped) {
+                        Lighthouse::RunOnGameThread(
+                            [id = check.randoCheckId, flipShuffled, flipEligible, flipReceived, flipSkipped] {
+                                RandoSaveCheck& saved = RANDO_SAVE_CHECKS[id];
+                                if (flipShuffled) {
+                                    saved.isShuffled = !saved.isShuffled;
+                                }
+                                if (flipEligible) {
+                                    saved.eligible = !saved.eligible;
+                                }
+                                if (flipReceived) {
+                                    saved.received = !saved.received;
+                                }
+                                if (flipSkipped) {
+                                    saved.skipped = !saved.skipped;
+                                }
+                                SaveEditor_UpdateCheckTracker(saved);
+                            });
                     }
                     ImGui::TableNextColumn();
 
                     ImGui::TextWrapped("%s", checkName);
                     ImGui::TableNextColumn();
 
-                    if (check.randoItemId == RI_MOLEHILL) {
-                        TableCellCenteredText(abilityNameList[check.randoCollectionId].c_str());
-                    } else {
-                        TableCellCenteredText(itemName != nullptr ? itemName : "");
-                    }
+                    ImGui::TextWrapped(Rando::StaticData::Items[check.randoItemId].name);
                     ImGui::TableNextColumn();
 
-                    auto shuffledEntry = Rando::StaticData::Checks.find(check.shuffledCheckId);
-                    const RandoCheckType shuffledType = (shuffledEntry != Rando::StaticData::Checks.end())
-                                                            ? shuffledEntry->second.randoCheckType
-                                                            : RCTYPE_UNKNOWN;
-                    if (shuffledType != RCTYPE_JINJO && shuffledType != RCTYPE_MUSIC_NOTE) {
+                    Rando::StaticData::RandoStaticItem randoItem = Rando::StaticData::Items[check.randoItemId];
+                    if (randoItem.randoItemType != RITYPE_JINJO && randoItem.randoItemType != RITYPE_MUSIC_NOTE) {
                         TableCellCenteredText(std::to_string(check.randoCollectionId).c_str());
                     }
                     ImGui::TableNextColumn();
