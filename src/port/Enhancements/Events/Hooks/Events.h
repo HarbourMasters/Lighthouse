@@ -556,21 +556,10 @@ typedef enum VBehaviorID {
     // - None
     VB_SET_JINJO_COUNT,
 
-    // An empty honeycomb or jiggy already collected, which despawns.
+    // FP's Christmas tree jiggy collected from anywhere.
     // #### `result`
     // ```c
-    // honeycombscore_get(local->uid)    // empty honeycombs
-    // jiggyscore_isCollected(local->id) // jiggies
-    // ```
-    // #### `args`
-    // - `*Actor` (the collectable)
-    VB_COLLECTABLE_ALREADY_HELD,
-
-    // FP's Christmas tree jiggy collected from anywhere, or made collidable.
-    // #### `result`
-    // ```c
-    // false                                                       // collected anywhere
-    // levelSpecificFlags_get(LEVEL_FLAG_29_FP_XMAS_TREE_COMPLETE) // collidable
+    // false
     // ```
     // #### `args`
     // - `*Actor` (the jiggy)
