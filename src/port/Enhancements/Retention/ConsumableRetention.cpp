@@ -8,7 +8,7 @@
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Enhancements/Retention/Retention.h"
 #include "port/Save/SaveManager.h"
-#include "port/Rando/CustomObject/CustomObject.h"
+#include "port/Rando/CustomCollectible/CustomCollectible.h"
 
 #include <algorithm>
 
@@ -125,7 +125,7 @@ static void RegisterConsumableRetention_Init() {
         if (actor == nullptr) {
             return;
         }
-        ApplyBundleActorPhysics(actor, (int32_t)bundleId, bundleInfo, gBundle_yaw);
+        CustomCollectible::ApplyBundlePhysics(actor, (int32_t)bundleId, bundleInfo, gBundle_yaw);
         DropLocal* local = reinterpret_cast<DropLocal*>(actor->local);
         local->magic = hutDrop ? kDropLocalMagic : 0;
         local->pickup = pickup;
