@@ -1,8 +1,6 @@
-#include "ObjectBehavior.h"
 #include "port/ShipInit.hpp"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Rando/Logic/Logic.h"
-#include "port/Rando/CustomObject/CustomObject.h"
 #include "port/Rando/CustomCollectible/CustomCollectible.h"
 
 extern "C" {
@@ -11,7 +9,7 @@ void func_80332BB0(void);
 
 #define OPTION_ENABLED RANDO_SAVE_OPTIONS[RO_SHUFFLE_JIGGIES].optionValue
 
-void PlaySpawnSound(RandoCheckId randoCheckId) {
+static void PlaySpawnSound(RandoCheckId randoCheckId) {
     if (Rando::Logic::IsCheckObtained(randoCheckId)) {
         return;
     }
