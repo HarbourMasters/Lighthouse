@@ -46,6 +46,7 @@ const char* Ship_GetMapName(int map_id);
 // Get the boot sequence setting (0=Default, 1=Authentic, 2=FileSelect)
 int Ship_GetBootSequence(void);
 int Ship_BootsUnloaded(void);
+void Ship_SetWarpDestination(const f32 position[3], f32 yaw, s32 exit);
 
 // Currently selected game number (0-2), set at file pick. -1 if none.
 extern s32 gSelectedGameNum;
