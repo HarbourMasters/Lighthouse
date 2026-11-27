@@ -120,18 +120,17 @@ void RegisterRandoJiggies() {
     });
 
     // The witch switches' lair cutscenes play their own jingle
-    COND_VB_SHOULD(VB_JIGGY_SPAWN_JINGLE, EVENT_PRIORITY_NORMAL, IS_RANDO && OPTION_ENABLED, {
-        jiggy_e jiggyId = (jiggy_e)va_arg(args, int);
-        s32* track = va_arg(args, s32*);
+    COND_HOOK(OnJiggySpawnJingle, EVENT_PRIORITY_NORMAL, IS_RANDO && OPTION_ENABLED, [](IEvent* event) {
+        OnJiggySpawnJingle* ev = (OnJiggySpawnJingle*)event;
 
-        RandoCheckId randoCheckId = Rando::StaticData::GetCheckByJiggyId(jiggyId);
+        RandoCheckId randoCheckId = Rando::StaticData::GetCheckByJiggyId(ev->jiggyId);
 
         if (randoCheckId == RC_UNKNOWN || !Rando::Logic::IsCheckShuffled(randoCheckId)) {
             return;
         }
 
         if (Rando::StaticData::Items[RANDO_SAVE_CHECKS[randoCheckId].randoItemId].randoItemType != RITYPE_JIGGY) {
-            *track = COMUSIC_2B_DING_B;
+            *ev->jingle = COMUSIC_2B_DING_B;
         }
     });
 }

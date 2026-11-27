@@ -1263,7 +1263,7 @@ void func_803882B0(Actor *this)
     {
         this->lifetime_value = 1.f;
         s32 track = COMUSIC_3D_JIGGY_SPAWN;
-        EventSystem_Should(VB_JIGGY_SPAWN_JINGLE, true, JIGGY_38_LAIR_FP_WITCH_SWITCH, &track);
+        CALL_EVENT(OnJiggySpawnJingle, JIGGY_38_LAIR_FP_WITCH_SWITCH, &track); // [port]
 //      coMusicPlayer_playMusic(COMUSIC_3D_JIGGY_SPAWN, 0x7FFF);
         coMusicPlayer_playMusic(track, 0x7FFF);
     }
@@ -1974,7 +1974,7 @@ void func_80389934(Actor *this)
                 actor_playAnimationOnce(this);
                 FUNC_8030E624(SFX_3F6_RUBBING, 0.6f, 32000);
                 s32 track = COMUSIC_3D_JIGGY_SPAWN;
-                EventSystem_Should(VB_JIGGY_SPAWN_JINGLE, true, JIGGY_3A_LAIR_GV_WITCH_SWITCH, &track);
+                CALL_EVENT(OnJiggySpawnJingle, JIGGY_3A_LAIR_GV_WITCH_SWITCH, &track); // [port]
 //              coMusicPlayer_playMusic(COMUSIC_3D_JIGGY_SPAWN, 0x7FFF);
                 coMusicPlayer_playMusic(track, 0x7FFF);
             }

@@ -146,6 +146,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnCarryThrow);
     REGISTER_EVENT(OnAbilityLearned);
     REGISTER_EVENT(OnJiggySpawned);
+    REGISTER_EVENT(OnJiggySpawnJingle);
     REGISTER_EVENT(OnHoneycombDropSpawn);
     REGISTER_EVENT(OnTimedJiggyExpired);
     REGISTER_EVENT(OnChallengeTimerSet);

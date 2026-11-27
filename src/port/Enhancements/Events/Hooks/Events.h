@@ -448,16 +448,6 @@ typedef enum VBehaviorID {
     // - `*f32` (the position)
     VB_SPAWN_JIGGY,
 
-    // A witch switch jiggy's jingle in the lair, whose track a listener may change. The result is unused.
-    // #### `result`
-    // ```c
-    // true
-    // ```
-    // #### `args`
-    // - `s32` (jiggy_e)
-    // - `*s32` (comusic_e, the track)
-    VB_JIGGY_SPAWN_JINGLE,
-
     // A Clanker tooth's jiggy spawning, except with the player at x < 0, z > 5400, where jiggy_spawn spawns it. It's
     // asked every frame until the jiggy is spawned.
     // #### `result`

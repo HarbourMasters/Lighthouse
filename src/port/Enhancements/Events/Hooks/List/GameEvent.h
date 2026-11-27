@@ -31,6 +31,8 @@ DEFINE_EVENT(OnCarryThrow, int32_t markerId; float* start; float* target;)
 // move = ability_e; value = 1 learned, 0 cleared.
 DEFINE_EVENT(OnAbilityLearned, int32_t move; int32_t value;)
 DEFINE_EVENT(OnJiggySpawned, int32_t jiggyId; float x; float y; float z;)
+// jingle = COMUSIC_3D_JIGGY_SPAWN, as a witch switch jiggy appears in the lair.
+DEFINE_EVENT(OnJiggySpawnJingle, int32_t jiggyId; int32_t * jingle;)
 DEFINE_EVENT(OnHoneycombDropSpawn, int32_t honeycombId; int32_t bundleId; float x; float y; float z;)
 DEFINE_EVENT(OnTimedJiggyExpired, int32_t jiggyId;)
 // A timed challenge started or reset its hourglass.
