@@ -19,9 +19,9 @@ void RegisterCustomCollectibleSaveState() {
             return;
         }
 
-        collectibleSaveState.insert({ customLocal->randoCheckId,
-                                      { ev->actor->marker->propPtr->position_x, ev->actor->marker->propPtr->position_y,
-                                        ev->actor->marker->propPtr->position_z } });
+        collectibleSaveState[customLocal->randoCheckId] = std::make_tuple(
+            (int32_t)ev->actor->marker->propPtr->position_x, (int32_t)ev->actor->marker->propPtr->position_y,
+            (int32_t)ev->actor->marker->propPtr->position_z);
     });
 
     COND_HOOK(OnLoadActorSaveState, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
@@ -50,7 +50,12 @@ void RegisterCustomCollectibleSaveState() {
             }
         }
 
-        if (randoCheckId == RC_UNKNOWN || CustomCollectible::GetActorByRC(randoCheckId) != NULL) {
+        if (randoCheckId == RC_UNKNOWN) {
+            return;
+        }
+
+        if (CustomCollectible::GetActorByRC(randoCheckId) != NULL) {
+            collectibleSaveState.erase(randoCheckId);
             return;
         }
 
