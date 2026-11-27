@@ -4,6 +4,7 @@
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Spoiler/Spoiler.h"
+#include "port/UI/Notification.h"
 
 #include "save.h"
 
@@ -19,6 +20,17 @@ static void FinishPortraitCrossfade(GcZoombox* zoombox) {
     zoombox->unk1A4_14 = 0;
     zoombox->unk1A4_13 = 0;
     zoombox->unk17C = 0.0f;
+}
+
+static bool sSeedGenerationFailed = false;
+
+static void RefuseSeed(const char* message) {
+    sSeedGenerationFailed = true;
+    Notification::Emit({
+        .prefix = "Seed Failure:",
+        .prefixColor = ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
+        .message = message,
+    });
 }
 
 void RegisterMiscBehaviourListeners() {
@@ -68,7 +80,10 @@ void RegisterMiscBehaviourListeners() {
                 // std::string spoilerPath = CVarGetString(CVAR_RANDOMIZER_SETTING("SpoilerFile"), "");
                 Rando::Spoiler::GenerateFromSpoiler(Rando::Spoiler::LoadFromFile(spoilerPath.c_str()));
             } else {
-                Rando::Logic::GenerateShufflePool(saveData);
+                if (!Rando::Logic::GenerateShufflePool(saveData)) {
+                    RefuseSeed("couldn't place every item. Try again or change settings.");
+                    return;
+                }
                 Rando::Logic::GrantStartingLoadout();
                 Rando::Logic::GrantFileProgressFlags();
                 std::string spoilerName = std::to_string(saveData->shipSaveData.randoSaveData.seedId).c_str();
@@ -79,6 +94,22 @@ void RegisterMiscBehaviourListeners() {
 
             saveData->shipSaveData.fileType = FILE_TYPE_SAVE_RANDO;
             saveData->shipSaveData.fileCreatedAt = GetUnixTimestamp();
+        }
+    });
+
+    // Refuse a new file whose seed failed to generate.
+    REGISTER_VB_SHOULD(VB_GAMESELECT_START_GAME, EVENT_PRIORITY_NORMAL, {
+        if (sSeedGenerationFailed) {
+            Actor* actor = va_arg(args, Actor*);
+            s32 gameNumber = va_arg(args, s32);
+            sSeedGenerationFailed = false;
+            coMusicPlayer_playMusic(COMUSIC_2C_BUZZER, 22000);
+            if (gameNumber == 0) { // CH_GAME_SELECT_SAVEFILE_0_BED
+                func_802C75A0(actor, 1);
+            }
+            subaddie_set_state(actor, 1);
+            actor_loopAnimation(actor);
+            *should = false;
         }
     });
 
