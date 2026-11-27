@@ -538,14 +538,14 @@ typedef enum VBehaviorID {
     // - `s32` (the text id)
     VB_QUEUE_TIMED_DIALOG,
 
-    // A listener that returns true skips counting a collected jinjo and OnJinjoCollected.
+    // A listener that returns false skips counting a collected jinjo and OnJinjoCollected.
     // #### `result`
     // ```c
-    // false
+    // true
     // ```
     // #### `args`
     // - `*f32` (the jinjo's position)
-    VB_UPDATE_JINJO_HUD,
+    VB_COUNT_COLLECTED_JINJO,
 
     // A jinjo stepping up midichannel_incOrDecCounter's counter, which nothing reads.
     // #### `result`

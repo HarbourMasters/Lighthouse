@@ -32,7 +32,7 @@ bool OverrideJinjoSpawn(OnActorSpawn* ev) {
 }
 
 void RegisterRandoJinjos() {
-    COND_VB_SHOULD(VB_UPDATE_JINJO_HUD, EVENT_PRIORITY_NORMAL, IS_RANDO && OPTION_ENABLED, { *should = true; })
+    COND_VB_SHOULD(VB_COUNT_COLLECTED_JINJO, EVENT_PRIORITY_NORMAL, IS_RANDO && OPTION_ENABLED, { *should = false; })
 
     COND_VB_SHOULD(VB_SET_JINJO_COUNT, EVENT_PRIORITY_NORMAL, IS_RANDO && OPTION_ENABLED, { *should = true; })
 
