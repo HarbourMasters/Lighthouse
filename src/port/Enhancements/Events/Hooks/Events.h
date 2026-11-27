@@ -537,15 +537,6 @@ typedef enum VBehaviorID {
     // - None
     VB_SET_JINJO_COUNT,
 
-    // FP's Christmas tree jiggy collected from anywhere.
-    // #### `result`
-    // ```c
-    // false
-    // ```
-    // #### `args`
-    // - `*Actor` (the jiggy)
-    VB_XMAS_TREE_JIGGY_COLLIDABLE,
-
     // Dialog and localization
 
     // The dialog language set back to the first one on game init.
