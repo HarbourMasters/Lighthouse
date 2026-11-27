@@ -1520,8 +1520,7 @@ void cube_spawnActors(Cube *cube) {
                 position[1] = (s32) i_prop->position_y;
                 position[2] = (s32) i_prop->position_z;
                 actor = func_803055E0(i_prop->actorId, position, i_prop->yaw, i_prop->unk10_31, i_prop->unk10_19);
-//              if (actor != NULL) {
-                if (actor != NULL && EventSystem_Should(VB_APPLY_CUBE_PROP_DATA, TRUE, actor)) {
+                if (actor != NULL) {
                     actor->secondaryId = i_prop->unk10_31;
                     actor->actorTypeSpecificField = i_prop->selector_or_radius;
                     suSetSpriteScale(actor, (i_prop->scale != 0) ? ((f32)i_prop->scale * 0.01) : 1.0);

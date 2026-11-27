@@ -469,15 +469,6 @@ typedef enum VBehaviorID {
     // - `s32` (enum asset_e, the sprite; -1 for a marker or model prop)
     VB_SPAWN_PROP,
 
-    // A spawned actor taking its prop's secondary id, selector and scale.
-    // #### `result`
-    // ```c
-    // TRUE
-    // ```
-    // #### `args`
-    // - `*Actor` (the actor)
-    VB_APPLY_CUBE_PROP_DATA,
-
     // A listener that returns false skips spawning one of a bundle's actors, and can hand back one it spawned instead.
     // #### `result`
     // ```c
