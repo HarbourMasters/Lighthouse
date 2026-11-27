@@ -501,14 +501,14 @@ typedef enum VBehaviorID {
     // - `**Actor` (the actor)
     VB_SPAWN_BUNDLE_ACTOR,
 
-    // A listener that returns true skips giving a jiggy list spawn its slot and jiggy id.
+    // A listener that returns false skips giving a jiggy list spawn its slot and jiggy id.
     // #### `result`
     // ```c
-    // false
+    // true
     // ```
     // #### `args`
     // - `*Actor` (the actor)
-    VB_BUNDLE_SPAWN_SET_ACTOR_DATA,
+    VB_SET_JIGGY_LIST_SPAWN_DATA,
 
     // #### `result`
     // ```c

@@ -78,7 +78,7 @@ void func_80347DF0(Struct81s *arg0){
     if (actor == NULL) {
         return;
     }
-    if (!EventSystem_Should(VB_BUNDLE_SPAWN_SET_ACTOR_DATA, false, actor)) {
+    if (EventSystem_Should(VB_SET_JIGGY_LIST_SPAWN_DATA, true, actor)) {
         actor->unk54 = 3.0f;
         func_803333DC(arg0, actor);
     }
