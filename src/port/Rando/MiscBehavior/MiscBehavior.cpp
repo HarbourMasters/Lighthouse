@@ -5,6 +5,7 @@
 #include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Spoiler/Spoiler.h"
 #include "port/UI/Notification.h"
+#include <spdlog/spdlog.h>
 
 #include "save.h"
 
@@ -78,7 +79,16 @@ void RegisterMiscBehaviourListeners() {
             std::string spoilerPath = CVarGetString(CVAR_RANDOMIZER_SETTING("SpoilerFile"), "");
             if (CVarGetInteger(CVAR_RANDOMIZER_SETTING("UseExistingLog"), 0) && !spoilerPath.empty()) {
                 // std::string spoilerPath = CVarGetString(CVAR_RANDOMIZER_SETTING("SpoilerFile"), "");
-                Rando::Spoiler::GenerateFromSpoiler(Rando::Spoiler::LoadFromFile(spoilerPath.c_str()));
+                bool loaded = false;
+                try {
+                    loaded = Rando::Spoiler::GenerateFromSpoiler(Rando::Spoiler::LoadFromFile(spoilerPath.c_str()));
+                } catch (const std::exception& e) {
+                    SPDLOG_ERROR("Spoiler log {} didn't load: {}", spoilerPath, e.what());
+                }
+                if (!loaded) {
+                    RefuseSeed("couldn't load the spoiler log.");
+                    return;
+                }
             } else {
                 if (!Rando::Logic::GenerateShufflePool(saveData)) {
                     RefuseSeed("couldn't place every item. Try again or change settings.");
