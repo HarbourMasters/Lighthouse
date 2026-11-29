@@ -78,7 +78,12 @@ bool GenerateShufflePool(SaveData* saveData) {
         }
 
         if (randoStaticCheck.randoCheckType == RCTYPE_MOLEHILL) {
-            if (CVarGetInteger(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar, 0) == RO_GENERIC_ON) {
+            int32_t moleMode = CVarGetInteger(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar, 0);
+            if (moleMode == RO_SHUFFLE_MOLEHILLS_ANYWHERE) {
+                checkPool.push_back(randoCheckId);
+                itemPool.push_back({ Rando::StaticData::GetActorIdByRandoItemId(randoStaticCheck.randoItemId),
+                                     randoStaticCheck.collectionId, randoCheckId });
+            } else if (moleMode == RO_SHUFFLE_MOLEHILLS_ONLY) {
                 abilityCheckPool.push_back(randoCheckId);
                 abilityItemPool.push_back({ Rando::StaticData::GetActorIdByRandoItemId(randoStaticCheck.randoItemId),
                                             randoStaticCheck.collectionId, randoCheckId });
