@@ -40,7 +40,7 @@ void Place(std::vector<RandoSaveCheck>& pool, uint32_t seed) {
     std::vector<size_t> filler;
     for (size_t i = 0; i < pool.size(); i++) {
         RandoItemId id = pool[i].randoItemId;
-        if (id == RI_BLUE_EGG || id == RI_EXTRA_LIFE || id == RI_HONEYCOMB) {
+        if (id == RI_EXTRA_LIFE || id == RI_HONEYCOMB) {
             filler.push_back(i);
         }
     }

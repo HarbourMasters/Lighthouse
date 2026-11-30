@@ -143,7 +143,7 @@ RandoItemId CustomCollectible::GetDisplayItem(RandoCheckId randoCheckId) {
         }
         RandoItemId candidate = RANDO_SAVE_CHECKS[i].randoItemId;
         RandoItemType candidateType = Rando::StaticData::Items[candidate].randoItemType;
-        if (candidateType != RITYPE_UNKNOWN && candidateType != RITYPE_TRAP) {
+        if (candidateType != RITYPE_UNKNOWN && candidateType != RITYPE_TRAP && candidateType != RITYPE_MOLEHILL) {
             disguises.push_back(candidate);
         }
     }

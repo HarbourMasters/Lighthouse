@@ -188,7 +188,7 @@ void LighthouseMenu::AddMenuRando() {
                      .DefaultValue(Rando::StaticData::Options[RO_TRAP_PERCENTAGE].defaultValue)
                      .ShowButtons(true)
                      .Format("%d%%")
-                     .Tooltip("Share of shuffled Blue Eggs, Extra Lives and Beehive Honeycombs that become traps."));
+                     .Tooltip("Share of shuffled Extra Lives and Beehive Honeycombs that become traps."));
 
     path.column = SECTION_COLUMN_2;
 
