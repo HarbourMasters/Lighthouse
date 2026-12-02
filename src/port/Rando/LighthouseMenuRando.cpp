@@ -175,7 +175,7 @@ void LighthouseMenu::AddMenuRando() {
 
     AddWidget(path, "Enable Traps", WIDGET_CVAR_CHECKBOX)
         .CVar(Rando::StaticData::Options[RO_TRAPS].cvar)
-        .Options(CheckboxOptions().Tooltip("Replaces some shuffled Blue Eggs, Extra Lives and Beehive Honeycombs with "
+        .Options(CheckboxOptions().Tooltip("Replaces some shuffled Extra Lives and Beehive Honeycombs with "
                                            "traps. Needs at least one of those shuffles enabled."));
     AddWidget(path, "Trap Percentage", WIDGET_CVAR_SLIDER_INT)
         .CVar(Rando::StaticData::Options[RO_TRAP_PERCENTAGE].cvar)
