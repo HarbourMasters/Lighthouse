@@ -293,7 +293,7 @@ RandoBundleInfo IdentifyBundle(bundle_e bundleId, BundleInfo* bundleInfo, s32 bu
                     } else {
                         randoBundleInfo.customPhysics = true;
                         randoBundleInfo.randoCheckId =
-                            Rando::StaticData::GetCheckByPosition(position[0], position[1], position[2]);
+                            Rando::StaticData::GetCheckByPosition(RCTYPE_JIGGY, position[0], position[1], position[2]);
                     }
                     break;
                 case BUNDLE_18__HONEYCOMB:
@@ -352,7 +352,7 @@ RandoBundleInfo IdentifyBundle(bundle_e bundleId, BundleInfo* bundleInfo, s32 bu
             switch (bundleId) {
                 case BUNDLE_10__JIGGY:
                     randoBundleInfo.randoCheckId =
-                        Rando::StaticData::GetCheckByPosition(position[0], position[1], position[2]);
+                        Rando::StaticData::GetCheckByPosition(RCTYPE_JIGGY, position[0], position[1], position[2]);
                     break;
                 case BUNDLE_D__EMPTY_HONEYCOMB:
                     randoBundleInfo.randoCheckId = RC_GV_EMPTY_HONEYCOMB_GOBI;

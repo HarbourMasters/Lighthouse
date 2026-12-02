@@ -30,9 +30,10 @@ struct RandoStaticCheck {
     int32_t posX;
     int32_t posY;
     int32_t posZ;
+    map_e map = MAP_0_NIL;
 };
 
-RandoCheckId GetCheckByPosition(int32_t posX, int32_t posY, int32_t posZ);
+RandoCheckId GetCheckByPosition(RandoCheckType checkType, int32_t posX, int32_t posY, int32_t posZ);
 RandoCheckId GetCheckByMumboTokenId(mumbotoken_e tokenId);
 RandoCheckId GetCheckByHoneycombId(honeycomb_e honeycombId);
 RandoCheckId GetCheckByJiggyId(int32_t jiggyId);
