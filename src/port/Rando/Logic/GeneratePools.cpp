@@ -34,7 +34,7 @@ void ShuffleRandoItems(const std::string& input, std::vector<std::tuple<actor_e,
     uint32_t seed = GetRandoSeed(input);
 
     std::mt19937 rando(seed);
-    std::shuffle(pool.begin(), pool.end(), rando);
+    Shuffle(pool.begin(), pool.end(), rando);
 
     randoFinalSeed = seed;
 }

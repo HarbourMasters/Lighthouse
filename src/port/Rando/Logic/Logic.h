@@ -5,7 +5,9 @@
 #include "port/Rando/StaticData/StaticData.h"
 #include "port/ShipUtils.h"
 
+#include <iterator>
 #include <unordered_set>
+#include <utility>
 
 #include "functions.h"
 extern "C" {
@@ -50,6 +52,12 @@ bool GenerateGlitchlessLogicPool(std::vector<RandoCheckId>& checkPool,
 
 void GenerateNoLogicPool(std::vector<std::tuple<actor_e, int32_t, RandoCheckId>>& itemPool,
                          std::vector<std::tuple<actor_e, int32_t, RandoCheckId>>& abilityItemPool);
+
+template <typename It, typename Rng> void Shuffle(It first, It last, Rng& rng) {
+    for (auto i = std::distance(first, last) - 1; i > 0; i--) {
+        std::iter_swap(first + i, first + static_cast<decltype(i)>(rng() % static_cast<uint64_t>(i + 1)));
+    }
+}
 
 void ShuffleRandoItems(const std::string& input, std::vector<std::tuple<actor_e, int32_t, RandoCheckId>>& pool);
 
