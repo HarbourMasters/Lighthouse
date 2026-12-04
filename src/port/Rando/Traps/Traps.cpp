@@ -4,6 +4,7 @@
 #include <random>
 #include <libultraship/bridge/consolevariablebridge.h>
 #include "port/Rando/StaticData/StaticData.h"
+#include "port/Rando/Logic/Logic.h"
 
 #include "enums.h"
 #include "functions.h"
@@ -50,7 +51,7 @@ void Place(std::vector<RandoSaveCheck>& pool, uint32_t seed) {
     size_t count = filler.size() * percent / 100;
 
     std::mt19937 rng(seed);
-    std::shuffle(filler.begin(), filler.end(), rng);
+    Logic::Shuffle(filler.begin(), filler.end(), rng);
     for (size_t i = 0; i < count; i++) {
         pool[filler[i]].randoItemId = kTraps[rng() % std::size(kTraps)];
     }
