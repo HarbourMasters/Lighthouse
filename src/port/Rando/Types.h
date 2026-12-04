@@ -2380,6 +2380,12 @@ typedef enum {
 } RandoOptionLogic;
 
 typedef enum {
+    RO_SHUFFLE_MOLEHILLS_OFF,
+    RO_SHUFFLE_MOLEHILLS_ONLY,
+    RO_SHUFFLE_MOLEHILLS_ANYWHERE,
+} RandoOptionShuffleMolehills;
+
+typedef enum {
     RANDO_INF_UNKNOWN,
     RANDO_INF_WATER_PYRAMID_DRAINED,
     RANDO_INF_MAX,

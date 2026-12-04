@@ -79,6 +79,16 @@ std::vector<ProgressionAbilityData> progressionAbilities = {
 // clang-format on
 
 bool failSafeTrigger = false;
+
+static bool AbilitiesAnywhere() {
+    return CVarGetInteger(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar, 0) == RO_SHUFFLE_MOLEHILLS_ANYWHERE;
+}
+
+// Molehill checks are kept out of the general pool unless abilities can go anywhere.
+static RandoCheckType ExcludedCheckType() {
+    return AbilitiesAnywhere() ? RCTYPE_UNKNOWN : RCTYPE_MOLEHILL;
+}
+
 int32_t prevProgressionIndex = -1;
 std::vector<RandoCheckId> jinjoCheckIds;
 // Seeded once per generation. mt19937's output is fixed by the standard, unlike rand().
@@ -335,7 +345,7 @@ void FlushRemainingPools(PlacedItemCounts placedItems, PlacedCheckObject (&place
         }
     }
     while (!itemPool.empty()) {
-        checkIndex = GetRandomCheckIndexS(reachableChecks, RCTYPE_MOLEHILL, true, false, true);
+        checkIndex = GetRandomCheckIndexS(reachableChecks, ExcludedCheckType(), true, false, true);
         itemPoolIndex = GetRandomItemIndexS(itemPool, ACTOR_1_UNKNOWN);
 
         SetPlacedItem(checkIndex, itemPoolIndex, placedItems, placedCheckItems, itemPool);
@@ -438,23 +448,28 @@ bool GenerateGlitchlessLogicPool(std::vector<RandoCheckId>& checkPool,
 
         RandoCheckId abilityCheck = Rando::StaticData::GetCheckByAbilityId(ability);
 
-        auto it = std::find(abilityCheckPool.begin(), abilityCheckPool.end(), abilityCheck);
-        if (it == abilityCheckPool.end()) {
+        // Anywhere keeps both in the general pools.
+        auto& moleCheckPool = AbilitiesAnywhere() ? checkPool : abilityCheckPool;
+        auto& moleItemPool = AbilitiesAnywhere() ? itemPool : abilityItemPool;
+
+        auto it = std::find(moleCheckPool.begin(), moleCheckPool.end(), abilityCheck);
+        if (it == moleCheckPool.end()) {
             continue;
         }
 
-        abilityCheckPool.erase(it);
+        moleCheckPool.erase(it);
 
         // The molehill left the pool, so it has to stop being a valid placement target as well.
         reachableChecks[abilityCheck].isShuffled = false;
 
         // The player already owns this ability, so its item leaves the pool alongside the molehill.
-        auto item = std::find_if(abilityItemPool.begin(), abilityItemPool.end(),
+        auto item = std::find_if(moleItemPool.begin(), moleItemPool.end(),
                                  [&](const std::tuple<actor_e, int32_t, RandoCheckId>& abilityItem) {
-                                     return std::get<1>(abilityItem) == (int32_t)ability;
+                                     return std::get<0>(abilityItem) == ACTOR_12C_MOLEHILL &&
+                                            std::get<1>(abilityItem) == (int32_t)ability;
                                  });
-        if (item != abilityItemPool.end()) {
-            abilityItemPool.erase(item);
+        if (item != moleItemPool.end()) {
+            moleItemPool.erase(item);
         }
 
         UpdateAccessibility(RR_SPIRAL_MOUNTAIN_ENTRANCE, reachableRegions[RR_SPIRAL_MOUNTAIN_ENTRANCE].canAccess);
@@ -473,7 +488,8 @@ bool GenerateGlitchlessLogicPool(std::vector<RandoCheckId>& checkPool,
 
             if (i == RR_GRUNTILDAS_LAIR_LOBBY && placedItems.jiggyCount == 0) {
                 if (CVarGetInteger(Rando::StaticData::Options[RO_SHUFFLE_JIGGIES].cvar, 0) == RO_GENERIC_ON) {
-                    checkIndex = GetRandomCheckIndexS(reachableChecks, RCTYPE_MOLEHILL, true, false, isGameComplete);
+                    checkIndex =
+                        GetRandomCheckIndexS(reachableChecks, ExcludedCheckType(), true, false, isGameComplete);
                     itemPoolIndex = GetRandomItemIndexS(itemPool, ACTOR_46_JIGGY);
 
                     SetPlacedItem(checkIndex, itemPoolIndex, placedItems, placedCheckItems, itemPool);
@@ -511,7 +527,10 @@ bool GenerateGlitchlessLogicPool(std::vector<RandoCheckId>& checkPool,
             break;
         }
 
-        if (CVarGetInteger(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar, 0) == RO_GENERIC_ON) {
+        if (AbilitiesAnywhere()) {
+            progressionAbilities[progressionIndex].isComplete = true;
+        } else if (CVarGetInteger(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar, 0) ==
+                   RO_SHUFFLE_MOLEHILLS_ONLY) {
             int32_t progCheck = 0;
             for (auto& abilityId : progressionAbilities[progressionIndex].abilityIds) {
                 if (player_isAbilityUnlocked((ability_e)abilityId)) {
@@ -582,7 +601,7 @@ bool GenerateGlitchlessLogicPool(std::vector<RandoCheckId>& checkPool,
 
                         for (auto& jinjoPlace : selectedJinjos) {
                             checkIndex =
-                                GetRandomCheckIndexS(reachableChecks, RCTYPE_MOLEHILL, true, false, isGameComplete);
+                                GetRandomCheckIndexS(reachableChecks, ExcludedCheckType(), true, false, isGameComplete);
                             itemPoolIndex = GetItemPoolIndexByJinjoCheck(itemPool, jinjoPlace);
 
                             SetPlacedItem(checkIndex, itemPoolIndex, placedItems, placedCheckItems, itemPool);
@@ -600,7 +619,7 @@ bool GenerateGlitchlessLogicPool(std::vector<RandoCheckId>& checkPool,
                         }
                     } else {
                         checkIndex =
-                            GetRandomCheckIndexS(reachableChecks, RCTYPE_MOLEHILL, true, false, isGameComplete);
+                            GetRandomCheckIndexS(reachableChecks, ExcludedCheckType(), true, false, isGameComplete);
                         itemPoolIndex = GetRandomItemIndexS(itemPool, ACTOR_46_JIGGY);
 
                         SetPlacedItem(checkIndex, itemPoolIndex, placedItems, placedCheckItems, itemPool);
@@ -621,7 +640,8 @@ bool GenerateGlitchlessLogicPool(std::vector<RandoCheckId>& checkPool,
 
             if (CVarGetInteger(Rando::StaticData::Options[RO_SHUFFLE_MUMBO_TOKENS].cvar, 0) == RO_GENERIC_ON) {
                 while (placedItems.mumboTokenCount < progressionItems[progressionIndex].itemData[2].itemCount) {
-                    checkIndex = GetRandomCheckIndexS(reachableChecks, RCTYPE_MOLEHILL, true, false, isGameComplete);
+                    checkIndex =
+                        GetRandomCheckIndexS(reachableChecks, ExcludedCheckType(), true, false, isGameComplete);
                     itemPoolIndex = GetRandomItemIndexS(itemPool, ACTOR_2D_MUMBO_TOKEN);
 
                     SetPlacedItem(checkIndex, itemPoolIndex, placedItems, placedCheckItems, itemPool);
@@ -641,7 +661,8 @@ bool GenerateGlitchlessLogicPool(std::vector<RandoCheckId>& checkPool,
 
             if (CVarGetInteger(Rando::StaticData::Options[RO_SHUFFLE_MUSIC_NOTES].cvar, 0) == RO_GENERIC_ON) {
                 while (placedItems.noteCount < progressionItems[progressionIndex].itemData[0].itemCount) {
-                    checkIndex = GetRandomCheckIndexS(reachableChecks, RCTYPE_MOLEHILL, true, false, isGameComplete);
+                    checkIndex =
+                        GetRandomCheckIndexS(reachableChecks, ExcludedCheckType(), true, false, isGameComplete);
                     itemPoolIndex = GetRandomItemIndexS(itemPool, ACTOR_51_MUSIC_NOTE);
 
                     SetPlacedItem(checkIndex, itemPoolIndex, placedItems, placedCheckItems, itemPool);
@@ -673,6 +694,23 @@ bool GenerateGlitchlessLogicPool(std::vector<RandoCheckId>& checkPool,
         if (!accessibilityAdded) {
             if (!failSafeTrigger) {
                 failSafeTrigger = true;
+                if (AbilitiesAnywhere()) {
+                    // Place one random missing ability at a reachable check, then let access recompute.
+                    std::vector<int32_t> missing;
+                    for (int a = 0; a < itemPool.size(); a++) {
+                        if (std::get<0>(itemPool[a]) == ACTOR_12C_MOLEHILL &&
+                            !player_isAbilityUnlocked((ability_e)std::get<1>(itemPool[a]))) {
+                            missing.push_back(a);
+                        }
+                    }
+
+                    checkIndex = GetRandomCheckIndexS(reachableChecks, ExcludedCheckType(), true, false, false);
+                    if (checkIndex >= 0 && !missing.empty()) {
+                        SetPlacedItem(checkIndex, missing[placementRng() % missing.size()], placedItems,
+                                      placedCheckItems, itemPool);
+                        failSafeTrigger = false;
+                    }
+                }
                 for (int a = 0; a < abilityItemPool.size(); a++) {
                     if (!player_isAbilityUnlocked((ability_e)std::get<1>(abilityItemPool[a]))) {
                         checkIndex =
