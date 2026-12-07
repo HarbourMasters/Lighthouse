@@ -24,6 +24,10 @@ void SendNotification(RandoItemId randoItemId, const std::string& subject) {
         suffix += " / 7)";
 
         itemColor = UIWidgets::ColorValues.at(Rando::StaticData::SnsColors[randoItemId]);
+    } else if (itemType == RITYPE_TRAP) {
+        prefix = subject + " collected ";
+        prefix += Rando::StaticData::Items[randoItemId].article;
+        itemColor = UIWidgets::ColorValues.at(UIWidgets::Colors::Red);
     } else {
         prefix = subject + " collected ";
         prefix += Rando::StaticData::Items[randoItemId].article;
