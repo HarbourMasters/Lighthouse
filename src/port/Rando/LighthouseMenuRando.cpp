@@ -9,6 +9,7 @@
 
 #include <spdlog/fmt/fmt.h>
 
+#include <algorithm>
 #include "variables.h"
 
 const char* logicModes[2] = {
@@ -167,9 +168,27 @@ void LighthouseMenu::AddMenuRando() {
     AddWidget(path, "Shuffle Extra Lives", WIDGET_CVAR_CHECKBOX)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_EXTRA_LIVES].cvar)
         .Options(CheckboxOptions().Tooltip("Shuffles Extra Lives into the Pool."));
-    AddWidget(path, "Shuffle Molehills", WIDGET_CVAR_CHECKBOX)
-        .CVar(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar)
-        .Options(CheckboxOptions().Tooltip("Shuffles which abilities each Molehill unlocks."));
+    AddWidget(path, "Shuffle Molehills", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) {
+        static const char* modes[3] = { "Off", "Molehills Only", "Anywhere" };
+        int32_t current = CVarGetInteger(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar, 0);
+        current = std::clamp(current, 0, 2);
+
+        ImGui::Text("Shuffle Molehills");
+        ImGui::SetNextItemWidth(ImGui::GetContentRegionMax().x * 0.5f);
+        UIWidgets::PushStyleCombobox(WIDGET_COLOR);
+        if (ImGui::BeginCombo("##randoShuffleMolehills", modes[current])) {
+            for (int i = 0; i < IM_ARRAYSIZE(modes); i++) {
+                if (ImGui::Selectable(modes[i], current == i)) {
+                    CVarSetInteger(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar, i);
+                }
+            }
+            ImGui::EndCombo();
+        }
+        UIWidgets::PopStyleCombobox();
+        UIWidgets::Tooltip("Off: molehills teach their own abilities.\nMolehills Only: abilities are shuffled "
+                           "between molehills.\nAnywhere: abilities can be found at any location, and molehills can "
+                           "hold any item.");
+    });
 
     AddWidget(path, "Traps", WIDGET_SEPARATOR_TEXT);
 
