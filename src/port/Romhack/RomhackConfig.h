@@ -31,6 +31,7 @@ int RomhackConfig_GetWarpDest(int warp_index);
 void RomhackConfig_ClearWarpDest(int warp_index);
 void RomhackConfig_ClearNamedWarps(void);
 const char* RomhackConfig_GetIdentifier(void);
+bool RomhackConfig_BootsLikeVanilla(void);
 
 #ifdef __cplusplus
 }

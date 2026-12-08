@@ -133,7 +133,7 @@ const char* Ship_GetMapName(int map_id) {
 int Ship_GetBootSequence(void) {
     // Romhacks always boot to file select; their intros aren't compatible with the
     // vanilla cutscene/demo path.
-    if (RomhackConfig_IsActive())
+    if (RomhackConfig_IsActive() && !(RomhackConfig_BootsLikeVanilla() && gSelectedGameNum >= 0))
         return BOOTSEQUENCE_FILESELECT;
     return CVarGetInteger(CVAR_SETTING("BootSequence"), BOOTSEQUENCE_DEFAULT);
 }
