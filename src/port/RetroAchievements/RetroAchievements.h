@@ -37,6 +37,7 @@ void Logout();
 bool IsModeActive();
 bool IsRetroAchievementsFileInPlay();
 std::string GetSessionStatus();
+std::string GetRichPresence();
 std::string GetLockChanges();
 const char* GetGameBadge();
 std::vector<std::string> GetChallengeBadges();

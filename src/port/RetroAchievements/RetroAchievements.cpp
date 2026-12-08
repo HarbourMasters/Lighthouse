@@ -64,6 +64,8 @@ bool sRetrying = false;
 std::atomic<bool> sSessionActive = false;
 std::atomic<int32_t> sSessionFile = -1;              // the RA file loaded or last played, until another file loads
 std::atomic<bool> sMemoryIsRetroAchievements = true; // false while another file's progress is in memory
+std::mutex sRichPresenceMutex;
+std::string sRichPresence;
 
 // Game thread only, or a thread it waits on in Port::LockSettings.
 bool sModeWasActive = false;
@@ -668,6 +670,12 @@ void OnGameFrame() {
     for (int i = 0; i < frames; i++) {
         rc_client_do_frame(sClient);
     }
+
+    // Built on the game thread, since rich presence can read memory through a pointer.
+    char richPresence[256] = {};
+    rc_client_get_rich_presence_message(sClient, richPresence, sizeof(richPresence));
+    std::lock_guard lock(sRichPresenceMutex);
+    sRichPresence = richPresence;
 }
 
 // Locks before the file's first frame.
@@ -792,6 +800,14 @@ std::string GetSessionStatus() {
         return "Another file was loaded. Load or start a RetroAchievements file to play for achievements.";
     }
     return "Load or start a RetroAchievements file to play for achievements.";
+}
+
+std::string GetRichPresence() {
+    if (!sSessionActive) {
+        return "";
+    }
+    std::lock_guard lock(sRichPresenceMutex);
+    return sRichPresence;
 }
 
 std::string GetLockChanges() {
