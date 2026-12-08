@@ -713,6 +713,12 @@ SaveData* Convert_JSONToSaveData(int32_t fileNum) {
         const bool intact = ra.contains("digest") && ra["digest"].is_string() &&
                             ra["digest"].get<std::string>() == retroAchievementsDigest;
         saveData->shipSaveData.retroAchievementsRevoked = !intact || ra.value("revoked", false);
+        if (!intact) {
+            SPDLOG_WARN("[RetroAchievements] File {} revoked: edited outside the game (digest {}, the save records {})",
+                        fileNum, retroAchievementsDigest, ra.contains("digest") ? ra["digest"].dump() : "none");
+        } else if (saveData->shipSaveData.retroAchievementsRevoked) {
+            SPDLOG_INFO("[RetroAchievements] File {} was revoked in an earlier session", fileNum);
+        }
         std::snprintf(saveData->shipSaveData.retroAchievementsUser,
                       sizeof(saveData->shipSaveData.retroAchievementsUser), "%s", retroAchievementsUser.c_str());
     }

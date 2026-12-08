@@ -5,6 +5,7 @@
 
 #include <libultraship/libultraship.h>
 #include <spdlog/fmt/fmt.h>
+#include <spdlog/spdlog.h>
 
 #include "port/Engine.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
@@ -103,6 +104,7 @@ void RegisterRetroAchievements() {
             }
         }
         if (!reason.empty()) {
+            SPDLOG_INFO("[RetroAchievements] File {} didn't start: {}", fileNum, reason);
             RefuseGameStart(actor, gameNumber, reason);
             *should = false;
         }
