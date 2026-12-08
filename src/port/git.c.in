@@ -3,3 +3,5 @@
 const char gGitBranch[] = "@GIT_BRANCH@";
 const char gGitCommitHash[] = "@GIT_COMMIT_HASH@";
 const char gGitCommitTag[] = "@GIT_COMMIT_TAG@";
+const char gGitRepo[] = "@GIT_REPO@";
+const u8 gGitDirty = @GIT_DIRTY@;

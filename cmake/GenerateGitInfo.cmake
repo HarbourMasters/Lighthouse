@@ -25,4 +25,28 @@ execute_process(
     ERROR_QUIET
 )
 
+execute_process(
+    COMMAND git remote get-url origin
+    OUTPUT_VARIABLE GIT_REMOTE_URL
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+)
+
+# Keep only the owner/name at the end of the URL
+string(REGEX REPLACE "\\.git$" "" GIT_REPO "${GIT_REMOTE_URL}")
+string(REGEX MATCH "[^/:]+/[^/:]+$" GIT_REPO "${GIT_REPO}")
+
+# Changes to tracked files, or a submodule at another commit
+execute_process(
+    COMMAND git --no-optional-locks status --porcelain --untracked-files=no --ignore-submodules=untracked
+    OUTPUT_VARIABLE GIT_STATUS
+    ERROR_QUIET
+)
+
+if(GIT_STATUS STREQUAL "")
+    set(GIT_DIRTY 0)
+else()
+    set(GIT_DIRTY 1)
+endif()
+
 configure_file(${INPUT} ${OUTPUT} @ONLY)
