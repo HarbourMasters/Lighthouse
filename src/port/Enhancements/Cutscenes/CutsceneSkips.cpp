@@ -36,7 +36,8 @@ void RegisterSkipBootLogos_Init() {
         VB_CUTSCENE_TRIGGER_UPDATE, EVENT_PRIORITY_NORMAL,
         CVarGetInteger(CVAR_SKIP_BOOT_LOGOS, 0) && (!RomhackConfig_IsActive() || RomhackConfig_BootsLikeVanilla()), {
             // 0x18 is the logo's trigger node.
-            if (va_arg(args, s32) == 0x18 && gsworld_getMap() == MAP_1F_CS_START_RAREWARE &&
+            const enum map_e map = gsworld_getMap();
+            if (va_arg(args, s32) == 0x18 && (map == MAP_1F_CS_START_RAREWARE || map == MAP_1E_CS_START_NINTENDO) &&
                 globalTimer_getTime() > 30) {
                 *should = true;
             }
