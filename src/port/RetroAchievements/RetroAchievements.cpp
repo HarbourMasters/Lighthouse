@@ -69,6 +69,8 @@ bool sModeWasActive = false;
 int sBackstopFrames = 0;
 std::vector<std::string> sLocked;
 
+std::atomic<bool> sTestMode = false; // set from the menu
+
 // Kept out of the settings file, which players share. "RALG", a version byte, the active username, a count byte, then
 // each username and token. Strings are a little-endian u16 length and the bytes.
 constexpr char kProfilesMagic[4] = { 'R', 'A', 'L', 'G' };
@@ -236,7 +238,8 @@ void PlayUnlockSound() {
 }
 
 void ShowUnlockToast(const char* badge, const std::string& title, uint32_t points) {
-    Port::Toast(badge, "Achievement Unlocked", title, fmt::format("({})", points), 8.0f);
+    Port::Toast(badge, sTestMode ? "Achievement Triggered" : "Achievement Unlocked", title, fmt::format("({})", points),
+                8.0f);
     PlayUnlockSound();
 }
 
@@ -252,7 +255,8 @@ void HandleEvent(const rc_client_event_t* event, rc_client_t* client) {
             if (IsClientWarning(achievement->id)) {
                 break;
             }
-            SPDLOG_INFO("[RetroAchievements] Unlocked {}: {}", achievement->id, achievement->title);
+            SPDLOG_INFO("[RetroAchievements] Unlocked {}: {}{}", achievement->id, achievement->title,
+                        sTestMode ? " (test mode)" : "");
             ShowUnlockToast(Badges::Texture(achievement->badge_name), achievement->title, achievement->points);
             // rc_client marks the unlock before raising this event. beaten_time equals unlock_time only for the unlock
             // that beat the game.
@@ -724,7 +728,7 @@ std::string GetSessionStatus() {
             break;
     }
     if (sSessionActive) {
-        return "Playing for achievements (casual).";
+        return sTestMode ? "Test mode: nothing is sent to RetroAchievements." : "Playing for achievements (casual).";
     }
     if (!sFileBlocker.empty()) {
         return sFileBlocker;
@@ -766,6 +770,27 @@ void TestUnlockToast() {
 void TestMasteryToast() {
     ShowMasteryToast(GetGameBadge(),
                      rc_client_is_game_loaded(sClient) ? rc_client_get_game_info(sClient)->title : "Example Game");
+}
+
+bool IsTestMode() {
+    return sTestMode;
+}
+
+// Encore mode re-arms achievements already unlocked, and spectator mode sends nothing. rc_client applies both when a
+// set loads, so the set loads again.
+void SetTestMode(bool on) {
+    SPDLOG_INFO("[RetroAchievements] Test mode {}", on ? "on" : "off");
+    sTestMode = on;
+    {
+        std::lock_guard frameLock(sFrameMutex);
+        rc_client_unload_game(sClient);
+        rc_client_set_spectator_mode_enabled(sClient, on);
+        rc_client_set_encore_mode_enabled(sClient, on);
+    }
+    std::lock_guard lock(sMutex);
+    if (sSetState != SetState::Unavailable) {
+        sSetState = SetState::NotRequested;
+    }
 }
 
 bool IsClientWarning(uint32_t achievementId) {

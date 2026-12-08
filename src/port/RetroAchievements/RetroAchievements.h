@@ -36,6 +36,8 @@ std::string GetLockChanges();
 const char* GetGameBadge();
 void TestUnlockToast();
 void TestMasteryToast();
+bool IsTestMode();
+void SetTestMode(bool on);
 bool IsClientWarning(uint32_t achievementId);
 bool IsClientRecognized();
 void LockInt(const char* cvar, int32_t value);
