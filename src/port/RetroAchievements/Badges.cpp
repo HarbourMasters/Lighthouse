@@ -41,6 +41,8 @@ std::mutex sMutex; // guards everything below
 std::unordered_set<std::string> sRequested;
 std::deque<Download> sQueue;
 bool sDownloading = false;
+int sBatchDone = 0; // downloads finished, of sBatchTotal queued since the queue last emptied
+int sBatchTotal = 0;
 std::string sUserAgent;
 std::vector<Decoded> sDecoded;
 std::unordered_map<std::string, std::string> sTextures; // key -> texture name
@@ -86,6 +88,7 @@ void StartNext() {
                               sRequested.erase(key);
                           }
                           sDownloading = false;
+                          sBatchDone++;
                       }
                       StartNext();
                   });
@@ -115,6 +118,10 @@ void Load(const std::string& key, const std::vector<std::filesystem::path>& path
     {
         std::lock_guard lock(sMutex);
         sQueue.push_back({ paths.front(), key, url });
+        if (sBatchDone == sBatchTotal) {
+            sBatchDone = sBatchTotal = 0;
+        }
+        sBatchTotal++;
     }
     StartNext();
 }
@@ -206,6 +213,14 @@ const char* Texture(const std::string& key) {
 
 const char* AvatarTexture(const std::string& username) {
     return Texture("avatar_" + username);
+}
+
+DownloadProgress Downloads() {
+    std::lock_guard lock(sMutex);
+    if (sBatchDone == sBatchTotal) {
+        return {};
+    }
+    return { sBatchDone, sBatchTotal };
 }
 
 } // namespace RetroAchievements::Badges
