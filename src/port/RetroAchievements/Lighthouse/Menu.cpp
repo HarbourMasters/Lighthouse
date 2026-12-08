@@ -8,6 +8,7 @@
 #include <SDL2/SDL.h>
 #include <libultraship/libultraship.h>
 #include <fast/Fast3dGui.h>
+#include <imgui_internal.h>
 
 #include "port/RetroAchievements/Badges.h"
 #include "port/RetroAchievements/RetroAchievements.h"
@@ -285,6 +286,22 @@ std::string Date(time_t time) {
     return date;
 }
 
+// Sets use emoji as icons, and the font has none.
+std::string WithoutMissingGlyphs(const std::string& text) {
+    ImFont* font = ImGui::GetFont();
+    std::string kept;
+    const char* end = text.c_str() + text.size();
+    for (const char* at = text.c_str(); at < end;) {
+        unsigned int c = 0;
+        const int length = ImTextCharFromUtf8(&c, at, end);
+        if (font->FindGlyphNoFallback((ImWchar)c) != nullptr) {
+            kept.append(at, length);
+        }
+        at += length;
+    }
+    return kept;
+}
+
 void TypeTag(uint8_t type) {
     switch (type) {
         case RC_CLIENT_ACHIEVEMENT_TYPE_MISSABLE:
@@ -308,6 +325,11 @@ void AchievementsMenu(WidgetInfo& info) {
     using namespace RetroAchievements;
     rc_client_t* client = GetClient();
     ImGui::TextWrapped("%s", GetSessionStatus().c_str());
+    if (const std::string presence = WithoutMissingGlyphs(GetRichPresence()); !presence.empty()) {
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextDisabled("%s", presence.c_str());
+        ImGui::PopTextWrapPos();
+    }
     if (GetLoginState() != LoginState::LoggedIn || !rc_client_is_game_loaded(client)) {
         return;
     }
