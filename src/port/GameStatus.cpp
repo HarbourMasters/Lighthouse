@@ -3,9 +3,9 @@
 #include <cstdio>
 #include <cstring>
 #include <spdlog/spdlog.h>
+#include <SDL2/SDL.h>
 #ifdef _WIN32
 #include <windows.h>
-#include <SDL2/SDL.h>
 #include <SDL2/SDL_syswm.h>
 #endif
 
@@ -261,6 +261,13 @@ extern "C" void GameStatus_SetWindowTitle(int map_id) {
         wchar_t wideTitle[256];
         MultiByteToWideChar(CP_UTF8, 0, title, -1, wideTitle, ARRAYSIZE(wideTitle));
         DefWindowProcW(hwnd, WM_SETTEXT, 0, (LPARAM)wideTitle);
+    }
+#else
+    for (Uint32 id = 1; id <= 16; id++) {
+        if (SDL_Window* window = SDL_GetWindowFromID(id)) {
+            SDL_SetWindowTitle(window, title);
+            break;
+        }
     }
 #endif
 }
