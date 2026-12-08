@@ -67,6 +67,7 @@ std::atomic<bool> sMemoryIsRetroAchievements = true; // false while another file
 // Game thread only, or a thread it waits on in Port::LockSettings.
 bool sModeWasActive = false;
 int sBackstopFrames = 0;
+bool sReportPending = false;
 std::vector<std::string> sLocked;
 
 std::atomic<bool> sTestMode = false; // set from the menu
@@ -510,12 +511,44 @@ void UpdateMode() {
         if (!changed.empty() && file >= 0) {
             Port::RevokeFile(file);
             SPDLOG_WARN("[RetroAchievements] File {} revoked: {} changed while it was in play", file, Join(changed));
-            Port::Notify("RetroAchievements:", "This file no longer plays for achievements: a locked setting changed.");
+            const char* badge = nullptr;
+            {
+                std::lock_guard frameLock(sFrameMutex);
+                badge = GetGameBadge();
+            }
+            Port::Toast(badge, "RetroAchievements",
+                        "This file no longer plays for achievements: a locked setting changed.", "", 0.0f);
         }
     } else if (!active && sModeWasActive && !sLocked.empty()) {
         UnlockSettings();
     }
     sModeWasActive = active;
+}
+
+// Game thread. When the file plays, the session's toast already said so.
+void ReportFile(bool active) {
+    if (!sReportPending) {
+        return;
+    }
+    const int32_t file = sSessionFile;
+    if (active) {
+        sReportPending = false;
+        SPDLOG_INFO("[RetroAchievements] File {} plays for achievements as {}{}", file, GetUsername(),
+                    sTestMode ? ", in test mode" : "");
+        return;
+    }
+    {
+        std::lock_guard lock(sMutex);
+        if (sLoginState == LoginState::LoggingIn ||
+            (sLoginState == LoginState::LoggedIn &&
+             (sSetState == SetState::NotRequested || sSetState == SetState::Loading))) {
+            return;
+        }
+    }
+    sReportPending = false;
+    const std::string status = GetSessionStatus();
+    SPDLOG_INFO("[RetroAchievements] File {} doesn't play for achievements: {}", file, status);
+    Port::Toast(GetGameBadge(), "RetroAchievements", status, "", 0.0f);
 }
 
 // Game thread, since it reads the save. Why the RA file in play doesn't count, or nothing.
@@ -582,11 +615,6 @@ void OnGameFrame() {
 
     RetryLogin();
     RequestSet();
-    if (!rc_client_is_game_loaded(sClient)) {
-        sSessionActive = false;
-        rc_client_idle(sClient);
-        return;
-    }
 
     // Runs between files too, but never over another file's progress.
     const std::string fileBlocker = FileBlocker(sSessionFile);
@@ -607,6 +635,7 @@ void OnGameFrame() {
                     "", 0.0f);
     }
     sSessionActive = active;
+    ReportFile(active);
 
     if (!active) {
         rc_client_idle(sClient);
@@ -623,6 +652,7 @@ void OnGameFrame() {
 void OnFileLoaded(int32_t file, bool retroAchievementsFile) {
     sSessionFile = retroAchievementsFile ? file : -1;
     sMemoryIsRetroAchievements = retroAchievementsFile;
+    sReportPending = retroAchievementsFile;
     UpdateMode();
 }
 
