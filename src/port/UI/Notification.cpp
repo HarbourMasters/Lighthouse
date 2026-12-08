@@ -100,21 +100,31 @@ void Window::Draw() {
         ImGui::AlignTextToFramePadding();
 
         if (notification.itemIcon != nullptr) {
+            const float iconSize = notification.stacked
+                                       ? ImGui::GetTextLineHeight() * 2 + ImGui::GetStyle().ItemSpacing.y
+                                       : 22 * CVarGetFloat(CVAR_SETTING("Notifications.Size"), 1.8f);
             ImGui::Image(
                 std::static_pointer_cast<Fast::Fast3dGui>(Ship::Context::GetRawInstance()->GetWindow()->GetGui())
                     ->GetTextureByName(notification.itemIcon),
-                ImVec2(22 * CVarGetFloat(CVAR_SETTING("Notifications.Size"), 1.8f),
-                       22 * CVarGetFloat(CVAR_SETTING("Notifications.Size"), 1.8f)));
+                ImVec2(iconSize, iconSize));
             ImGui::SameLine();
+        }
+        if (notification.stacked) {
+            ImGui::BeginGroup();
         }
         if (!notification.prefix.empty()) {
             ImGui::TextColored(notification.prefixColor, "%s", notification.prefix.c_str());
-            ImGui::SameLine();
+            if (!notification.stacked) {
+                ImGui::SameLine();
+            }
         }
         ImGui::TextColored(notification.messageColor, "%s", notification.message.c_str());
         if (!notification.suffix.empty()) {
             ImGui::SameLine();
             ImGui::TextColored(notification.suffixColor, "%s", notification.suffix.c_str());
+        }
+        if (notification.stacked) {
+            ImGui::EndGroup();
         }
 
         ImGui::End();
