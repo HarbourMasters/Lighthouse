@@ -44,7 +44,10 @@ void stripXylophoneNintendoLogo() {
 } // namespace
 
 void RegisterIntroLogos_Init() {
-    COND_HOOK(OnMapLoad, EVENT_PRIORITY_NORMAL, bootSequenceIsDefault(), [](IEvent* event) {
+    COND_HOOK(OnMapLoad, EVENT_PRIORITY_NORMAL, true, [](IEvent* event) {
+        if (!bootSequenceIsDefault()) {
+            return;
+        }
         auto* ev = (OnMapLoad*)event;
         ResourceMgr_RegisterAssetOverride(ASSET_3A6_MODEL_INTRO_N64_CUBE, kIntroCubeReplacementModel);
         ResourceMgr_RegisterAssetOverride(kAssetNintendoWalkAnim, kIntroCubeWalkAnim);
@@ -56,11 +59,14 @@ void RegisterIntroLogos_Init() {
     });
 }
 
-static RegisterShipInitFunc introLogosInit(RegisterIntroLogos_Init, { CVAR_SETTING("BootSequence") });
+static RegisterShipInitFunc introLogosInit(RegisterIntroLogos_Init);
 
 void RegisterBootToFileSelect_Init() {
-    COND_HOOK(OnDefaultBootMap, EVENT_PRIORITY_NORMAL, Ship_GetBootSequence() == BOOTSEQUENCE_FILESELECT,
-              [](IEvent* event) { *((OnDefaultBootMap*)event)->map = MAP_91_FILE_SELECT; });
+    COND_HOOK(OnDefaultBootMap, EVENT_PRIORITY_NORMAL, true, [](IEvent* event) {
+        if (Ship_GetBootSequence() == BOOTSEQUENCE_FILESELECT) {
+            *((OnDefaultBootMap*)event)->map = MAP_91_FILE_SELECT;
+        }
+    });
 }
 
-static RegisterShipInitFunc bootToFileSelectInit(RegisterBootToFileSelect_Init, { CVAR_SETTING("BootSequence") });
+static RegisterShipInitFunc bootToFileSelectInit(RegisterBootToFileSelect_Init);

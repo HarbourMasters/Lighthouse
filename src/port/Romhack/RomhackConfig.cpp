@@ -285,6 +285,11 @@ extern "C" const char* RomhackConfig_GetIdentifier(void) {
     return nullptr;
 }
 
+extern "C" bool RomhackConfig_BootsLikeVanilla(void) {
+    const char* identifier = RomhackConfig_GetIdentifier();
+    return identifier != nullptr && std::strcmp(identifier, "JiggiesOfTime") == 0;
+}
+
 extern "C" int RomhackConfig_GetNewGameMap(void) {
     ROMHACK_GUARD_INT;
     return sNewGameMap;
