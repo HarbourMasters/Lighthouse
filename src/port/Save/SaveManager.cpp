@@ -20,6 +20,9 @@
 
 #include "port/Rando/Logic/Logic.h"
 #include "port/Romhack/RomhackConfig.h"
+#ifdef USE_RETROACHIEVEMENTS
+#include "Companion.h"
+#endif
 
 extern "C" {
 #include "core1/sns.h"
@@ -207,6 +210,17 @@ std::string CollapsedJSONArray(const nlohmann::ordered_json& jsonFile) {
 
     return result;
 }
+
+#ifdef USE_RETROACHIEVEMENTS
+// The plain json sorts its keys, so the same content always dumps the same text.
+static std::string RetroAchievementsDigest(json content, const std::string& user) {
+    if (content.contains("ship")) {
+        content["ship"].erase("retroAchievements");
+    }
+    const std::string text = content.dump() + user;
+    return Companion::CalculateHash(std::vector<uint8_t>(text.begin(), text.end()));
+}
+#endif
 
 ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum) {
     ordered_json j;
@@ -472,6 +486,17 @@ ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum) {
 
     j["ship"] = ship;
 
+#ifdef USE_RETROACHIEVEMENTS
+    if (!Ship_IsCStringEmpty(saveData->shipSaveData.retroAchievementsUser)) {
+        const std::string user = saveData->shipSaveData.retroAchievementsUser;
+        j["ship"]["retroAchievements"] = {
+            { "revoked", saveData->shipSaveData.retroAchievementsRevoked != 0 },
+            { "user", user },
+            { "digest", RetroAchievementsDigest(json::parse(j.dump()), user) },
+        };
+    }
+#endif
+
     return j;
 }
 
@@ -483,6 +508,15 @@ SaveData* Convert_JSONToSaveData(int32_t fileNum) {
         memset(emptySave, 0, sizeof(SaveData));
         return emptySave;
     }
+
+#ifdef USE_RETROACHIEVEMENTS
+    // Before anything below reads j with operator[], which adds the keys it doesn't find.
+    const json& file = j;
+    const std::string retroAchievementsUser = file.contains("ship") && file["ship"].contains("retroAchievements")
+                                                  ? file["ship"]["retroAchievements"].value("user", "")
+                                                  : "";
+    const std::string retroAchievementsDigest = RetroAchievementsDigest(j, retroAchievementsUser);
+#endif
 
     SaveData* saveData = new SaveData();
     memset(saveData, 0, sizeof(SaveData));
@@ -672,6 +706,17 @@ SaveData* Convert_JSONToSaveData(int32_t fileNum) {
 
     // Ship Save Data
     saveData->shipSaveData.fileType = j["ship"]["fileType"];
+#ifdef USE_RETROACHIEVEMENTS
+    // Only a vanilla file can be an RA file.
+    if (!retroAchievementsUser.empty() && saveData->shipSaveData.fileType == FILE_TYPE_SAVE_VANILLA) {
+        const json& ra = j["ship"]["retroAchievements"];
+        const bool intact = ra.contains("digest") && ra["digest"].is_string() &&
+                            ra["digest"].get<std::string>() == retroAchievementsDigest;
+        saveData->shipSaveData.retroAchievementsRevoked = !intact || ra.value("revoked", false);
+        std::snprintf(saveData->shipSaveData.retroAchievementsUser,
+                      sizeof(saveData->shipSaveData.retroAchievementsUser), "%s", retroAchievementsUser.c_str());
+    }
+#endif
     // Saves from before the gameplay timer lack fileCreatedAt; treat them as created now.
     if (j["ship"].contains("fileCreatedAt") && j["ship"]["fileCreatedAt"].is_number()) {
         saveData->shipSaveData.fileCreatedAt = j["ship"]["fileCreatedAt"];
