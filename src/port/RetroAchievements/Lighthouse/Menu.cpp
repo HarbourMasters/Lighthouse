@@ -217,6 +217,11 @@ void ConfigMenu(WidgetInfo& info) {
         ImGui::PopTextWrapPos();
     }
 
+    ImGui::SeparatorText("Notifications");
+    UIWidgets::CVarCheckbox("Show Progress", CVAR_RA("ProgressNotifications"),
+                            UIWidgets::CheckboxOptions().Color(THEME_COLOR).DefaultValue(true));
+    ImGui::TextDisabled("Shows the count toward an achievement each time it goes up.");
+
     ImGui::SeparatorText("Unlock Sound");
     std::string current = CVarGetString(CVAR_RA("UnlockSoundName"), "");
     if (current.empty()) {
@@ -404,7 +409,11 @@ void IndicatorWindow::Draw() {
         return;
     }
     const std::vector<std::string> challenges = GetChallengeBadges();
-    if (challenges.empty()) {
+    ProgressIndicator progress;
+    if (CVarGetInteger(CVAR_RA("ProgressNotifications"), 1)) {
+        progress = GetProgressIndicator();
+    }
+    if (challenges.empty() && progress.progress.empty()) {
         return;
     }
     const bool right = position == 0 || position == 2;
@@ -428,12 +437,19 @@ void IndicatorWindow::Draw() {
                      ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoTitleBar |
                      ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoMove |
                      ImGuiWindowFlags_NoScrollbar);
+    ImGui::SetWindowFontScale(size);
 
     for (size_t i = 0; i < challenges.size(); i++) {
         if (i > 0) {
             ImGui::SameLine();
         }
         DrawTexture(Badges::Texture(challenges[i]), iconSize);
+    }
+    if (!progress.progress.empty()) {
+        DrawTexture(Badges::Texture(progress.badge), iconSize);
+        ImGui::SameLine();
+        ImGui::AlignTextToFramePadding();
+        ImGui::Text("%s", progress.progress.c_str());
     }
 
     ImGui::End();
