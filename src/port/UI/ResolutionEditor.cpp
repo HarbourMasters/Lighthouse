@@ -404,6 +404,7 @@ void RegisterResolutionWidgets() {
 
     //  Activator
     mLighthouseMenu->AddWidget(path, "Enable advanced settings.", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_PREFIX_ADVANCED_RESOLUTION ".Enabled")
         .RaceDisable(false);
     // Error/Warning display
@@ -419,6 +420,7 @@ void RegisterResolutionWidgets() {
         .PreFunc([](WidgetInfo& info) { info.isHidden = !CVarGetInteger(CVAR_LOW_RES_MODE, 0); })
         .Options(TextOptions().Color(Colors::LightBlue));
     mLighthouseMenu->AddWidget(path, "Click to disable N64 mode", WIDGET_BUTTON)
+        .RASafe()
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) { info.isHidden = !CVarGetInteger(CVAR_LOW_RES_MODE, 0); })
         .Callback([](WidgetInfo& info) {
@@ -450,6 +452,7 @@ void RegisterResolutionWidgets() {
         .Options(TextOptions().Color(Colors::Gray));
     // Presets
     mLighthouseMenu->AddWidget(path, "Aspect Ratio", WIDGET_COMBOBOX)
+        .RASafe()
         .ValuePointer(&item_aspectRatio)
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -474,6 +477,7 @@ void RegisterResolutionWidgets() {
         })
         .Options(ComboboxOptions().ComboMap(aspectRatioPresetLabels));
     mLighthouseMenu->AddWidget(path, "AspectRatioCustom", WIDGET_CUSTOM)
+        .RASafe()
         .RaceDisable(false)
         .CustomFunction([](WidgetInfo& info) {
             // Hide aspect ratio input fields if using one of the presets.
@@ -515,6 +519,7 @@ void RegisterResolutionWidgets() {
             }
         });
     mLighthouseMenu->AddWidget(path, "MoreResolutionSettings", WIDGET_CUSTOM)
+        .RASafe()
         .CustomFunction(ResolutionCustomWidget)
         .RaceDisable(false);
 }
