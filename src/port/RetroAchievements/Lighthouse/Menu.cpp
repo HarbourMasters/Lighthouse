@@ -383,6 +383,64 @@ void AchievementsMenu(WidgetInfo& info) {
     rc_client_destroy_achievement_list(list);
 }
 
+class IndicatorWindow : public Ship::GuiWindow {
+public:
+    using GuiWindow::GuiWindow;
+
+    void InitElement() override {
+    }
+    void DrawElement() override {
+    }
+    void UpdateElement() override {
+    }
+    void Draw() override;
+};
+
+// On the notifications' edge of the screen, in the other corner.
+void IndicatorWindow::Draw() {
+    using namespace RetroAchievements;
+    const int position = CVarGetInteger(CVAR_SETTING("Notifications.Position"), 3);
+    if (position == 4) { // Hidden
+        return;
+    }
+    const std::vector<std::string> challenges = GetChallengeBadges();
+    if (challenges.empty()) {
+        return;
+    }
+    const bool right = position == 0 || position == 2;
+    const bool bottom = position == 2 || position == 3;
+    const float margin = 30.0f;
+    const float size = CVarGetFloat(CVAR_SETTING("Notifications.Size"), 1.8f);
+    const float iconSize = 22 * size; // Notification.cpp's icon size
+
+    auto vp = ImGui::GetMainViewport();
+    ImGui::SetNextWindowViewport(vp->ID);
+    ImGui::SetNextWindowPos(ImVec2(right ? vp->Pos.x + vp->Size.x - margin : vp->Pos.x + margin,
+                                   bottom ? vp->Pos.y + vp->Size.y - margin : vp->Pos.y + margin),
+                            ImGuiCond_Always, ImVec2(right ? 1.0f : 0.0f, bottom ? 1.0f : 0.0f));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg,
+                          ImVec4(0, 0, 0, CVarGetFloat(CVAR_SETTING("Notifications.BgOpacity"), 0.5f)));
+    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0, 0, 0, 0));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 4.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * size, 8.0f));
+    ImGui::Begin("RetroAchievementsIndicators", nullptr,
+                 ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoFocusOnAppearing |
+                     ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoTitleBar |
+                     ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoMove |
+                     ImGuiWindowFlags_NoScrollbar);
+
+    for (size_t i = 0; i < challenges.size(); i++) {
+        if (i > 0) {
+            ImGui::SameLine();
+        }
+        DrawTexture(Badges::Texture(challenges[i]), iconSize);
+    }
+
+    ImGui::End();
+    ImGui::PopStyleVar(2);
+    ImGui::PopStyleColor(2);
+}
+
 void RegisterRetroAchievementsMenu() {
     auto& menu = LighthouseGui::mLighthouseMenu;
     menu->AddMenuEntry("RetroAchievements", CVAR_SETTING("Menu.RetroAchievementsSidebarSection"));
@@ -408,6 +466,8 @@ void RegisterRetroAchievementsMenu() {
         .RASafe();
 
     RetroAchievements::Badges::AddUploadWindow();
+    Ship::Context::GetRawInstance()->GetWindow()->GetGui()->AddGuiWindow(
+        std::make_shared<IndicatorWindow>("", true, "RetroAchievements Indicators"));
 }
 
 } // namespace
