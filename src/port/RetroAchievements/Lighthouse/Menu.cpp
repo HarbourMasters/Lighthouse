@@ -435,7 +435,8 @@ void IndicatorWindow::Draw() {
     if (CVarGetInteger(CVAR_RA("ProgressNotifications"), 1)) {
         progress = GetProgressIndicator();
     }
-    if (challenges.empty() && progress.progress.empty()) {
+    const Badges::DownloadProgress downloads = Badges::Downloads();
+    if (challenges.empty() && progress.progress.empty() && downloads.total == 0) {
         return;
     }
     const bool right = position == 0 || position == 2;
@@ -472,6 +473,12 @@ void IndicatorWindow::Draw() {
         ImGui::SameLine();
         ImGui::AlignTextToFramePadding();
         ImGui::Text("%s", progress.progress.c_str());
+    }
+    if (downloads.total > 0) {
+        const std::string count = std::to_string(downloads.done) + "/" + std::to_string(downloads.total);
+        ImGui::Text("Downloading badges");
+        ImGui::ProgressBar((float)downloads.done / downloads.total, ImVec2(ImGui::GetFontSize() * 10.0f, 0.0f),
+                           count.c_str());
     }
 
     ImGui::End();
