@@ -14,6 +14,9 @@ extern u16 gBuildVersionPatch;
 extern char gGitBranch[];
 extern char gGitCommitHash[];
 extern char gGitCommitTag[];
+extern char gGitRepo[];
+extern char gGitRepoUrl[];
+extern u8 gGitDirty;
 
 extern const char* const gContributors[];
 extern const int gContributorCount;
