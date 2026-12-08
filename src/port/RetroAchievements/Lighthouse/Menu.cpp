@@ -254,7 +254,16 @@ void ConfigMenu(WidgetInfo& info) {
     FolderInput("##RABadgeFolder", CVAR_RA("BadgeFolder"), Badges::DefaultFolder());
     ImGui::TextDisabled("Use RetroArch's thumbnails/cheevos/badges folder to share its badges.");
 
-    ImGui::SeparatorText("Test Toasts");
+    ImGui::SeparatorText("Testing");
+    bool testMode = IsTestMode();
+    if (UIWidgets::Checkbox("Test Mode", &testMode, UIWidgets::CheckboxOptions().Color(THEME_COLOR))) {
+        SetTestMode(testMode);
+    }
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextDisabled(
+        "Replays the achievements you've unlocked without sending anything to RetroAchievements. It turns off "
+        "when Lighthouse closes.");
+    ImGui::PopTextWrapPos();
     const ImVec2 half = HalfRow();
     if (UIWidgets::Button("Test Unlock", UIWidgets::ButtonOptions().Size(half).Color(THEME_COLOR))) {
         TestUnlockToast();
