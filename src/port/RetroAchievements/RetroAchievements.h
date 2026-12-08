@@ -15,6 +15,11 @@ namespace RetroAchievements {
 
 enum class LoginState { LoggedOut, LoggingIn, LoggedIn };
 
+struct ProgressIndicator {
+    std::string badge;
+    std::string progress; // empty while hidden
+};
+
 void Init();
 void OnGameFrame();
 void OnFileLoaded(int32_t file, bool retroAchievementsFile);
@@ -35,6 +40,7 @@ std::string GetSessionStatus();
 std::string GetLockChanges();
 const char* GetGameBadge();
 std::vector<std::string> GetChallengeBadges();
+ProgressIndicator GetProgressIndicator();
 void TestUnlockToast();
 void TestMasteryToast();
 bool IsTestMode();

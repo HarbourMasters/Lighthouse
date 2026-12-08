@@ -75,6 +75,7 @@ std::atomic<bool> sTestMode = false; // set from the menu
 
 std::mutex sIndicatorMutex; // guards the indicators below: rc_client's events write them, the overlay reads them
 std::map<uint32_t, std::string> sChallengeBadges; // by achievement ID
+ProgressIndicator sProgress;
 
 // Kept out of the settings file, which players share. "RALG", a version byte, the active username, a count byte, then
 // each username and token. Strings are a little-endian u16 length and the bytes.
@@ -280,6 +281,15 @@ void HandleEvent(const rc_client_event_t* event, rc_client_t* client) {
         case RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_HIDE: {
             std::lock_guard lock(sIndicatorMutex);
             sChallengeBadges.erase(event->achievement->id);
+        } break;
+        case RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_SHOW:
+        case RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_UPDATE: {
+            std::lock_guard lock(sIndicatorMutex);
+            sProgress = { event->achievement->badge_name, event->achievement->measured_progress };
+        } break;
+        case RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_HIDE: {
+            std::lock_guard lock(sIndicatorMutex);
+            sProgress = {};
         } break;
         case RC_CLIENT_EVENT_GAME_COMPLETED:
             ShowMasteryToast(GetGameBadge(), rc_client_get_game_info(client)->title);
@@ -804,6 +814,11 @@ std::vector<std::string> GetChallengeBadges() {
         badges.push_back(badge);
     }
     return badges;
+}
+
+ProgressIndicator GetProgressIndicator() {
+    std::lock_guard lock(sIndicatorMutex);
+    return sProgress;
 }
 
 void TestUnlockToast() {
