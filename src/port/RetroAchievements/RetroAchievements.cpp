@@ -10,6 +10,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <mutex>
 #include <optional>
 #include <vector>
@@ -71,6 +72,9 @@ bool sReportPending = false;
 std::vector<std::string> sLocked;
 
 std::atomic<bool> sTestMode = false; // set from the menu
+
+std::mutex sIndicatorMutex; // guards the indicators below: rc_client's events write them, the overlay reads them
+std::map<uint32_t, std::string> sChallengeBadges; // by achievement ID
 
 // Kept out of the settings file, which players share. "RALG", a version byte, the active username, a count byte, then
 // each username and token. Strings are a little-endian u16 length and the bytes.
@@ -268,6 +272,14 @@ void HandleEvent(const rc_client_event_t* event, rc_client_t* client) {
                 summary.beaten_time == achievement->unlock_time) {
                 Port::Toast(GetGameBadge(), "Beaten", rc_client_get_game_info(client)->title, "", 10.0f);
             }
+        } break;
+        case RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_SHOW: {
+            std::lock_guard lock(sIndicatorMutex);
+            sChallengeBadges[event->achievement->id] = event->achievement->badge_name;
+        } break;
+        case RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_HIDE: {
+            std::lock_guard lock(sIndicatorMutex);
+            sChallengeBadges.erase(event->achievement->id);
         } break;
         case RC_CLIENT_EVENT_GAME_COMPLETED:
             ShowMasteryToast(GetGameBadge(), rc_client_get_game_info(client)->title);
@@ -779,6 +791,19 @@ std::string GetLockChanges() {
 
 const char* GetGameBadge() {
     return rc_client_is_game_loaded(sClient) ? Badges::Texture(GameBadgeKey()) : nullptr;
+}
+
+// A stopped session raises no hide events. The reset that starts the next one hides what's left.
+std::vector<std::string> GetChallengeBadges() {
+    std::vector<std::string> badges;
+    if (!sSessionActive) {
+        return badges;
+    }
+    std::lock_guard lock(sIndicatorMutex);
+    for (const auto& [id, badge] : sChallengeBadges) {
+        badges.push_back(badge);
+    }
+    return badges;
 }
 
 void TestUnlockToast() {

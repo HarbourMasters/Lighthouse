@@ -34,6 +34,7 @@ bool IsRetroAchievementsFileInPlay();
 std::string GetSessionStatus();
 std::string GetLockChanges();
 const char* GetGameBadge();
+std::vector<std::string> GetChallengeBadges();
 void TestUnlockToast();
 void TestMasteryToast();
 bool IsTestMode();
