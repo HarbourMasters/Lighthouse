@@ -4,4 +4,4 @@
 	branch = bk-lighthouse
 [submodule "Torch"]
 	path = Torch
-	url = https://github.com/HarbourMasters/Torch.git
+	url = https://github.com/JiggyIndustries/Torch.git

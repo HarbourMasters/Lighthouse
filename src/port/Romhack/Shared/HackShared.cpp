@@ -11,6 +11,7 @@ extern "C" {
 #include "enums.h"
 #include "functions.h"
 #include "actor.h"
+#include "core1/midichannel.h"
 #include "core2/abilityprogress.h"
 #include "lair/jigsawpicture.h"
 
@@ -183,6 +184,24 @@ void ApplyWarpMusicGroups() {
         for (int i = 0; i < sWarpMusicGroupCount; i++) {
             if (WarpInMusicGroup(sWarpMusicGroups[i], cur, dest)) {
                 musicKeepsPlaying();
+                break;
+            }
+        }
+    });
+}
+
+const int* sAmbienceSkipMaps = nullptr;
+int sAmbienceSkipMapCount = 0;
+
+// midichannel_func_8024AF48 up to its per-map switch
+void ApplyAmbienceSkip() {
+    COND_VB_SHOULD(VB_AMBIENCE_MAP_UPDATE, EVENT_PRIORITY_NORMAL, sAmbienceSkipMapCount > 0, {
+        const s32 map = gsworld_getMap();
+        for (int i = 0; i < sAmbienceSkipMapCount; i++) {
+            if (sAmbienceSkipMaps[i] == map) {
+                player_getPosition_s32(va_arg(args, s32*));
+                midichannel_func_8024AAB0();
+                *should = false;
                 break;
             }
         }
@@ -452,6 +471,12 @@ void HackShared_EnableWarpMusicGroups(const WarpMusicGroup* groups, int groupCou
     sWarpMusicGroups = groups;
     sWarpMusicGroupCount = groupCount;
     ApplyWarpMusicGroups();
+}
+
+void HackShared_EnableAmbienceSkip(const int* maps, int count) {
+    sAmbienceSkipMaps = maps;
+    sAmbienceSkipMapCount = count;
+    ApplyAmbienceSkip();
 }
 
 void HackShared_EnableTransitionPairs(const TransitionPair* pairs, int count) {
