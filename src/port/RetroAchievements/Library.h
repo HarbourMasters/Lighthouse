@@ -42,6 +42,7 @@ std::string GetGamesError();
 void RetryGames();
 Set GetSet(uint32_t gameId);
 void RetrySet(uint32_t gameId);
+void PreloadBadges();
 
 } // namespace RetroAchievements::Library
 

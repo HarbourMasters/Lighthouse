@@ -319,6 +319,13 @@ void RetrySet(uint32_t gameId) {
     sSets.erase(gameId);
 }
 
+// Requests every set, which queues its badges.
+void PreloadBadges() {
+    for (const Game& game : GetGames()) {
+        GetSet(game.id);
+    }
+}
+
 } // namespace RetroAchievements::Library
 
 #endif
