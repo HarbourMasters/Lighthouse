@@ -112,7 +112,8 @@ void ability_setUsed(enum ability_used_e ability) {
 }
 
 bool ability_hasLearned(enum ability_e ability) {
-    return (1 << ability) & learnedAbilities;
+//  return (1 << ability) & learnedAbilities;
+    return EventSystem_Should(VB_ABILITY_HAS_LEARNED, (1 << ability) & learnedAbilities, ability); // [port]
 }
 
 u32 ability_getAllLearned(void) {

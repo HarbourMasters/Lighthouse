@@ -25,6 +25,7 @@ extern ActorInfo chRedPresentCollectible;
 }
 
 #define ROMHACK_PORT_LIST(PORT) \
+    PORT(BlueMoonForest)        \
     PORT(Dreamie)               \
     PORT(JiggiesOfTime)         \
     PORT(NewHorizons)           \

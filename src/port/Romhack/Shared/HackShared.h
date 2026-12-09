@@ -94,6 +94,15 @@ template <int N> inline void HackShared_EnableWarpMusicGroups(const WarpMusicGro
     HackShared_EnableWarpMusicGroups(groups, N);
 }
 
+// ------------------------------------------------------------------ Ambience
+
+// These maps skip vanilla's per-map ambience
+void HackShared_EnableAmbienceSkip(const int* maps, int count);
+
+template <int N> inline void HackShared_EnableAmbienceSkip(const int (&maps)[N]) {
+    HackShared_EnableAmbienceSkip(maps, N);
+}
+
 // ------------------------------------------------------------------ Map transitions
 
 struct TransitionPair {

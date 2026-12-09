@@ -1238,6 +1238,14 @@ typedef enum VBehaviorID {
     // - None
     VB_ABILITY_CLEAR_ALL,
 
+    // #### `result`
+    // ```c
+    // (1 << ability) & learnedAbilities
+    // ```
+    // #### `args`
+    // - `s32` (ability_e)
+    VB_ABILITY_HAS_LEARNED,
+
     // Mumbo's purchase and transformation.
     // #### `result`
     // ```c
