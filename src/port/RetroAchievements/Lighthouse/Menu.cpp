@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <ctime>
 #include <filesystem>
+#include <functional>
 #include <vector>
 
 #include <SDL2/SDL.h>
@@ -11,6 +12,7 @@
 #include <imgui_internal.h>
 
 #include "port/RetroAchievements/Badges.h"
+#include "port/RetroAchievements/Library.h"
 #include "port/RetroAchievements/RetroAchievements.h"
 #include "port/RetroAchievements/Sounds.h"
 #include "port/UI/LighthouseGui.hpp"
@@ -28,6 +30,7 @@ std::string sUsername;
 std::string sPassword;
 bool sAddingAccount = false;
 std::string sSelectedProfile;
+uint32_t sOpenGame = 0; // the set the Achievements page shows, or 0 for the list of sets
 
 void LoginError() {
     const std::string error = RetroAchievements::GetLoginError();
@@ -321,49 +324,65 @@ void TypeTag(uint8_t type) {
     }
 }
 
-void AchievementsMenu(WidgetInfo& info) {
+void Achievement(uint32_t id, const char* title, uint32_t points, uint8_t type, const char* description,
+                 const char* badge, float iconSize, const std::function<void()>& details) {
+    ImGui::PushID((int)id);
+    DrawTexture(badge, iconSize);
+    ImGui::SameLine();
+    ImGui::BeginGroup();
+    if (ImGui::TextLink(title)) {
+        SDL_OpenURL(("https://retroachievements.org/achievement/" + std::to_string(id)).c_str());
+    }
+    ImGui::SameLine();
+    ImGui::TextDisabled("(%u)", points);
+    TypeTag(type);
+    ImGui::TextWrapped("%s", description);
+    details();
+    ImGui::EndGroup();
+    ImGui::PopID();
+}
+
+void SetHeader(uint32_t gameId, const char* title, const char* badge, uint32_t unlocked, uint32_t total,
+               uint32_t pointsUnlocked, uint32_t points, float iconSize, const std::function<void()>& details) {
+    DrawTexture(badge, iconSize);
+    ImGui::SameLine();
+    ImGui::BeginGroup();
+    ImGui::TextUnformatted(title);
+    ImGui::Text("%u of %u achievements, %u of %u points", unlocked, total, pointsUnlocked, points);
+    ImGui::ProgressBar(total ? (float)unlocked / total : 0.0f, ImVec2(-1.0f, 0.0f));
+    details();
+    if (UIWidgets::Button("View Game", UIWidgets::ButtonOptions().Color(THEME_COLOR))) {
+        SDL_OpenURL(("https://retroachievements.org/game/" + std::to_string(gameId)).c_str());
+    }
+    ImGui::TextDisabled("Achievement not working? Report it on");
+    ImGui::SameLine();
+    if (ImGui::TextLink("Lighthouse's issue tracker")) {
+        SDL_OpenURL("https://github.com/HarbourMasters/Lighthouse/issues");
+    }
+    ImGui::EndGroup();
+}
+
+void LoadedSet(rc_client_t* client, float iconSize) {
     using namespace RetroAchievements;
-    rc_client_t* client = GetClient();
-    ImGui::TextWrapped("%s", GetSessionStatus().c_str());
-    if (const std::string presence = WithoutMissingGlyphs(GetRichPresence()); !presence.empty()) {
-        ImGui::PushTextWrapPos(0.0f);
-        ImGui::TextDisabled("%s", presence.c_str());
-        ImGui::PopTextWrapPos();
-    }
-    if (GetLoginState() != LoginState::LoggedIn || !rc_client_is_game_loaded(client)) {
-        return;
-    }
     if (!IsClientRecognized()) {
         ImGui::PushTextWrapPos(0.0f);
         ImGui::TextColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Orange),
                            "RetroAchievements doesn't recognize this Lighthouse build yet. Unlocks still count.");
         ImGui::PopTextWrapPos();
     }
-    ImGui::Spacing();
-
     rc_client_user_game_summary_t summary;
     rc_client_get_user_game_summary(client, &summary);
-    const float iconSize = ImGui::GetFontSize() * 3.0f;
-    DrawTexture(GameBadge(), iconSize);
-    ImGui::SameLine();
-    ImGui::BeginGroup();
-    ImGui::Text("%u of %u achievements, %u of %u points", summary.num_unlocked_achievements,
-                summary.num_core_achievements, summary.points_unlocked, summary.points_core);
-    ImGui::ProgressBar(
-        summary.num_core_achievements ? (float)summary.num_unlocked_achievements / summary.num_core_achievements : 0.0f,
-        ImVec2(-1.0f, 0.0f));
-    if (summary.num_unsupported_achievements > 0) {
-        ImGui::TextColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Orange), "%u not supported by Lighthouse yet",
-                           summary.num_unsupported_achievements);
-    }
-    if (summary.beaten_time != 0) {
-        ImGui::Text("Beaten %s", Date(summary.beaten_time).c_str());
-    }
-    if (UIWidgets::Button("View Game", UIWidgets::ButtonOptions().Color(THEME_COLOR))) {
-        SDL_OpenURL(
-            ("https://retroachievements.org/game/" + std::to_string(rc_client_get_game_info(client)->id)).c_str());
-    }
-    ImGui::EndGroup();
+    const rc_client_game_t* game = rc_client_get_game_info(client);
+    SetHeader(game->id, game->title, GetGameBadge(), summary.num_unlocked_achievements, summary.num_core_achievements,
+              summary.points_unlocked, summary.points_core, iconSize, [&] {
+                  if (summary.num_unsupported_achievements > 0) {
+                      ImGui::TextColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Orange),
+                                         "%u not supported by Lighthouse yet", summary.num_unsupported_achievements);
+                  }
+                  if (summary.beaten_time != 0) {
+                      ImGui::Text("Beaten %s", Date(summary.beaten_time).c_str());
+                  }
+              });
 
     rc_client_achievement_list_t* list = rc_client_create_achievement_list(
         client, RC_CLIENT_ACHIEVEMENT_CATEGORY_CORE, RC_CLIENT_ACHIEVEMENT_LIST_GROUPING_PROGRESS);
@@ -379,35 +398,183 @@ void AchievementsMenu(WidgetInfo& info) {
                 ImGui::SeparatorText(bucket.label);
                 headed = true;
             }
-            ImGui::PushID((int)achievement->id);
-            DrawTexture(Badges::Texture(std::string(achievement->badge_name) + (achievement->unlocked ? "" : "_lock")),
-                        iconSize);
-            ImGui::SameLine();
-            ImGui::BeginGroup();
-            if (ImGui::TextLink(achievement->title)) {
-                SDL_OpenURL(("https://retroachievements.org/achievement/" + std::to_string(achievement->id)).c_str());
-            }
-            ImGui::SameLine();
-            ImGui::TextDisabled("(%u)", achievement->points);
-            TypeTag(achievement->type);
-            ImGui::TextWrapped("%s", achievement->description);
-            if (bucket.bucket_type == RC_CLIENT_ACHIEVEMENT_BUCKET_UNSUPPORTED) {
-                ImGui::TextColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Orange), "Not supported yet");
-            } else if (!achievement->unlocked && achievement->measured_progress[0] != '\0') {
-                ImGui::ProgressBar(achievement->measured_percent / 100.0f, ImVec2(-1.0f, 0.0f),
-                                   achievement->measured_progress);
-            }
-            if (achievement->unlocked) {
-                ImGui::TextDisabled("Unlocked %s - %.1f%% unlock rate", Date(achievement->unlock_time).c_str(),
-                                    achievement->rarity);
-            } else {
-                ImGui::TextDisabled("%.1f%% unlock rate", achievement->rarity);
-            }
-            ImGui::EndGroup();
-            ImGui::PopID();
+            Achievement(
+                achievement->id, achievement->title, achievement->points, achievement->type, achievement->description,
+                Badges::Texture(std::string(achievement->badge_name) + (achievement->unlocked ? "" : "_lock")),
+                iconSize, [&] {
+                    if (bucket.bucket_type == RC_CLIENT_ACHIEVEMENT_BUCKET_UNSUPPORTED) {
+                        ImGui::TextColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Orange), "Not supported yet");
+                    } else if (!achievement->unlocked && achievement->measured_progress[0] != '\0') {
+                        ImGui::ProgressBar(achievement->measured_percent / 100.0f, ImVec2(-1.0f, 0.0f),
+                                           achievement->measured_progress);
+                    }
+                    if (achievement->unlocked) {
+                        ImGui::TextDisabled("Unlocked %s - %.1f%% unlock rate", Date(achievement->unlock_time).c_str(),
+                                            achievement->rarity);
+                    } else {
+                        ImGui::TextDisabled("%.1f%% unlock rate", achievement->rarity);
+                    }
+                });
         }
     }
     rc_client_destroy_achievement_list(list);
+}
+
+// Without unlock dates: the only request that returns them also starts a session.
+void BrowsedSet(const RetroAchievements::Library::Game& game, float iconSize) {
+    using namespace RetroAchievements;
+    const Library::Set set = Library::GetSet(game.id);
+    uint32_t unlocked = 0;
+    uint32_t pointsUnlocked = 0;
+    uint32_t points = 0;
+    for (const Library::Achievement& achievement : set.achievements) {
+        points += achievement.points;
+        if (achievement.unlocked) {
+            unlocked++;
+            pointsUnlocked += achievement.points;
+        }
+    }
+    SetHeader(game.id, game.title.c_str(), Badges::Texture(game.badge), unlocked, (uint32_t)set.achievements.size(),
+              pointsUnlocked, points, iconSize, [&] {
+                  if (!game.installed) {
+                      ImGui::TextDisabled("Not installed");
+                  }
+              });
+
+    if (set.loading) {
+        ImGui::TextDisabled("Loading...");
+        return;
+    }
+    if (!set.error.empty()) {
+        ImGui::TextColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Orange), "Couldn't load the set: %s",
+                           set.error.c_str());
+        if (UIWidgets::Button("Retry", UIWidgets::ButtonOptions().Size(UIWidgets::Sizes::Inline))) {
+            Library::RetrySet(game.id);
+        }
+        return;
+    }
+    if (set.achievements.empty()) {
+        ImGui::TextDisabled("This set has no achievements yet.");
+        return;
+    }
+    for (const bool section : { true, false }) {
+        bool headed = false;
+        for (const Library::Achievement& achievement : set.achievements) {
+            if (achievement.unlocked != section) {
+                continue;
+            }
+            if (!headed) {
+                ImGui::SeparatorText(section ? "Unlocked" : "Locked");
+                headed = true;
+            }
+            Achievement(achievement.id, achievement.title.c_str(), achievement.points, achievement.type,
+                        achievement.description.c_str(),
+                        Badges::Texture(achievement.badge + (achievement.unlocked ? "" : "_lock")), iconSize, [&] {
+                            if (achievement.unlocked) {
+                                ImGui::TextDisabled("Unlocked - %.1f%% unlock rate", achievement.rarity);
+                            } else {
+                                ImGui::TextDisabled("%.1f%% unlock rate", achievement.rarity);
+                            }
+                        });
+        }
+    }
+}
+
+void SetList(rc_client_t* client, float iconSize) {
+    using namespace RetroAchievements;
+    const uint32_t loaded = rc_client_is_game_loaded(client) ? rc_client_get_game_info(client)->id : 0;
+    std::vector<Library::Game> games = Library::GetGames();
+    std::stable_sort(games.begin(), games.end(), [loaded](const Library::Game& a, const Library::Game& b) {
+        return std::make_pair(a.id != loaded, !a.installed) < std::make_pair(b.id != loaded, !b.installed);
+    });
+    UIWidgets::CVarCheckbox("Hide Sets Without Achievements", CVAR_RA("HideEmptySets"),
+                            UIWidgets::CheckboxOptions().Color(THEME_COLOR).DefaultValue(true));
+    const bool hideEmpty = CVarGetInteger(CVAR_RA("HideEmptySets"), 1);
+    if (const std::string error = Library::GetGamesError(); games.empty() && !error.empty()) {
+        ImGui::TextColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Orange), "Couldn't load the sets: %s",
+                           error.c_str());
+        if (UIWidgets::Button("Retry", UIWidgets::ButtonOptions().Size(UIWidgets::Sizes::Inline))) {
+            Library::RetryGames();
+        }
+    } else if (games.empty()) {
+        ImGui::TextDisabled("Loading...");
+    }
+    for (const Library::Game& game : games) {
+        if (hideEmpty && game.counted && game.total == 0 && game.id != loaded) {
+            continue;
+        }
+        uint32_t unlocked = game.unlocked;
+        uint32_t total = game.total;
+        if (game.id == loaded) {
+            rc_client_user_game_summary_t summary;
+            rc_client_get_user_game_summary(client, &summary);
+            unlocked = summary.num_unlocked_achievements;
+            total = summary.num_core_achievements;
+        }
+        ImGui::PushID((int)game.id);
+        if (!game.installed) {
+            ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
+        }
+        const ImVec2 start = ImGui::GetCursorPos();
+        if (ImGui::Selectable("##set", false, ImGuiSelectableFlags_AllowOverlap, ImVec2(0.0f, iconSize))) {
+            sOpenGame = game.id;
+        }
+        ImGui::SetCursorPos(start);
+        DrawTexture(Badges::Texture(game.badge), iconSize);
+        ImGui::SameLine();
+        ImGui::BeginGroup();
+        ImGui::TextUnformatted(game.title.empty() ? "Loading..." : game.title.c_str());
+        if (game.id == loaded) {
+            ImGui::SameLine();
+            ImGui::TextColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Green), "Playing");
+        } else if (!game.installed) {
+            ImGui::SameLine();
+            ImGui::TextDisabled("Not installed");
+        }
+        if (total > 0) {
+            const std::string progress = std::to_string(unlocked) + " of " + std::to_string(total);
+            ImGui::ProgressBar((float)unlocked / total, ImVec2(-1.0f, 0.0f), progress.c_str());
+        }
+        ImGui::EndGroup();
+        if (!game.installed) {
+            ImGui::PopStyleVar();
+        }
+        ImGui::PopID();
+    }
+}
+
+void AchievementsMenu(WidgetInfo& info) {
+    using namespace RetroAchievements;
+    rc_client_t* client = GetClient();
+    ImGui::TextWrapped("%s", GetSessionStatus().c_str());
+    if (const std::string presence = WithoutMissingGlyphs(GetRichPresence()); !presence.empty()) {
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextDisabled("%s", presence.c_str());
+        ImGui::PopTextWrapPos();
+    }
+    if (GetLoginState() != LoginState::LoggedIn) {
+        sOpenGame = 0;
+        return;
+    }
+    ImGui::Spacing();
+    const float iconSize = ImGui::GetFontSize() * 3.0f;
+    if (sOpenGame == 0) {
+        SetList(client, iconSize);
+        return;
+    }
+    if (UIWidgets::Button("< All Sets", UIWidgets::ButtonOptions().Size(UIWidgets::Sizes::Inline))) {
+        sOpenGame = 0;
+        return;
+    }
+    if (rc_client_is_game_loaded(client) && rc_client_get_game_info(client)->id == sOpenGame) {
+        LoadedSet(client, iconSize);
+        return;
+    }
+    for (const Library::Game& game : Library::GetGames()) {
+        if (game.id == sOpenGame) {
+            BrowsedSet(game, iconSize);
+        }
+    }
 }
 
 class IndicatorWindow : public Ship::GuiWindow {

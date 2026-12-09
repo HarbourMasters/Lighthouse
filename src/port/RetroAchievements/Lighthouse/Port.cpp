@@ -1,11 +1,17 @@
 #ifdef USE_RETROACHIEVEMENTS
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <set>
 
 #include <libultraship/libultraship.h>
+#include <rc_consoles.h>
+#include <ship/utils/StringHelper.h>
 #include <spdlog/fmt/fmt.h>
 #include <spdlog/spdlog.h>
+#include <zip.h>
 
 #include "port/Engine.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
@@ -185,6 +191,37 @@ void LockMenu(std::vector<std::string>& changed) {
     }
 }
 
+std::set<std::string> InstalledRomhackHashes() {
+    std::set<std::string> hashes;
+    std::error_code error;
+    const std::filesystem::path folder =
+        std::filesystem::path(Ship::Context::GetPathRelativeToAppDirectory("mods")) / "~romhacks";
+    // A range-for's increment can throw, and this runs off the main thread.
+    for (std::filesystem::directory_iterator it(folder, error), end; !error && it != end; it.increment(error)) {
+        const std::filesystem::directory_entry& entry = *it;
+        if (!StringHelper::IEquals(entry.path().extension().string(), ".o2r")) {
+            continue;
+        }
+        int zipError = 0;
+        zip_t* archive = zip_open(entry.path().string().c_str(), ZIP_RDONLY, &zipError);
+        if (archive == nullptr) {
+            continue;
+        }
+        zip_stat_t stat;
+        zip_file_t* file = nullptr;
+        if (zip_stat(archive, "raHash", 0, &stat) == 0 && (file = zip_fopen_index(archive, stat.index, 0)) != nullptr) {
+            std::string hash(stat.size, '\0');
+            const bool read = zip_fread(file, hash.data(), hash.size()) == (zip_int64_t)hash.size();
+            zip_fclose(file);
+            if (read) {
+                hashes.insert(hash);
+            }
+        }
+        zip_close(archive);
+    }
+    return hashes;
+}
+
 } // namespace
 
 namespace RetroAchievements::Port {
@@ -212,6 +249,19 @@ std::string GameHash(std::string& unavailable) {
         return std::string(file->Buffer->begin(), file->Buffer->end());
     }
     return kUs10Hash;
+}
+
+uint32_t ConsoleId() {
+    return RC_CONSOLE_NINTENDO_64;
+}
+
+std::vector<LibraryGame> LibraryGames() {
+    const std::set<std::string> installed = InstalledRomhackHashes();
+    std::vector<LibraryGame> games = { { kUs10Hash, true } };
+    for (const char* hash : Lighthouse::kRomhackSetHashes) {
+        games.push_back({ hash, installed.count(hash) > 0 });
+    }
+    return games;
 }
 
 int FramesPerTick() {

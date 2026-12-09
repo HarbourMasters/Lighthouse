@@ -62,6 +62,8 @@ Everything in `src/port/RetroAchievements/` except `Lighthouse/` is game-agnosti
 |---|---|
 | `Product()` | The client name and version in the User-Agent, with no slash in the name |
 | `GameHash()` | The ROM hash RetroAchievements links the set to, or why there's none |
+| `ConsoleId()` | The `rc_consoles.h` console the sets are filed under |
+| `LibraryGames()` | The hash of every ROM the port supports, and whether each is installed. `Library` finds their sets in the hash library. Called off the main thread |
 | `UpdateMemory()` | Fills the shadow RDRAM. Game thread, every tick |
 | `FramesPerTick()` | N64 video frames in one game tick |
 | `SampleRate()` | The audio output rate |
@@ -74,7 +76,7 @@ Everything in `src/port/RetroAchievements/` except `Lighthouse/` is game-agnosti
 4. **Map the memory.** Fill the shadow RDRAM in `UpdateMemory()`. [Mapping the memory](#mapping-the-memory) walks through it.
 5. **Lock the menu.** Lighthouse tags the menu widgets that can't affect an achievement with `.RASafe()`. RetroAchievements Mode disables every other widget, and `LockSettings()` resets them.
 6. **Mark the saves.** A RetroAchievements file is a vanilla file that carries its owner, a revoked flag, and a digest of the rest of the save. The owner marks it.
-7. **Add the menu.** [`Lighthouse/Menu.cpp`](../src/port/RetroAchievements/Lighthouse/Menu.cpp) has three pages: Account (login and saved profiles), Config (the mode, progress notifications, unlock sound, badge folder and test mode) and Achievements. It also draws `GetChallengeBadges()`, `GetProgressIndicator()` and `Badges::Downloads()` over the game.
+7. **Add the menu.** [`Lighthouse/Menu.cpp`](../src/port/RetroAchievements/Lighthouse/Menu.cpp) has three pages: Account (login and saved profiles), Config (the mode, progress notifications, unlock sound, badge folder and test mode) and Achievements, which lists `Library::Games()` and opens any set without loading it through `Library::GetSet()`. It also draws `GetChallengeBadges()`, `GetProgressIndicator()` and `Badges::Downloads()` over the game.
 
 Unlock sounds come from `sounds/retroachievements/` in the port's archives, RetroArch's unlock sound when RetroArch is installed, and a folder the player picks. Badges are cached on disk, and a player can point Lighthouse at RetroArch's badge folder to share it.
 
