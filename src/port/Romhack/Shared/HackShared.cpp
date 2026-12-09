@@ -398,8 +398,9 @@ static void ApplyNewGameHooks() {
         timedFunc_set_3(0.0f, (GenFunction_3)transitionToMap, RomhackConfig_GetNewGameMap(), 0, 1);
         *should = false;
     });
-    COND_HOOK(OnNewGame, EVENT_PRIORITY_NORMAL, RomhackConfig_GetKnowAllMoves() >= 0,
-              [](IEvent*) { ability_setAllLearned(-1); });
+    // ability_hasLearned's load of learnedAbilities is repointed at a word that stays 0xFFFFFFFF
+    COND_VB_SHOULD(VB_ABILITY_HAS_LEARNED, EVENT_PRIORITY_NORMAL, RomhackConfig_GetKnowAllMoves() >= 0,
+                   { *should = true; });
 }
 
 RegisterShipInitFunc noteSignInitFunc(ApplyNoteSignHooks, { CVAR_NOTE_RETENTION });
