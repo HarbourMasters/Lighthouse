@@ -21,6 +21,7 @@
 
 #include "Badges.h"
 #include "HTTP.h"
+#include "Library.h"
 #include "ShadowRdram.h"
 #include "Sounds.h"
 
@@ -615,6 +616,7 @@ void Init() {
     // Address checks then run inside do_frame and idle, on the game thread that fills the shadow.
     rc_client_set_allow_background_memory_reads(sClient, 0);
     sUserAgent = BuildUserAgent();
+    Library::Init(sUserAgent);
     std::atexit(HTTP::Shutdown); // before the statics its callbacks use are destroyed
 
     LoadProfiles();

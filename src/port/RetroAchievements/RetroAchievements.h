@@ -20,6 +20,11 @@ struct ProgressIndicator {
     std::string progress; // empty while hidden
 };
 
+struct LibraryGame {
+    std::string hash;
+    bool installed;
+};
+
 void Init();
 void OnGameFrame();
 void OnFileLoaded(int32_t file, bool retroAchievementsFile);
@@ -54,6 +59,8 @@ void LockFloat(const char* cvar, float value);
 namespace Port {
 std::string Product();
 std::string GameHash(std::string& unavailable);
+uint32_t ConsoleId();
+std::vector<LibraryGame> LibraryGames();
 void UpdateMemory();
 int FramesPerTick();
 uint32_t SampleRate();
