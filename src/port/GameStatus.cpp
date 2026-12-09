@@ -3,15 +3,16 @@
 #include <cstdio>
 #include <cstring>
 #include <spdlog/spdlog.h>
+#include <SDL2/SDL.h>
 #ifdef _WIN32
 #include <windows.h>
-#include <SDL2/SDL.h>
 #include <SDL2/SDL_syswm.h>
 #endif
 
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Patches/Patches.h"
 #include "port/Romhack/RomhackConfig.h"
+#include "port/Save/Types.h"
 #include "port/ShipInit.hpp"
 
 #ifdef _WIN32
@@ -222,6 +223,19 @@ extern "C" void GameStatus_SetWindowTitle(int map_id) {
     else
         snprintf(hcStr, sizeof(hcStr), "--");
 
+    // Romhacks reuse token ids as flags, so the per-world token counts don't apply to them
+    char tokenStr[16];
+    snprintf(tokenStr, sizeof(tokenStr), "--");
+    if (!isNonGameplay && !RomhackConfig_IsActive() && level >= 1 && level <= kWorldCount &&
+        kWorlds[level - 1].mumboCount > 0) {
+        const WorldDef& world = kWorlds[level - 1];
+        int tokenVal = 0;
+        for (int id = world.mumboStart; id < world.mumboStart + world.mumboCount; id++) {
+            tokenVal += mumboscore_get((enum mumbotoken_e)id);
+        }
+        snprintf(tokenStr, sizeof(tokenStr), "%d/%d", tokenVal, world.mumboCount);
+    }
+
     char timeStr[16];
     if (!isNonGameplay && showNotes) {
         u16 timeSec = GameStatus_GetLevelTime(map_id);
@@ -234,13 +248,26 @@ extern "C" void GameStatus_SetWindowTitle(int map_id) {
     }
 
     char title[256];
-    snprintf(title, sizeof(title), "Lighthouse - %s | Notes: %s | Jiggies: %s | Honeycombs: %s | Time: %s", levelName,
-             noteStr, jiggyStr, hcStr, timeStr);
+    // Note, puzzle piece, honey pot, skull and stopwatch emoji, escaped since MSVC reads source as ANSI
+    snprintf(title, sizeof(title),
+             "Lighthouse - %s [\xF0\x9F\x8E\xB5%s] [\xF0\x9F\xA7\xA9%s] [\xF0\x9F\x8D\xAF%s] [\xF0\x9F\x92\x80%s] "
+             "[\xE2\x8F\xB1\xEF\xB8\x8F%s]",
+             levelName, noteStr, jiggyStr, hcStr, tokenStr, timeStr);
 
 #ifdef _WIN32
     HWND hwnd = ResolveGameWindow();
     if (hwnd) {
-        SetWindowTextA(hwnd, title);
+        // SetWindowTextW passes through libultraship's ANSI gfx_sdl_wnd_proc, which turns emoji into question marks.
+        wchar_t wideTitle[256];
+        MultiByteToWideChar(CP_UTF8, 0, title, -1, wideTitle, ARRAYSIZE(wideTitle));
+        DefWindowProcW(hwnd, WM_SETTEXT, 0, (LPARAM)wideTitle);
+    }
+#else
+    for (Uint32 id = 1; id <= 16; id++) {
+        if (SDL_Window* window = SDL_GetWindowFromID(id)) {
+            SDL_SetWindowTitle(window, title);
+            break;
+        }
     }
 #endif
 }
