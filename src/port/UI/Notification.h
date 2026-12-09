@@ -33,6 +33,18 @@ public:
 
 void Emit(Options notification);
 
+inline constexpr ImGuiWindowFlags kOverlayFlags = ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoNav |
+                                                  ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoResize |
+                                                  ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoTitleBar |
+                                                  ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoInputs |
+                                                  ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar;
+inline constexpr float kOverlayMargin = 30.0f;
+int OverlayPosition();
+float OverlayScale();
+float OverlayIconSize();
+void PushOverlayStyle();
+void PopOverlayStyle();
+
 } // namespace Notification
 
 #endif // __cplusplus
