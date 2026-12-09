@@ -262,6 +262,15 @@ void ConfigMenu(WidgetInfo& info) {
     ImGui::Text("Badge Folder");
     FolderInput("##RABadgeFolder", CVAR_RA("BadgeFolder"), Badges::DefaultFolder());
     ImGui::TextDisabled("Use RetroArch's thumbnails/cheevos/badges folder to share its badges.");
+    if (loggedIn) {
+        if (const Badges::DownloadProgress downloads = Badges::Downloads(); downloads.total > 0) {
+            const std::string progress =
+                "Downloading " + std::to_string(downloads.done) + " of " + std::to_string(downloads.total);
+            ImGui::ProgressBar((float)downloads.done / downloads.total, ImVec2(-1.0f, 0.0f), progress.c_str());
+        } else if (UIWidgets::Button("Download All Badges", UIWidgets::ButtonOptions().Color(THEME_COLOR))) {
+            Library::PreloadBadges();
+        }
+    }
 
     ImGui::SeparatorText("Testing");
     bool testMode = IsTestMode();
