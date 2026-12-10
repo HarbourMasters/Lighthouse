@@ -33,6 +33,9 @@ extern "C" {
 uint64_t GetUnixTimestamp();
 bool Ship_IsCStringEmpty(const char* str);
 
+struct actor_s;
+void Ship_RefuseGameStart(struct actor_s* actor, s32 gameNumber);
+
 // Raw reads of the jiggy/honeycomb score bitfields, bypassing
 // OnIsJiggyScoreCollected and OnIsHoneycombScoreCollected.
 u32 Ship_IsJiggyCollectedRaw(enum jiggy_e jiggy_id);
