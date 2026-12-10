@@ -72,6 +72,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     path.column = SECTION_COLUMN_1;
 
     AddWidget(path, "Allow Start to Skip Boot Logos", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Cutscenes.SkipBootLogos"))
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -82,6 +83,7 @@ void LighthouseMenu::AddMenuEnhancements() {
         .Options(CheckboxOptions().Tooltip("Press Start to skip the Rareware and Nintendo logos on boot."));
 
     AddWidget(path, "Allow Start to Skip Intro Cutscenes", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Cutscenes.StartSkipIntro"))
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -92,6 +94,7 @@ void LighthouseMenu::AddMenuEnhancements() {
         .Options(CheckboxOptions().Tooltip("Press Start to Skip Intro Cutscenes."));
 
     AddWidget(path, "Allow Start to Skip Misc Cutscenes", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Cutscenes.SkipMiscCutscenes"))
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -102,17 +105,20 @@ void LighthouseMenu::AddMenuEnhancements() {
         .Options(CheckboxOptions().Tooltip("Press Start to skip the Gruntilda's Lair and Game Over cutscenes."));
 
     AddWidget(path, "Skip Jiggy Dance", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Cutscenes.SkipJiggyDance"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Skips the jiggy collection dance, collecting the jiggy immediately. "
                                            "Takes priority over the Tooie Jiggy Animation backport."));
 
     AddWidget(path, "Skip Clucker Cutscene", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Cutscenes.SkipCluckerCutscene"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Skips the cutscene that plays when first defeating a Clucker."));
 
     AddWidget(path, "Skip Note Door Dance", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Cutscenes.SkipNoteDoorDance"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Skips Banjo's dance when a note door opens, opening it immediately."));
@@ -123,11 +129,13 @@ void LighthouseMenu::AddMenuEnhancements() {
     path.column = SECTION_COLUMN_1;
 
     AddWidget(path, "Disable LOD", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Graphics.DisableLOD"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Forces maximum model detail everywhere."));
 
     AddWidget(path, "Original Aspect Ratio In Cutscenes", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Graphics.CutsceneAspect"))
         .Options(CheckboxOptions().Tooltip("Forces game to show original aspect ratio during cutscenes to avoid seeing "
                                            "unfinished edges of scene geometry."));
@@ -152,6 +160,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     path.column = SECTION_COLUMN_1;
 
     AddWidget(path, "Extended Draw Distance", WIDGET_CVAR_SLIDER_INT)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Graphics.DrawDistance"))
         .RaceDisable(false)
         .Options(IntSliderOptions().Min(1).Max(6).DefaultValue(1).ShowButtons(true).Format("%dx").Tooltip(
@@ -168,16 +177,19 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Camera Settings", WIDGET_SEPARATOR_TEXT);
 
     AddWidget(path, "Invert Camera X", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Camera.InvertX"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Inverts horizontal camera. First-person has its own setting."));
 
     AddWidget(path, "Invert First-Person X", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Camera.FirstPerson.InvertX"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Inverts horizontal camera in first-person, including Egg Aim."));
 
     AddWidget(path, "Invert First-Person Y", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Camera.InvertY"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Inverts vertical camera in first-person, including Egg Aim."));
@@ -188,6 +200,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Free Look Camera", WIDGET_SEPARATOR_TEXT);
 
     AddWidget(path, "Free Look (Right Stick)", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Camera.FreeLook.Enabled"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip(
@@ -196,28 +209,33 @@ void LighthouseMenu::AddMenuEnhancements() {
             "to the normal camera. While enabled, the right stick no longer acts as the C-buttons."));
 
     AddWidget(path, "Free Look Yaw Sensitivity", WIDGET_CVAR_SLIDER_FLOAT)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Camera.FreeLook.YawSensitivity"))
         .RaceDisable(false)
         .Options(FloatSliderOptions().Min(0.25f).Max(3.0f).DefaultValue(1.0f).Step(0.1f).Format("%.1f").Tooltip(
             "Horizontal (left/right) free look speed."));
 
     AddWidget(path, "Free Look Pitch Sensitivity", WIDGET_CVAR_SLIDER_FLOAT)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Camera.FreeLook.PitchSensitivity"))
         .RaceDisable(false)
         .Options(FloatSliderOptions().Min(0.25f).Max(3.0f).DefaultValue(1.0f).Step(0.1f).Format("%.1f").Tooltip(
             "Vertical (up/down) free look speed."));
 
     AddWidget(path, "Free Look Invert X", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Camera.FreeLook.InvertX"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Inverts the horizontal free look direction."));
 
     AddWidget(path, "Free Look Invert Y", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Camera.FreeLook.InvertY"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Inverts the vertical free look direction."));
 
     AddWidget(path, "Free Look Smoothing", WIDGET_CVAR_SLIDER_FLOAT)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Camera.FreeLook.SmoothRate"))
         .RaceDisable(false)
         .Options(FloatSliderOptions().Min(8.0f).Max(60.0f).DefaultValue(40.0f).Step(1.0f).Format("%.0f").Tooltip(
@@ -225,6 +243,7 @@ void LighthouseMenu::AddMenuEnhancements() {
             "Lower is smoother but floatier; higher is snappier but can hitch on walls."));
 
     AddWidget(path, "Follow Camera", WIDGET_CVAR_COMBOBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Camera.Follow"))
         .RaceDisable(false)
         .Options(ComboboxOptions()
@@ -243,6 +262,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     path.column = SECTION_COLUMN_1;
 
     AddWidget(path, "Mirrored World", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Modes.MirroredWorld.Mode"))
         .Callback([](WidgetInfo& info) {
             if (CVarGetInteger(CVAR_ENHANCEMENT("Modes.MirroredWorld.Mode"), 0)) {
@@ -264,18 +284,21 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Game Over", WIDGET_SEPARATOR_TEXT);
 
     AddWidget(path, "Fix Furnace Fun Game Over Dialog", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.FurnaceFunDialog"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Fixes the skull panel game over warning in Furnace Fun to trigger when you "
                                            "have zero extra lives instead of one."));
 
     AddWidget(path, "Fix Void-Out Game Over", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.VoidOutGameOver"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip(
             "Prevents a game over when voiding out with zero extra lives, since void-outs don't cost a life."));
 
     AddWidget(path, "Fix Boggy Race Game Over", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.BoggyRaceGameOver"))
         .RaceDisable(false)
         .Options(CheckboxOptions().DefaultValue(true).Tooltip(
@@ -286,6 +309,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Missable Collectibles", WIDGET_SEPARATOR_TEXT);
 
     AddWidget(path, "Fix Mumbo Token: GV Water Pyramid", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.MumboTokenGV"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Lowers the mumbo token in the water pyramid to ground level after the "
@@ -307,6 +331,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Softlocks", WIDGET_SEPARATOR_TEXT);
 
     AddWidget(path, "Fix CCW Flower Replant Softlock", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.CCWFlowerReplant"))
         .RaceDisable(false)
         .Options(CheckboxOptions().DefaultValue(true).Tooltip(
@@ -319,6 +344,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Gameplay Behavior", WIDGET_SEPARATOR_TEXT);
 
     AddWidget(path, "Fix CCW Gnawty Rock (Spring)", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.GnawtySpringRock"))
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -329,6 +355,7 @@ void LighthouseMenu::AddMenuEnhancements() {
         .Options(CheckboxOptions().Tooltip("Makes Gnawty's rock indestructible in CCW Spring."));
 
     AddWidget(path, "Fix Termite Mound Slopes", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.TermiteMoundSlopes"))
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -339,17 +366,20 @@ void LighthouseMenu::AddMenuEnhancements() {
         .Options(CheckboxOptions().Tooltip("Makes slopes in the Mumbo's Mountain termite mound slide instantly."));
 
     AddWidget(path, "Fix Early Claw Swipe During Slide", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.ClawSwipeSlide"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Prevents a claw swipe from triggering mid-slide."));
 
     AddWidget(path, "Fix Grunty Defeated Flag Placement", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.GruntyDefeatedFlag"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Delays the Grunty Defeated flag until after the Jinjonator attacks, "
                                            "preventing a false win if the player dies before the hit lands."));
 
     AddWidget(path, "Fix Bouncing Grunty", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.GruntyBounce"))
         .RaceDisable(false)
         .Options(CheckboxOptions().DefaultValue(true).Tooltip(
@@ -359,11 +389,13 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Audio", WIDGET_SEPARATOR_TEXT);
 
     AddWidget(path, "Fix Grunty Jinjo Charge Sound", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.JinjoChargeSound"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Stops the Jinjo charge-up sound the instant it hits Grunty."));
 
     AddWidget(path, "Mute Chimpy Replay", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.ChimpyStumpRumble"))
         .RaceDisable(false)
         .Options(CheckboxOptions().DefaultValue(true).Tooltip(
@@ -371,6 +403,7 @@ void LighthouseMenu::AddMenuEnhancements() {
             "Mumbo's Mountain. The first rise keeps its sound."));
 
     AddWidget(path, "Fix Cutscene Audio Sync", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fix.CutsceneSync"))
         .RaceDisable(false)
         .Options(
@@ -389,6 +422,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     */
 
     AddWidget(path, "Fix Conga's Name", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.CongaText"))
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -399,6 +433,7 @@ void LighthouseMenu::AddMenuEnhancements() {
         .Options(CheckboxOptions().Tooltip("Corrects a spelling error when meeting Conga as a termite."));
 
     AddWidget(path, "Fix Freezeezy Peak Lobby", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Fixes.FPLobbyDoorTile"))
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -459,12 +494,14 @@ void LighthouseMenu::AddMenuEnhancements() {
         .Options(CheckboxOptions().Tooltip("Unlocks all Stop N' Swop items when loading a 100% save file."));
 
     AddWidget(path, "Disable Voice Pitch Shift", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Gameplay.DisableVoicePitchShift"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip(
             "Voices keep their normal pitch and volume while you hold A to speed up dialog."));
 
     AddWidget(path, "Always Update Actors", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Gameplay.AlwaysUpdateActors"))
         .PreFunc([](WidgetInfo& info) {
             if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
@@ -475,6 +512,7 @@ void LighthouseMenu::AddMenuEnhancements() {
             "Enemies and other actors keep moving when Banjo is far away instead of freezing. May cost performance."));
 
     AddWidget(path, "Beak Bomb Aiming", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Gameplay.BeakBombAiming"))
         .Options(CheckboxOptions().Tooltip(
             "Hold B through a Beak Bomb's wind-up to aim it with the stick. Let go to launch."));
@@ -483,6 +521,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Restorations", WIDGET_SEPARATOR_TEXT);
 
     AddWidget(path, "Restore Return to Lair", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Gameplay.ReturnToLair"))
         .PreFunc([](WidgetInfo& info) {
             if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
@@ -563,6 +602,7 @@ void LighthouseMenu::AddMenuEnhancements() {
             "Reduces Mr Vile's max speed during all three phases of his mini game in Bubblegloop Swamp."));
 
     AddWidget(path, "Highlight Brentilda's Hints", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Gameplay.HighlightHeardHints"))
         .Options(CheckboxOptions().Tooltip(
             "In Furnace Fun, shows the right answer to Grunty's questions in yellow once Brentilda has told you."));
@@ -573,6 +613,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     path.column = SECTION_COLUMN_1;
 
     AddWidget(path, "Tooie Jiggy Animation", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Backports.JiggyAnimation"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip(
@@ -599,12 +640,14 @@ void LighthouseMenu::AddMenuEnhancements() {
             "Backports Banjo-Tooie's Egg Aim to fire eggs while in first-person camera view."));
 
     AddWidget(path, "Tooie Roll", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Backports.Roll"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip(
             "Backports Banjo-Tooie's roll, with steering control and continued movement after the roll ends."));
 
     AddWidget(path, "Tooie Beak Bomb", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_ENHANCEMENT("Backports.BeakBomb"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Backports Banjo-Tooie's Beak Bomb: hold B to fly past the usual range, "
@@ -766,6 +809,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddSidebarEntry("Enhancements", path.sidebarName, 1);
     path.column = SECTION_COLUMN_1;
     AddWidget(path, "Popout Cosmetics Editor Window", WIDGET_WINDOW_BUTTON)
+        .RASafe()
         .CVar(CVAR_WINDOW("CosmeticsEditor"))
         .RaceDisable(false)
         .WindowName("Cosmetics Editor")
@@ -777,7 +821,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     path.column = SECTION_COLUMN_1;
 
     AddWidget(path, "Gameplay Timer", WIDGET_SEPARATOR_TEXT);
-    AddWidget(path, "Time Display", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) {
+    AddWidget(path, "Time Display", WIDGET_CUSTOM).RASafe().CustomFunction([](WidgetInfo& info) {
         int32_t currentIndex = CVarGetInteger(CVAR_DISPLAY_OVERLAY_MODE, TIMER_DISPLAY_NONE);
         const char* widgetLabel = timerDisplayOptions[currentIndex];
 
@@ -800,9 +844,11 @@ void LighthouseMenu::AddMenuEnhancements() {
         UIWidgets::PopStyleCombobox();
     });
     AddWidget(path, "Hide Window Background", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar("gDisplayOverlay.Background")
         .Options(CheckboxOptions().Tooltip("Hides the background of the Display Overlay window."));
     AddWidget(path, "Timer Scale", WIDGET_CVAR_SLIDER_FLOAT)
+        .RASafe()
         .CVar("gDisplayOverlay.Scale")
         .Options(FloatSliderOptions()
                      .Tooltip("Adjust the Scale for the Display Overlay window.")
@@ -816,6 +862,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     path.sidebarName = "World Tracker";
     AddSidebarEntry("Enhancements", path.sidebarName, 1);
     AddWidget(path, "Popout Settings", WIDGET_WINDOW_BUTTON)
+        .RASafe()
         .CVar(CVAR_WINDOW("WorldTrackerSettings"))
         .WindowName("World Tracker Settings")
         .HideInSearch(true);

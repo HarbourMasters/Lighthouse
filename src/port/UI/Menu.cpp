@@ -7,6 +7,7 @@
 #include <ship/window/gui/GuiMenuBar.h>
 #include <ship/window/gui/GuiElement.h>
 #include "LighthouseModals.h"
+#include "port/RetroAchievements/RetroAchievements.h"
 #include <variant>
 #include <spdlog/fmt/fmt.h>
 #include "variables.h"
@@ -286,13 +287,25 @@ std::unordered_map<uint32_t, disabledInfo>& Menu::GetDisabledMap() {
     return disabledMap;
 }
 
+void Menu::ForEachWidget(const std::function<void(const std::string& menu, WidgetInfo& widget)>& fn) {
+    for (auto& [label, entry] : menuEntries) {
+        for (auto& [name, sidebar] : entry.sidebars) {
+            for (auto& column : sidebar.columnWidgets) {
+                for (auto& widget : column) {
+                    fn(label, widget);
+                }
+            }
+        }
+    }
+}
+
 void Menu::MenuDrawItem(WidgetInfo& widget, uint32_t width, UIWidgets::Colors menuThemeIndex) {
     disabledTempTooltip = "This setting is disabled because: \n";
     disabledValue = false;
     disabledTooltip = " ";
 
+    widget.ResetDisables();
     if (widget.preFunc != nullptr) {
-        widget.ResetDisables();
         widget.preFunc(widget);
         if (widget.isHidden) {
             return;
@@ -308,6 +321,12 @@ void Menu::MenuDrawItem(WidgetInfo& widget, uint32_t width, UIWidgets::Colors me
     if (widget.raceDisable && raceDisableActive) {
         widget.options->disabled = true;
         disabledTempTooltip += std::string("\n- Race Lockout Active");
+        widget.options->disabledTooltip = disabledTempTooltip.c_str();
+    }
+    const bool raLocked = !widget.raSafe && RetroAchievements::IsModeActive();
+    if (raLocked) {
+        widget.options->disabled = true;
+        disabledTempTooltip += std::string("\n- RetroAchievements Mode");
         widget.options->disabledTooltip = disabledTempTooltip.c_str();
     }
 
@@ -478,7 +497,10 @@ void Menu::MenuDrawItem(WidgetInfo& widget, uint32_t width, UIWidgets::Colors me
             } break;
             case WIDGET_CUSTOM: {
                 if (widget.customFunction != nullptr) {
+                    // Custom widgets don't read options->disabled.
+                    ImGui::BeginDisabled(raLocked);
                     widget.customFunction(widget);
+                    ImGui::EndDisabled();
                 }
             } break;
             case WIDGET_WINDOW_BUTTON: {
@@ -500,7 +522,8 @@ void Menu::MenuDrawItem(WidgetInfo& widget, uint32_t width, UIWidgets::Colors me
                 if (options->showButton) {
                     UIWidgets::WindowButton(widget.name.c_str(), widget.cVar, window, *options);
                 }
-                if (!window->IsVisible() && options->embedWindow) {
+                // Not drawn while locked, since its controls ignore the lock.
+                if (!window->IsVisible() && options->embedWindow && !raLocked) {
                     window->DrawElement();
                 }
             } break;
