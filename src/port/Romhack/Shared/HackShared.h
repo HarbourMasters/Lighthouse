@@ -19,6 +19,8 @@ void HackShared_EnableDialogSuppression(const int* dialogIds, int count);
 void HackShared_EnableForceAbilitiesUsed(const ability_used_e* moves, int count);
 // Game over returns to file select without the machine-room cutscene; cutscene skips ignore story progress
 void HackShared_EnableFileSelectGameOver();
+// A void-out respawn keeps the level's state instead of resetting it
+void HackShared_EnableVoidOutKeepsLevel();
 
 template <int N> inline void HackShared_EnableDialogSuppression(const int (&dialogIds)[N]) {
     HackShared_EnableDialogSuppression(dialogIds, N);
@@ -101,6 +103,49 @@ void HackShared_EnableAmbienceSkip(const int* maps, int count);
 
 template <int N> inline void HackShared_EnableAmbienceSkip(const int (&maps)[N]) {
     HackShared_EnableAmbienceSkip(maps, N);
+}
+
+// Music plays with every channel on these maps, over vanilla's masks
+void HackShared_EnableFullChanMask(const int* maps, int count);
+
+template <int N> inline void HackShared_EnableFullChanMask(const int (&maps)[N]) {
+    HackShared_EnableFullChanMask(maps, N);
+}
+
+// Channel masks above and below water for a group of maps
+struct AmbienceMasks {
+    const int* maps;
+    int count;
+    int surface;
+    int underwater;
+};
+
+using AmbienceExtra = void (*)(s32* playerPos, s32* trackId);
+
+// Replaces vanilla's ambience on every map but file select. Listed maps get their masks, then `extra` runs.
+// `everyFrame` also covers the frames vanilla skips.
+void HackShared_EnableAmbienceTable(const AmbienceMasks* groups, int count, AmbienceExtra extra, bool everyFrame);
+
+template <int N>
+inline void HackShared_EnableAmbienceTable(const AmbienceMasks (&groups)[N], AmbienceExtra extra = nullptr,
+                                           bool everyFrame = false) {
+    HackShared_EnableAmbienceTable(groups, N, extra, everyFrame);
+}
+
+// Within outer of the anchor the second track loads, and within inner it takes over
+struct MusicZone {
+    int map;
+    float anchor[3];
+    float outer;
+    float inner;
+    int track;
+};
+
+// playerPos and trackId are VB_AMBIENCE_MAP_UPDATE's
+void HackShared_UpdateMusicZones(const MusicZone* zones, int count, s32* playerPos, s32* trackId);
+
+template <int N> inline void HackShared_UpdateMusicZones(const MusicZone (&zones)[N], s32* playerPos, s32* trackId) {
+    HackShared_UpdateMusicZones(zones, N, playerPos, trackId);
 }
 
 // ------------------------------------------------------------------ Map transitions

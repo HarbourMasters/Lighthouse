@@ -293,30 +293,6 @@ constexpr s32 kFullChanMaskMaps[] = { 0x07, 0x0C, 0x15, 0x1B, 0x22, 0x26, 0x28, 
                                       0x2C, 0x2D, 0x2E, 0x36, 0x3C, 0x3D, 0x3F, 0x41, 0x60, 0x6A,
                                       0x6B, 0x6C, 0x6F, 0x71, 0x72, 0x74, 0x75, 0x79, 0x8B };
 
-static bool Gruntch_OnFullChanMaskMap() {
-    const s32 map = gsworld_getMap();
-    for (const s32 listed : kFullChanMaskMaps) {
-        if (listed == map) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static void Gruntch_EnableFullChanMask() {
-    REGISTER_LISTENER(OnMidiChanMask, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
-        if (Gruntch_OnFullChanMaskMap()) {
-            *((OnMidiChanMask*)event)->chanMask = 0xFFFF;
-        }
-    });
-
-    REGISTER_LISTENER(GameFrameUpdate, EVENT_PRIORITY_NORMAL, [](IEvent*) {
-        if (Gruntch_OnFullChanMaskMap()) {
-            musicSlot_stepToChannelMask(0, 0xFFFF, 3.0f);
-        }
-    });
-}
-
 static bool Gruntch_OnBookMap(s32 map) {
     return map == MAP_37_RBB_CONTAINER_1 || map == MAP_38_RBB_CONTAINER_3 || map == MAP_3E_RBB_CONTAINER_2;
 }
@@ -688,7 +664,7 @@ void RegisterGruntchPatches() {
     Gruntch_EnableVoidOutRespawn();
     Gruntch_EnableEggNoise();
     HackShared_EnableWarpMusicGroups(kGruntchMusicGroups);
-    Gruntch_EnableFullChanMask();
+    HackShared_EnableFullChanMask(kFullChanMaskMaps);
     Gruntch_EnableHealthRules();
     Gruntch_EnableActorTweaks();
     Gruntch_EnableCosmetics();

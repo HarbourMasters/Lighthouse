@@ -34,13 +34,7 @@ extern ActorInfo gChCubMoggy;
 extern u8 D_8036366C[]; // SNS egg collect-burst colours, 6 RGB triples
 
 extern s32 D_80385F30[0x2C]; // item / score counters, indexed by enum item_e
-extern f32 D_8037C5B0[3];    // player position
 extern s32 D_803726F0[2];    // sparkle sprite config {offset from ASSET_710, size}
-extern struct TrackManagerState {
-    s16 unk0; // current map's music track
-    s16 unk2; // current map's second track
-    s16 unk4;
-} sCore2_9B650CurrentMusic;
 extern struct {
     u32 unk0;
     u32 unk4;
@@ -566,82 +560,20 @@ constexpr s32 kAmbienceAllChanMaps[] = {
     0x05, 0x0C, 0x14, 0x15, 0x25, 0x27, 0x28, 0x29, 0x2A, 0x2D, 0x2E,
     0x36, 0x38, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x48, 0x64, 0x77,
 };
-
-struct ProximityMusicZone {
-    s32 map;
-    f32 anchor[3];
-    f32 outer;
-    f32 inner;
-    s32 track;
+constexpr s32 kAmbienceEngineRoom[] = { MAP_34_RBB_ENGINE_ROOM };
+constexpr AmbienceMasks kSnowGlowAmbience[] = {
+    { kAmbienceAllChanMaps, ARRAY_COUNT(kAmbienceAllChanMaps), 0x7FFF, 0x8000 },
+    { kAmbienceEngineRoom, ARRAY_COUNT(kAmbienceEngineRoom), 0x43FE, 0x800 },
 };
-constexpr ProximityMusicZone kProximityMusicZones[] = {
+
+constexpr MusicZone kSnowGlowMusicZones[] = {
     { MAP_3A_RBB_BOSS_BOOM_BOX, { 500.0f, 100.0f, 300.0f }, 400.0f, 150.0f, 0x7B },
     { MAP_3B_RBB_STORAGE_ROOM, { -500.0f, 100.0f, 280.0f }, 400.0f, 150.0f, 0x7C },
     { MAP_3C_RBB_KITCHEN, { 500.0f, 100.0f, -350.0f }, 400.0f, 150.0f, 0x7D },
 };
 
 void SnowGlow_AmbienceUpdate(s32* playerPos, s32* trackId) {
-    const s32 map = gsworld_getMap();
-
-    // Channel masks
-    if (map == MAP_34_RBB_ENGINE_ROOM) {
-        midichannel_setChanMask(player_getWaterState() == BSWATERGROUP_2_UNDERWATER ? 0x800 : 0x43FE);
-    } else if (map == MAP_91_FILE_SELECT) {
-        midichannel_setChanMaskWithTransitionSpeed(gameSelect_getGameNumber() == 0 ? 0x200 : 0x1FF, 0.5f);
-    } else {
-        for (const s32 m : kAmbienceAllChanMaps) {
-            if (m == map) {
-                midichannel_setChanMask(player_getWaterState() == BSWATERGROUP_2_UNDERWATER ? 0x8000 : 0x7FFF);
-                break;
-            }
-        }
-    }
-
-    // Proximity music
-    const ProximityMusicZone* activeZone = nullptr;
-    f32 zoneDistance = 0.0f;
-    bool onZoneMap = false;
-    for (const auto& zone : kProximityMusicZones) {
-        if (zone.map != map) {
-            continue;
-        }
-        f32 anchor[3] = { zone.anchor[0], zone.anchor[1], zone.anchor[2] };
-        zoneDistance = ml_vec3f_distance(anchor, D_8037C5B0);
-        if (zoneDistance < zone.outer) {
-            activeZone = &zone;
-            break;
-        }
-        onZoneMap = true;
-    }
-
-    if (activeZone != nullptr) {
-        if (sCore2_9B650CurrentMusic.unk2 != activeZone->track) {
-            musicTrack_release((comusic_e)sCore2_9B650CurrentMusic.unk2);
-            musicTrack_load((comusic_e)activeZone->track);
-        }
-        sCore2_9B650CurrentMusic.unk2 = (s16)activeZone->track;
-        if (zoneDistance < activeZone->inner) {
-            trackId[2] = 0;
-            trackId[3] = gcMusic_getDefaultVolumeForTrack((comusic_e)activeZone->track);
-            midichannel_func_8024A9EC(0);
-        }
-        trackId[0] = sCore2_9B650CurrentMusic.unk0;
-        trackId[1] = activeZone->track;
-    } else if (onZoneMap) {
-        trackId[2] = gcMusic_getDefaultVolumeForTrack((comusic_e)sCore2_9B650CurrentMusic.unk0);
-        trackId[3] = 0;
-        midichannel_func_8024A9EC(0);
-        player_getPosition_s32(playerPos);
-    }
-}
-
-void SnowGlow_EnableAmbience() {
-    REGISTER_VB_SHOULD(VB_AMBIENCE_MAP_UPDATE, EVENT_PRIORITY_NORMAL, {
-        s32* playerPos = va_arg(args, s32*);
-        s32* trackId = va_arg(args, s32*); // [main track, second track, main vol, second vol]
-        *should = false;
-        SnowGlow_AmbienceUpdate(playerPos, trackId);
-    });
+    HackShared_UpdateMusicZones(kSnowGlowMusicZones, playerPos, trackId);
 }
 
 // ------------------------------------------------------ Stop 'N' Swop pause page
@@ -761,7 +693,7 @@ void RegisterSnowGlowVillagePatches() {
     SnowGlow_SuppressGobi2();
     CluckerCutscene_ForceSkip();
     SnowGlow_RepointSparkleSprite();
-    SnowGlow_EnableAmbience();
+    HackShared_EnableAmbienceTable(kSnowGlowAmbience, SnowGlow_AmbienceUpdate);
     HackShared_EnableWarpMusicGroups(kSnowGlowMusicGroups);
     HackShared_EnableMumboReward();
     HackShared_EnableForceAbilitiesUsed(kAllUsedAbilities);

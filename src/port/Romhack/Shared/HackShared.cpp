@@ -32,6 +32,12 @@ extern s32 print_sCurrentFont;
 extern s32 print_sMonospacedModeEnabled;
 extern char print_sPreviousBoldLetter;
 f32 print_calculateLetterXPos(u8 letter, f32* xPtr, f32* yPtr, f32 arg3);
+extern struct {
+    s16 track;
+    s16 secondaryTrack;
+    s16 flags;
+} sCore2_9B650CurrentMusic;
+extern f32 D_8037C5B0[3]; // the player's position
 }
 
 namespace {
@@ -208,6 +214,67 @@ void ApplyAmbienceSkip() {
     });
 }
 
+const int* sFullChanMaskMaps = nullptr;
+int sFullChanMaskMapCount = 0;
+
+bool OnFullChanMaskMap() {
+    const s32 map = gsworld_getMap();
+    for (int i = 0; i < sFullChanMaskMapCount; i++) {
+        if (sFullChanMaskMaps[i] == map) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void ApplyFullChanMask() {
+    COND_HOOK(OnMidiChanMask, EVENT_PRIORITY_NORMAL, sFullChanMaskMapCount > 0, [](IEvent* event) {
+        if (OnFullChanMaskMap()) {
+            *((OnMidiChanMask*)event)->chanMask = 0xFFFF;
+        }
+    });
+
+    COND_HOOK(GameFrameUpdate, EVENT_PRIORITY_NORMAL, sFullChanMaskMapCount > 0, [](IEvent*) {
+        if (OnFullChanMaskMap()) {
+            musicSlot_stepToChannelMask(0, 0xFFFF, 3.0f);
+        }
+    });
+}
+
+const AmbienceMasks* sAmbienceMasks = nullptr;
+int sAmbienceMaskCount = 0;
+AmbienceExtra sAmbienceExtra = nullptr;
+bool sAmbienceEveryFrame = false;
+
+void SetAmbienceMask() {
+    const s32 map = gsworld_getMap();
+    for (int i = 0; i < sAmbienceMaskCount; i++) {
+        const AmbienceMasks& group = sAmbienceMasks[i];
+        for (int j = 0; j < group.count; j++) {
+            if (group.maps[j] == map) {
+                midichannel_setChanMaskFromWaterState(group.underwater, group.surface);
+                return;
+            }
+        }
+    }
+}
+
+void ApplyAmbienceTable() {
+    COND_VB_SHOULD(VB_AMBIENCE_MAP_UPDATE, EVENT_PRIORITY_NORMAL, sAmbienceMaskCount > 0, {
+        if (gsworld_getMap() == MAP_91_FILE_SELECT) {
+            return;
+        }
+        s32* playerPos = va_arg(args, s32*);
+        s32* trackId = va_arg(args, s32*); // [main track, second track, main vol, second vol]
+        *should = false;
+        SetAmbienceMask();
+        if (sAmbienceExtra != nullptr) {
+            sAmbienceExtra(playerPos, trackId);
+        }
+    });
+    COND_HOOK(GameFrameUpdate, EVENT_PRIORITY_NORMAL, sAmbienceEveryFrame, [](IEvent*) { SetAmbienceMask(); });
+}
+
 bool sFileSelectGameOver = false;
 
 void ApplyFileSelectGameOver() {
@@ -218,6 +285,17 @@ void ApplyFileSelectGameOver() {
     COND_VB_SHOULD(VB_GAME_OVER_CUTSCENE_SKIPPABLE, EVENT_PRIORITY_NORMAL, sFileSelectGameOver, { *should = true; });
     COND_VB_SHOULD(VB_GAME_OVER_SKIP_BEGIN, EVENT_PRIORITY_NORMAL, sFileSelectGameOver, { *should = true; });
     COND_VB_SHOULD(VB_GAME_OVER_MACHINE_ROOM, EVENT_PRIORITY_NORMAL, sFileSelectGameOver, { *should = false; });
+}
+
+bool sVoidOutKeepsLevel = false;
+
+void ApplyVoidOutKeepsLevel() {
+    COND_VB_SHOULD(VB_VOID_OUT_RESPAWN_TRANSITION, EVENT_PRIORITY_NORMAL, sVoidOutKeepsLevel, {
+        s32 map = va_arg(args, s32);
+        s32 exit = va_arg(args, s32);
+        transitionToMap((enum map_e)map, exit, 1);
+        *should = false;
+    });
 }
 
 // Mark moves as already used
@@ -436,6 +514,11 @@ void HackShared_EnableFileSelectGameOver() {
     ApplyFileSelectGameOver();
 }
 
+void HackShared_EnableVoidOutKeepsLevel() {
+    sVoidOutKeepsLevel = true;
+    ApplyVoidOutKeepsLevel();
+}
+
 void HackShared_EnableForceAbilitiesUsed(const ability_used_e* moves, int count) {
     for (int i = 0; i < count; i++) {
         sForcedUsedAbilities |= (1 << moves[i]);
@@ -478,6 +561,56 @@ void HackShared_EnableAmbienceSkip(const int* maps, int count) {
     sAmbienceSkipMaps = maps;
     sAmbienceSkipMapCount = count;
     ApplyAmbienceSkip();
+}
+
+void HackShared_EnableFullChanMask(const int* maps, int count) {
+    sFullChanMaskMaps = maps;
+    sFullChanMaskMapCount = count;
+    ApplyFullChanMask();
+}
+
+void HackShared_EnableAmbienceTable(const AmbienceMasks* groups, int count, AmbienceExtra extra, bool everyFrame) {
+    sAmbienceMasks = groups;
+    sAmbienceMaskCount = count;
+    sAmbienceExtra = extra;
+    sAmbienceEveryFrame = everyFrame;
+    ApplyAmbienceTable();
+}
+
+void HackShared_UpdateMusicZones(const MusicZone* zones, int count, s32* playerPos, s32* trackId) {
+    const s32 map = gsworld_getMap();
+    bool onZoneMap = false;
+    for (int i = 0; i < count; i++) {
+        const MusicZone& zone = zones[i];
+        if (zone.map != map) {
+            continue;
+        }
+        onZoneMap = true;
+        f32 anchor[3] = { zone.anchor[0], zone.anchor[1], zone.anchor[2] };
+        const f32 distance = ml_vec3f_distance(anchor, D_8037C5B0);
+        if (distance >= zone.outer) {
+            continue;
+        }
+        if (sCore2_9B650CurrentMusic.secondaryTrack != zone.track) {
+            musicTrack_release((enum comusic_e)sCore2_9B650CurrentMusic.secondaryTrack);
+            musicTrack_load((enum comusic_e)zone.track);
+        }
+        sCore2_9B650CurrentMusic.secondaryTrack = (s16)zone.track;
+        if (distance < zone.inner) {
+            trackId[2] = 0;
+            trackId[3] = gcMusic_getDefaultVolumeForTrack((enum comusic_e)zone.track);
+            midichannel_func_8024A9EC(0);
+        }
+        trackId[0] = sCore2_9B650CurrentMusic.track;
+        trackId[1] = zone.track;
+        return;
+    }
+    if (onZoneMap) {
+        trackId[2] = gcMusic_getDefaultVolumeForTrack((enum comusic_e)sCore2_9B650CurrentMusic.track);
+        trackId[3] = 0;
+        midichannel_func_8024A9EC(0);
+        player_getPosition_s32(playerPos);
+    }
 }
 
 void HackShared_EnableTransitionPairs(const TransitionPair* pairs, int count) {

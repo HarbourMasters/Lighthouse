@@ -210,12 +210,7 @@ void RegisterCutThroatCoastPatches() {
         }
     });
 
-    REGISTER_VB_SHOULD(VB_VOID_OUT_RESPAWN_TRANSITION, EVENT_PRIORITY_NORMAL, {
-        s32 map = va_arg(args, s32);
-        s32 exit = va_arg(args, s32);
-        transitionToMap((enum map_e)map, exit, 1);
-        *should = false;
-    });
+    HackShared_EnableVoidOutKeepsLevel();
 
     // The spring door is a rock
     REGISTER_VB_SHOULD(VB_CCW_SEASON_DOOR_RAISED_INIT, EVENT_PRIORITY_NORMAL, {
