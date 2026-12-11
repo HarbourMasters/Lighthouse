@@ -1374,6 +1374,16 @@ typedef enum VBehaviorID {
     // - `*s32` (sTrackId)
     VB_AMBIENCE_MAP_UPDATE,
 
+    // The map's track volumes, from music start and every frame. A listener that returns false has to set them.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*s32` (sPlayerPosition)
+    // - `*s32` (sTrackId, its volumes at their tracks' defaults)
+    VB_AMBIENCE_TRACK_VOLUMES,
+
     // A listener that returns false skips the Stop 'N' Swop display and can draw a different one.
     // #### `result`
     // ```c
@@ -1607,6 +1617,16 @@ typedef enum VBehaviorID {
     // #### `args`
     // - `*ActorMarker` (Nabnut)
     VB_NABNUT_SNORE_SFX,
+
+    // Snacker chasing a swimmer in TTC: below y 600 and outside the sandcastle's and Blubber's ship's circles.
+    // #### `result`
+    // ```c
+    // player_position[1] < 600.0f && !__snackerctl_player_within_distance(2478.0f, 4586.0f, 1750.0f) &&
+    //     !__snackerctl_player_within_distance(-400.0, 2315.0f, 2000.0f)
+    // ```
+    // #### `args`
+    // - `*f32` (player_position)
+    VB_SNACKER_TTC_ZONE,
 
     // Text in a font other than the dialog font drawing in white, whatever its color. A listener that returns false
     // draws it in its color and alpha.

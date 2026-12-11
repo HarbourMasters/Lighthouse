@@ -35,6 +35,8 @@ extern ActorInfo chRedPresentCollectible;
     PORT(Gruntch)               \
     PORT(SnowGlowVillage)       \
     PORT(CheatosChallenges)     \
+    PORT(SnackersCoralBay)      \
+    PORT(Gruntylvania)          \
     PORT(LegendOfTheCrystalJiggy)
 
 #define ROMHACK_PORT_DECL(name) void Register##name##Patches();

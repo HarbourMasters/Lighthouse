@@ -87,6 +87,11 @@ void midichannel_func_8024AAB0(void) {
     if (0 <= sTrackId[1])
         sTrackId[3] = gcMusic_getDefaultVolumeForTrack(sTrackId[1]);
 
+    // [port] Romhack gate: false = a listener set this map's track volumes.
+    if (!EventSystem_Should(VB_AMBIENCE_TRACK_VOLUMES, true, sPlayerPosition, sTrackId)) {
+        return;
+    }
+
     switch (gsworld_getMap()) {
         case MAP_7_TTC_TREASURE_TROVE_COVE:
             sTrackId[2] = ml_map_f(4700 - sPlayerPosition[1], 0.0f, 900.0f, 0.0f, sTrackId[2]);
