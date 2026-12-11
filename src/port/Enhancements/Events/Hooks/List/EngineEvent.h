@@ -77,6 +77,10 @@ DEFINE_EVENT(OnPlayerDraw, Gfx** gfx; Mtx * *mtx; Vtx * *vtx;);
 DEFINE_EVENT(OnHudDraw, Gfx** gfx; Mtx * *mtx; Vtx * *vtx;);
 DEFINE_EVENT(OnPauseMenuDraw, Gfx** gfx; Mtx * *mtx; Vtx * *vtx; s32 menu; s32 headerY;);
 DEFINE_EVENT(OnPauseMenuFree);
+// state = gcpausemenu_state_e, after gcPauseMenu_setState's case for it; selection = the totals page.
+DEFINE_EVENT(OnPauseMenuSetState, int32_t state; int32_t selection;);
+// Each paused frame, before the state's case; timer = D_80383010.unkC.
+DEFINE_EVENT(OnPauseMenuUpdate, int32_t state; float timer;);
 DEFINE_EVENT(OnPauseLevelToPage, int32_t level; int32_t result;);
 DEFINE_EVENT(OnPauseSnsItems, uint8_t* items;);
 DEFINE_EVENT(OnPauseLevelName, int32_t page; int32_t * x; uint8_t * *name;);

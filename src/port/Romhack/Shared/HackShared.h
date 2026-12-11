@@ -63,6 +63,17 @@ void HackShared_SetJiggyLevelCap(int cap);
 // Only the rows in rowMask (bit 0 = row 0) show on this level's totals page
 void HackShared_SetPauseRowsVisible(int level, int rowMask);
 
+// pauseMenu.c's D_80383010, through its count of closing rows
+struct PauseMenuHead {
+    u8 state;
+    u8 menu;
+    u8 selection;
+    u8 flags;
+    s8 openingCount;
+    s8 closingCount;
+};
+extern "C" PauseMenuHead D_80383010;
+
 // ------------------------------------------------------------------ Lair puzzles
 
 // The player counts as on a podium within 140 units of its center and at least 38

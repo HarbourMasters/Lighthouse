@@ -1364,6 +1364,16 @@ typedef enum VBehaviorID {
     // - None
     VB_LAIR_GRUNTY_TAUNTS,
 
+    // One of Grunty's random lair taunts coming due. A listener that returns false skips its dialog, and the taunt
+    // counts as said.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (D_8037DE00, the text id)
+    VB_LAIR_GRUNTY_TAUNT_DIALOG,
+
     // The map's ambience and channel mask. A listener that returns false has to set them.
     // #### `result`
     // ```c
@@ -1413,6 +1423,20 @@ typedef enum VBehaviorID {
     // #### `args`
     // - `*void` (NULL)
     VB_PAUSEMENU_DRAW_JOYSTICKS,
+
+    // A listener that returns false can draw the B-button sprite elsewhere.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `**Gfx`
+    // - `**Mtx`
+    // - `**Vtx`
+    // - `*BKSprite` (b_button_sprite)
+    // - `s32` (b_button_frame, promoted from `u8`)
+    // - `s32` (b_button_alpha, promoted from `s16`)
+    VB_PAUSEMENU_DRAW_B_BUTTON,
 
     // The pink bold font on the current level's page. A listener that returns false sets a different texture.
     // #### `result`
@@ -1617,6 +1641,15 @@ typedef enum VBehaviorID {
     // #### `args`
     // - `*ActorMarker` (Nabnut)
     VB_NABNUT_SNORE_SFX,
+
+    // A sound of the carried acorn as it comes out, which a listener may change. The result is unused.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*s32` (enum sfx_e: SFX_3F2_BOING, then SFX_5_BANJO_LANDING_01)
+    VB_CARRIED_ACORN_SFX,
 
     // Snacker chasing a swimmer in TTC: below y 600 and outside the sandcastle's and Blubber's ship's circles.
     // #### `result`

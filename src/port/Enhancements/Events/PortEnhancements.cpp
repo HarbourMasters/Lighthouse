@@ -76,6 +76,8 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnHudDraw);
     REGISTER_EVENT(OnPauseMenuDraw);
     REGISTER_EVENT(OnPauseMenuFree);
+    REGISTER_EVENT(OnPauseMenuSetState);
+    REGISTER_EVENT(OnPauseMenuUpdate);
     REGISTER_EVENT(OnPauseLevelToPage);
     REGISTER_EVENT(OnPauseSnsItems);
     REGISTER_EVENT(OnPauseLevelName);

@@ -33,12 +33,18 @@ enum chCarriedAcorn_State_e {
 /* .code */
 void chCarriedAcorn_sfxBoing(ActorMarker* marker) {
     Actor* actor = marker_getActor(marker);
-    func_8030E878(SFX_3F2_BOING, randf2(0.95f, 1.05f), 26000, actor->position, 500.0f, 1000.0f);
+    s32 sfx = SFX_3F2_BOING;
+    EventSystem_Should(VB_CARRIED_ACORN_SFX, true, &sfx);
+//  func_8030E878(SFX_3F2_BOING, randf2(0.95f, 1.05f), 26000, actor->position, 500.0f, 1000.0f);
+    func_8030E878(sfx, randf2(0.95f, 1.05f), 26000, actor->position, 500.0f, 1000.0f);
 }
 
 void chCarriedAcorn_sfxBanjoNoise(ActorMarker* marker) {
     Actor* actor = marker_getActor(marker);
-    func_8030E878(SFX_5_BANJO_LANDING_01, randf2(0.95f, 1.05f), 22000, actor->position, 500.0f, 1000.0f);
+    s32 sfx = SFX_5_BANJO_LANDING_01;
+    EventSystem_Should(VB_CARRIED_ACORN_SFX, true, &sfx);
+//  func_8030E878(SFX_5_BANJO_LANDING_01, randf2(0.95f, 1.05f), 22000, actor->position, 500.0f, 1000.0f);
+    func_8030E878(sfx, randf2(0.95f, 1.05f), 22000, actor->position, 500.0f, 1000.0f);
 }
 
 void chCarriedAcorn_setNextState(Actor *this, s32 next_state) {

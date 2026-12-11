@@ -673,6 +673,7 @@ void gcPauseMenu_setState(enum gcpausemenu_state_e next_state) {
         default:
             break;
     }
+    CALL_EVENT(OnPauseMenuSetState, next_state, D_80383010.selection); // [port]
     D_80383010.state = next_state;
 }
 
@@ -978,6 +979,7 @@ s32 gcPauseMenu_update(void) {
     }
 
     D_80383010.unkC += time_getDelta();
+    CALL_EVENT(OnPauseMenuUpdate, D_80383010.state, D_80383010.unkC); // [port]
 
     switch (D_80383010.state) {
         case PAUSE_STATE_0_MENU_INIT: //closed
@@ -1470,7 +1472,8 @@ void gcpausemenu_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx) {
             D_80383010.right_joystick_alpha = (D_80383010.right_joystick_alpha - 0xC > 0) ? D_80383010.right_joystick_alpha - 0xC : 0;
         }
     }
-    gcpausemenu_drawSprite(gfx, mtx, vtx, D_80383010.b_button_sprite, (s32) D_80383010.b_button_frame, gFramebufferWidth * 0.5, 196.0f, 0, (s32) D_80383010.b_button_alpha);
+//  gcpausemenu_drawSprite(gfx, mtx, vtx, D_80383010.b_button_sprite, (s32) D_80383010.b_button_frame, gFramebufferWidth * 0.5, 196.0f, 0, (s32) D_80383010.b_button_alpha);
+    if (EventSystem_Should(VB_PAUSEMENU_DRAW_B_BUTTON, true, gfx, mtx, vtx, D_80383010.b_button_sprite, (s32) D_80383010.b_button_frame, (s32) D_80383010.b_button_alpha)) gcpausemenu_drawSprite(gfx, mtx, vtx, D_80383010.b_button_sprite, (s32) D_80383010.b_button_frame, gFramebufferWidth * 0.5, 196.0f, 0, (s32) D_80383010.b_button_alpha);
     var_a0 = D_80383010.b_button_visible;
     if (var_a0 != 0) {
         if (D_80383010.b_button_alpha < 0xFF) {

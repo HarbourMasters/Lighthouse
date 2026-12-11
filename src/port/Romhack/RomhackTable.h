@@ -75,6 +75,9 @@ static constexpr RomhackTableEntry kRomhackTable[] = {
     // Blue Moon Forest
     { "e336da538de17ee3e5882460872792cb650f8e20", "BlueMoonForest", true },
 
+    // Riverside Ruins
+    { "3cfeab10810820a343bc29e0d8e6b9fb8181e8fa", "RiversideRuins", true },
+
     { nullptr, nullptr, false }, // terminator
 };
 

@@ -1200,7 +1200,8 @@ void func_802D5628(void){
                             }
                         }
                         else{//L802D5FCC
-                            if(gcdialog_showDialog(D_8037DE00, 0, NULL, NULL, NULL, NULL)){
+//                          if(gcdialog_showDialog(D_8037DE00, 0, NULL, NULL, NULL, NULL)){
+                            if(!EventSystem_Should(VB_LAIR_GRUNTY_TAUNT_DIALOG, true, D_8037DE00) || gcdialog_showDialog(D_8037DE00, 0, NULL, NULL, NULL, NULL)){
                                 D_8037DE00++;
                                 if(!(D_8037DE00 < sp4C)){
                                     D_8037DE00 = 0xF86;
