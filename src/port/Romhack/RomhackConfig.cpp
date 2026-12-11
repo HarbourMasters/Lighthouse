@@ -15,9 +15,12 @@
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/ShipInit.hpp"
 extern "C" {
+#include "core2/gc/pauseMenu.h"
 #include "core2/gc/sky.h"
 #include "core2/map/mapModel.h"
 #include "lair/jigsawpicture.h"
+
+extern struct1Bs D_8036C560[11];
 }
 
 /*
@@ -78,6 +81,7 @@ static int sJiggySizes[11] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 static int sJiggyFlags[11] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 static char* sLevelNames[13] = {};
 static std::unordered_map<int, int> sWarpDests;
+static std::unordered_map<int, std::pair<int, int>> sReturnToLair;
 static std::string sRomName;
 
 // Custom code anchor populated by the CUSTOM_CODE section. Empty when the
@@ -142,6 +146,11 @@ static void LoadGameConfig() {
     }
     for (const auto& entry : config.worldByMap) {
         sSceneRemaps[entry.map] = entry.level;
+    }
+    for (const auto& entry : config.returnToLair) {
+        if (entry.world < 11) {
+            sReturnToLair[entry.world] = { (int16_t)entry.map, (int16_t)entry.exit };
+        }
     }
     for (const auto& entry : config.music) {
         sMusicAssign[entry.map] = { entry.track, entry.alternate };
@@ -429,6 +438,10 @@ static void RegisterRomhackConfig_Init() {
             if (sJiggyFlags[i] >= 0) {
                 PICTURE_INFO[i].progress_flag = (u16)sJiggyFlags[i];
             }
+        }
+        for (const auto& [world, dest] : sReturnToLair) {
+            D_8036C560[world].map = (s16)dest.first;
+            D_8036C560[world].exit = (s16)dest.second;
         }
     }
     COND_HOOK(OnGetMapSkyInfo, EVENT_PRIORITY_NORMAL, romhack, [](IEvent* event) {
