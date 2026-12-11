@@ -70,7 +70,7 @@ static constexpr RomhackTableEntry kRomhackTable[] = {
     { "d39888448ada3331c580ed0c077285790cf941f1", "LegendOfTheCrystalJiggy", true },
 
     // Fort Fun
-    { "bd37a03ed8b1a4cc5a5b4edd9e432376ad7e8c3d", "FortFun", false },
+    { "bd37a03ed8b1a4cc5a5b4edd9e432376ad7e8c3d", "FortFun", true },
 
     // Blue Moon Forest
     { "e336da538de17ee3e5882460872792cb650f8e20", "BlueMoonForest", true },
