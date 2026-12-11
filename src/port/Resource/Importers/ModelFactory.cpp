@@ -54,6 +54,38 @@ int ModelTextureIndex(uintptr_t image, bool* palette) {
     return index;
 }
 
+// Points the display list's palettes back at the model's, which recoloring edits. With `pixels` its textures too,
+// which a texture pack can't replace then.
+BKGfxList* VanillaDisplayList(std::unique_ptr<u64[]>& list, BKModelBin* modelBin, bool pixels) {
+    if (list != nullptr || modelBin->gfx_list_offset == 0 || modelBin->texture_list_offset == 0) {
+        return (BKGfxList*)list.get();
+    }
+    const BKGfxList* source = modelbin_getGfxList(modelBin);
+    BKTextureList* textures = modelbin_getTextureList(modelBin);
+    // ModelFactory ends the list with a G_ENDDL past its size.
+    const size_t bytes = sizeof(BKGfxList) + ((size_t)source->size + 1) * sizeof(Gfx);
+    list = std::make_unique<u64[]>((bytes + 7) / 8);
+    BKGfxList* copy = (BKGfxList*)list.get();
+    std::memcpy(copy, source, bytes);
+
+    for (u32 index = 0; index < copy->size; index++) {
+        Gfx& command = copy->list[index];
+        if ((u8)(command.words.w0 >> 24) != 0xFD) { // G_SETTIMG
+            continue;
+        }
+        bool palette = false;
+        const int textureIndex = Factories::ModelTextureIndex(command.words.w1, &palette);
+        if (textureIndex < 0 || textureIndex >= textures->count || !(palette || pixels)) {
+            continue;
+        }
+        BKTextureInfo* texture = &textures->texture_infos[textureIndex];
+        const u32 offset = texture->offset + (palette ? 0 : textureInfo_getPaletteSize(texture));
+        // Segment 2 is the model's texture data, and ModelFactory tags segmented addresses with bit 0.
+        command.words.w1 = (((uintptr_t)0x02 << 24) | offset) | 1;
+    }
+    return copy;
+}
+
 std::shared_ptr<Ship::IResource>
 ResourceFactoryBinaryModelV0::ReadResource(std::shared_ptr<Ship::File> file,
                                            std::shared_ptr<Ship::ResourceInitData> initData) {

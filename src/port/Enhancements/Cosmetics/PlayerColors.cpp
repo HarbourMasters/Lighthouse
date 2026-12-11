@@ -481,38 +481,6 @@ ModelState& StateForModel(s32 modelId, BKModelBin* modelBin) {
     return model;
 }
 
-// The palettes the display list loads by path point back at the model's own, which recoloring edits. With `pixels` its
-// textures do too, and a texture pack doesn't replace those.
-BKGfxList* VanillaDisplayList(std::unique_ptr<u64[]>& list, BKModelBin* modelBin, bool pixels) {
-    if (list != nullptr || modelBin->gfx_list_offset == 0 || modelBin->texture_list_offset == 0) {
-        return (BKGfxList*)list.get();
-    }
-    const BKGfxList* source = modelbin_getGfxList(modelBin);
-    BKTextureList* textures = modelbin_getTextureList(modelBin);
-    // ModelFactory ends the list with a G_ENDDL past its size.
-    const size_t bytes = sizeof(BKGfxList) + ((size_t)source->size + 1) * sizeof(Gfx);
-    list = std::make_unique<u64[]>((bytes + 7) / 8);
-    BKGfxList* copy = (BKGfxList*)list.get();
-    std::memcpy(copy, source, bytes);
-
-    for (u32 index = 0; index < copy->size; index++) {
-        Gfx& command = copy->list[index];
-        if ((u8)(command.words.w0 >> 24) != 0xFD) { // G_SETTIMG
-            continue;
-        }
-        bool palette = false;
-        const int textureIndex = Factories::ModelTextureIndex(command.words.w1, &palette);
-        if (textureIndex < 0 || textureIndex >= textures->count || !(palette || pixels)) {
-            continue;
-        }
-        BKTextureInfo* texture = &textures->texture_infos[textureIndex];
-        const u32 offset = texture->offset + (palette ? 0 : textureInfo_getPaletteSize(texture));
-        // Segment 2 is the model's texture data, and ModelFactory tags segmented addresses with bit 0.
-        command.words.w1 = (((uintptr_t)0x02 << 24) | offset) | 1;
-    }
-    return copy;
-}
-
 struct ChannelCVars {
     const char* base;
     const char* value;
@@ -591,7 +559,8 @@ void PlayerColors_applyForDraw(u32 ownerKey, s32 modelId, void* modelBin, const 
     }
     const bool packTextures = CVarGetInteger(CVAR_PLAYER_PACK_TEXTURES, 1);
     if (!packTextures) {
-        if (BKGfxList* displayList = VanillaDisplayList(model.vanillaDisplayList, (BKModelBin*)modelBin, true)) {
+        if (BKGfxList* displayList =
+                Factories::VanillaDisplayList(model.vanillaDisplayList, (BKModelBin*)modelBin, true)) {
             modelRender_setDisplayList(displayList);
         }
     }
@@ -603,7 +572,8 @@ void PlayerColors_applyForDraw(u32 ownerKey, s32 modelId, void* modelBin, const 
         return;
     }
     if (packTextures) {
-        if (BKGfxList* displayList = VanillaDisplayList(model.paletteDisplayList, (BKModelBin*)modelBin, false)) {
+        if (BKGfxList* displayList =
+                Factories::VanillaDisplayList(model.paletteDisplayList, (BKModelBin*)modelBin, false)) {
             modelRender_setDisplayList(displayList);
         }
     }
