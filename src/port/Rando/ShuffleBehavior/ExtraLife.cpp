@@ -11,7 +11,7 @@ bool OverrideExtraLifeSpawn(OnActorSpawn* ev) {
     }
 
     int32_t spawnPosition[3] = { ev->posX, ev->posY, ev->posZ };
-    RandoCheckId randoCheckId = Rando::StaticData::GetCheckByPosition(ev->posX, ev->posY, ev->posZ);
+    RandoCheckId randoCheckId = Rando::StaticData::GetCheckByPosition(RCTYPE_EXTRA_LIFE, ev->posX, ev->posY, ev->posZ);
 
     if (randoCheckId == RC_UNKNOWN || !Rando::Logic::IsCheckShuffled(randoCheckId)) {
         return false;

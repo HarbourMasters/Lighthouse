@@ -11,7 +11,7 @@ bool OverrideBlueEggActorSpawn(OnActorSpawn* ev) {
     }
 
     int32_t spawnPosition[3] = { ev->posX, ev->posY, ev->posZ };
-    RandoCheckId randoCheckId = Rando::StaticData::GetCheckByPosition(ev->posX, ev->posY, ev->posZ);
+    RandoCheckId randoCheckId = Rando::StaticData::GetCheckByPosition(RCTYPE_BLUE_EGG, ev->posX, ev->posY, ev->posZ);
 
     if (randoCheckId == RC_UNKNOWN || !Rando::Logic::IsCheckShuffled(randoCheckId)) {
         return false;
@@ -31,7 +31,8 @@ bool OverrideBlueEggSpawn(s16 spawnPosition[3], int32_t propAsset) {
     }
 
     s32 position[3] = { spawnPosition[0], spawnPosition[1], spawnPosition[2] };
-    RandoCheckId randoCheckId = Rando::StaticData::GetCheckByPosition(position[0], position[1], position[2]);
+    RandoCheckId randoCheckId =
+        Rando::StaticData::GetCheckByPosition(RCTYPE_BLUE_EGG, position[0], position[1], position[2]);
 
     if (randoCheckId == RC_UNKNOWN || !Rando::Logic::IsCheckShuffled(randoCheckId)) {
         return false;
