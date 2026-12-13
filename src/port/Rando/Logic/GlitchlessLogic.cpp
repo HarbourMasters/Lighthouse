@@ -21,6 +21,10 @@ static std::vector<bool> baseAbilities;      // abilities owned before any place
 static std::vector<RandoCheckId> fixedMoles; // molehills that keep their own ability (not shuffled)
 static int32_t baseNotes, baseJiggies, baseTokens;
 
+static bool AbilitiesAnywhere() {
+    return CVarGetInteger(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar, 0) == RO_SHUFFLE_MOLEHILLS_ANYWHERE;
+}
+
 static bool IsShuffledOn(RandoOptionId option) {
     return CVarGetInteger(Rando::StaticData::Options[option].cvar, 0) == RO_GENERIC_ON;
 }
@@ -107,6 +111,9 @@ static bool IsProgression(const PoolItem& item) {
 }
 
 static bool CanPlaceAt(const PoolItem& item, RandoCheckId check) {
+    if (AbilitiesAnywhere()) {
+        return true;
+    }
     return IsMove(item) == (Rando::StaticData::Checks[check].randoCheckType == RCTYPE_MOLEHILL);
 }
 
@@ -425,19 +432,21 @@ bool GenerateGlitchlessLogicPool(std::vector<RandoCheckId>& checkPool, std::vect
         }
 
         RandoCheckId abilityCheck = Rando::StaticData::GetCheckByAbilityId(ability);
+        auto& moleCheckPool = AbilitiesAnywhere() ? checkPool : abilityCheckPool;
+        auto& moleItemPool = AbilitiesAnywhere() ? itemPool : abilityItemPool;
 
-        auto it = std::find(abilityCheckPool.begin(), abilityCheckPool.end(), abilityCheck);
-        if (it == abilityCheckPool.end()) {
+        auto it = std::find(moleCheckPool.begin(), moleCheckPool.end(), abilityCheck);
+        if (it == moleCheckPool.end()) {
             continue;
         }
-        abilityCheckPool.erase(it);
+        moleCheckPool.erase(it);
         reachableChecks[abilityCheck].isShuffled = false;
 
-        auto item = std::find_if(abilityItemPool.begin(), abilityItemPool.end(), [&](const PoolItem& abilityItem) {
+        auto item = std::find_if(moleItemPool.begin(), moleItemPool.end(), [&](const PoolItem& abilityItem) {
             return IsMove(abilityItem) && std::get<1>(abilityItem) == (int32_t)ability;
         });
-        if (item != abilityItemPool.end()) {
-            abilityItemPool.erase(item);
+        if (item != moleItemPool.end()) {
+            moleItemPool.erase(item);
         }
     }
 

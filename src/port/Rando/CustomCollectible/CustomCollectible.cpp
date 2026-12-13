@@ -136,6 +136,7 @@ RandoItemId CustomCollectible::GetDisplayItem(RandoCheckId randoCheckId) {
         return randoItemId;
     }
 
+    bool abilitiesAnywhere = RANDO_SAVE_OPTIONS[RO_SHUFFLE_MOLEHILLS].optionValue == RO_SHUFFLE_MOLEHILLS_ANYWHERE;
     std::vector<RandoItemId> disguises;
     for (int i = RC_UNKNOWN; i < RC_MAX; i++) {
         if (!RANDO_SAVE_CHECKS[i].isShuffled) {
@@ -143,7 +144,8 @@ RandoItemId CustomCollectible::GetDisplayItem(RandoCheckId randoCheckId) {
         }
         RandoItemId candidate = RANDO_SAVE_CHECKS[i].randoItemId;
         RandoItemType candidateType = Rando::StaticData::Items[candidate].randoItemType;
-        if (candidateType != RITYPE_UNKNOWN && candidateType != RITYPE_TRAP && candidateType != RITYPE_MOLEHILL) {
+        if (candidateType != RITYPE_UNKNOWN && candidateType != RITYPE_TRAP &&
+            (abilitiesAnywhere || candidateType != RITYPE_MOLEHILL)) {
             disguises.push_back(candidate);
         }
     }

@@ -22,6 +22,12 @@ extern std::shared_ptr<LighthouseMenu> mLighthouseMenu;
 extern std::shared_ptr<LighthouseModalWindow> mModalWindow;
 using namespace UIWidgets;
 
+static const std::unordered_map<int32_t, const char*> molehillModes = {
+    { RO_SHUFFLE_MOLEHILLS_OFF, "Off" },
+    { RO_SHUFFLE_MOLEHILLS_ONLY, "Molehills Only" },
+    { RO_SHUFFLE_MOLEHILLS_ANYWHERE, "Anywhere" },
+};
+
 void LighthouseMenu::AddMenuRando() {
 
     // Add Rando Menu
@@ -167,9 +173,14 @@ void LighthouseMenu::AddMenuRando() {
     AddWidget(path, "Shuffle Extra Lives", WIDGET_CVAR_CHECKBOX)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_EXTRA_LIVES].cvar)
         .Options(CheckboxOptions().Tooltip("Shuffles Extra Lives into the Pool."));
-    AddWidget(path, "Shuffle Molehills", WIDGET_CVAR_CHECKBOX)
+    AddWidget(path, "Shuffle Molehills", WIDGET_CVAR_COMBOBOX)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar)
-        .Options(CheckboxOptions().Tooltip("Shuffles which abilities each Molehill unlocks."));
+        .Options(ComboboxOptions()
+                     .Tooltip("Off: molehills teach their own abilities.\nMolehills Only: abilities are shuffled "
+                              "between molehills.\nAnywhere: abilities can be found at any location, and molehills "
+                              "can hold any item.")
+                     .ComboMap(molehillModes)
+                     .DefaultIndex(RO_SHUFFLE_MOLEHILLS_OFF));
 
     AddWidget(path, "Traps", WIDGET_SEPARATOR_TEXT);
 
