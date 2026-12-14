@@ -89,4 +89,69 @@ inline const char* LookupRomhackIdentifier(const char* sha1Hex) {
     return entry ? entry->identifier : nullptr;
 }
 
+// The RetroAchievements hash of each romhack version a set links, for the set browser. To add one, patch US 1.0 and
+// find the patched ROM's MD5 in RetroAchievements' hash library.
+inline constexpr const char* kRomhackSetHashes[] = {
+    // Banjo-Dreamie v1.0
+    "7694a5de6abb4604c28c22f20a07184d",
+    // Banjo-Threeie v1.2
+    "8d44b0f10378678665d184e1b1debb61",
+    // The Bear Waker Deluxe v1.1
+    "139323805da1aab77537adcaa985f62a",
+    // Blue Moon Forest
+    "9b6cf80980ae3a0e29edbfa5b4c2059a",
+    // Bubbling Bog Brewery Redone v1.2
+    "7097af235680f8558b3491f0fbcecfe1",
+    // The Cave of Dreams v1.2
+    "df570d85f649f05afc41ecbd01820d38",
+    // Cheato's Challenges v1.0
+    "42f8e2099041ce38942b887ce39b7478",
+    // The Corrupted Jiggies v2.0
+    "5c8d245bcce0ad7afca94dd1c828d2a8",
+    // Cut-Throat Coast v1.4
+    "da4658583ad0e27b6f4c55665883a087",
+    // Fort Fun v5.0
+    "5cec2ea484464baf61aed4db439557a9",
+    // Ft. Minecraft v1.0
+    "78f04cc7d040f1d256d5072da63faa9a",
+    // How the Gruntch Stole Christmas v1.2
+    "7a688e9898b6ee98dcf3904cf1094d04",
+    // Gruntilda's Mask v1.2
+    "ab0ac7b192c12e9e56876dd362088fe9",
+    // Grunty's Mansion v2.0
+    "a7b16d92339115f4cc1399c4f4708cc1",
+    // Gruntylvania v0.4
+    "b5c48dfa34ddf8323a3f9a3219fea41c",
+    // The Hidden Lair, demo 1
+    "d57485da1d410834005ffefee5bfd014",
+    // The Jiggies of Time v1.2
+    "a748177d26841d450469cf9a27b01532",
+    // The Jiggies of Time v1.3
+    "df983e90c7ee479d7f341500ac2b9d2b",
+    // Jungle Hijinx
+    "69fad6a6dcc5cad8f51a68fb22e99ce7",
+    // The Lair Witch Project v2.1
+    "4f1698ced7ad211a7a848bfbbe3b0e16",
+    // Legend of the Crystal Jiggy v0.1.0
+    "49d7e05b4b35d19616659945a76346f8",
+    // New Horizons v1.0
+    "d6bfe8baf97dc7663158e4c2daec78ed",
+    // New Snow Glow Village v1.2.2
+    "b79594de34304e41ad53968c078fc7b5",
+    // NightBear Before Christmas
+    "a49ecbe187d499b5788f5116628db02b",
+    // Nostalgia 64 v1.1
+    "08b9e2157f23375e4263df6eeda25b13",
+    // Rare Relay: Riverside Ruins
+    "3ffb2901e2d69f93d35d18465f7072db",
+    // Santa's Village v1.1
+    "57a0fc74c9a052415d9e44740b3923dc",
+    // Smash Bros Temple
+    "d8e6809c841cc4b6e0ff8beebc122a14",
+    // Snacker's Coral Bay (Kurkoin Quest v0.1)
+    "ca02ddc8c6ec656b70e1d3cbb50fcb22",
+    // Worlds Collide v2.0
+    "9fe12665e596d76e1694d49353ea7ea5",
+};
+
 } // namespace Lighthouse

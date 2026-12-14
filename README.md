@@ -88,6 +88,10 @@ Romhacks also support language packs, scoped the same as mods are. Craft a langu
 
 A base game language pack in `mods/~lang/` does not appear in the dropdown while a romhack is loaded, since on its own it would leave every line the hack replaced untranslated.
 
+# RetroAchievements
+
+Lighthouse plays the RetroAchievements sets for Banjo-Kazooie and its romhacks, in casual mode. Log in under **RetroAchievements > Account**, turn on RetroAchievements Mode under **Config**, and start a new file. How it works, and how other ports can use it, is in [`docs/RETROACHIEVEMENTS.md`](docs/RETROACHIEVEMENTS.md).
+
 # Custom Assets
 
 Custom assets are packed in `.o2r` or `.otr` files. To use custom assets, place them in the `mods` folder.

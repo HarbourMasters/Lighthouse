@@ -45,9 +45,11 @@ void LighthouseMenu::AddMenuDevTools() {
     WidgetPath path = { "Dev Tools", "General", SECTION_COLUMN_1 };
 
     AddWidget(path, "Popout Menu", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_SETTING("Menu.Popout"))
         .Options(CheckboxOptions().Tooltip("Changes the menu display from overlay to windowed."));
     AddWidget(path, "Log Level", WIDGET_CVAR_COMBOBOX)
+        .RASafe()
         .CVar(CVAR_DEVELOPER_TOOLS("LogLevel"))
         .Options(ComboboxOptions()
                      .Tooltip("The log level determines which messages are printed to the console."
@@ -63,6 +65,7 @@ void LighthouseMenu::AddMenuDevTools() {
         });
 #ifdef USE_GBI_TRACE
     AddWidget(path, "GFX Trace Mode", WIDGET_CVAR_CHECKBOX)
+        .RASafe()
         .CVar(CVAR_DEVELOPER_TOOLS("GFXTrace"))
         .Options(CheckboxOptions().Tooltip(
             "Enables the Gfx trace mode, which will output information about the Gfx commands being run."));

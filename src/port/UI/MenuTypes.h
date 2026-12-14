@@ -117,6 +117,7 @@ struct WidgetInfo {
     bool isHidden = false;
     bool sameLine = false;
     bool raceDisable = true;
+    bool raSafe = false;
     bool hideInSearch = false;
 
     WidgetInfo& CVar(const char* cVar_) {
@@ -211,6 +212,12 @@ struct WidgetInfo {
 
     WidgetInfo& RaceDisable(bool disable) {
         raceDisable = disable;
+        return *this;
+    }
+
+    // Only for widgets that can't affect an achievement.
+    WidgetInfo& RASafe() {
+        raSafe = true;
         return *this;
     }
 

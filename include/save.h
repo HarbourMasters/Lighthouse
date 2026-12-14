@@ -58,6 +58,8 @@ typedef struct {
     JinjoRetentionSaveData jinjoRetention;
     ConsumableRetentionSaveData consumableRetention;
     u32 heardBrentildaHints;
+    u8 retroAchievementsRevoked;
+    char retroAchievementsUser[32]; // the account that started an RA file, and empty for any other file
 } ShipSaveData;
 
 typedef struct{
