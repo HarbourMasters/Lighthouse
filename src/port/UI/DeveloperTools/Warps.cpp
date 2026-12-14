@@ -604,7 +604,7 @@ void DrawPlayerTools() {
                           UIWidgets::ButtonOptions().Color(THEME_COLOR).Size(UIWidgets::Sizes::Inline))) {
         try {
             f32 target[3] = { std::stof(warpPos[0]), std::stof(warpPos[1]), std::stof(warpPos[2]) };
-            playerPosition_set(target);
+            playerPosition_func_80298464(target);
         } catch (const std::exception&) {
             // A half-typed or empty coordinate just means there is nothing to warp to yet.
         }
