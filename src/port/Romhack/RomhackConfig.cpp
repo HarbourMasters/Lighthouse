@@ -315,35 +315,15 @@ extern "C" int RomhackConfig_GetMaxGoldFeathers(void) {
     ROMHACK_GUARD_INT;
     return sGoldFeathersNormalMax;
 }
-extern "C" int RomhackConfig_GetNotesMax(void) {
-    ROMHACK_GUARD_INT;
-    return sNotesMax;
-}
-extern "C" int RomhackConfig_GetJiggiesPerWorld(void) {
-    ROMHACK_GUARD_INT;
-    return sJiggiesPerWorld;
-}
 extern "C" void RomhackConfig_OverrideJiggiesPerWorld(int value) {
     sJiggiesPerWorld = value;
-}
-extern "C" int RomhackConfig_GetHoneycombsPerWorld(void) {
-    ROMHACK_GUARD_INT;
-    return sHoneycombsPerWorld;
 }
 extern "C" void RomhackConfig_OverrideHoneycombsPerWorld(int value) {
     sHoneycombsPerWorld = value;
 }
-extern "C" int RomhackConfig_GetExtraHcStart(void) {
-    ROMHACK_GUARD_INT;
-    return sExtraHcStart;
-}
 extern "C" int RomhackConfig_GetKnowAllMoves(void) {
     ROMHACK_GUARD_INT;
     return sKnowAllMoves;
-}
-extern "C" int RomhackConfig_GetSpecialLevel(void) {
-    ROMHACK_GUARD_INT;
-    return sSpecialLevel;
 }
 extern "C" int RomhackConfig_GetHideJiggiesLevel(void) {
     ROMHACK_GUARD_INT;
