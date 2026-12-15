@@ -189,6 +189,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnGetMapModelDescription);
     REGISTER_EVENT(OnGetMapMusicTrack);
     REGISTER_EVENT(OnGetMapLevel);
+    REGISTER_EVENT(OnGetCommonAnim);
     REGISTER_EVENT(OnGameStart);
     REGISTER_EVENT(EggHeadSpawn);
     REGISTER_EVENT(OnActorDestroy);

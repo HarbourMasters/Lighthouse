@@ -85,6 +85,8 @@ DEFINE_EVENT(OnGetMapSkyInfo, int32_t map; void* result;)
 DEFINE_EVENT(OnGetMapModelDescription, int32_t map; void* result;)
 DEFINE_EVENT(OnGetMapMusicTrack, int32_t map; bool secondary; int32_t result;)
 DEFINE_EVENT(OnGetMapLevel, int32_t map; int32_t result;)
+// result = BKAnimationFileBin*.
+DEFINE_EVENT(OnGetCommonAnim, int32_t asset; void* result;)
 // The file-select commit, for both new game and continue. Unlike OnGameLoad this
 // does not fire for the zoombox preview.
 DEFINE_EVENT(OnGameStart)

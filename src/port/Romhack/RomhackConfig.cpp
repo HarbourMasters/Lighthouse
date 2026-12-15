@@ -474,6 +474,14 @@ static void RegisterRomhackConfig_Init() {
         ev->result = it->second;
         event->Cancelled = true;
     });
+    COND_HOOK(OnGetCommonAnim, EVENT_PRIORITY_NORMAL, romhack, [](IEvent* event) {
+        auto* ev = (OnGetCommonAnim*)event;
+        if (ev->asset < ROMHACK_ASSETS_BEGIN || ev->asset >= ROMHACK_ASSETS_END) {
+            return;
+        }
+        ev->result = assetcache_get((enum asset_e)ev->asset);
+        event->Cancelled = true;
+    });
     COND_HOOK(OnWarpDispatch, EVENT_PRIORITY_NORMAL, romhack, [](IEvent* event) {
         auto* ev = (OnWarpDispatch*)event;
         auto it = sWarpDests.find(ev->warpIndex);
