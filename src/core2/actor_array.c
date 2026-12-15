@@ -882,7 +882,7 @@ Actor *actor_new(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags){
     suLastBaddie->unk140 = 0.0f;
     suLastBaddie->unk144 = 0.0f;
     suLastBaddie->unk44_1 = 0;
-    suLastBaddie->unk44_0 = 0;
+//  suLastBaddie->unk44_0 = 0;
     suLastBaddie->initialized = false;
     suLastBaddie->volatile_initialized = false;
     suLastBaddie->lifetime_value = 0.0f;

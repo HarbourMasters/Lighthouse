@@ -224,12 +224,13 @@ typedef struct actor_s{
     u32 unk3C;
     void *unk40;
     u32 unk44_31:8; // sfxsource idx
-    u32 modelCacheIndex:10; //modelCacheIndex
+//  u32 modelCacheIndex:10; //modelCacheIndex
+    u32 modelCacheIndex:11; // [port] fits romhack actor ids up to 0x7FF, with unk44_0's bit
     s32 unk44_14:10;
     u32 despawn_flag:1;
     u32 unk44_2:1; // is set, when actors created inside Cube?
     u32 unk44_1:1; // only used by blubber?
-    u32 unk44_0:1; // unused
+//  u32 unk44_0:1; // unused
     f32 unk48; //used in chlmonkey (chimpy)
     f32 unk4C;
     /* 0x50 */ f32 yaw; //0x50
