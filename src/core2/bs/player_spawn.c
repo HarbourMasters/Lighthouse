@@ -327,7 +327,8 @@ void func_8029B6F0(void){
         func_8029B62C();
     }
     else{
-        transitionToMap(gVoidOutReturnLocation[0], gVoidOutReturnLocation[1], 1);
+//      transitionToMap(gVoidOutReturnLocation[0], gVoidOutReturnLocation[1], 1);
+        if(EventSystem_Should(VB_VOID_OUT_KEEP_LEVEL_TRANSITION, true, gVoidOutReturnLocation[0], gVoidOutReturnLocation[1])) transitionToMap(gVoidOutReturnLocation[0], gVoidOutReturnLocation[1], 1);
     }
 }
 

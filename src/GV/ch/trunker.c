@@ -62,7 +62,8 @@ void chTrunker_update(Actor *this){
         marker->propPtr->unk8_3 = true;
         actor_collisionOff(this);
         mapSpecificFlags_set(0xC, false);
-        if(jiggyscore_isSpawned(JIGGY_45_GV_GOBI_2) && !volatileFlag_get(VOLATILE_FLAG_1)){
+//      if(jiggyscore_isSpawned(JIGGY_45_GV_GOBI_2) && !volatileFlag_get(VOLATILE_FLAG_1)){
+        if(EventSystem_Should(VB_ACTOR_JIGGY_CHECK, jiggyscore_isSpawned(JIGGY_45_GV_GOBI_2), this) && !volatileFlag_get(VOLATILE_FLAG_1)){
             __chTrunker_setState(this, 3);
         }
         else{//L803891CC

@@ -164,7 +164,8 @@ static void leveloverlay_MMM_unk14(s32 arg0, s32 arg1) {
 }
 
 static void leveloverlay_CC_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx) {
-    maClanker_draw(gfx, mtx, vtx);
+//  maClanker_draw(gfx, mtx, vtx);
+    if (EventSystem_Should(VB_CLANKER_DRAW, true)) maClanker_draw(gfx, mtx, vtx);
 }
 
 static void leveloverlay_CC_release(void) {

@@ -599,7 +599,8 @@ void chIceKey_update(Actor *this){
     if(!this->initialized){
         this->initialized = true;
         func_802D3CE8(this);
-        if(sns_get_item_state(SNS_ITEM_ICE_KEY, false)){
+//      if(sns_get_item_state(SNS_ITEM_ICE_KEY, false)){
+        if(EventSystem_Should(VB_ICE_KEY_COLLECTED, sns_get_item_state(SNS_ITEM_ICE_KEY, false), this)){
             marker_despawn(this->marker);
         }
         return;
@@ -1331,7 +1332,8 @@ void func_802D63D4(void){
             func_8028F85C(sp1C);
             break;
         default: //L802D6460
-            gcStaticCamera_activate(D_80367688);
+//          gcStaticCamera_activate(D_80367688);
+            if (EventSystem_Should(VB_SWITCH_CUTSCENE_STATIC_CAMERA, true, D_80367688)) gcStaticCamera_activate(D_80367688);
             timedFuncQueue_update();
             volatileFlag_set(VOLATILE_FLAG_BF, 0);
             func_802D6750();

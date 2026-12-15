@@ -74,10 +74,17 @@ DEFINE_EVENT(OnMidiChanMask, int32_t* chanMask;)
 DEFINE_EVENT(OnCrocMaxWalkVelocity, float* velocity;)
 // count = the jiggies a level holds before its last, 9 in vanilla.
 DEFINE_EVENT(OnLastJiggyCount, int32_t* count;)
+// map = where a witch switch's jiggy appears.
+DEFINE_EVENT(OnWitchSwitchJiggyMap, int32_t jiggyId; int32_t * map;)
+// passes = the Stop 'N' Swop egg burst's rounds, 4 in vanilla; flash = the gray of its second burst, 0xFF.
+DEFINE_EVENT(OnSnsEggBurst, int32_t* passes; int32_t * flash;)
+// particle = the common particle a dust puff spawns, 7 in vanilla.
+DEFINE_EVENT(OnDustPuffParticle, int32_t* particle;)
 // scale = f32[3], before the prop's sprite draws.
 DEFINE_EVENT(OnPropSpriteScale, int32_t sprite; float* scale;)
 DEFINE_EVENT(OnNewGame)
 DEFINE_EVENT(OnDefaultBootMap, int32_t* map;)
+DEFINE_EVENT(OnBootExit, int32_t map; int32_t * exit;)
 // The map a game over, its skipped cutscene, or Save & Quit goes to.
 DEFINE_EVENT(OnGameOverReturnMap, int32_t* map;)
 // result = MapSkyInfo* or MapModelDescription* for the first two.
@@ -85,6 +92,7 @@ DEFINE_EVENT(OnGetMapSkyInfo, int32_t map; void* result;)
 DEFINE_EVENT(OnGetMapModelDescription, int32_t map; void* result;)
 DEFINE_EVENT(OnGetMapMusicTrack, int32_t map; bool secondary; int32_t result;)
 DEFINE_EVENT(OnGetMapLevel, int32_t map; int32_t result;)
+DEFINE_EVENT(OnGetLevel, int32_t level; int32_t result;)
 // result = BKAnimationFileBin*.
 DEFINE_EVENT(OnGetCommonAnim, int32_t asset; void* result;)
 // The file-select commit, for both new game and continue. Unlike OnGameLoad this
@@ -94,5 +102,8 @@ DEFINE_EVENT(EggHeadSpawn, float* pitch; float* spawnHeight; float* minVerticalV
              int32_t * flattenTrajectory;)
 
 DEFINE_EVENT(OnLevelReset, int32_t levelId;)
+DEFINE_EVENT(OnLevelLoad, int32_t levelId;)
+DEFINE_EVENT(OnTimeScoreGet, int32_t level; int32_t result;)
+DEFINE_EVENT(OnTimeScoreTotal, int32_t* total;)
 
 DEFINE_EVENT(OnCheckSpiralMountainAbilities, int32_t result;)

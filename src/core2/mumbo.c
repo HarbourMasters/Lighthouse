@@ -266,17 +266,20 @@ void chMumbo_update(Actor *this) {
             this->unk130 = func_80325760;
             chMumbo_func_802D186C(this);
             if (actor_animationIsAt(this, 0.1f) != 0) {
-                FUNC_8030E624(SFX_5D_BANJO_RAAOWW, 1.0f, 6000);
+//              FUNC_8030E624(SFX_5D_BANJO_RAAOWW, 1.0f, 6000);
+                if (EventSystem_Should(VB_MUMBO_HUT_SFX, true, SFX_5D_BANJO_RAAOWW)) FUNC_8030E624(SFX_5D_BANJO_RAAOWW, 1.0f, 6000);
             }
             if (actor_animationIsAt(this, 0.4f) != 0) {
-                FUNC_8030E624(SFX_5E_BANJO_PHEWWW, 1.0f, 6000);
+//              FUNC_8030E624(SFX_5E_BANJO_PHEWWW, 1.0f, 6000);
+                if (EventSystem_Should(VB_MUMBO_HUT_SFX, true, SFX_5E_BANJO_PHEWWW)) FUNC_8030E624(SFX_5E_BANJO_PHEWWW, 1.0f, 6000);
             }
             chMumbo_func_802D1970(this);
             break;
 
         case 2: //L802D1F90
             if (actor_animationIsAt(this, 0.25f) != 0) {
-                sfxsource_playHighPriority(0x41);
+//              sfxsource_playHighPriority(0x41);
+                if (EventSystem_Should(VB_MUMBO_HUT_SFX, true, 0x41)) sfxsource_playHighPriority(0x41);
             }
             actor_playAnimationOnce(this);
             if (actor_animationIsAt(this, 0.999f)) {
@@ -331,13 +334,14 @@ void chMumbo_update(Actor *this) {
                     }
                     this->unk38_0 =  (D_8037DDF0 == TRANSFORM_7_WISHWASHY) || (item_getCount(ITEM_1C_MUMBO_TOKEN) >= this->unk38_31);
                     if (this->unk38_0) {
-                        sp48 = gsworld_getMap() != MAP_E_MM_MUMBOS_SKULL;
+//                      sp48 = gsworld_getMap() != MAP_E_MM_MUMBOS_SKULL;
+                        sp48 = EventSystem_Should(VB_MUMBO_RANDOM_EVENT_MAP, gsworld_getMap() != MAP_E_MM_MUMBOS_SKULL);
                         sp44 = player_getTransformation() == TRANSFORM_1_BANJO;
                         func_8028F94C(2, this->position);
                         if ( sp44 && gsworld_getMap() != MAP_7A_GL_CRYPT 
                              && !fileProgressFlag_get(FILEPROG_BA_HAS_SEEN_TREX_TEXT) 
 //                           && randf() < 0.01 
-                             && EventSystem_Should(VB_MUMBO_RANDOM_EVENT, randf() < 0.01)
+                             && EventSystem_Should(VB_MUMBO_RANDOM_EVENT, randf() < 0.01, FILEPROG_BA_HAS_SEEN_TREX_TEXT)
                              && sp48
                         ) {
                             gcdialog_showDialog(VER_SELECT(ASSET_DAE_DIALOG_MUMBO_TREX_START, 0xA2C, 0, 0), 6, NULL, this->marker, __chMumbo_textCallback, NULL);
@@ -350,7 +354,7 @@ void chMumbo_update(Actor *this) {
                             && !this->unk138_23 
                             && (sp40 = fileProgressFlag_getN(FILEPROG_BB_MUMBO_MISTAKE_INDEX, 2), sp40 < 3) 
 //                          && randf() < 0.05 
-                            && EventSystem_Should(VB_MUMBO_RANDOM_EVENT, randf() < 0.05)
+                            && EventSystem_Should(VB_MUMBO_RANDOM_EVENT, randf() < 0.05, FILEPROG_BB_MUMBO_MISTAKE_INDEX)
                             && sp48
                         ){
                             this->unk138_23 = true;

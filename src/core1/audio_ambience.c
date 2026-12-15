@@ -131,7 +131,8 @@ void midichannel_func_8024AAB0(void) {
             break;
 
         case MAP_1D_MMM_CELLAR:
-            if (sns_get_item_state(SNS_ITEM_EGG_CYAN, 1) && sPlayerPosition[0] >= 0x23A) {
+//          if (sns_get_item_state(SNS_ITEM_EGG_CYAN, 1) && sPlayerPosition[0] >= 0x23A) {
+            if (EventSystem_Should(VB_SNS_MUSIC_UNLOCKED, sns_get_item_state(SNS_ITEM_EGG_CYAN, 1), SNS_ITEM_EGG_CYAN) && sPlayerPosition[0] >= 0x23A) {
                 sTrackId[2] = 0;
             } else {
                 sTrackId[3] = 0;
@@ -139,7 +140,8 @@ void midichannel_func_8024AAB0(void) {
             break;
 
         case MAP_7F_FP_WOZZAS_CAVE:
-            if (sns_get_item_state(SNS_ITEM_ICE_KEY, 1) && midichannel_isPlayerInRange(0x619, 0x97a, 0x69a)) {
+//          if (sns_get_item_state(SNS_ITEM_ICE_KEY, 1) && midichannel_isPlayerInRange(0x619, 0x97a, 0x69a)) {
+            if (EventSystem_Should(VB_SNS_MUSIC_UNLOCKED, sns_get_item_state(SNS_ITEM_ICE_KEY, 1), SNS_ITEM_ICE_KEY) && midichannel_isPlayerInRange(0x619, 0x97a, 0x69a)) {
                 sTrackId[2] = 0;
             } else {
                 sTrackId[3] = 0;

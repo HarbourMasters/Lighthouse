@@ -27,6 +27,7 @@ void RomhackConfig_ClearWarpDest(int warp_index);
 void RomhackConfig_ClearNamedWarps(void);
 const char* RomhackConfig_GetIdentifier(void);
 bool RomhackConfig_BootsLikeVanilla(void);
+const unsigned char* RomhackConfig_GetCustomCode(unsigned int address, unsigned int size);
 
 #ifdef __cplusplus
 }

@@ -76,7 +76,8 @@ void bacarriedobj_dec(enum actor_e actor_id){
     if(marker && actor->modelCacheIndex == actor_id){
         bacarry_reset_marker();
     }
-    item_dec(carriedobj_actorId2ItemId(actor_id));
+//  item_dec(carriedobj_actorId2ItemId(actor_id));
+    if (EventSystem_Should(VB_CARRIED_OBJECT_ITEM_DEC, true, actor_id)) item_dec(carriedobj_actorId2ItemId(actor_id));
 }
 
 void bacarriedobj_displayOnHud(enum actor_e actor_id){

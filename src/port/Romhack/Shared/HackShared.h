@@ -159,6 +159,15 @@ template <int N> inline void HackShared_UpdateMusicZones(const MusicZone (&zones
     HackShared_UpdateMusicZones(zones, N, playerPos, trackId);
 }
 
+// ------------------------------------------------------------------ Player models
+
+// These player models have no reference points 1 and 2, so pickups would test at the player's feet
+void HackShared_EnablePickupPoints(const int* models, int count);
+
+template <int N> inline void HackShared_EnablePickupPoints(const int (&models)[N]) {
+    HackShared_EnablePickupPoints(models, N);
+}
+
 // ------------------------------------------------------------------ Map transitions
 
 struct TransitionPair {

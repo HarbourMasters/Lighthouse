@@ -39,6 +39,7 @@ extern ActorInfo chRedPresentCollectible;
     PORT(Gruntylvania)          \
     PORT(FortFun)               \
     PORT(RiversideRuins)        \
+    PORT(CorruptedJiggies)      \
     PORT(LegendOfTheCrystalJiggy)
 
 #define ROMHACK_PORT_DECL(name) void Register##name##Patches();

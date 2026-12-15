@@ -31,6 +31,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnModelLoad);
     REGISTER_EVENT(OnModelDisplayListLoad);
     REGISTER_EVENT(OnModelBinBuilt);
+    REGISTER_EVENT(OnModelDrawLoad);
     REGISTER_EVENT(OnModelDraw);
     REGISTER_EVENT(OnModelRenderBegin);
     REGISTER_EVENT(OnModelRenderEnd);
@@ -56,6 +57,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(LocalizeFileSelectPrompt);
     REGISTER_EVENT(OnFileSelectLanguageRefresh);
     REGISTER_EVENT(OnFileSelectPortrait);
+    REGISTER_EVENT(OnGameSelectActorFile);
     REGISTER_EVENT(LocalizeParade);
     REGISTER_EVENT(ParadeCreditDialogId);
     REGISTER_EVENT(PresentDialogId);
@@ -81,7 +83,13 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnPauseLevelToPage);
     REGISTER_EVENT(OnPauseSnsItems);
     REGISTER_EVENT(OnPauseLevelName);
+    REGISTER_EVENT(OnTitleCard);
     REGISTER_EVENT(OnZoomboxTextDraw);
+    REGISTER_EVENT(OnPauseTotalsBoxX);
+    REGISTER_EVENT(OnShowDialogFlags);
+    REGISTER_EVENT(OnDialogBoxCreated);
+    REGISTER_EVENT(OnDialogBoxDraw);
+    REGISTER_EVENT(OnMeshScroll);
 
     // Register behavior events
     REGISTER_EVENT(OnBeakSwimVelocitySet);
@@ -181,14 +189,19 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnMidiChanMask);
     REGISTER_EVENT(OnCrocMaxWalkVelocity);
     REGISTER_EVENT(OnLastJiggyCount);
+    REGISTER_EVENT(OnWitchSwitchJiggyMap);
+    REGISTER_EVENT(OnSnsEggBurst);
+    REGISTER_EVENT(OnDustPuffParticle);
     REGISTER_EVENT(OnPropSpriteScale);
     REGISTER_EVENT(OnNewGame);
     REGISTER_EVENT(OnDefaultBootMap);
+    REGISTER_EVENT(OnBootExit);
     REGISTER_EVENT(OnGameOverReturnMap);
     REGISTER_EVENT(OnGetMapSkyInfo);
     REGISTER_EVENT(OnGetMapModelDescription);
     REGISTER_EVENT(OnGetMapMusicTrack);
     REGISTER_EVENT(OnGetMapLevel);
+    REGISTER_EVENT(OnGetLevel);
     REGISTER_EVENT(OnGetCommonAnim);
     REGISTER_EVENT(OnGameStart);
     REGISTER_EVENT(EggHeadSpawn);
@@ -196,6 +209,9 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnActorArrayFree);
     REGISTER_EVENT(OnMapFileLoad);
     REGISTER_EVENT(OnLevelReset);
+    REGISTER_EVENT(OnLevelLoad);
+    REGISTER_EVENT(OnTimeScoreGet);
+    REGISTER_EVENT(OnTimeScoreTotal);
     REGISTER_EVENT(OnCheckSpiralMountainAbilities);
     REGISTER_EVENT(OnReset);
     REGISTER_EVENT(SetAnimSpeedMult);

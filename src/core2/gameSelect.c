@@ -156,7 +156,8 @@ Actor *gameSelect_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx){
 }
 
 Actor *gameSelect_zoomboxDraw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx){
-    Actor *ret_val = gameSelect_draw(marker, gfx, mtx, vtx);
+//  Actor *ret_val = gameSelect_draw(marker, gfx, mtx, vtx);
+    Actor *ret_val = EventSystem_Should(VB_GAMESELECT_DRAW_BANJO, true, marker) ? gameSelect_draw(marker, gfx, mtx, vtx) : NULL;
     if(chGameSelectBottomZoombox)
         gczoombox_draw(chGameSelectBottomZoombox, gfx, mtx, vtx);
     if(chGameSelectTopZoombox)
@@ -345,6 +346,7 @@ void gameSelect_update(Actor *this){
     f32 sp34[3];
 
     game_number = this->marker->id - 0xe4;
+    CALL_EVENT(OnGameSelectActorFile, this, &game_number); // [port]
     gSelectedGameNum = game_number;
     game_numbers_match = (game_number == gameNumber);
     delta_time = time_getDelta();
@@ -361,6 +363,7 @@ void gameSelect_update(Actor *this){
     }
 
     if(!this->initialized){
+        if(EventSystem_Should(VB_GAMESELECT_FILE_EXTRAS, true, this)){
         SPAWNQUEUE_ADD_1(spawnGameSelectProps, (uintptr_t)this->marker);
         func_802C7318(this);
         this->unk130 = func_802C71F0;
@@ -369,6 +372,7 @@ void gameSelect_update(Actor *this){
             func_802C74F4(this, 0, 1.0f);
             func_802C74F4(this, 1, 1.0f);
         }//L802C4CD8
+        }
         this->initialized = true;
     }//L802C4CE4
     func_802C7478(this);
@@ -381,7 +385,8 @@ void gameSelect_update(Actor *this){
         controller_copySideButtons(0, side_buttons);
         controller_copyFaceButtons(0, face_buttons);
         controller_copyJoystick(0, sp54);
-        switch(this->state){
+//      switch(this->state){
+        if(EventSystem_Should(VB_GAMESELECT_FILE_EXTRAS, true, this)) switch(this->state){
             case 2:
             case 5:
             switch(game_number){
@@ -409,6 +414,7 @@ void gameSelect_update(Actor *this){
         if(!func_8038AAB0()){
             switch(this->state){
                 case 1://L802C4F10
+                    if(EventSystem_Should(VB_GAMESELECT_FILE_EXTRAS, true, this)){
                     if(game_number == CH_GAME_SELECT_SAVEFILE_1_GAMING_CHAIR){
                         sfxsource_play(SFX_136_GAMEBOY_STARTUP, 15000);
                         timedFunc_set_3(0.25f, (GenFunction_3)comusic_8025AB44, COMUSIC_73_GAMEBOY, -1, 2000);
@@ -418,8 +424,10 @@ void gameSelect_update(Actor *this){
                         comusic_8025AB44(COMUSIC_73_GAMEBOY, 0, 4000);
                         func_8025A58C(-1, 2000);
                     }
+                    }
 
-                    if(game_number == CH_GAME_SELECT_SAVEFILE_2_KITCHEN){
+//                  if(game_number == CH_GAME_SELECT_SAVEFILE_2_KITCHEN){
+                    if(EventSystem_Should(VB_GAMESELECT_FILE_EXTRAS, game_number == CH_GAME_SELECT_SAVEFILE_2_KITCHEN, this)){
                         cookingSoundEffectIndex = func_802F9AA8(SFX_12B_BOILING_AND_BUBBLING);
                         func_802F9F80(cookingSoundEffectIndex, 0.5f, 9000000000.0f, 0.5f);
                         func_802F9DB8(cookingSoundEffectIndex, 0.9f, 0.9f, 0.0f);
@@ -498,7 +506,8 @@ void gameSelect_update(Actor *this){
                     }
                     else if(face_buttons[FACE_BUTTON(BUTTON_A)] == 1){//L802C5250
                         if(gameFile_isNotEmpty(game_number)){
-                            if(randf() < 0.1){
+//                          if(randf() < 0.1){
+                            if(EventSystem_Should(VB_GAMESELECT_FILE_EXTRAS, randf() < 0.1, this)){
                                 switch(game_number){
                                     case CH_GAME_SELECT_SAVEFILE_0_BED://L802C52B8
                                         sfxsource_play(SFX_31_BANJO_OHHWAAOOO, 28000);
@@ -522,17 +531,21 @@ void gameSelect_update(Actor *this){
                                 levelSpecificFlags_set(game_number + 0x35, 1);
                             }
                             else{//L802C53B4
-                                sfxsource_playHighPriority(SFX_3EA_BANJO_GUH_HUH);
+//                              sfxsource_playHighPriority(SFX_3EA_BANJO_GUH_HUH);
+                                if(EventSystem_Should(VB_GAMESELECT_START_VOICE, true, SFX_3EA_BANJO_GUH_HUH)) sfxsource_playHighPriority(SFX_3EA_BANJO_GUH_HUH);
                                 subaddie_set_state(this, 3);
                             }
                         }else{//L802C53D0
-                            sfxsource_play(SFX_4F_BANJO_WAHOO, 28000);
+//                          sfxsource_play(SFX_4F_BANJO_WAHOO, 28000);
+                            if(EventSystem_Should(VB_GAMESELECT_START_VOICE, true, SFX_4F_BANJO_WAHOO)) sfxsource_play(SFX_4F_BANJO_WAHOO, 28000);
                             subaddie_set_state(this, 3);
                         }//L802C53E8
-                        if(game_number == CH_GAME_SELECT_SAVEFILE_0_BED)
+//                      if(game_number == CH_GAME_SELECT_SAVEFILE_0_BED)
+                        if(EventSystem_Should(VB_GAMESELECT_FILE_EXTRAS, game_number == CH_GAME_SELECT_SAVEFILE_0_BED, this))
                             func_802C75A0(this, 2);
 
-                        if(game_number == CH_GAME_SELECT_SAVEFILE_1_GAMING_CHAIR)
+//                      if(game_number == CH_GAME_SELECT_SAVEFILE_1_GAMING_CHAIR)
+                        if(EventSystem_Should(VB_GAMESELECT_FILE_EXTRAS, game_number == CH_GAME_SELECT_SAVEFILE_1_GAMING_CHAIR, this))
                             comusic_8025AB44(COMUSIC_73_GAMEBOY, 0, 4000);
                         
                         func_8025A58C(0, 0x1f4);
@@ -596,6 +609,7 @@ void gameSelect_update(Actor *this){
             }
         }//L802C55E8
         gameSelectCameraDelta += delta_time;
+        if(EventSystem_Should(VB_GAMESELECT_CAMERA, true, this)){
         sp48 = func_803097A0();
         if(this->marker->unk14_21){
             for(i = 0; i < 3; i++){
@@ -607,6 +621,7 @@ void gameSelect_update(Actor *this){
             calculateGameSelectCameraPosition(INITIAL_CAMERA_POSITIONS[previousGameNumber], INITIAL_CAMERA_POSITIONS[gameNumber], gameSelectCameraDelta), 
             calculateGameSelectCameraPosition(INITIAL_CAMERA_TARGETS[previousGameNumber], INITIAL_CAMERA_TARGETS[gameNumber], gameSelectCameraDelta)
         );
+        }
         if(this->marker->unk14_21) {
             osViBlack(0);
         }

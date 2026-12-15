@@ -35,7 +35,7 @@ static constexpr RomhackTableEntry kRomhackTable[] = {
     { "23596c2858283b847e9e0ff44785e35110002fc7", "SnowGlowVillage", true },
 
     // The Corrupted Jiggies
-    { "9e20be78496d66f2e5f7930022a0fee769753488", "CorruptedJiggies", false },
+    { "1dd52c18d7e482e95e803d1aa2a9be9cd7fd8a9f", "CorruptedJiggies", true },
 
     // Bubbling Bog Brewery Redone
     { "af7c71b034b2d7af867cd0aec8751c49aca1f0bc", "BubblingBog", true },

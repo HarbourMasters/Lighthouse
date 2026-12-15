@@ -246,11 +246,14 @@ void gcpausemenu_zoomboxes_initMainMenu(void) {
 
 void gcpausemenu_zoomboxes_initTotalsMenu(void) {
     s32 i;
+    s32 boxX = 0x46; // [port]
+    CALL_EVENT(OnPauseTotalsBoxX, &boxX); // [port]
 
     for (i = 0; i < 4; i++) {
         D_80383010.zoombox[i] = gczoombox_new(D_8036C520[i].y, D_8036C520[i].portrait, (i == 3) ? 1 : 2, 0, gcpausemenu_zoombox_callback);
         gczoombox_func_803184C8(D_80383010.zoombox[i], 40.0f, 5, 2, 0.3f, 0, 0);
-        func_80318640(D_80383010.zoombox[i], 0x46, 0.9f, 0.7f, 1);
+//      func_80318640(D_80383010.zoombox[i], 0x46, 0.9f, 0.7f, 1);
+        func_80318640(D_80383010.zoombox[i], boxX, 0.9f, 0.7f, 1);
         func_80318760(D_80383010.zoombox[i], 8000);
     }
     func_80318734(D_80383010.zoombox[3], 24.0f);
@@ -550,7 +553,8 @@ void gcPauseMenu_setState(enum gcpausemenu_state_e next_state) {
             D_80383010.unkC = 0.0f;
             D_80383010.zoombox_closing_count = 4;
 
-            if (D_80383010.page != 12) {
+//          if (D_80383010.page != 12) {
+            if (!EventSystem_Should(VB_PAUSEMENU_SNS_PAGE, D_80383010.page == 12)) {
                 D_80383010.b_button_visible = false;
             }
 
@@ -895,7 +899,8 @@ void gcpausemenu_setNextPage(s32 increment) {
         }
     } while ((D_80383010.page != 0) && itemscore_timeScores_get(D_8036C58C[D_80383010.page].level_id) == 0);
 
-    gcPauseMenu_setState(D_80383010.page == 12 ? PAUSE_STATE_A_TOTALS_CLOSING : PAUSE_STATE_C_PAGE_CLOSING);
+//  gcPauseMenu_setState(D_80383010.page == 12 ? PAUSE_STATE_A_TOTALS_CLOSING : PAUSE_STATE_C_PAGE_CLOSING);
+    gcPauseMenu_setState(EventSystem_Should(VB_PAUSEMENU_SNS_PAGE, D_80383010.page == 12) ? PAUSE_STATE_A_TOTALS_CLOSING : PAUSE_STATE_C_PAGE_CLOSING);
     D_80383010.unk7 = 6;
 }
 
@@ -1132,7 +1137,8 @@ s32 gcPauseMenu_update(void) {
                     }
                     else {
                         game_setMapTransitionWithStyle(1, 0);
-                        transitionToMap(MAP_83_CS_GAME_OVER_MACHINE_ROOM, 0, 1);
+//                      transitionToMap(MAP_83_CS_GAME_OVER_MACHINE_ROOM, 0, 1);
+                        if (EventSystem_Should(VB_SAVE_AND_QUIT_MACHINE_ROOM, true)) transitionToMap(MAP_83_CS_GAME_OVER_MACHINE_ROOM, 0, 1);
                         gcPauseMenu_setState(PAUSE_STATE_13_EXIT_PAUSE);
                     }
                     break;
@@ -1247,7 +1253,8 @@ s32 gcPauseMenu_update(void) {
                 D_80383010.exit_pause = true;
             }
             else {
-                gcPauseMenu_setState(D_80383010.page == 12 ? PAUSE_STATE_E_SNS_INIT : PAUSE_STATE_0_MENU_INIT);
+//              gcPauseMenu_setState(D_80383010.page == 12 ? PAUSE_STATE_E_SNS_INIT : PAUSE_STATE_0_MENU_INIT);
+                gcPauseMenu_setState(EventSystem_Should(VB_PAUSEMENU_SNS_PAGE, D_80383010.page == 12) ? PAUSE_STATE_E_SNS_INIT : PAUSE_STATE_0_MENU_INIT);
             }
             break;
 

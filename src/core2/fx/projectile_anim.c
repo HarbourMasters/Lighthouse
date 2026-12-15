@@ -52,7 +52,10 @@ void func_80352CF4(f32 arg0[3], f32 arg1[3], f32 arg2, f32 arg3) {
     u8 sp1A;
 
 
-    if (commonParticle_new(7, 1) >= 0) {
+    s32 particle = 7; // [port]
+    CALL_EVENT(OnDustPuffParticle, &particle); // [port]
+//  if (commonParticle_new(7, 1) >= 0) {
+    if (commonParticle_new(particle, 1) >= 0) {
         sp1A = commonParticle_getCurrentProjectileIndex();
         sp1B = func_8033E93C();
         sp1C = (f32*)commonParticle_getCurrentParticle();

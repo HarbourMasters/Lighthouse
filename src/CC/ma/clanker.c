@@ -339,11 +339,13 @@ void maClanker_update(void){
         if(maClanker.currentState == MACLANKER_STATE_3_IDLE_RAISED){
             vec3fArray_get_vec3f(maClanker.unk34, 5, sp54);
             if(sp60 < sp64){
-                sfx_playFadeShorthandDefault(SFX_7E_CREAKY_DOOR_OPENING, 0.6f, 32300, sp54, 1000, 5000);
+//              sfx_playFadeShorthandDefault(SFX_7E_CREAKY_DOOR_OPENING, 0.6f, 32300, sp54, 1000, 5000);
+                if (EventSystem_Should(VB_CLANKER_CREAK_SFX, true)) sfx_playFadeShorthandDefault(SFX_7E_CREAKY_DOOR_OPENING, 0.6f, 32300, sp54, 1000, 5000);
             }//L80389058
 
             if(sp64 < 0.3 && 0.3 <= sp60){
-                sfx_playFadeShorthandDefault(SFX_7E_CREAKY_DOOR_OPENING, 0.5f, 32300, sp54, 1000, 5000);
+//              sfx_playFadeShorthandDefault(SFX_7E_CREAKY_DOOR_OPENING, 0.5f, 32300, sp54, 1000, 5000);
+                if (EventSystem_Should(VB_CLANKER_CREAK_SFX, true)) sfx_playFadeShorthandDefault(SFX_7E_CREAKY_DOOR_OPENING, 0.5f, 32300, sp54, 1000, 5000);
             }
         }//L8038909C
 

@@ -35,6 +35,8 @@ typedef struct {
 DEFINE_EVENT(OnModelDisplayListLoad, const char* path; u32 * dlWords; u32 dlWordCount; const ModelTexSize* texSizes;
              u16 texCount;);
 DEFINE_EVENT(OnModelBinBuilt, const char* path; void* bin;);
+// A listener can fill a NULL *modelBin with a model to draw in place of modelId's.
+DEFINE_EVENT(OnModelDrawLoad, s32 modelId; void** modelBin;);
 DEFINE_EVENT(OnModelDraw, s32 modelId; void* modelBin;);
 DEFINE_EVENT(OnModelRenderBegin, Gfx** gfx;);
 DEFINE_EVENT(OnModelRenderEnd, Gfx** gfx;);
@@ -66,6 +68,8 @@ DEFINE_EVENT(OnFileSelectInfoBuild, int32_t gamenum; char* upper; char* lower;);
 DEFINE_EVENT(LocalizeFileSelectPrompt, int32_t promptId; void* zoombox;);
 DEFINE_EVENT(OnFileSelectLanguageRefresh, int32_t gamenum; int32_t isSelected;);
 DEFINE_EVENT(OnFileSelectPortrait, int32_t gamenum; void* zoombox;);
+// gamenum = the file a file-select actor drives, its marker's in vanilla.
+DEFINE_EVENT(OnGameSelectActorFile, Actor* actor; int32_t * gamenum;);
 DEFINE_EVENT(LocalizeParade, int32_t paradeId; void** table; uint8_t * count;);
 DEFINE_EVENT(ParadeCreditDialogId, int32_t index; int32_t * dialogId;);
 DEFINE_EVENT(PresentDialogId, int32_t* dialogId;);
@@ -84,5 +88,17 @@ DEFINE_EVENT(OnPauseMenuUpdate, int32_t state; float timer;);
 DEFINE_EVENT(OnPauseLevelToPage, int32_t level; int32_t result;);
 DEFINE_EVENT(OnPauseSnsItems, uint8_t* items;);
 DEFINE_EVENT(OnPauseLevelName, int32_t page; int32_t * x; uint8_t * *name;);
+// An empty name shows no title card.
+DEFINE_EVENT(OnTitleCard, int32_t map; const char** name;);
 DEFINE_EVENT(OnZoomboxTextDraw, void* zoombox; f32 boxScale; f32 * scale; s32 * xOffset;);
+// x = the totals rows' text x, 0x46 in vanilla.
+DEFINE_EVENT(OnPauseTotalsBoxX, int32_t* x;);
+// flags = the dialog's showDialog flags.
+DEFINE_EVENT(OnShowDialogFlags, int32_t textId; int32_t * flags;);
+// zoombox = GcZoombox*, the top or bottom one, or NULL.
+DEFINE_EVENT(OnDialogBoxCreated, int32_t textId; void* zoombox;);
+// zoombox = GcZoombox*, the top or bottom one, or NULL.
+DEFINE_EVENT(OnDialogBoxDraw, void* zoombox;);
+// model = BKModel*; speed = the mesh's V scroll speed.
+DEFINE_EVENT(OnMeshScroll, void* model; int32_t meshId; float* speed;);
 DEFINE_EVENT(OnReset);

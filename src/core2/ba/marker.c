@@ -418,7 +418,8 @@ void __baMarker_resolveCollision(Prop *other_prop){
                  * FILEPROG_51_YELLOW_CAULDRON_1_ACTIVE
                  * FILEPROG_52_YELLOW_CAULDRON_2_ACTIVE
                  */
-                if (fileProgressFlag_get(((actor->actorTypeSpecificField - 1) ^ 1) + 0x49)) {
+//              if (fileProgressFlag_get(((actor->actorTypeSpecificField - 1) ^ 1) + 0x49)) {
+                if (EventSystem_Should(VB_WARP_CAULDRON_PARTNER_ACTIVE, fileProgressFlag_get(((actor->actorTypeSpecificField - 1) ^ 1) + 0x49), ((actor->actorTypeSpecificField - 1) ^ 1) + 0x49)) {
                     actor->unk10_12 = 2;
                 }
                 else {
@@ -514,7 +515,10 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case MARKER_104_MMM_WITCH_SWITCH: //L8028C4D4
-                __baMarker_8028BB1C(plyr_hitbox_type, 0x400000 | VOLATILE_FLAG_B7_WITCH_SWITCH_PRESSED_MMM, MAP_6F_GL_FP_LOBBY, 0x27, 2, 0x14, 0x19);
+                s32 jiggyMap = MAP_6F_GL_FP_LOBBY; // [port]
+                CALL_EVENT(OnWitchSwitchJiggyMap, JIGGY_39_LAIR_MMM_WITCH_SWITCH, &jiggyMap); // [port]
+//              __baMarker_8028BB1C(plyr_hitbox_type, 0x400000 | VOLATILE_FLAG_B7_WITCH_SWITCH_PRESSED_MMM, MAP_6F_GL_FP_LOBBY, 0x27, 2, 0x14, 0x19);
+                __baMarker_8028BB1C(plyr_hitbox_type, 0x400000 | VOLATILE_FLAG_B7_WITCH_SWITCH_PRESSED_MMM, jiggyMap, 0x27, 2, 0x14, 0x19);
                 break;
 
             case MARKER_105_TTC_WITCH_SWITCH: //L8028C50C
@@ -666,8 +670,12 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 sp78 = 0xA;
 //              sp94 = 0xAA;
                 sp88[3] = 0xAA;
+                s32 burstPasses = 4; // [port]
+                s32 burstFlash = 0xFF; // [port]
+                CALL_EVENT(OnSnsEggBurst, &burstPasses, &burstFlash); // [port]
 
-                for (sp7C = 0; sp7C < 4; sp7C++) { //L8028CA4C
+//              for (sp7C = 0; sp7C < 4; sp7C++) { //L8028CA4C
+                for (sp7C = 0; sp7C < burstPasses; sp7C++) { //L8028CA4C
 
                     for (i = 0; i < 3; i++) {
                         sp88[i] = D_8036366C[tmp_v0_2 + i];
@@ -675,7 +683,8 @@ void __baMarker_resolveCollision(Prop *other_prop){
                     func_802EE354(actor, 0x3ED, 0x23, sp78, 0.2f, tmp_f0, 3.0f, (f32*)sp88, 0, (f32*)&sp64);
 
                     for (i = 0; i < 3; i++) {
-                        sp88[i] = 0xFF;
+//                      sp88[i] = 0xFF;
+                        sp88[i] = burstFlash;
                     }
                     func_802EE354(actor, 0x3ED, 0xe, sp78, 0.2f, tmp_f0, 3.0f, (f32*)sp88, 0, (f32*)&sp64);
 
@@ -693,7 +702,8 @@ void __baMarker_resolveCollision(Prop *other_prop){
 
                 tmp1 = sns_get_item_state(SNS_ITEM_EGG_YELLOW, 0) + sns_get_item_state(SNS_ITEM_EGG_RED, 0) + sns_get_item_state(SNS_ITEM_EGG_GREEN, 0)
                     + sns_get_item_state(SNS_ITEM_EGG_BLUE, 0) + sns_get_item_state(SNS_ITEM_EGG_PINK, 0) + sns_get_item_state(SNS_ITEM_EGG_CYAN, 0);
-                if (tmp1 < 3) {
+//              if (tmp1 < 3) {
+                if (EventSystem_Should(VB_SNS_EGG_PICKUP_DIALOG, tmp1 < 3, tmp1)) {
                     func_80324DBC(2.5f, ASSET_DB3_DIALOG_SNS_EGG_1_TEXT + tmp1 - 1, 0x20, 0, 0, 0, 0);
                 }
 
@@ -701,7 +711,8 @@ void __baMarker_resolveCollision(Prop *other_prop){
             }
             break;
             case MARKER_168_ICE_KEY: //L8028CC7C
-                sns_set_item_and_update_payload(SNS_ITEM_ICE_KEY, 0, 1);
+//              sns_set_item_and_update_payload(SNS_ITEM_ICE_KEY, 0, 1);
+                if (EventSystem_Should(VB_ICE_KEY_PICKUP_COLLECT, true)) sns_set_item_and_update_payload(SNS_ITEM_ICE_KEY, 0, 1);
                 comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
                 func_80324DBC(2.5f, ASSET_DB5_DIALOG_ICE_KEY_TEXT, 0x20, 0, 0, 0, 0);
                 marker_despawn(marker);

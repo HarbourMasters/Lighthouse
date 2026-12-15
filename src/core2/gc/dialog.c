@@ -249,6 +249,7 @@ void func_8030F338(void) {
 void gcdialog_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx) {
     s32 i;
     for (i = 0; i < 2; i++) {
+        CALL_EVENT(OnDialogBoxDraw, g_Dialog.zoombox[i]); // [port]
         gczoombox_draw(g_Dialog.zoombox[i], gfx, mtx, vtx);
     }
 }
@@ -769,6 +770,7 @@ void loadAndCreateDialogs(s32 text_id, s32 arg1, ActorMarker *marker, void(*call
                 }
             }
         } //L80310910
+        CALL_EVENT(OnDialogBoxCreated, text_id, g_Dialog.zoombox[i]); // [port]
     }
     g_Dialog.currentTextId = text_id;
     g_Dialog.unk128_31 = arg1;
@@ -949,6 +951,7 @@ int gcdialog_showDialogConditional(s32 text_id, s32 arg1, f32 *pos, ActorMarker 
     f32 pad;
     s32 temp_v1;
 
+    CALL_EVENT(OnShowDialogFlags, text_id, &arg1); // [port]
 //  if (volatileFlag_get(VOLATILE_FLAG_1) || func_802D686C()) {
     if (EventSystem_Should(VB_REFUSE_DIALOG, volatileFlag_get(VOLATILE_FLAG_1) || func_802D686C(), text_id)) {
         return 0;

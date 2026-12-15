@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <libultraship/bridge.h>
 #include "port/UI/cvar_prefixes.h"
@@ -13,6 +14,7 @@ extern "C" {
 #include "actor.h"
 #include "core1/midichannel.h"
 #include "core2/abilityprogress.h"
+#include "core2/code_C31A0.h"
 #include "lair/jigsawpicture.h"
 
 extern ActorArray* suBaddieActorArray;
@@ -32,12 +34,14 @@ extern s32 print_sCurrentFont;
 extern s32 print_sMonospacedModeEnabled;
 extern char print_sPreviousBoldLetter;
 f32 print_calculateLetterXPos(u8 letter, f32* xPtr, f32* yPtr, f32 arg3);
+
 extern struct {
     s16 track;
     s16 secondaryTrack;
     s16 flags;
 } sCore2_9B650CurrentMusic;
-extern f32 D_8037C5B0[3]; // the player's position
+extern f32 D_8037C5B0[3];      // the player's position
+extern Vec3fArray* D_80363780; // the player model's reference points
 }
 
 namespace {
@@ -273,6 +277,24 @@ void ApplyAmbienceTable() {
         }
     });
     COND_HOOK(GameFrameUpdate, EVENT_PRIORITY_NORMAL, sAmbienceEveryFrame, [](IEvent*) { SetAmbienceMask(); });
+}
+
+const int* sPickupPointModels = nullptr;
+int sPickupPointModelCount = 0;
+
+constexpr f32 kPickupHeight[2] = { 75.0f, 33.0f }; // baModel_80292284's, for a player model it can't see
+
+void ApplyPickupPoints() {
+    COND_HOOK(OnModelDraw, EVENT_PRIORITY_NORMAL, sPickupPointModelCount > 0, [](IEvent* event) {
+        const int* end = sPickupPointModels + sPickupPointModelCount;
+        if (std::find(sPickupPointModels, end, ((OnModelDraw*)event)->modelId) == end || D_80363780 == nullptr) {
+            return;
+        }
+        for (s32 i = 0; i < 2; i++) {
+            f32 point[3] = { D_8037C5B0[0], D_8037C5B0[1] + kPickupHeight[i], D_8037C5B0[2] };
+            vec3fArray_set_vec3f(D_80363780, i + 1, point);
+        }
+    });
 }
 
 bool sFileSelectGameOver = false;
@@ -610,6 +632,12 @@ void HackShared_UpdateMusicZones(const MusicZone* zones, int count, s32* playerP
         midichannel_func_8024A9EC(0);
         player_getPosition_s32(playerPos);
     }
+}
+
+void HackShared_EnablePickupPoints(const int* models, int count) {
+    sPickupPointModels = models;
+    sPickupPointModelCount = count;
+    ApplyPickupPoints();
 }
 
 void HackShared_EnableTransitionPairs(const TransitionPair* pairs, int count) {

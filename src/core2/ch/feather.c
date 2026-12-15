@@ -20,7 +20,8 @@ ActorInfo D_80366EF0 = {
 
 /* .code */
 void func_802CA790(Actor *this){
-    modelRender_setAlpha(0xff);
+//  modelRender_setAlpha(0xff);
+    if (EventSystem_Should(VB_PLAYER_SHADOW_OPAQUE, true, this)) modelRender_setAlpha(0xff);
     modelRender_setDepthMode(MODEL_RENDER_DEPTH_COMPARE);
 }
 

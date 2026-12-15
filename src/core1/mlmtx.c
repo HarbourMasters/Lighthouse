@@ -535,7 +535,8 @@ void func_80252AF0(f32 arg0[3], f32 arg1[3], f32 rotation[3], f32 scale, f32 arg
         sp1C[2] = arg0[2] * -1.0f;
     }
     mlMtxTranslate(sp1C[0], sp1C[1], sp1C[2]);
-    if (rotation != NULL) {
+//  if (rotation != NULL) {
+    if (EventSystem_Should(VB_MODEL_MATRIX_ROTATE, rotation != NULL, rotation)) {
         mlMtxRotYaw(rotation[1]);
         mlMtxRotPitch(rotation[0]);
         mlMtxRotRoll(rotation[2]);

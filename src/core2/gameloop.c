@@ -477,7 +477,10 @@ void game_init(enum map_e map_id){
     level_load(map_id);
     gcsection_setJiggyListForMap(map_id);
     func_802E3854();
-    game_loadMap(map_id, 0, 0);
+    s32 boot_exit = 0; // [port]
+    CALL_EVENT(OnBootExit, map_id, &boot_exit); // [port]
+//  game_loadMap(map_id, 0, 0);
+    game_loadMap(map_id, boot_exit, 0);
     sGameState.unk0 = 0;
     game_setMode(GAME_MODE_3_NORMAL,1);
 }

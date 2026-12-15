@@ -89,6 +89,7 @@ static std::string sRomName;
 static std::string sCustomCodeHashHex;
 static uint32_t sCustomCodeRamBase = 0;
 static int sCustomCodeKind = -1;
+static std::shared_ptr<Ship::File> sCustomCode;
 
 // ROM SHA1 — populated by the ROM_HASH section. Always emitted by Torch for
 // any romhack; serves as the fallback identifier when no custom-code blob is
@@ -216,6 +217,7 @@ static void LoadGameConfig() {
     if (config.hasCustomCode) {
         sCustomCodeRamBase = config.customCodeRamBase;
         sCustomCodeHashHex = HexString(config.customCodeSha1, sizeof(config.customCodeSha1));
+        sCustomCode = archive->LoadFile("assets/aCustomCode");
     }
     sCustomCodeKind = static_cast<int>(config.customCodeKind);
     if (config.hasRomHash) {
@@ -297,6 +299,16 @@ extern "C" const char* RomhackConfig_GetIdentifier(void) {
 extern "C" bool RomhackConfig_BootsLikeVanilla(void) {
     const char* identifier = RomhackConfig_GetIdentifier();
     return identifier != nullptr && std::strcmp(identifier, "JiggiesOfTime") == 0;
+}
+
+// `size` bytes of the hack's code at RAM `address`, or nullptr if it doesn't hold them.
+extern "C" const unsigned char* RomhackConfig_GetCustomCode(unsigned int address, unsigned int size) {
+    LoadGameConfig();
+    if (sCustomCode == nullptr || !sCustomCode->IsLoaded || !sCustomCode->Buffer || address < sCustomCodeRamBase ||
+        address - sCustomCodeRamBase + size > sCustomCode->Buffer->size()) {
+        return nullptr;
+    }
+    return reinterpret_cast<const unsigned char*>(sCustomCode->Buffer->data()) + (address - sCustomCodeRamBase);
 }
 
 extern "C" int RomhackConfig_GetNewGameMap(void) {
