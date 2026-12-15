@@ -441,11 +441,10 @@ void ApplyTransitionPairs() {
         }
     });
 
+    // With no out-transition yet (at boot), only rows from any map match
     COND_HOOK(OnMapTransitionIn, EVENT_PRIORITY_NORMAL, sTransitionPairCount > 0, [](IEvent* event) {
         auto* ev = (OnMapTransitionIn*)event;
-        const TransitionPair* pair =
-            sTransitionFromMap != 0 ? FindTransitionPair(sTransitionFromMap, ev->map) : nullptr;
-        if (pair != nullptr) {
+        if (const TransitionPair* pair = FindTransitionPair(sTransitionFromMap, ev->map)) {
             *ev->index = pair->in;
         }
     });
