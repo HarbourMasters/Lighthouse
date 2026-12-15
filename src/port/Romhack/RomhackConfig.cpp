@@ -298,7 +298,14 @@ extern "C" const char* RomhackConfig_GetIdentifier(void) {
 
 extern "C" bool RomhackConfig_BootsLikeVanilla(void) {
     const char* identifier = RomhackConfig_GetIdentifier();
-    return identifier != nullptr && std::strcmp(identifier, "JiggiesOfTime") == 0;
+    return identifier != nullptr &&
+           (std::strcmp(identifier, "JiggiesOfTime") == 0 || std::strcmp(identifier, "TootysAdventure") == 0);
+}
+
+// Tooty's Adventure patches the vanilla game, whose overlays aren't globalized.
+extern "C" bool RomhackConfig_IsGlobalized(void) {
+    const char* identifier = RomhackConfig_GetIdentifier();
+    return identifier == nullptr || std::strcmp(identifier, "TootysAdventure") != 0;
 }
 
 // `size` bytes of the hack's code at RAM `address`, or nullptr if it doesn't hold them.

@@ -259,6 +259,7 @@ void assetcache_func_8033B788(void) {
 }
 
 void *assetcache_get(enum asset_e assetId) {
+    CALL_EVENT(OnAssetCacheGet, assetId); // [port]
     // Lighthouse [port] Using Resource Manager for asset loading.
     // Must also set assetCacheCurrentSize so callers of func_8033B678()
     // (e.g. demo_load) get the correct asset data size.

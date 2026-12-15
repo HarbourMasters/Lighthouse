@@ -1872,6 +1872,24 @@ typedef enum VBehaviorID {
     // - `*Actor` (the puppet)
     VB_CUTSCENE_ACTOR_APPENDAGES,
 
+    // The appendage selectors zeroed before the player's or a prop model's draw.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_MODEL_APPENDAGES_CLEAR,
+
+    // A listener that returns false sets the depth mode of an emitter's next model particle.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*ParticleEmitter`
+    VB_PARTICLE_MODEL_DEPTH_MODE,
+
     // #### `result`
     // ```c
     // jiggyscore_isCollected(JIGGY_43_GV_HISTUP)  // Rubee

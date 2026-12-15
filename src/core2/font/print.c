@@ -237,7 +237,10 @@ enum asset_e print_getCurrentMapBoldFontTexture(void){
             return mapToBoldFontTextureMap[i].assetId;
         }
     }
-    return ASSET_708_SPRITE_EGG_PROJECTILE;
+//  return ASSET_708_SPRITE_EGG_PROJECTILE;
+    s32 texture = ASSET_708_SPRITE_EGG_PROJECTILE;
+    CALL_EVENT(OnDefaultBoldFontTexture, &texture); // [port]
+    return texture;
 }
 
 // this function reassigns the referenced font mask pixel

@@ -29,6 +29,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnDialogLoaded);
     REGISTER_EVENT(OnDialogUpdate);
     REGISTER_EVENT(OnModelLoad);
+    REGISTER_EVENT(OnAssetCacheGet);
     REGISTER_EVENT(OnModelDisplayListLoad);
     REGISTER_EVENT(OnModelBinBuilt);
     REGISTER_EVENT(OnModelDrawLoad);
@@ -85,6 +86,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnPauseLevelName);
     REGISTER_EVENT(OnTitleCard);
     REGISTER_EVENT(OnZoomboxTextDraw);
+    REGISTER_EVENT(OnZoomboxLoadSfx);
     REGISTER_EVENT(OnPauseTotalsBoxX);
     REGISTER_EVENT(OnShowDialogFlags);
     REGISTER_EVENT(OnDialogBoxCreated);
@@ -117,7 +119,9 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnFpTwinklyMinigameEnd);
     REGISTER_EVENT(OnJigsawPodiumInput);
     REGISTER_EVENT(OnMumboTokenIdResolve);
+    REGISTER_EVENT(OnMoleLearnAction);
     REGISTER_EVENT(OnAnimCtrlStart);
+    REGISTER_EVENT(OnAnimCtrlSetDuration);
     REGISTER_EVENT(OnPlayerAnimChange);
     REGISTER_EVENT(OnPlayerAnimReset);
     REGISTER_EVENT(OnPlayerAnimSubRangeChange);
@@ -195,6 +199,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnPropSpriteScale);
     REGISTER_EVENT(OnNewGame);
     REGISTER_EVENT(OnDefaultBootMap);
+    REGISTER_EVENT(OnDefaultBoldFontTexture);
     REGISTER_EVENT(OnBootExit);
     REGISTER_EVENT(OnGameOverReturnMap);
     REGISTER_EVENT(OnGetMapSkyInfo);

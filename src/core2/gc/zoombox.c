@@ -1389,6 +1389,7 @@ void __gczoombox_load_sprite(GcZoombox *this, GcZoomboxSprite portrait_id){
 void __gczoombox_load_sfx(GcZoombox *this, GcZoomboxSprite portrait_id){
      s32 i;
 
+     CALL_EVENT(OnZoomboxLoadSfx, (int32_t *)&portrait_id); // [port]
      this->sfx_count = 0;
      for(i = 0; i < 5; i++){
           this->unk108[i] = 0;

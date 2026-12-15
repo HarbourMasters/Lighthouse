@@ -49,6 +49,9 @@ static constexpr RomhackTableEntry kRomhackTable[] = {
     // Snacker's Coral Bay
     { "b38d2dbfd483e2e6c4ec0bd2bf0604a84ee9291c", "SnackersCoralBay", true },
 
+    // Tooty's Adventure
+    { "fc057a75d4814595b8cf23d787f2447cc080e0d9", "TootysAdventure", true },
+
     // These hacks ship no blob of their own; they edit the globalized overlay
     // in place, which aGameConfig has no schema for. Mostly actor table
     // rebinds, though Nostalgia 64 also fills spare overlay space with its own

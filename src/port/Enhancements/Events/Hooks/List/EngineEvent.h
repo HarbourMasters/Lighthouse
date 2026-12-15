@@ -25,6 +25,7 @@ DEFINE_EVENT(OnDialogUpdate, s32 textId; s32 state; s32 activeZoombox; BKDialog 
              s8 * stringCmds; u8 * stringIndices; char** strings; void** zoomboxes; u8 * pageState;);
 
 DEFINE_EVENT(OnModelLoad, s32 modelId; void* modelInfo;);
+DEFINE_EVENT(OnAssetCacheGet, s32 assetId;);
 
 // Declared texture dimensions from a model's BKTextureInfo table.
 typedef struct {
@@ -91,6 +92,8 @@ DEFINE_EVENT(OnPauseLevelName, int32_t page; int32_t * x; uint8_t * *name;);
 // An empty name shows no title card.
 DEFINE_EVENT(OnTitleCard, int32_t map; const char** name;);
 DEFINE_EVENT(OnZoomboxTextDraw, void* zoombox; f32 boxScale; f32 * scale; s32 * xOffset;);
+// portrait = the GcZoomboxSprite whose voice the zoombox uses.
+DEFINE_EVENT(OnZoomboxLoadSfx, int32_t* portrait;);
 // x = the totals rows' text x, 0x46 in vanilla.
 DEFINE_EVENT(OnPauseTotalsBoxX, int32_t* x;);
 // flags = the dialog's showDialog flags.

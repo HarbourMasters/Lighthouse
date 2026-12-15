@@ -84,6 +84,7 @@ DEFINE_EVENT(OnDustPuffParticle, int32_t* particle;)
 DEFINE_EVENT(OnPropSpriteScale, int32_t sprite; float* scale;)
 DEFINE_EVENT(OnNewGame)
 DEFINE_EVENT(OnDefaultBootMap, int32_t* map;)
+DEFINE_EVENT(OnDefaultBoldFontTexture, int32_t* texture;)
 DEFINE_EVENT(OnBootExit, int32_t map; int32_t * exit;)
 // The map a game over, its skipped cutscene, or Save & Quit goes to.
 DEFINE_EVENT(OnGameOverReturnMap, int32_t* map;)
