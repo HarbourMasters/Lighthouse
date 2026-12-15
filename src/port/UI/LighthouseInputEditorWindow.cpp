@@ -13,18 +13,6 @@
 
 #define SCALE_IMGUI_SIZE(value) ((value / 13.0f) * ImGui::GetFontSize())
 
-LighthouseInputEditorWindow::~LighthouseInputEditorWindow() {
-    auto ignored = Ship::Context::GetRawInstance()
-                       ->GetControlDeck()
-                       ->GetConnectedPhysicalDeviceManager()
-                       ->GetIgnoredInstanceIdsForPort(0);
-    if (!ignored.empty()) {
-        Ship::Context::GetRawInstance()->GetConfig()->SetBlock("CVars.gSettings.IgnoredControllers", ignored);
-    } else {
-        Ship::Context::GetRawInstance()->GetConfig()->EraseBlock("CVars.gSettings.IgnoredControllers");
-    }
-}
-
 void LighthouseInputEditorWindow::InitElement() {
     mGameInputBlockTimer = INT32_MAX;
     mMappingInputBlockTimer = INT32_MAX;
@@ -50,19 +38,6 @@ void LighthouseInputEditorWindow::InitElement() {
     addButtonName(BTN_DLEFT, "D-pad left");
     addButtonName(BTN_DRIGHT, "D-pad right");
     addButtonName(0, "None");
-    if (Ship::Context::GetRawInstance()->GetConfig()->GetNestedJson()["CVars"]["gSettings"].contains(
-            "IgnoredControllers")) {
-        std::vector<int> ignored =
-            Ship::Context::GetRawInstance()->GetConfig()->GetNestedJson()["CVars"]["gSettings"]["IgnoredControllers"];
-        if (!ignored.empty()) {
-            for (int id : ignored) {
-                Ship::Context::GetRawInstance()
-                    ->GetControlDeck()
-                    ->GetConnectedPhysicalDeviceManager()
-                    ->IgnoreInstanceIdForPort(0, id);
-            }
-        }
-    }
 }
 
 #define INPUT_EDITOR_WINDOW_GAME_INPUT_BLOCK_ID 95237929
@@ -1200,53 +1175,33 @@ void LighthouseInputEditorWindow::DrawMapping(CustomButtonMap& mapping, float la
     ImGui::Dummy(ImVec2(0.0f, 0.0f));
 }
 
-void LighthouseInputEditorWindow::DrawDeviceToggles(uint8_t portIndex) {
+void LighthouseInputEditorWindow::DrawDeviceLabel(Ship::PhysicalDeviceType type, const std::string& label) {
+    auto buttonColor = ImGui::GetStyleColorVec4(ImGuiCol_Button);
+    auto buttonHoveredColor = ImGui::GetStyleColorVec4(ImGuiCol_ButtonHovered);
+    GetButtonColorsForDeviceType(type, buttonColor, buttonHoveredColor);
     ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
-
-    auto keyboardButtonColor = ImGui::GetStyleColorVec4(ImGuiCol_Button);
-    auto keyboardButtonHoveredColor = ImGui::GetStyleColorVec4(ImGuiCol_ButtonHovered);
-    GetButtonColorsForDeviceType(Ship::PhysicalDeviceType::Keyboard, keyboardButtonColor, keyboardButtonHoveredColor);
-    ImGui::PushStyleColor(ImGuiCol_Button, keyboardButtonColor);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, keyboardButtonHoveredColor);
-    ImGui::Button(StringHelper::Sprintf("%s Keyboard", ICON_FA_KEYBOARD_O).c_str());
+    ImGui::PushStyleColor(ImGuiCol_Button, buttonColor);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, buttonHoveredColor);
+    ImGui::Button(label.c_str());
     ImGui::PopStyleColor();
     ImGui::PopStyleColor();
-
-    auto mouseButtonColor = ImGui::GetStyleColorVec4(ImGuiCol_Button);
-    auto mouseButtonHoveredColor = ImGui::GetStyleColorVec4(ImGuiCol_ButtonHovered);
-    GetButtonColorsForDeviceType(Ship::PhysicalDeviceType::Mouse, mouseButtonColor, mouseButtonHoveredColor);
-    ImGui::PushStyleColor(ImGuiCol_Button, mouseButtonColor);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, mouseButtonHoveredColor);
-    ImGui::Button(StringHelper::Sprintf("%s Mouse", ICON_FA_KEYBOARD_O).c_str());
-    ImGui::PopStyleColor();
-    ImGui::PopStyleColor();
-
     ImGui::PopItemFlag();
+}
 
-    auto connectedDeviceManager =
-        Ship::Context::GetRawInstance()->GetControlDeck()->GetConnectedPhysicalDeviceManager();
-    for (const auto& [instanceId, name] : connectedDeviceManager->GetConnectedSDLGamepadNames()) {
-        ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
-        auto buttonColor = ImGui::GetStyleColorVec4(ImGuiCol_Button);
-        auto buttonHoveredColor = ImGui::GetStyleColorVec4(ImGuiCol_ButtonHovered);
-        GetButtonColorsForDeviceType(Ship::PhysicalDeviceType::SDLGamepad, buttonColor, buttonHoveredColor);
-        ImGui::PushStyleColor(ImGuiCol_Button, buttonColor);
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, buttonHoveredColor);
-        auto notIgnored = !connectedDeviceManager->PortIsIgnoringInstanceId(portIndex, instanceId);
-        ImGui::PopItemFlag();
-        if (ImGui::Checkbox(StringHelper::Sprintf("###instanceId_%d", instanceId).c_str(), &notIgnored)) {
-            if (notIgnored) {
-                connectedDeviceManager->UnignoreInstanceIdForPort(portIndex, instanceId);
-            } else {
-                connectedDeviceManager->IgnoreInstanceIdForPort(portIndex, instanceId);
-            }
-        };
-        ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
-        ImGui::SameLine();
-        ImGui::Button(StringHelper::Sprintf("%s %s (SDL)", ICON_FA_GAMEPAD, name.c_str()).c_str());
-        ImGui::PopStyleColor();
-        ImGui::PopStyleColor();
-        ImGui::PopItemFlag();
+void LighthouseInputEditorWindow::DrawDevices(uint8_t portIndex) {
+    auto devices = Ship::Context::GetRawInstance()->GetControlDeck()->GetConnectedPhysicalDeviceManager();
+
+    if (devices->PortUsesKeyboard(portIndex)) {
+        DrawDeviceLabel(Ship::PhysicalDeviceType::Keyboard, StringHelper::Sprintf("%s Keyboard", ICON_FA_KEYBOARD_O));
+        DrawDeviceLabel(Ship::PhysicalDeviceType::Mouse, StringHelper::Sprintf("%s Mouse", ICON_FA_KEYBOARD_O));
+    }
+
+    const auto gamepads = devices->GetConnectedSDLGamepadsForPort(portIndex);
+    for (const auto& [instanceId, name] : devices->GetConnectedSDLGamepadNames()) {
+        if (gamepads.contains(instanceId)) {
+            DrawDeviceLabel(Ship::PhysicalDeviceType::SDLGamepad,
+                            StringHelper::Sprintf("%s %s (SDL)", ICON_FA_GAMEPAD, name.c_str()));
+        }
     }
 }
 
@@ -1283,7 +1238,7 @@ void LighthouseInputEditorWindow::DrawPortTabContents(uint8_t portIndex) {
     UIWidgets::PushStyleButton(THEME_COLOR);
     DrawClearAllButton(portIndex);
     DrawSetDefaultsButton(portIndex);
-    DrawDeviceToggles(portIndex);
+    DrawDevices(portIndex);
     UIWidgets::PopStyleButton();
 
     UpdateBitmaskToMappingIds(portIndex);

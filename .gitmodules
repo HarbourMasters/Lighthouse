@@ -1,7 +1,7 @@
 [submodule "libultraship"]
 	path = libultraship
-	url = https://github.com/JeodC/libultraship.git
-	branch = bk-lighthouse
+	url = https://github.com/JiggyIndustries/libultraship.git
+	branch = jiggyindustries
 [submodule "Torch"]
 	path = Torch
 	url = https://github.com/JiggyIndustries/Torch.git
