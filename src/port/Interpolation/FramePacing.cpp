@@ -45,15 +45,17 @@ void SyncAltAssets() {
     }
 }
 
+const std::unordered_map<Mtx*, MtxF> kNoReplacements;
+
 // Draws one sub-frame without presenting it.
-void DrawSubframe(Fast::Interpreter* interpreter, const std::shared_ptr<Ship::Window>& wndBase, Gfx* commands,
-                  const std::unordered_map<Mtx*, MtxF>& replacements) {
+template <typename DrawFn>
+void DrawSubframe(Fast::Interpreter* interpreter, const std::shared_ptr<Ship::Window>& wndBase, DrawFn&& draw) {
     auto runT0 = Clock::now();
     auto gui = wndBase->GetGui();
     wndBase->GetMouseStateManager()->StartFrame();
     gui->StartDraw();
     interpreter->StartFrame();
-    interpreter->Run(commands, replacements);
+    draw();
     if (OS_ViBlackActive()) {
         interpreter->mGfxFrameBuffer = 0;
         auto rapi = interpreter->GetCurrentRenderingAPI();
@@ -73,7 +75,6 @@ void PresentSubframe(Fast::Interpreter* interpreter) {
 } // namespace
 
 void GameEngine::RunCommands(Gfx* Commands) {
-    static const std::unordered_map<Mtx*, MtxF> kNoReplacements;
     auto wnd = std::dynamic_pointer_cast<Fast::Fast3dWindow>(Ship::Context::GetRawInstance()->GetWindow());
     if (wnd == nullptr) {
         return;
@@ -84,7 +85,7 @@ void GameEngine::RunCommands(Gfx* Commands) {
     auto wndBase = Ship::Context::GetRawInstance()->GetWindow();
     Nametag::SetSubframeBlend(1.0f);
     if (wndBase->IsFrameReady()) {
-        DrawSubframe(interpreter, wndBase, Commands, kNoReplacements);
+        DrawSubframe(interpreter, wndBase, [&] { interpreter->Run(Commands, kNoReplacements); });
         PresentSubframe(interpreter);
     }
     SyncAltAssets();
@@ -189,6 +190,17 @@ Prefetcher& GetPrefetcher() {
     return *sPrefetcher;
 }
 
+// A pass reads its list once. Each sub-frame draws that recording with the matrices and vertices moved.
+Fast::RecordedPass sPass;
+long long sLastRecordNs = 0;
+
+void RecordPass(Fast::Interpreter* interpreter, Gfx* commands) {
+    auto recordT0 = Clock::now();
+    sPass.movingVertices = FrameInterpolation_GetMovingVertices();
+    interpreter->Record(commands, kNoReplacements, sPass);
+    sLastRecordNs = NsSince(recordT0);
+}
+
 // Draws the frame at the window's rate until its successor is due to latch, blending each sub-frame to
 // where its present lands between the previous frame and this one.
 void RunTimedPass(Gfx* commands, int fps) {
@@ -227,7 +239,8 @@ void RunTimedPass(Gfx* commands, int fps) {
     for (;;) {
         const long long now = OS_SteadyNs();
         const long long drawNs = std::min(sLastSubFrameNs, sPrevSubFrameNs);
-        const long long presentAtNs = std::max(now + drawNs, sLastPresentNs + presentNs);
+        const long long recordNs = count == 0 ? sLastRecordNs : 0;
+        const long long presentAtNs = std::max(now + recordNs + drawNs, sLastPresentNs + presentNs);
         const long long nextPresentAtNs = presentAtNs + std::max(presentNs, drawNs);
         // Last when the next present would land after the successor latches, or its draw could not be finished by
         // the release deadline.
@@ -254,7 +267,15 @@ void RunTimedPass(Gfx* commands, int fps) {
         }
         FrameInterpolation_ApplyAnimVertices(t);
         Nametag::SetSubframeBlend(t);
-        DrawSubframe(interpreter, wndBase, commands, replacements);
+        DrawSubframe(interpreter, wndBase, [&] {
+            if (count == 0) {
+                RecordPass(interpreter, commands);
+            }
+            interpreter->Draw(sPass, replacements, {});
+        });
+        if (count == 0) {
+            sLastSubFrameNs -= sLastRecordNs;
+        }
         if (last) {
             Graphics_ReleaseRcpTask();
         }
