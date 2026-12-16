@@ -462,6 +462,7 @@ static void RegisterRetentionSaving_Init() {
             Actor* note = actor_new(pos, 0, &sumusicNote, ACTOR_FLAG_UNKNOWN_21);
             if (note != nullptr) {
                 note->unk124_6 = 0;
+                note->scale = 0.42857143f;
             }
             ActorMarker* marker = (note != nullptr) ? note->marker : nullptr;
             if (marker != nullptr) {
