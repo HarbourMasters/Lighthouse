@@ -78,12 +78,18 @@ extern "C" PauseMenuHead D_80383010;
 
 // The player counts as on a podium within 140 units of its center and at least 38
 // above it; a listed map checks a fixed height instead
+// Without this, some podiums walk the player back on from the ground beside them
 struct PodiumFloor {
     int map;
     float minY;
 };
 
-void HackShared_EnablePodiumCheck(const PodiumFloor* floors = nullptr, int count = 0);
+// No default arguments, since a call with a table would take them over the template and lose its count
+void HackShared_EnablePodiumCheck(const PodiumFloor* floors, int count);
+
+inline void HackShared_EnablePodiumCheck() {
+    HackShared_EnablePodiumCheck(nullptr, 0);
+}
 
 template <int N> inline void HackShared_EnablePodiumCheck(const PodiumFloor (&floors)[N]) {
     HackShared_EnablePodiumCheck(floors, N);

@@ -9,6 +9,7 @@
 #include "port/Enhancements/Backports/TooieJiggyDance.h"
 #include "port/Enhancements/Cutscenes/CutsceneSkips.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Patches/Patches.h"
 #include "port/Romhack/RomhackConfig.h"
 #include "port/Romhack/Shared/HackShared.h"
 
@@ -644,10 +645,10 @@ constexpr StealthNoiseConfig kGruntchStealth = {
 };
 
 // These maps shrink the podium, so its standing check is adjusted to compensate
-// constexpr PodiumFloor kGruntchPodiumFloors[] = {
-//     { MAP_2E_MMM_HONEYCOMB_ROOM, -112.0f },
-//     { MAP_3D_RBB_NAVIGATION_ROOM, -352.0f },
-// };
+constexpr PodiumFloor kGruntchPodiumFloors[] = {
+    { MAP_2E_MMM_HONEYCOMB_ROOM, -112.0f },
+    { MAP_3D_RBB_NAVIGATION_ROOM, -352.0f },
+};
 
 // ------------------------------------------------------- Patch registration
 void RegisterGruntchPatches() {
@@ -675,7 +676,8 @@ void RegisterGruntchPatches() {
     Gruntch_EnableMumboTokenDialogs();
     HackShared_EnableForceAbilitiesUsed(kAllUsedAbilities);
     HackShared_EnableFileSelectGameOver();
-    // HackShared_EnablePodiumCheck(kGruntchPodiumFloors);
+    HackShared_EnablePodiumCheck(kGruntchPodiumFloors);
     HackShared_EnablePuzzleDepositClamp();
+    NoteDoorNumbers_EnableComposer();
     CluckerCutscene_ForceSkip();
 }
