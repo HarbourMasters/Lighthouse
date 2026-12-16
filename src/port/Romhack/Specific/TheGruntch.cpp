@@ -239,6 +239,21 @@ static void Gruntch_EnableConditionalActors() {
                      }
                  });
 
+    // The jiggy on map 0x79 appears once the witch switch is pressed
+    COND_ID_HOOK(
+        ShouldActorUpdate, ACTOR_46_JIGGY, EVENT_PRIORITY_NORMAL, sConditionalActorsEnabled, [](IEvent* event) {
+            auto* ev = (ShouldActorUpdate*)event;
+            Actor* self = ev->actor;
+            if (gsworld_getMap() == MAP_79_GL_CCW_LOBBY && chjiggy_getJiggyId(self) == JIGGY_34_LAIR_MM_WITCH_SWITCH) {
+                const bool out = fileProgressFlag_get(FILEPROG_18_MM_WITCH_SWITCH_JIGGY_PRESSED) &&
+                                 !jiggyscore_isCollected(JIGGY_34_LAIR_MM_WITCH_SWITCH);
+                self->marker->propPtr->isNotFeatherEggOrNote = out;
+                if (!out) {
+                    *ev->should = false;
+                }
+            }
+        });
+
     // Force Boggy to be visible
     COND_VB_SHOULD(VB_BOGGY_HOME_VISIBLE, EVENT_PRIORITY_NORMAL, sConditionalActorsEnabled, { *should = true; });
 }
@@ -656,8 +671,8 @@ constexpr PodiumFloor kGruntchPodiumFloors[] = {
 void RegisterGruntchPatches() {
     TooieJiggyDance_ForceEnable(ASSET_715_SPRITE_SPARKLE_RED, ASSET_715_SPRITE_SPARKLE_RED);
     Storybook_Enable(kGruntchStorybook);
-    // Book pages show again for each new game or loaded save
-    REGISTER_LISTENER(OnSaveLoad, EVENT_PRIORITY_NORMAL, [](IEvent*) { ProximityDialogs_ClearShown(0, 0xFFFF); });
+    // Book pages show again on every visit
+    REGISTER_LISTENER(OnMapLoad, EVENT_PRIORITY_NORMAL, [](IEvent*) { ProximityDialogs_ClearShown(0, 0xFFFF); });
     ProximityDialogs_Enable(kGruntchGameplayDialogs);
     StealthNoise_Enable(kGruntchStealth);
     Gruntch_EnableActGate();
