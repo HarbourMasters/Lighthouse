@@ -227,9 +227,8 @@ void SaveEditor_DrawUnlocks() {
             }
             ImGui::EndTable();
         }
-
-        ImGui::EndChild();
     }
+    ImGui::EndChild();
 }
 
 void SaveEditor_DrawGeneralTab() {
@@ -332,9 +331,8 @@ void SaveEditor_DrawGeneralTab() {
             ImGui::Separator();
             ImGui::PopID();
         }
-
-        ImGui::EndChild();
     }
+    ImGui::EndChild();
 }
 
 void SaveEditor_DrawProgressTab() {
@@ -471,9 +469,8 @@ void SaveEditor_DrawProgressTab() {
             }
         }
         ImGui::PopStyleVar(1);
-
-        ImGui::EndChild();
     }
+    ImGui::EndChild();
 }
 
 void DrawRandoFlagEditor() {
@@ -492,8 +489,8 @@ void DrawRandoFlagEditor() {
             }
             ImGui::PopID();
         }
-        ImGui::EndChild();
     }
+    ImGui::EndChild();
 }
 
 void DrawRandoCheckEditor() {
@@ -600,8 +597,8 @@ void DrawRandoCheckEditor() {
                 }
                 ImGui::EndTable();
             }
-            ImGui::EndChild();
         }
+        ImGui::EndChild();
     }
 }
 

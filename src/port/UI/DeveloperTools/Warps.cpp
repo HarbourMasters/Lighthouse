@@ -558,8 +558,8 @@ void DrawDestinationList(int32_t currentMap) {
             }
             ImGui::PopID();
         }
-        ImGui::EndChild();
     }
+    ImGui::EndChild();
 }
 
 void DrawPlayerTools() {

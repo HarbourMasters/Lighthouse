@@ -23,8 +23,8 @@ void Metrics_DrawEventData() {
         for (auto& event : eventAccessList) {
             ImGui::Text(event.c_str());
         }
-        ImGui::EndChild();
     }
+    ImGui::EndChild();
 }
 
 void Metrics_DrawRegionData() {
@@ -32,8 +32,8 @@ void Metrics_DrawRegionData() {
         for (auto& region : regionAccessList) {
             ImGui::Text(region.c_str());
         }
-        ImGui::EndChild();
     }
+    ImGui::EndChild();
 }
 
 void Metrics_DrawAbilityData() {
@@ -41,8 +41,8 @@ void Metrics_DrawAbilityData() {
         for (auto& ability : learnedAbilities) {
             ImGui::Text(ability.c_str());
         }
-        ImGui::EndChild();
     }
+    ImGui::EndChild();
 }
 
 void Metrics_DrawSeedData() {
@@ -87,9 +87,8 @@ void Metrics_DrawSeedData() {
 
             ImGui::EndTable();
         }
-
-        ImGui::EndChild();
     }
+    ImGui::EndChild();
 }
 
 void Metrics_DrawTabBar() {

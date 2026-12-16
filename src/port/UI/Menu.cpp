@@ -268,8 +268,8 @@ uint32_t Menu::DrawSearchResults(std::string& menuSearchText) {
                 searchCount++;
             }
         }
-        ImGui::EndChild();
     }
+    ImGui::EndChild();
     return searchCount;
 }
 
