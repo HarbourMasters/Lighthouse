@@ -402,6 +402,8 @@ static void Gruntch_EnableJiggyTally() {
 
     // Hide Mt Grumpit's notes and jiggies
     HackShared_SetPauseRowsVisible(LEVEL_2_TREASURE_TROVE_COVE, (1 << 2) | (1 << 3));
+    // Show only the lair's jiggies
+    HackShared_SetPauseRowsVisible(LEVEL_6_LAIR, 1 << 1);
 }
 
 // The second act stays locked until the RBB level-open flag is set

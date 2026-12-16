@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cmath>
+#include <unordered_map>
 #include <libultraship/bridge.h>
 #include "port/UI/cvar_prefixes.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
@@ -45,6 +46,8 @@ extern Vec3fArray* D_80363780; // the player model's reference points
 }
 
 namespace {
+
+constexpr u8 kPauseMenu2Page = 2; // PAUSE_MENU_2_PAGE
 
 void ApplyNoteSignHooks();
 f32 MeasureBoldNameWidth(const char* s);
@@ -128,16 +131,16 @@ void ApplyPauseLevelNames() {
     });
 }
 
-s32 sPauseRowsLevel = -1;
-s32 sPauseRowsMask = 0;
+std::unordered_map<s32, s32> sPauseRowMasks; // by level
 
 // One listener decides every totals row. A mask from HackShared_SetPauseRowsVisible beats the config's hidden rows.
+// The hidden jiggy level only applies as the totals open, and the hidden collectible level as a page turns.
 void ApplyPauseRowVisibility() {
     COND_VB_SHOULD(VB_PAUSEMENU_ROW_VISIBLE, EVENT_PRIORITY_NORMAL, RomhackConfig_IsActive(), {
         const s32 level = va_arg(args, s32);
         const s32 row = va_arg(args, s32);
-        if (level == sPauseRowsLevel) {
-            *should = (sPauseRowsMask >> row) & 1;
+        if (const auto mask = sPauseRowMasks.find(level); mask != sPauseRowMasks.end()) {
+            *should = (mask->second >> row) & 1;
             return;
         }
         s32 hideCollectibles = RomhackConfig_GetHideCollectiblesLevel();
@@ -151,9 +154,10 @@ void ApplyPauseRowVisibility() {
         if (hideJiggies < 0) {
             hideJiggies = LEVEL_B_SPIRAL_MOUNTAIN;
         }
-        if (level == hideCollectibles) {
+        const bool turned = getGameMode() == GAME_MODE_4_PAUSED && D_80383010.menu == kPauseMenu2Page;
+        if (level == (turned ? hideCollectibles : LEVEL_6_LAIR)) {
             *should = row != 0 && row != 2;
-        } else if (level == hideJiggies) {
+        } else if (level == (turned ? LEVEL_B_SPIRAL_MOUNTAIN : hideJiggies)) {
             *should = row != 0 && row != 1;
         } else {
             *should = true;
@@ -510,8 +514,7 @@ RegisterShipInitFunc newGameInit(ApplyNewGameHooks, { "BOOT" });
 } // namespace
 
 void HackShared_SetPauseRowsVisible(int level, int rowMask) {
-    sPauseRowsLevel = level;
-    sPauseRowsMask = rowMask;
+    sPauseRowMasks[level] = rowMask;
 }
 
 void HackShared_EnableNoteSignSuppression(int signActorId) {
