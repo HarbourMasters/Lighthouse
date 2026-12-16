@@ -651,7 +651,7 @@ constexpr StealthNoiseConfig kGruntchStealth = {
 
 // ------------------------------------------------------- Patch registration
 void RegisterGruntchPatches() {
-    TooieJiggyDance_ForceEnable();
+    TooieJiggyDance_ForceEnable(ASSET_715_SPRITE_SPARKLE_RED, ASSET_715_SPRITE_SPARKLE_RED);
     Storybook_Enable(kGruntchStorybook);
     // Book pages show again for each new game or loaded save
     REGISTER_LISTENER(OnSaveLoad, EVENT_PRIORITY_NORMAL, [](IEvent*) { ProximityDialogs_ClearShown(0, 0xFFFF); });

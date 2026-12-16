@@ -49,7 +49,7 @@ static void BubblingBog_RestoreBogHazard(BKModelBin* bin) {
 
 void RegisterBubblingBogPatches() {
     // The Tooie jiggy animation exists in this hack
-    TooieJiggyDance_ForceEnable();
+    TooieJiggyDance_ForceEnable(ASSET_713_SPRITE_SPARKLE_YELLOW);
     HackShared_EnableForceAbilitiesUsed(kAllUsedAbilities);
     HackShared_EnableSpawnRewrites(kBubblingBogSpawnRewrites);
 

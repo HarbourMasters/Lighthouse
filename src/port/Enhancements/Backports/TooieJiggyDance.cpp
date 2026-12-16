@@ -2,6 +2,7 @@
 // Created by wedarobi for Banjo Recomp
 // Ported to Lighthouse
 
+#include <algorithm>
 #include <cmath>
 
 #include <libultraship/bridge.h>
@@ -16,7 +17,10 @@ extern "C" {
 #include "core2/particle.h"
 
 ParticleEmitter* __fxSparkle_create(s16 position[3], f32 height, enum asset_e sprite_id);
+void func_80355C60(f32 position[3], f32 scale);
 void func_8029CBC4(void);
+
+extern s32 D_803726F0[2]; // the sparkle sprite's offset from ASSET_710
 }
 
 #define CVAR_TOOIE_JIGGY_DANCE CVAR_ENHANCEMENT("Backports.JiggyAnimation")
@@ -26,6 +30,9 @@ namespace {
 
 constexpr f32 kDegToRad = (f32)M_PI / 180.0f;
 constexpr f32 kLifetimeSec = 6.0f;
+constexpr s32 kChimeFrames = 12;
+constexpr f32 kChimeStep = 0.08f;
+constexpr f32 kChimeVolume = 5000.0f;
 
 // Per-frame radius decay
 f32 decayForBucket(int s2) {
@@ -90,11 +97,13 @@ f32 sAngle;     // self-rotation accumulator
 f32 sV94;       // phase-specific accumulator
 f32 sV98;       // vertical climb
 f32 sV9c;       // spin/wobble accumulator
-f32 sVa8;       // phase-3 growth term
-f32 sV128;      // pop-up term (rise = (1-v128)*40)
 int sAlpha;     // 0..255
-int sFrame;     // frame counter (chime + trail cadence)
+int sFrame;     // frame counter (chime cadence)
+f32 sChime;     // chime volume, 0..1
 f32 sElapsed;   // safety lifetime timer
+
+s32 sTrailSprite = kJiggyDanceSparkle;
+s32 sBurstSprite = kJiggyDanceSparkle;
 
 void clearOrbit() {
     if (sMarker != nullptr) {
@@ -107,11 +116,25 @@ void forgetOrbit() {
     sMarker = nullptr;
 }
 
-void emitSparkle(f32 x, f32 y, f32 z) {
-    s16 sp[3] = { (s16)x, (s16)y, (s16)z };
-    ParticleEmitter* e = __fxSparkle_create(sp, 0.0f, (enum asset_e)0x70F);
-    if (e != nullptr) {
-        particleEmitter_emitN(e, 1);
+void emitTrail(f32 position[3]) {
+    const s32 sprite = D_803726F0[0];
+    D_803726F0[0] = sTrailSprite - ASSET_710_SPRITE_SPARKLE_PURPLE;
+    func_80355C60(position, 1.0f);
+    D_803726F0[0] = sprite;
+}
+
+void emitBurst(const f32 position[3]) {
+    s16 sp[3] = { (s16)position[0], (s16)(position[1] - 10.0f), (s16)position[2] };
+    for (int i = 0; i < 3; i++) {
+        ParticleEmitter* e = __fxSparkle_create(sp, 7.0f, (enum asset_e)sBurstSprite);
+        if (e == nullptr) {
+            return;
+        }
+        particleEmitter_setParticleVelocityRange(e, -70.0f, 100.0f, -70.0f, 70.0f, 250.0f, 70.0f);
+        particleEmitter_setStartingScaleRange(e, 0.3f, 0.4f);
+        particleEmitter_setFinalScaleRange(e, 0.05f, 0.05f);
+        particleEmitter_setParticleLifeTimeRange(e, 0.8f, 1.3f);
+        particleEmitter_emitN(e, 5);
     }
 }
 
@@ -123,9 +146,10 @@ void spawnOrbit() {
 
     sPhase = 0;
     sAngle = player_getYaw(); // 0x50 = raw yaw
-    sV94 = sV98 = sV9c = sVa8 = sV128 = 0.0f;
+    sV94 = sV98 = sV9c = 0.0f;
     sAlpha = 0;
     sFrame = 0;
+    sChime = 0.0f;
     sElapsed = 0.0f;
     const f32 unit[3] = { 0.0f, 0.0f, 1.0f };
     rotateVec(unit, 0.0f, sAngle + 180.0f, sOffset); // length 1
@@ -140,7 +164,6 @@ void spawnOrbit() {
     actor_collisionOff(actor);
     actor->unk44_2 = 1; // Keep this jiggy out of jiggylist_map_actors
     actor->unk10_1 = 0; // Keep this jiggy out of map savestate
-    sfxsource_playHighPriority(SFX_3E9_UNKNOWN);
     sMarker = (void*)actor->marker;
 }
 
@@ -213,21 +236,10 @@ void updateOrbit() {
         case 3: {
             sV94 += dt;
             sV9c += 2.0f * sV94 * f26;
-            if (sV94 < 1.05f) {
-                sVa8 = 0.25f;
-            } else if (sV128 <= 0.2f) {
+            if (sV94 >= 1.05f) {
                 burst = true;
                 sPhase = 4;
                 sV94 = 0.0f;
-            } else {
-                sVa8 += f26 * sVa8;
-                sV128 -= f26 * sVa8;
-                if (sV128 <= 0.0f) {
-                    sV128 = 0.0f;
-                    burst = true;
-                    sPhase = 4;
-                    sV94 = 0.0f;
-                }
             }
             break;
         }
@@ -235,6 +247,11 @@ void updateOrbit() {
         default:
             clearOrbit();
             return;
+    }
+
+    if (sPhase >= 2 && sFrame % kChimeFrames == 0) {
+        sChime = std::min(sChime + kChimeStep, 1.0f);
+        gcsfx_playAtSampleRate(SFX_3E9_UNKNOWN, (s32)(sChime * kChimeVolume));
     }
 
     sAngle += f20 + sV9c;
@@ -245,9 +262,8 @@ void updateOrbit() {
 
     f32 banjo[3];
     player_getPosition(banjo);
-    f32 rise = (sV128 < 1.0f) ? (1.0f - sV128) * 80.0f * 0.5f : 0.0f;
     actor->position[0] = banjo[0] + sOffset[0];
-    actor->position[1] = banjo[1] + sV98 + rise + sOffset[1];
+    actor->position[1] = banjo[1] + sV98 + sOffset[1];
     actor->position[2] = banjo[2] + sOffset[2];
     actor->yaw = sAngle;
     actor->yaw_ideal = sAngle;
@@ -256,12 +272,10 @@ void updateOrbit() {
         sfxsource_playHighPriority(SFX_3E9_UNKNOWN);
         sfxsource_playHighPriority((enum sfx_e)0x108);
         sfxsource_playHighPriority((enum sfx_e)0x30);
-        for (int i = 0; i < 3; i++) {
-            emitSparkle(actor->position[0], actor->position[1] - 10.0f, actor->position[2]);
-        }
+        emitBurst(actor->position);
     }
     if (spawnTrail) {
-        emitSparkle(actor->position[0], actor->position[1], actor->position[2]);
+        emitTrail(actor->position);
     }
 }
 
@@ -300,6 +314,8 @@ void RegisterJiggyCollect_Init() {
     const bool skip = CVarGetInteger(CVAR_SKIP_JIGGY_DANCE, 0);
     const bool tooie = CVarGetInteger(CVAR_TOOIE_JIGGY_DANCE, 0) || sJiggyDanceForced;
     sPlayOrbit = tooie && !skip;
+    // Hacks that bundle the dance still lower the music for the jingle
+    const bool duckMusic = sJiggyDanceForced && !skip;
 
     COND_VB_SHOULD(VB_PLAY_JIGGY_DANCE, EVENT_PRIORITY_NORMAL, skip || tooie, {
         if (*should && !JiggyDanceSuppressedOnThisMap()) {
@@ -324,12 +340,12 @@ void RegisterJiggyCollect_Init() {
     // Leaves the music up and returns the camera to normal play.
     COND_VB_SHOULD(VB_JIGGY_JINGLE_DUCK_MUSIC, EVENT_PRIORITY_NORMAL, skip || tooie, {
         if (!JiggyDanceSuppressedOnThisMap()) {
-            *should = false;
+            *should = sJiggyDanceForced && sPlayOrbit;
             func_80291548();
         }
     });
     // Restores the music now rather than after the fanfare.
-    COND_VB_SHOULD(VB_JIGGY_FANFARE_MUSIC_DELAY, EVENT_PRIORITY_NORMAL, skip || tooie, {
+    COND_VB_SHOULD(VB_JIGGY_FANFARE_MUSIC_DELAY, EVENT_PRIORITY_NORMAL, (skip || tooie) && !duckMusic, {
         if (!JiggyDanceSuppressedOnThisMap()) {
             *should = false;
             func_8029CBC4();
@@ -340,8 +356,10 @@ void RegisterJiggyCollect_Init() {
     COND_HOOK(OnMapLoad, EVENT_PRIORITY_NORMAL, sPlayOrbit, [](IEvent*) { forgetOrbit(); });
 }
 
-void TooieJiggyDance_ForceEnable() {
+void TooieJiggyDance_ForceEnable(s32 trailSprite, s32 burstSprite) {
     sJiggyDanceForced = true;
+    sTrailSprite = trailSprite;
+    sBurstSprite = burstSprite;
     RegisterJiggyCollect_Init();
 }
 
