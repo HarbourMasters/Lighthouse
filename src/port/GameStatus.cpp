@@ -110,6 +110,15 @@ extern "C" const char* GameStatus_GetMapLevelName(int map_id) {
     return Ship_GetMapName(map_id);
 }
 
+extern "C" const char* GameStatus_GetRomhackLevelName(enum level_e level) {
+    for (int i = 0; i < 0xD; i++) {
+        if (D_8036C58C[i].level_id == level) {
+            return RomhackConfig_GetLevelName(i);
+        }
+    }
+    return nullptr;
+}
+
 extern "C" void GameStatus_GetLevelStats(int map_id, s32* noteVal, s32* noteMax, s32* jiggyVal, s32* jiggyMax,
                                          s32* hcVal, s32* hcMax) {
     enum level_e level = map_getLevel((enum map_e)map_id);
