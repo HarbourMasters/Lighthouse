@@ -6,12 +6,17 @@
 #include <string.h>
 
 #ifdef __cplusplus
+#include <span>
 #include <unordered_map>
+#include <vector>
 #include <fast/types.h>
 
 // Caller owns and reuses `out` across sub-frames; we clear entries but the
 // bucket array persists.
 void FrameInterpolation_Interpolate(float t, std::unordered_map<Mtx*, MtxF>& out);
+
+// The vertices ApplyAnimVertices rewrites. The renderer reads these again on every draw.
+std::vector<std::span<const std::byte>> FrameInterpolation_GetMovingVertices();
 
 extern "C" {
 #endif

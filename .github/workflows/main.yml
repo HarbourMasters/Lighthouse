@@ -221,37 +221,28 @@ jobs:
           name: Lighthouse-linux
           path: lighthouse.appimage
 
-  build-switch:
-    if: false
+  build-linux-arm64:
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     needs: generate-port-o2r
-    runs-on: ubuntu-latest
-    container:
-      image: devkitpro/devkita64:20241023
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build
-          sudo apt-get remove -y cmake
-          git -C libultraship remote add nx https://github.com/YoshiCrystal9/libultraship.git
-          git -C libultraship fetch nx
-          git -C libultraship checkout nx/main-nx
-          wget https://github.com/Kitware/CMake/releases/download/v3.28.3/cmake-3.28.3-linux-x86_64.sh -O /tmp/cmake.sh
-          sudo sh /tmp/cmake.sh --prefix=/usr/local/ --exclude-subdir
-          cmake -H. -Bbuild-switch -GNinja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake
-          cmake --build build-switch --config Release -j3
-          wget -O gamecontrollerdb.txt https://raw.githubusercontent.com/mdqinc/SDL_GameControllerDB/refs/heads/master/gamecontrollerdb.txt
-          mv README.md readme.txt
-          mv build-switch/*.nro Lighthouse.nro
-      - name: Upload build
-        uses: actions/upload-artifact@v7
+      - name: Cache ccache
+        uses: actions/cache@v5
         with:
-          name: Lighthouse-switch
-          path: |
-            Lighthouse.nro
-            config.yml
-            assets
-            gamecontrollerdb.txt
+          key: linux-arm64-ccache-${{ github.ref }}-${{ github.sha }}
+          restore-keys: |
+            linux-arm64-ccache-${{ github.ref }}
+            linux-arm64-ccache-
+          path: .ccache
+      - name: Build image
+        run: docker build -t lighthouse-arm64 -f .github/arm64.Dockerfile .github
+      - name: Build
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/lighthouse" -w /lighthouse \
+            -e HOME=/tmp -e CCACHE_DIR=/lighthouse/.ccache -e CCACHE_MAXSIZE=500M lighthouse-arm64 bash -ec '
+              cmake -S . -B build-cmake -DUSE_OPENGLES=ON -DCPU_OPTION=-mcpu=cortex-a53
+              cmake --build build-cmake
+            '

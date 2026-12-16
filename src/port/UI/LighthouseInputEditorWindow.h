@@ -28,7 +28,6 @@ typedef struct {
 class LighthouseInputEditorWindow : public Ship::GuiWindow {
 public:
     using GuiWindow::GuiWindow;
-    ~LighthouseInputEditorWindow();
 
     void DrawInputChip(const char* buttonName, ImVec4 color);
     void DrawAnalogPreview(const char* label, ImVec2 stick, float deadzone = 0, bool gyro = false);
@@ -104,5 +103,6 @@ private:
     void DrawClearAllButton(uint8_t portIndex);
     void OffsetMappingPopup();
 
-    void DrawDeviceToggles(uint8_t portIndex);
+    void DrawDeviceLabel(Ship::PhysicalDeviceType type, const std::string& label);
+    void DrawDevices(uint8_t portIndex);
 };
