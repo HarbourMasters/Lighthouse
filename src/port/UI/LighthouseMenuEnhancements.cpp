@@ -610,6 +610,35 @@ void LighthouseMenu::AddMenuEnhancements() {
         .Options(CheckboxOptions().Tooltip("Backports Banjo-Tooie's Beak Bomb: hold B to fly past the usual range, "
                                            "spending a red feather each second."));
 
+    AddWidget(path, "Title Cards", WIDGET_CVAR_CHECKBOX)
+        .CVar(CVAR_ENHANCEMENT("Backports.TitleCards"))
+        .RaceDisable(false)
+        .Options(CheckboxOptions().Tooltip(
+            "Backports Banjo-Tooie's title cards: an area's name fades in as you enter, then fades out."));
+
+    AddWidget(path, "Title Card Style", WIDGET_CVAR_COMBOBOX)
+        .CVar(CVAR_ENHANCEMENT("Backports.TitleCardStyle"))
+        .RaceDisable(false)
+        .Options(ComboboxOptions()
+                     .Tooltip("Banjo-Tooie's cards are centered and fade in. The Corrupted Jiggies' are smaller and "
+                              "slide up at the bottom left.")
+                     .ComboMap({
+                         { 0, "Banjo-Tooie" },
+                         { 1, "The Corrupted Jiggies" },
+                     })
+                     .DefaultIndex(0));
+
+    AddWidget(path, "Title Card Areas", WIDGET_CVAR_COMBOBOX)
+        .CVar(CVAR_ENHANCEMENT("Backports.TitleCardAreas"))
+        .RaceDisable(false)
+        .Options(ComboboxOptions()
+                     .Tooltip("Which areas show a title card. Romhacks only name their worlds.")
+                     .ComboMap({
+                         { 0, "Every Area" },
+                         { 1, "New Worlds" },
+                     })
+                     .DefaultIndex(0));
+
     // Enhancements -> Saving
     path = { "Enhancements", "Saving", SECTION_COLUMN_1 };
     AddSidebarEntry("Enhancements", path.sidebarName, 1);

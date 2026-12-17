@@ -1608,6 +1608,16 @@ typedef enum VBehaviorID {
     // - `*ActorMarker` (Nabnut)
     VB_NABNUT_SNORE_SFX,
 
+    // Text in a font other than the dialog font drawing in white, whatever its color. A listener that returns false
+    // draws it in its color and alpha.
+    // #### `result`
+    // ```c
+    // print_sCurrentFont != 0
+    // ```
+    // #### `args`
+    // - `*u8` (the text)
+    VB_PRINT_FONT_WHITE,
+
     VB_COUNT,
 } VBehaviorID;
 

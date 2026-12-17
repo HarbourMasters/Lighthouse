@@ -25,8 +25,8 @@ inline constexpr MapNameEntry mapNames[MAP_NUM_MAPS] = {
     { "BGS Bubblegloop Swamp",            "Bubblegloop Swamp"            }, // 0x0D
     { "MM Mumbo's Skull",                 "Mumbo's Skull"                }, // 0x0E
     { "Unused",                           "Unused"                       }, // 0x0F
-    { "BGS Mr Vile",                      "Mr Vile"                      }, // 0x10
-    { "BGS Tiptup",                       "Tiptup"                       }, // 0x11
+    { "BGS Mr Vile",                      "Inside the Gator"             }, // 0x10
+    { "BGS Tiptup",                       "Tiptup's Choir"               }, // 0x11
     { "GV Gobi's Valley",                 "Gobi's Valley"                }, // 0x12
     { "GV Memory Game",                   "Memory Game"                  }, // 0x13
     { "GV Sandybutt's Maze",              "Sandybutt's Maze"             }, // 0x14
@@ -44,14 +44,14 @@ inline constexpr MapNameEntry mapNames[MAP_NUM_MAPS] = {
     { "CS End Not 100",                   "End Not 100"                  }, // 0x20
     { "CC Witch Switch Room",             "Witch Switch Room"            }, // 0x21
     { "CC Inside Clanker",                "Inside Clanker"               }, // 0x22
-    { "CC Goldfeather Room",              "Goldfeather Room"             }, // 0x23
+    { "CC Goldfeather Room",              "Gold Feather Room"            }, // 0x23
     { "MMM Tumblar's Shed",               "Tumblar's Shed"               }, // 0x24
     { "MMM Well",                         "Well"                         }, // 0x25
     { "MMM Napper's Room",                "Napper's Room"                }, // 0x26
     { "FP Freezeezy Peak",                "Freezeezy Peak"               }, // 0x27
     { "MMM Egg Room",                     "Egg Room"                     }, // 0x28
     { "MMM Note Room",                    "Note Room"                    }, // 0x29
-    { "MMM Feather Room",                 "Feather Room"                 }, // 0x2A
+    { "MMM Feather Room",                 "Red Feather Room"             }, // 0x2A
     { "MMM Secret Church Room",           "Secret Church Room"           }, // 0x2B
     { "MMM Bathroom",                     "Bathroom"                     }, // 0x2C
     { "MMM Bedroom",                      "Bedroom"                      }, // 0x2D
@@ -73,13 +73,13 @@ inline constexpr MapNameEntry mapNames[MAP_NUM_MAPS] = {
     { "RBB Navigation Room",              "Navigation Room"              }, // 0x3D
     { "RBB Container 2",                  "Container 2"                  }, // 0x3E
     { "RBB Captain's Cabin",              "Captain's Cabin"              }, // 0x3F
-    { "CCW Hub",                          "Hub"                          }, // 0x40
+    { "CCW Hub",                          "Click Clock Wood: Hub"        }, // 0x40
     { "FP Boggy's Igloo",                 "Boggy's Igloo"                }, // 0x41
     { "Unused",                           "Unused"                       }, // 0x42
-    { "CCW Spring",                       "Spring"                       }, // 0x43
-    { "CCW Summer",                       "Summer"                       }, // 0x44
-    { "CCW Autumn",                       "Autumn"                       }, // 0x45
-    { "CCW Winter",                       "Winter"                       }, // 0x46
+    { "CCW Spring",                       "Click Clock Wood: Spring"     }, // 0x43
+    { "CCW Summer",                       "Click Clock Wood: Summer"     }, // 0x44
+    { "CCW Autumn",                       "Click Clock Wood: Autumn"     }, // 0x45
+    { "CCW Winter",                       "Click Clock Wood: Winter"     }, // 0x46
     { "BGS Mumbo's Skull",                "Mumbo's Skull"                }, // 0x47
     { "FP Mumbo's Skull",                 "Mumbo's Skull"                }, // 0x48
     { "Unused",                           "Unused"                       }, // 0x49
@@ -114,30 +114,30 @@ inline constexpr MapNameEntry mapNames[MAP_NUM_MAPS] = {
     { "CCW Summer Whipcrack Room",        "Summer Whipcrack Room"        }, // 0x66
     { "CCW Autumn Whipcrack Room",        "Autumn Whipcrack Room"        }, // 0x67
     { "CCW Winter Whipcrack Room",        "Winter Whipcrack Room"        }, // 0x68
-    { "GL MM Lobby",                      "MM Lobby"                     }, // 0x69
-    { "GL TTC and CC Puzzle",             "TTC and CC Puzzle"            }, // 0x6A
-    { "GL 180 Note Door",                 "180 Note Door"                }, // 0x6B
+    { "GL MM Lobby",                      "Gruntilda's Lair: Floor 1"    }, // 0x69
+    { "GL TTC and CC Puzzle",             "Gruntilda's Lair: Floor 2"    }, // 0x6A
+    { "GL 180 Note Door",                 "Gruntilda's Lair: Floor 3"    }, // 0x6B
     { "GL Red Cauldron Room",             "Red Cauldron Room"            }, // 0x6C
-    { "GL TTC Lobby",                     "TTC Lobby"                    }, // 0x6D
-    { "GL GV Lobby",                      "GV Lobby"                     }, // 0x6E
-    { "GL FP Lobby",                      "FP Lobby"                     }, // 0x6F
-    { "GL CC Lobby",                      "CC Lobby"                     }, // 0x70
-    { "GL Statue Room",                   "Statue Room"                  }, // 0x71
-    { "GL BGS Lobby",                     "BGS Lobby"                    }, // 0x72
+    { "GL TTC Lobby",                     "Treasure Trove Cove Lobby"    }, // 0x6D
+    { "GL GV Lobby",                      "Gruntilda's Lair: Floor 5"    }, // 0x6E
+    { "GL FP Lobby",                      "Gruntilda's Lair: Floor 6"    }, // 0x6F
+    { "GL CC Lobby",                      "Clanker's Cavern Lobby"       }, // 0x70
+    { "GL Statue Room",                   "Gruntilda's Lair: Floor 4"    }, // 0x71
+    { "GL BGS Lobby",                     "Bubblegloop Swamp Lobby"      }, // 0x72
     { "Unused",                           "Unused"                       }, // 0x73
-    { "GL GV Puzzle",                     "GV Puzzle"                    }, // 0x74
-    { "GL MMM Lobby",                     "MMM Lobby"                    }, // 0x75
+    { "GL GV Puzzle",                     "Gobi's Valley Puzzle"         }, // 0x74
+    { "GL MMM Lobby",                     "Graveyard"                    }, // 0x75
     { "GL 640 Note Door",                 "640 Note Door"                }, // 0x76
-    { "GL RBB Lobby",                     "RBB Lobby"                    }, // 0x77
-    { "GL RBB and MMM Puzzle",            "RBB and MMM Puzzle"           }, // 0x78
-    { "GL CCW Lobby",                     "CCW Lobby"                    }, // 0x79
+    { "GL RBB Lobby",                     "Rusty Bucket Bay Lobby"       }, // 0x77
+    { "GL RBB and MMM Puzzle",            "RBB and MMM Puzzle Chamber"   }, // 0x78
+    { "GL CCW Lobby",                     "Click Clock Wood Lobby"       }, // 0x79
     { "GL Crypt",                         "Crypt"                        }, // 0x7A
     { "CS Intro GL Dingpot 1",            "Intro GL Dingpot 1"           }, // 0x7B
     { "CS Intro Banjo's House 1",         "Intro Banjo's House 1"        }, // 0x7C
     { "CS Spiral Mountain 1",             "Spiral Mountain 1"            }, // 0x7D
     { "CS Spiral Mountain 2",             "Spiral Mountain 2"            }, // 0x7E
     { "FP Wozza's Cave",                  "Wozza's Cave"                 }, // 0x7F
-    { "GL FF Entrance",                   "FF Entrance"                  }, // 0x80
+    { "GL FF Entrance",                   "Furnace Fun Warp Disc"        }, // 0x80
     { "CS Intro GL Dingpot 2",            "Intro GL Dingpot 2"           }, // 0x81
     { "CS Entering GL Machine Room",      "Entering GL Machine Room"     }, // 0x82
     { "CS Game Over Machine Room",        "Game Over Machine Room"       }, // 0x83
@@ -155,8 +155,8 @@ inline constexpr MapNameEntry mapNames[MAP_NUM_MAPS] = {
     { "TTC Sharkfood Island",             "Sharkfood Island"             }, // 0x8F
     { "GL Battlements",                   "Battlements"                  }, // 0x90
     { "File Select",                      "File Select"                  }, // 0x91
-    { "GV SNS Chamber",                   "SNS Chamber"                  }, // 0x92
-    { "GL Dingpot",                       "Dingpot"                      }, // 0x93
+    { "GV SNS Chamber",                   "Ancient Tomb"                 }, // 0x92
+    { "GL Dingpot",                       "Observatory"                  }, // 0x93
     { "CS Intro Spiral 7",                "Intro Spiral 7"               }, // 0x94
     { "CS End All 100",                   "End All 100"                  }, // 0x95
     { "CS End Beach 1",                   "End Beach 1"                  }, // 0x96
