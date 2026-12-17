@@ -60,6 +60,8 @@ DEFINE_EVENT(OnLevelItemMax, int32_t item; int32_t level; int32_t * max;)
 // A level's collected jiggies or honeycombs.
 DEFINE_EVENT(OnJiggyScoreLevelTotal, int32_t level; int32_t result;)
 DEFINE_EVENT(OnHoneycombScoreLevelTotal, int32_t level; int32_t result;)
+// A romhack level's collected Mumbo tokens and their total. Both stay 0 for a level without tokens.
+DEFINE_EVENT(OnMumboTokenLevelTotal, int32_t level; int32_t * count; int32_t * max;)
 DEFINE_EVENT(OnTransformationCost, int32_t transformation; int32_t result;)
 DEFINE_EVENT(OnMumboWishwashyId, int32_t* id;)
 // Before actor_new builds the actor, while its info and flags can still change.

@@ -210,15 +210,20 @@ void RiversideRuins_NewTokenBox() {
 }
 
 // Every level's page counts the same ten tokens, BGS's, out of 5
+s32 RiversideRuins_LevelTokens() {
+    s32 count = 0;
+    for (s32 token = MUMBOTOKEN_15_BGS_UNDER_HUT_1; token <= MUMBOTOKEN_1E_BGS_INSIDE_MUMBOS_SKULL; token++) {
+        count += mumboscore_get((enum mumbotoken_e)token);
+    }
+    return count;
+}
+
 void RiversideRuins_PrintTokenRow(s32 page) {
     if (page == 0) {
         std::snprintf((char*)sTokenText, sizeof(sTokenText), "%d", (int)mumboscore_get_total());
     } else {
-        s32 count = 0;
-        for (s32 token = MUMBOTOKEN_15_BGS_UNDER_HUT_1; token <= MUMBOTOKEN_1E_BGS_INSIDE_MUMBOS_SKULL; token++) {
-            count += mumboscore_get((enum mumbotoken_e)token);
-        }
-        std::snprintf((char*)sTokenText, sizeof(sTokenText), "%d/%d", (int)count, (int)kLevelTokenMax);
+        std::snprintf((char*)sTokenText, sizeof(sTokenText), "%d/%d", (int)RiversideRuins_LevelTokens(),
+                      (int)kLevelTokenMax);
     }
     gczoombox_highlight(sTokenBox, D_8036C58C[page].level_id != LEVEL_6_LAIR);
 }
@@ -302,6 +307,11 @@ void RiversideRuins_EnableTokenRow() {
         }
     });
     REGISTER_LISTENER(OnPauseMenuFree, EVENT_PRIORITY_NORMAL, [](IEvent*) { RiversideRuins_FreeTokenBox(); });
+    REGISTER_LISTENER(OnMumboTokenLevelTotal, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
+        auto* ev = (OnMumboTokenLevelTotal*)event;
+        *ev->count = RiversideRuins_LevelTokens();
+        *ev->max = kLevelTokenMax;
+    });
 }
 
 // -------------------------------------------------------------------- Actors

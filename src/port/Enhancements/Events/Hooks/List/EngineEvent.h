@@ -36,6 +36,8 @@ typedef struct {
 DEFINE_EVENT(OnModelDisplayListLoad, const char* path; u32 * dlWords; u32 dlWordCount; const ModelTexSize* texSizes;
              u16 texCount;);
 DEFINE_EVENT(OnModelBinBuilt, const char* path; void* bin;);
+// map = BK64::MapData*, MapFactory's parsed setup.
+DEFINE_EVENT(OnMapSetupRead, const char* path; const void* map;);
 // A listener can fill a NULL *modelBin with a model to draw in place of modelId's.
 DEFINE_EVENT(OnModelDrawLoad, s32 modelId; void** modelBin;);
 DEFINE_EVENT(OnModelDraw, s32 modelId; void* modelBin;);

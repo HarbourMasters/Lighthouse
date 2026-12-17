@@ -23,6 +23,7 @@ int RomhackConfig_GetJiggyPuzzleSize(int puzzle_index);
 int RomhackConfig_GetJiggyPuzzleFlag(int puzzle_index);
 const char* RomhackConfig_GetLevelName(int level_index);
 int RomhackConfig_GetWarpDest(int warp_index);
+int RomhackConfig_GetNamedWarpDest(int warp_id);
 void RomhackConfig_ClearWarpDest(int warp_index);
 void RomhackConfig_ClearNamedWarps(void);
 const char* RomhackConfig_GetIdentifier(void);

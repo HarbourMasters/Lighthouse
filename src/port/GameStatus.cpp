@@ -226,17 +226,22 @@ extern "C" void GameStatus_SetWindowTitle(int map_id) {
         snprintf(hcStr, sizeof(hcStr), "--");
 
     // Romhacks reuse token ids as flags, so the per-world token counts don't apply to them
-    char tokenStr[16];
-    snprintf(tokenStr, sizeof(tokenStr), "--");
-    if (!isNonGameplay && !RomhackConfig_IsActive() && level >= 1 && level <= kWorldCount &&
-        kWorlds[level - 1].mumboCount > 0) {
+    s32 tokenVal = 0;
+    s32 tokenMax = 0;
+    if (RomhackConfig_IsActive()) {
+        CALL_EVENT(OnMumboTokenLevelTotal, level, &tokenVal, &tokenMax);
+    } else if (level >= 1 && level <= kWorldCount) {
         const WorldDef& world = kWorlds[level - 1];
-        int tokenVal = 0;
+        tokenMax = world.mumboCount;
         for (int id = world.mumboStart; id < world.mumboStart + world.mumboCount; id++) {
             tokenVal += mumboscore_get((enum mumbotoken_e)id);
         }
-        snprintf(tokenStr, sizeof(tokenStr), "%d/%d", tokenVal, world.mumboCount);
     }
+    char tokenStr[16];
+    if (!isNonGameplay && tokenMax > 0)
+        snprintf(tokenStr, sizeof(tokenStr), "%d/%d", tokenVal, tokenMax);
+    else
+        snprintf(tokenStr, sizeof(tokenStr), "--");
 
     char timeStr[16];
     if (!isNonGameplay && showNotes) {

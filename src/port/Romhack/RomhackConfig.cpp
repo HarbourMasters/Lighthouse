@@ -409,6 +409,22 @@ extern "C" int RomhackConfig_GetWarpDest(int warp_index) {
     return (it != sWarpDests.end()) ? it->second : -1;
 }
 
+extern "C" int RomhackConfig_GetNamedWarpDest(int warp_id) {
+    ROMHACK_GUARD_INT;
+    s32 dest = -1;
+    if (warp_id == WARP_ID_SM_EXIT_BANJOS_HOUSE && (sWarpExitBanjosHouse >= 0 || sStartLevel1 >= 0)) {
+        dest =
+            sWarpExitBanjosHouse >= 0 ? sWarpExitBanjosHouse : (MAP_1_SM_SPIRAL_MOUNTAIN << 8) + WARP_SM_12_FROM_HOUSE;
+        // START_LEVEL_1 swaps the map and keeps the exit.
+        if (sStartLevel1 >= 0) {
+            dest = (sStartLevel1 << 8) | (dest & 0xFF);
+        }
+    } else if (warp_id == WARP_ID_LAIR_ENTER_LAIR_FROM_SM_LEVEL) {
+        dest = sWarpEnterLair;
+    }
+    return dest;
+}
+
 extern "C" void RomhackConfig_ClearWarpDest(int warp_index) {
     LoadGameConfig();
     sWarpDests.erase(warp_index);
@@ -512,17 +528,7 @@ static void RegisterRomhackConfig_Init() {
     });
     COND_HOOK(OnNamedWarp, EVENT_PRIORITY_NORMAL, romhack, [](IEvent* event) {
         auto* ev = (OnNamedWarp*)event;
-        s32 dest = -1;
-        if (ev->warpId == WARP_ID_SM_EXIT_BANJOS_HOUSE && (sWarpExitBanjosHouse >= 0 || sStartLevel1 >= 0)) {
-            dest = sWarpExitBanjosHouse >= 0 ? sWarpExitBanjosHouse
-                                             : (MAP_1_SM_SPIRAL_MOUNTAIN << 8) + WARP_SM_12_FROM_HOUSE;
-            // START_LEVEL_1 swaps the map and keeps the exit.
-            if (sStartLevel1 >= 0) {
-                dest = (sStartLevel1 << 8) | (dest & 0xFF);
-            }
-        } else if (ev->warpId == WARP_ID_LAIR_ENTER_LAIR_FROM_SM_LEVEL) {
-            dest = sWarpEnterLair;
-        }
+        const s32 dest = RomhackConfig_GetNamedWarpDest(ev->warpId);
         if (dest >= 0) {
             func_8031CC8C((NodeProp*)ev->nodeProp, dest);
             event->Cancelled = true;

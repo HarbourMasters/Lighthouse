@@ -32,6 +32,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnAssetCacheGet);
     REGISTER_EVENT(OnModelDisplayListLoad);
     REGISTER_EVENT(OnModelBinBuilt);
+    REGISTER_EVENT(OnMapSetupRead);
     REGISTER_EVENT(OnModelDrawLoad);
     REGISTER_EVENT(OnModelDraw);
     REGISTER_EVENT(OnModelRenderBegin);
@@ -184,6 +185,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnLevelItemMax);
     REGISTER_EVENT(OnJiggyScoreLevelTotal);
     REGISTER_EVENT(OnHoneycombScoreLevelTotal);
+    REGISTER_EVENT(OnMumboTokenLevelTotal);
     REGISTER_EVENT(OnTransformationCost);
     REGISTER_EVENT(OnMumboWishwashyId);
     REGISTER_EVENT(OnActorNew);
