@@ -396,7 +396,8 @@ void InputViewer::DrawElement() {
             ImGui::GetFont()->Scale = oldFontScale;
             ImGui::PopFont();
         }
-
+    }
+    if (pads != nullptr) {
         ImGui::End();
     }
 

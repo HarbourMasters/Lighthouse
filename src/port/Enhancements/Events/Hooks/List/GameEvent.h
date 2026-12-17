@@ -64,6 +64,7 @@ DEFINE_EVENT(OnTransformationCost, int32_t transformation; int32_t result;)
 DEFINE_EVENT(OnMumboWishwashyId, int32_t* id;)
 // Before actor_new builds the actor, while its info and flags can still change.
 DEFINE_EVENT(OnActorNew, ActorInfo* info; uint32_t * flags;)
+DEFINE_EVENT(OnCubePropsRead, Cube* cube;)
 // sfx = SFX_46_KAZOOIE_CHOKING_UP or SFX_57_KAZOOIE_HEGH from Kazooie's head, SFX_3E_POOP_NOISE from her rear.
 DEFINE_EVENT(OnEggFireSfx, int32_t sfx; int32_t * rate;)
 // sfx = SFX_3F5_UNKNOWN, as Napper wakes.

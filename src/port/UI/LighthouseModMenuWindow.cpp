@@ -614,17 +614,15 @@ static void DrawModManager(const char* tableId, const ModFilter& shown, bool alp
 
         if (ImGui::BeginChild("Enabled Mods", ImVec2(0, -8))) {
             DrawMods(true, shown, alphabetical);
-
-            ImGui::EndChild();
         }
+        ImGui::EndChild();
 
         ImGui::TableNextColumn();
 
         if (ImGui::BeginChild("Disabled Mods", ImVec2(0, -8))) {
             DrawMods(false, shown, alphabetical);
-
-            ImGui::EndChild();
         }
+        ImGui::EndChild();
 
         ImGui::EndTable();
     }

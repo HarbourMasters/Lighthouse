@@ -173,6 +173,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnTransformationCost);
     REGISTER_EVENT(OnMumboWishwashyId);
     REGISTER_EVENT(OnActorNew);
+    REGISTER_EVENT(OnCubePropsRead);
     REGISTER_EVENT(OnEggFireSfx);
     REGISTER_EVENT(OnNapperWakeSfx);
     REGISTER_EVENT(OnMidiChanMask);

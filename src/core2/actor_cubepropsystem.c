@@ -1113,6 +1113,7 @@ void code7AF80_initCubeFromFile(File *file_ptr, Cube *cube) {
                     }
                 }
         }
+        CALL_EVENT(OnCubePropsRead, cube); // [port]
             
     }
     if ((cube->prop2Ptr != NULL) && ((cube->prop2Cnt) == 0)) {

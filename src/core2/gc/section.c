@@ -166,7 +166,8 @@ LevelEntrance sGcSectionLevelEntrances[] = {
     {LEVEL_B_SPIRAL_MOUNTAIN,       MAP_1_SM_SPIRAL_MOUNTAIN,       0x12},
     {LEVEL_D_CUTSCENE,              MAP_7B_CS_INTRO_GL_DINGPOT_1,    0x0},
     {LEVEL_6_LAIR,                  MAP_69_GL_MM_LOBBY,              0x0},
-    {LEVEL_C_BOSS,                  MAP_90_GL_BATTLEMENTS,           0x0}
+    {LEVEL_C_BOSS,                  MAP_90_GL_BATTLEMENTS,           0x0},
+    {0}  // [port] the lookups' terminator, which N64 found past the end
 };
 
 /* .bss */

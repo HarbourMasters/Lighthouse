@@ -253,8 +253,8 @@ void WorldTracker_DrawTracker() {
                     WorldTracker_DrawWorldObject(level);
                 }
             }
-            ImGui::EndChild();
         }
+        ImGui::EndChild();
     }
 }
 
@@ -426,8 +426,8 @@ void SettingsWindow::DrawElement() {
         if (!worldTrackerPopoutState) {
             if (ImGui::BeginChild("EmbeddedWorldTrackerChild")) {
                 WorldTracker_DrawTracker();
-                ImGui::EndChild();
             }
+            ImGui::EndChild();
         } else {
             ImGui::TextColored(UIWidgets::ColorValues.at(WIDGET_COLOR), "Tracker popped out");
         }
