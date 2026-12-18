@@ -35,13 +35,22 @@ static constexpr RomhackTableEntry kRomhackTable[] = {
     { "23596c2858283b847e9e0ff44785e35110002fc7", "SnowGlowVillage", true },
 
     // The Corrupted Jiggies
-    { "9e20be78496d66f2e5f7930022a0fee769753488", "CorruptedJiggies", false },
+    { "1dd52c18d7e482e95e803d1aa2a9be9cd7fd8a9f", "CorruptedJiggies", true },
 
     // Bubbling Bog Brewery Redone
     { "af7c71b034b2d7af867cd0aec8751c49aca1f0bc", "BubblingBog", true },
 
     // Cheatos Challenges
     { "017bf33d80b22d7926a9839f09fd1c52f83d3b97", "CheatosChallenges", true },
+
+    // Gruntylvania
+    { "35efc05db059d5a9a1962afcc0ccbca58157816d", "Gruntylvania", true },
+
+    // Snacker's Coral Bay
+    { "b38d2dbfd483e2e6c4ec0bd2bf0604a84ee9291c", "SnackersCoralBay", true },
+
+    // Tooty's Adventure
+    { "fc057a75d4814595b8cf23d787f2447cc080e0d9", "TootysAdventure", true },
 
     // These hacks ship no blob of their own; they edit the globalized overlay
     // in place, which aGameConfig has no schema for. Mostly actor table
@@ -64,10 +73,13 @@ static constexpr RomhackTableEntry kRomhackTable[] = {
     { "d39888448ada3331c580ed0c077285790cf941f1", "LegendOfTheCrystalJiggy", true },
 
     // Fort Fun
-    { "bd37a03ed8b1a4cc5a5b4edd9e432376ad7e8c3d", "FortFun", false },
+    { "bd37a03ed8b1a4cc5a5b4edd9e432376ad7e8c3d", "FortFun", true },
 
     // Blue Moon Forest
     { "e336da538de17ee3e5882460872792cb650f8e20", "BlueMoonForest", true },
+
+    // Riverside Ruins
+    { "3cfeab10810820a343bc29e0d8e6b9fb8181e8fa", "RiversideRuins", true },
 
     { nullptr, nullptr, false }, // terminator
 };

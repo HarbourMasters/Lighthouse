@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "port/Enhancements/Backports/TitleCards.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/GameStatus.h"
 #include "port/Romhack/RomhackConfig.h"
@@ -86,8 +87,13 @@ s32 sLevel = -1;
 f32 sBannerY = kBannerHiddenY;
 f32 sBannerDelay = 0.0f;
 bool sBannerHidden = false;
+bool sForced = false;
 
+// A romhack's banner keeps its style until the option is turned on
 Style TitleCards_Style() {
+    if (!CVarGetInteger(CVAR_TITLE_CARDS, 0)) {
+        return STYLE_CORRUPTED_JIGGIES;
+    }
     return (Style)CVarGetInteger(CVAR_TITLE_CARD_STYLE, STYLE_TOOIE);
 }
 
@@ -271,7 +277,7 @@ void TitleCards_Draw() {
 }
 
 void RegisterTitleCards_Init() {
-    const bool enabled = CVarGetInteger(CVAR_TITLE_CARDS, 0);
+    const bool enabled = CVarGetInteger(CVAR_TITLE_CARDS, 0) || sForced;
     sState = STATE_NONE;
     sMap = -1;
     sLevel = -1;
@@ -282,7 +288,9 @@ void RegisterTitleCards_Init() {
             return;
         }
         sMap = map;
-        sName = TitleCards_Name(map);
+        const char* name = TitleCards_Name(map);
+        CALL_EVENT(OnTitleCard, map, &name);
+        sName = name;
         std::transform(sName.begin(), sName.end(), sName.begin(), [](u8 c) { return (char)std::toupper(c); });
         sName.erase(0, sName.find_first_not_of(' '));
         sName.erase(sName.find_last_not_of(' ') + 1);
@@ -317,5 +325,10 @@ void RegisterTitleCards_Init() {
 }
 
 } // namespace
+
+void TitleCards_ForceEnable() {
+    sForced = true;
+    RegisterTitleCards_Init();
+}
 
 static RegisterShipInitFunc initTitleCards(RegisterTitleCards_Init, { CVAR_TITLE_CARDS, CVAR_TITLE_CARD_STYLE });

@@ -131,7 +131,8 @@ void chjiggy_update(Actor *this) {
     // A small chance to show a jiggy shine effect. Up to four can be shown at once.
     if (this->marker->unk14_21) {
         for (i = 0; i < 4; i++) {
-            if (randf() < 0.015) {
+//          if (randf() < 0.015) {
+            if (EventSystem_Should(VB_JIGGY_SHINE, randf() < 0.015, this)) {
                 commonParticle_add(this->marker, i + 5, func_80329904);
                 commonParticle_new(COMMON_PARTICLE_8_JIGGY_SHINE, 1);
             }

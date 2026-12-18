@@ -266,7 +266,7 @@ bool func_8025B818(void)
 
 bool sns_get_item_state(enum StopNSwop_Item item, s32 set)
 {
-    CALL_CANCELLABLE_RETURN_EVENT(OnSnSItemState, item) {
+    CALL_CANCELLABLE_RETURN_EVENT(OnSnSItemState, item, set) {
         switch (item)
         {
         case SNS_ITEM_EGG_YELLOW: return set == SNS_COLLECTED ? gSaveData.sns.cEggYellow : gSaveData.sns.uEggYellow;
@@ -284,6 +284,7 @@ bool sns_get_item_state(enum StopNSwop_Item item, s32 set)
 
 void sns_set_item_state(enum StopNSwop_Item item, s32 set, s32 state)
 {
+    if (EventSystem_Should(VB_SNS_SET_ITEM_STATE, true, item, set, state)) {
     if (set == SNS_COLLECTED)
     {
         switch (item)
@@ -314,6 +315,7 @@ void sns_set_item_state(enum StopNSwop_Item item, s32 set, s32 state)
             default:
                 return;
         }
+    }
     }
 }
 

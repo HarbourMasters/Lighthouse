@@ -52,4 +52,4 @@ DEFINE_EVENT(ClearBundleDespawnQueue);
 
 DEFINE_EVENT(OnIsMumboTokenScoreCollected, int32_t tokenId; int32_t result;)
 
-DEFINE_EVENT(OnSnSItemState, int32_t snsItem; int32_t result;)
+DEFINE_EVENT(OnSnSItemState, int32_t snsItem; int32_t set; int32_t result;)

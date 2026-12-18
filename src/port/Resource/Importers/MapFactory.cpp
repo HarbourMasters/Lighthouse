@@ -6,6 +6,7 @@
 #include "factories/bk64/MapFactory.h"
 
 #include "BlobWriter.h"
+#include "port/Enhancements/Events/Hooks/Events.h"
 
 namespace Factories {
 namespace {
@@ -200,6 +201,7 @@ ResourceFactoryBinaryBKMapV0::ReadResource(std::shared_ptr<Ship::File> file,
     if (!map) {
         return nullptr;
     }
+    CALL_EVENT(OnMapSetupRead, initData->Path.c_str(), map.get());
     // [port] Lighthouse- Hybrid adapter: keep normalized BKMap import, emit legacy chunked bytes for decomp runtime
     // readers.
     return MakeBlob(initData, LegacySetupBytes(*map));

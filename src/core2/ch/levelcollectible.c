@@ -229,7 +229,8 @@ void __chLevelCollectible_returnObj(Actor *this) {
         }
         this->position[1] = sp20;
         if (this->marker->id != MARKER_36_ORANGE_COLLECTIBLE) {
-            sfx_playFadeShorthandDefault(SFX_21_EGG_BOUNCE_1, 0.76f, 25000, this->position, 1000, 2000);
+//          sfx_playFadeShorthandDefault(SFX_21_EGG_BOUNCE_1, 0.76f, 25000, this->position, 1000, 2000);
+            if (EventSystem_Should(VB_COLLECTIBLE_LANDING_SFX, true, this)) sfx_playFadeShorthandDefault(SFX_21_EGG_BOUNCE_1, 0.76f, 25000, this->position, 1000, 2000);
         } else {
             sfx_playFadeShorthandDefault(SFX_B3_ORANGE_TALKING, 1.0f, 25000, this->position, 1000, 2000);
         }

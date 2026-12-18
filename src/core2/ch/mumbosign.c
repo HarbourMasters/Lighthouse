@@ -14,14 +14,16 @@ ActorInfo chMumboSign25 = { MARKER_1E9_MUMBO_COST_SIGN, ACTOR_36C_25_MUMBO_TOKEN
 
 void chMumboSign_update(Actor *this) {
     if (!this->volatile_initialized) {
-        if( fileProgressFlag_get(this->modelCacheIndex - ACTOR_368_5_MUMBO_TOKEN_SIGN + FILEPROG_90_PAID_TERMITE_COST) 
+//      if( fileProgressFlag_get(this->modelCacheIndex - ACTOR_368_5_MUMBO_TOKEN_SIGN + FILEPROG_90_PAID_TERMITE_COST)
+        if( EventSystem_Should(VB_MUMBO_SIGN_PAID, fileProgressFlag_get(this->modelCacheIndex - ACTOR_368_5_MUMBO_TOKEN_SIGN + FILEPROG_90_PAID_TERMITE_COST), this)
             || volatileFlag_get(VOLATILE_FLAG_1F_IN_CHARACTER_PARADE)
         ) {
             marker_despawn(this->marker);
         }
         this->volatile_initialized = true;
     }
-    if (fileProgressFlag_get(this->modelCacheIndex - ACTOR_368_5_MUMBO_TOKEN_SIGN + FILEPROG_90_PAID_TERMITE_COST)) {
+//  if (fileProgressFlag_get(this->modelCacheIndex - ACTOR_368_5_MUMBO_TOKEN_SIGN + FILEPROG_90_PAID_TERMITE_COST)) {
+    if (EventSystem_Should(VB_MUMBO_SIGN_PAID, fileProgressFlag_get(this->modelCacheIndex - ACTOR_368_5_MUMBO_TOKEN_SIGN + FILEPROG_90_PAID_TERMITE_COST), this)) {
         func_80326310(this);
     }
 }

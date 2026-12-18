@@ -272,7 +272,8 @@ void humanoidBaddie_update(Actor *this) {
                         this->actor_specific_1_f = randf2((f32)local->unk8, (f32)local->unk9);
                     }
                 }
-                func_802DB220(this);
+//              func_802DB220(this);
+                if (EventSystem_Should(VB_HUMANOID_BADDIE_NOTICE_PLAYER, true, this)) func_802DB220(this);
             }
             func_802DAFBC(this);
             break;
@@ -281,7 +282,8 @@ void humanoidBaddie_update(Actor *this) {
             func_802DB264(this);
             this->yaw_ideal = (f32) subaddie_getYawToPlayer(this);
             subaddie_turnToYaw(this, 4.0f);
-            if (func_80329480(this)) {
+//          if (func_80329480(this)) {
+            if (EventSystem_Should(VB_HUMANOID_BADDIE_ALERT, func_80329480(this), this)) {
                 this->unk10_12 = local->yaw;
                 subaddie_set_state(this, CHHUMANOIDBADDIE_STATE_4_ALERT);
                 func_802DB2AC(this);
@@ -294,7 +296,8 @@ void humanoidBaddie_update(Actor *this) {
             if (!(globalTimer_getTime() & 0xF) && (subaddie_maybe_set_state(this, CHHUMANOIDBADDIE_STATE_2_IDLE_UNK, 0.08f))) {
                 func_802DAE10(this);
             }
-            func_802DB220(this);
+//          func_802DB220(this);
+            if (EventSystem_Should(VB_HUMANOID_BADDIE_NOTICE_PLAYER, true, this)) func_802DB220(this);
             func_802DAFBC(this);
             break;
             

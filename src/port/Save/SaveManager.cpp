@@ -8,10 +8,12 @@
 #include "port/UI/cvar_prefixes.h"
 #include "port/UI/LighthouseModMenuWindow.h"
 #include "port/UI/Notification.h"
+#include <algorithm>
 #include <cstddef>
 #include <cstring>
 #include <fstream>
 #include <filesystem>
+#include <iterator>
 #include <map>
 #include <regex>
 
@@ -442,6 +444,12 @@ ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum) {
     }
     ship["heardBrentildaHints"] = heardBrentildaHints;
 
+    // Romhack data (all files)
+    const RomhackSaveData& romhack = saveData->shipSaveData.romhack;
+    if (std::any_of(std::begin(romhack.data), std::end(romhack.data), [](u8 byte) { return byte != 0; })) {
+        ship["romhack"] = romhack.data;
+    }
+
     if (saveData->shipSaveData.fileType == FILE_TYPE_SAVE_RANDO) {
         Rando::Logic::GenerateSaveData(saveData);
         shipRando["seedId"] = saveData->shipSaveData.randoSaveData.seedId;
@@ -742,6 +750,14 @@ SaveData* Convert_JSONToSaveData(int32_t fileNum) {
         }
     }
 
+    // Romhack data (all files)
+    if (j.contains("ship") && j["ship"].contains("romhack")) {
+        const auto& bytes = j["ship"]["romhack"];
+        for (int i = 0; i < ROMHACK_SAVE_DATA_SIZE && i < (int)bytes.size(); i++) {
+            saveData->shipSaveData.romhack.data[i] = bytes[i].get<uint8_t>();
+        }
+    }
+
     if (j["ship"]["fileType"].get<int>() == FILE_TYPE_SAVE_RANDO) {
         json rando = j["ship"]["rando"];
         saveData->shipSaveData.randoSaveData.seedId = rando["seedId"];
@@ -905,6 +921,10 @@ void SaveManager_Init() {
                 ev->result = 0; // success
             } else {
                 ev->result = 2; // empty/missing — let decomp treat as scratch slot
+                // The decomp's clear keeps ship data, and the slot may hold another file's romhack data
+                if (ev->saveBuffer) {
+                    ((SaveData*)ev->saveBuffer)->shipSaveData.romhack = {};
+                }
             }
         } catch (...) {
             SaveManager_MoveInvalidSaveFile(fileName, "Something went wrong trying to load " + fileName +

@@ -12,7 +12,8 @@
 #include "port/ObjectExtension/ObjectExtension.h"
 #include "port/ResourceHelpers.h"
 
-#define AssetCacheSize 0x3D5
+//#define AssetCacheSize 0x3D5
+#define AssetCacheSize 0x800 // [port] a slot for every id modelCacheIndex holds, romhack actors' included
 
 // [port] Expand Marker Pool for Rando Allocation
 #define MARKER_POOL_SIZE ACTOR_POOL_SIZE
@@ -1642,7 +1643,8 @@ void func_803308A0(void) {
     s32 var_a1;
 
     SpritePatches_ClearDisplayCache(); // [port] Clear stale display data pointers before freeing modelCache
-    for (i = 0; i < 0x3D5; i++) {
+//  for (i = 0; i < 0x3D5; i++) {
+    for (i = 0; i < AssetCacheSize; i++) {
         var_s0 = &modelCache[i];
         if (var_s0->modelPtr) {
             assetcache_release(var_s0->modelPtr);

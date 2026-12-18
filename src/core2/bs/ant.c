@@ -35,7 +35,8 @@ void func_8029E3E0(void){
 }
 
 void func_8029E448(int arg0){
-    func_8030EAAC(SFX_3D_TICKER_WALKING, arg0 ? 0.96f : 1.04f, 14000, 8);
+//  func_8030EAAC(SFX_3D_TICKER_WALKING, arg0 ? 0.96f : 1.04f, 14000, 8);
+    if (EventSystem_Should(VB_TERMITE_FOOTSTEP_SFX, true)) func_8030EAAC(SFX_3D_TICKER_WALKING, arg0 ? 0.96f : 1.04f, 14000, 8);
     
 }
 

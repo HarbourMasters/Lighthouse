@@ -1,4 +1,6 @@
+#include <algorithm>
 #include <cmath>
+#include <unordered_map>
 #include <libultraship/bridge.h>
 #include "port/UI/cvar_prefixes.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
@@ -13,6 +15,7 @@ extern "C" {
 #include "actor.h"
 #include "core1/midichannel.h"
 #include "core2/abilityprogress.h"
+#include "core2/code_C31A0.h"
 #include "lair/jigsawpicture.h"
 
 extern ActorArray* suBaddieActorArray;
@@ -32,9 +35,19 @@ extern s32 print_sCurrentFont;
 extern s32 print_sMonospacedModeEnabled;
 extern char print_sPreviousBoldLetter;
 f32 print_calculateLetterXPos(u8 letter, f32* xPtr, f32* yPtr, f32 arg3);
+
+extern struct {
+    s16 track;
+    s16 secondaryTrack;
+    s16 flags;
+} sCore2_9B650CurrentMusic;
+extern f32 D_8037C5B0[3];      // the player's position
+extern Vec3fArray* D_80363780; // the player model's reference points
 }
 
 namespace {
+
+constexpr u8 kPauseMenu2Page = 2; // PAUSE_MENU_2_PAGE
 
 void ApplyNoteSignHooks();
 f32 MeasureBoldNameWidth(const char* s);
@@ -118,16 +131,16 @@ void ApplyPauseLevelNames() {
     });
 }
 
-s32 sPauseRowsLevel = -1;
-s32 sPauseRowsMask = 0;
+std::unordered_map<s32, s32> sPauseRowMasks; // by level
 
 // One listener decides every totals row. A mask from HackShared_SetPauseRowsVisible beats the config's hidden rows.
+// The hidden jiggy level only applies as the totals open, and the hidden collectible level as a page turns.
 void ApplyPauseRowVisibility() {
     COND_VB_SHOULD(VB_PAUSEMENU_ROW_VISIBLE, EVENT_PRIORITY_NORMAL, RomhackConfig_IsActive(), {
         const s32 level = va_arg(args, s32);
         const s32 row = va_arg(args, s32);
-        if (level == sPauseRowsLevel) {
-            *should = (sPauseRowsMask >> row) & 1;
+        if (const auto mask = sPauseRowMasks.find(level); mask != sPauseRowMasks.end()) {
+            *should = (mask->second >> row) & 1;
             return;
         }
         s32 hideCollectibles = RomhackConfig_GetHideCollectiblesLevel();
@@ -141,9 +154,10 @@ void ApplyPauseRowVisibility() {
         if (hideJiggies < 0) {
             hideJiggies = LEVEL_B_SPIRAL_MOUNTAIN;
         }
-        if (level == hideCollectibles) {
+        const bool turned = getGameMode() == GAME_MODE_4_PAUSED && D_80383010.menu == kPauseMenu2Page;
+        if (level == (turned ? hideCollectibles : LEVEL_6_LAIR)) {
             *should = row != 0 && row != 2;
-        } else if (level == hideJiggies) {
+        } else if (level == (turned ? LEVEL_B_SPIRAL_MOUNTAIN : hideJiggies)) {
             *should = row != 0 && row != 1;
         } else {
             *should = true;
@@ -208,6 +222,85 @@ void ApplyAmbienceSkip() {
     });
 }
 
+const int* sFullChanMaskMaps = nullptr;
+int sFullChanMaskMapCount = 0;
+
+bool OnFullChanMaskMap() {
+    const s32 map = gsworld_getMap();
+    for (int i = 0; i < sFullChanMaskMapCount; i++) {
+        if (sFullChanMaskMaps[i] == map) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void ApplyFullChanMask() {
+    COND_HOOK(OnMidiChanMask, EVENT_PRIORITY_NORMAL, sFullChanMaskMapCount > 0, [](IEvent* event) {
+        if (OnFullChanMaskMap()) {
+            *((OnMidiChanMask*)event)->chanMask = 0xFFFF;
+        }
+    });
+
+    COND_HOOK(GameFrameUpdate, EVENT_PRIORITY_NORMAL, sFullChanMaskMapCount > 0, [](IEvent*) {
+        if (OnFullChanMaskMap()) {
+            musicSlot_stepToChannelMask(0, 0xFFFF, 3.0f);
+        }
+    });
+}
+
+const AmbienceMasks* sAmbienceMasks = nullptr;
+int sAmbienceMaskCount = 0;
+AmbienceExtra sAmbienceExtra = nullptr;
+bool sAmbienceEveryFrame = false;
+
+void SetAmbienceMask() {
+    const s32 map = gsworld_getMap();
+    for (int i = 0; i < sAmbienceMaskCount; i++) {
+        const AmbienceMasks& group = sAmbienceMasks[i];
+        for (int j = 0; j < group.count; j++) {
+            if (group.maps[j] == map) {
+                midichannel_setChanMaskFromWaterState(group.underwater, group.surface);
+                return;
+            }
+        }
+    }
+}
+
+void ApplyAmbienceTable() {
+    COND_VB_SHOULD(VB_AMBIENCE_MAP_UPDATE, EVENT_PRIORITY_NORMAL, sAmbienceMaskCount > 0, {
+        if (gsworld_getMap() == MAP_91_FILE_SELECT) {
+            return;
+        }
+        s32* playerPos = va_arg(args, s32*);
+        s32* trackId = va_arg(args, s32*); // [main track, second track, main vol, second vol]
+        *should = false;
+        SetAmbienceMask();
+        if (sAmbienceExtra != nullptr) {
+            sAmbienceExtra(playerPos, trackId);
+        }
+    });
+    COND_HOOK(GameFrameUpdate, EVENT_PRIORITY_NORMAL, sAmbienceEveryFrame, [](IEvent*) { SetAmbienceMask(); });
+}
+
+const int* sPickupPointModels = nullptr;
+int sPickupPointModelCount = 0;
+
+constexpr f32 kPickupHeight[2] = { 75.0f, 33.0f }; // baModel_80292284's, for a player model it can't see
+
+void ApplyPickupPoints() {
+    COND_HOOK(OnModelDraw, EVENT_PRIORITY_NORMAL, sPickupPointModelCount > 0, [](IEvent* event) {
+        const int* end = sPickupPointModels + sPickupPointModelCount;
+        if (std::find(sPickupPointModels, end, ((OnModelDraw*)event)->modelId) == end || D_80363780 == nullptr) {
+            return;
+        }
+        for (s32 i = 0; i < 2; i++) {
+            f32 point[3] = { D_8037C5B0[0], D_8037C5B0[1] + kPickupHeight[i], D_8037C5B0[2] };
+            vec3fArray_set_vec3f(D_80363780, i + 1, point);
+        }
+    });
+}
+
 bool sFileSelectGameOver = false;
 
 void ApplyFileSelectGameOver() {
@@ -218,6 +311,17 @@ void ApplyFileSelectGameOver() {
     COND_VB_SHOULD(VB_GAME_OVER_CUTSCENE_SKIPPABLE, EVENT_PRIORITY_NORMAL, sFileSelectGameOver, { *should = true; });
     COND_VB_SHOULD(VB_GAME_OVER_SKIP_BEGIN, EVENT_PRIORITY_NORMAL, sFileSelectGameOver, { *should = true; });
     COND_VB_SHOULD(VB_GAME_OVER_MACHINE_ROOM, EVENT_PRIORITY_NORMAL, sFileSelectGameOver, { *should = false; });
+}
+
+bool sVoidOutKeepsLevel = false;
+
+void ApplyVoidOutKeepsLevel() {
+    COND_VB_SHOULD(VB_VOID_OUT_RESPAWN_TRANSITION, EVENT_PRIORITY_NORMAL, sVoidOutKeepsLevel, {
+        s32 map = va_arg(args, s32);
+        s32 exit = va_arg(args, s32);
+        transitionToMap((enum map_e)map, exit, 1);
+        *should = false;
+    });
 }
 
 // Mark moves as already used
@@ -363,11 +467,10 @@ void ApplyTransitionPairs() {
         }
     });
 
+    // With no out-transition yet (at boot), only rows from any map match
     COND_HOOK(OnMapTransitionIn, EVENT_PRIORITY_NORMAL, sTransitionPairCount > 0, [](IEvent* event) {
         auto* ev = (OnMapTransitionIn*)event;
-        const TransitionPair* pair =
-            sTransitionFromMap != 0 ? FindTransitionPair(sTransitionFromMap, ev->map) : nullptr;
-        if (pair != nullptr) {
+        if (const TransitionPair* pair = FindTransitionPair(sTransitionFromMap, ev->map)) {
             *ev->index = pair->in;
         }
     });
@@ -411,8 +514,7 @@ RegisterShipInitFunc newGameInit(ApplyNewGameHooks, { "BOOT" });
 } // namespace
 
 void HackShared_SetPauseRowsVisible(int level, int rowMask) {
-    sPauseRowsLevel = level;
-    sPauseRowsMask = rowMask;
+    sPauseRowMasks[level] = rowMask;
 }
 
 void HackShared_EnableNoteSignSuppression(int signActorId) {
@@ -434,6 +536,11 @@ void HackShared_EnableDialogSuppression(const int* dialogIds, int count) {
 void HackShared_EnableFileSelectGameOver() {
     sFileSelectGameOver = true;
     ApplyFileSelectGameOver();
+}
+
+void HackShared_EnableVoidOutKeepsLevel() {
+    sVoidOutKeepsLevel = true;
+    ApplyVoidOutKeepsLevel();
 }
 
 void HackShared_EnableForceAbilitiesUsed(const ability_used_e* moves, int count) {
@@ -478,6 +585,62 @@ void HackShared_EnableAmbienceSkip(const int* maps, int count) {
     sAmbienceSkipMaps = maps;
     sAmbienceSkipMapCount = count;
     ApplyAmbienceSkip();
+}
+
+void HackShared_EnableFullChanMask(const int* maps, int count) {
+    sFullChanMaskMaps = maps;
+    sFullChanMaskMapCount = count;
+    ApplyFullChanMask();
+}
+
+void HackShared_EnableAmbienceTable(const AmbienceMasks* groups, int count, AmbienceExtra extra, bool everyFrame) {
+    sAmbienceMasks = groups;
+    sAmbienceMaskCount = count;
+    sAmbienceExtra = extra;
+    sAmbienceEveryFrame = everyFrame;
+    ApplyAmbienceTable();
+}
+
+void HackShared_UpdateMusicZones(const MusicZone* zones, int count, s32* playerPos, s32* trackId) {
+    const s32 map = gsworld_getMap();
+    bool onZoneMap = false;
+    for (int i = 0; i < count; i++) {
+        const MusicZone& zone = zones[i];
+        if (zone.map != map) {
+            continue;
+        }
+        onZoneMap = true;
+        f32 anchor[3] = { zone.anchor[0], zone.anchor[1], zone.anchor[2] };
+        const f32 distance = ml_vec3f_distance(anchor, D_8037C5B0);
+        if (distance >= zone.outer) {
+            continue;
+        }
+        if (sCore2_9B650CurrentMusic.secondaryTrack != zone.track) {
+            musicTrack_release((enum comusic_e)sCore2_9B650CurrentMusic.secondaryTrack);
+            musicTrack_load((enum comusic_e)zone.track);
+        }
+        sCore2_9B650CurrentMusic.secondaryTrack = (s16)zone.track;
+        if (distance < zone.inner) {
+            trackId[2] = 0;
+            trackId[3] = gcMusic_getDefaultVolumeForTrack((enum comusic_e)zone.track);
+            midichannel_func_8024A9EC(0);
+        }
+        trackId[0] = sCore2_9B650CurrentMusic.track;
+        trackId[1] = zone.track;
+        return;
+    }
+    if (onZoneMap) {
+        trackId[2] = gcMusic_getDefaultVolumeForTrack((enum comusic_e)sCore2_9B650CurrentMusic.track);
+        trackId[3] = 0;
+        midichannel_func_8024A9EC(0);
+        player_getPosition_s32(playerPos);
+    }
+}
+
+void HackShared_EnablePickupPoints(const int* models, int count) {
+    sPickupPointModels = models;
+    sPickupPointModelCount = count;
+    ApplyPickupPoints();
 }
 
 void HackShared_EnableTransitionPairs(const TransitionPair* pairs, int count) {

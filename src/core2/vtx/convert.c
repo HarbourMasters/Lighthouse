@@ -26,6 +26,7 @@ void func_8034D170(Struct_core2_C61C0_0 *arg0, s32 arg1, BKModel *model, s32 arg
 }
 
 void func_8034D194(Struct_core2_C61C0_0 *arg0, BKModel *model, s32 mesh_id) {
+    CALL_EVENT(OnMeshScroll, model, mesh_id, &arg0->unk8); // [port]
     arg0->unk0 += arg0->unk8 * 64.0f * time_getDelta();
     if ((s32)arg0->unk0 >= 0x4001) {
         arg0->unk0 -= 16384.0f;

@@ -95,7 +95,8 @@ void chGnawtySummer_update(Actor *this) {
         this->volatile_initialized = true;
         this->has_met_before = false;
         chGnawtySummer_setState(this, CH_GNAWTY_SUMMER_STATE_1_IDLE);
-        if (jiggyscore_isCollected(JIGGY_4B_CCW_GNAWTY) != false) {
+//      if (jiggyscore_isCollected(JIGGY_4B_CCW_GNAWTY) != false) {
+        if (EventSystem_Should(VB_ACTOR_JIGGY_CHECK, jiggyscore_isCollected(JIGGY_4B_CCW_GNAWTY), this) != false) {
             levelSpecificFlags_set(LEVEL_FLAG_25_CCW_GNAWTY_JIGGY_COLLECTED, true);
         }
         if (levelSpecificFlags_get(LEVEL_FLAG_25_CCW_GNAWTY_JIGGY_COLLECTED) != false) {

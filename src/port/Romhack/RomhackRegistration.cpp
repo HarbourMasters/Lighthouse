@@ -35,6 +35,12 @@ extern ActorInfo chRedPresentCollectible;
     PORT(Gruntch)               \
     PORT(SnowGlowVillage)       \
     PORT(CheatosChallenges)     \
+    PORT(SnackersCoralBay)      \
+    PORT(Gruntylvania)          \
+    PORT(FortFun)               \
+    PORT(RiversideRuins)        \
+    PORT(CorruptedJiggies)      \
+    PORT(TootysAdventure)       \
     PORT(LegendOfTheCrystalJiggy)
 
 #define ROMHACK_PORT_DECL(name) void Register##name##Patches();
@@ -89,9 +95,10 @@ void AddOtherOverlaysSpawnableActors(IEvent* event) {
 }
 
 void RegisterRomhackPatches_Init() {
-    COND_HOOK(OnSpawnableActorsReset, EVENT_PRIORITY_NORMAL, RomhackConfig_IsActive(), AddOtherOverlaysSpawnableActors);
-    // Romhacks keep their learned moves when the stored state clears.
-    COND_VB_SHOULD(VB_ABILITY_CLEAR_ALL, EVENT_PRIORITY_NORMAL, RomhackConfig_IsActive(), { *should = false; });
+    const bool globalized = RomhackConfig_IsActive() && RomhackConfig_IsGlobalized();
+    COND_HOOK(OnSpawnableActorsReset, EVENT_PRIORITY_NORMAL, globalized, AddOtherOverlaysSpawnableActors);
+    // Globalized romhacks keep their learned moves when the stored state clears.
+    COND_VB_SHOULD(VB_ABILITY_CLEAR_ALL, EVENT_PRIORITY_NORMAL, globalized, { *should = false; });
 
     const char* id = RomhackConfig_GetIdentifier();
     if (id == nullptr) {

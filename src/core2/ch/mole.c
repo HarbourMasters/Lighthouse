@@ -234,6 +234,7 @@ void chmole_additionalAbilityLearnActions(ActorMarker *marker, enum asset_e arg1
             chmole_setStaticCamera(actor);
             break;
     }
+    CALL_EVENT(OnMoleLearnAction, arg2); // [port]
 }
 
 int chmole_learnAbility(Actor *this){

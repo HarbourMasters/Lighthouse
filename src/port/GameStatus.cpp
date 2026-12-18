@@ -2,6 +2,7 @@
 #include "ShipUtils.h"
 #include <cstdio>
 #include <cstring>
+#include <utility>
 #include <spdlog/spdlog.h>
 #include <SDL2/SDL.h>
 #ifdef _WIN32
@@ -130,24 +131,16 @@ extern "C" void GameStatus_GetLevelStats(int map_id, s32* noteVal, s32* noteMax,
 }
 
 extern "C" void GameStatus_GetLevelMaxima(enum level_e level, s32* noteMax, s32* jiggyMax, s32* hcMax) {
-    int n = RomhackConfig_GetNotesMax();
-    *noteMax = (n >= 0) ? n : 100;
-    int j = RomhackConfig_GetJiggiesPerWorld();
-    *jiggyMax = (j >= 0) ? j : 10;
-
-    int hMax = RomhackConfig_GetHoneycombsPerWorld();
-    if (hMax < 0)
-        hMax = 2;
-    int specialLevel = RomhackConfig_GetSpecialLevel();
-    if (specialLevel < 0)
-        specialLevel = 0xB; // LEVEL_B_SPIRAL_MOUNTAIN
-    if ((int)level == specialLevel) {
-        int hcSpecial = RomhackConfig_GetExtraHcStart();
-        if (hcSpecial < 0)
-            hcSpecial = 6;
-        hMax = hcSpecial;
+    *noteMax = 100;
+    *jiggyMax = 10;
+    *hcMax = (level == LEVEL_B_SPIRAL_MOUNTAIN) ? 6 : 2;
+    const std::pair<s32, s32*> maxima[] = { { ITEM_C_NOTE, noteMax },
+                                            { ITEM_E_JIGGY, jiggyMax },
+                                            { ITEM_13_EMPTY_HONEYCOMB, hcMax } };
+    // A loop, since CALL_EVENT declares a local named after the event
+    for (const auto& [item, max] : maxima) {
+        CALL_EVENT(OnLevelItemMax, item, level, max);
     }
-    *hcMax = hMax;
 }
 
 extern "C" bool GameStatus_IsPauseTotalsRowVisible(enum level_e level, s32 row) {
@@ -233,17 +226,22 @@ extern "C" void GameStatus_SetWindowTitle(int map_id) {
         snprintf(hcStr, sizeof(hcStr), "--");
 
     // Romhacks reuse token ids as flags, so the per-world token counts don't apply to them
-    char tokenStr[16];
-    snprintf(tokenStr, sizeof(tokenStr), "--");
-    if (!isNonGameplay && !RomhackConfig_IsActive() && level >= 1 && level <= kWorldCount &&
-        kWorlds[level - 1].mumboCount > 0) {
+    s32 tokenVal = 0;
+    s32 tokenMax = 0;
+    if (RomhackConfig_IsActive()) {
+        CALL_EVENT(OnMumboTokenLevelTotal, level, &tokenVal, &tokenMax);
+    } else if (level >= 1 && level <= kWorldCount) {
         const WorldDef& world = kWorlds[level - 1];
-        int tokenVal = 0;
+        tokenMax = world.mumboCount;
         for (int id = world.mumboStart; id < world.mumboStart + world.mumboCount; id++) {
             tokenVal += mumboscore_get((enum mumbotoken_e)id);
         }
-        snprintf(tokenStr, sizeof(tokenStr), "%d/%d", tokenVal, world.mumboCount);
     }
+    char tokenStr[16];
+    if (!isNonGameplay && tokenMax > 0)
+        snprintf(tokenStr, sizeof(tokenStr), "%d/%d", tokenVal, tokenMax);
+    else
+        snprintf(tokenStr, sizeof(tokenStr), "--");
 
     char timeStr[16];
     if (!isNonGameplay && showNotes) {

@@ -185,7 +185,8 @@ s32 core2_9B650_getMapMusicIndex(enum map_e map_id){
     pad = map_id;
     for(i = 0; sCore2_9B650SnsMusicOverrides[i] != 0 && sCore2_9B650SnsMusicOverrides[i] != pad; i+=3){}
     
-    if( sCore2_9B650SnsMusicOverrides[i] != 0 && sns_get_item_state(sCore2_9B650SnsMusicOverrides[i + 2], 1)){
+//  if( sCore2_9B650SnsMusicOverrides[i] != 0 && sns_get_item_state(sCore2_9B650SnsMusicOverrides[i + 2], 1)){
+    if( sCore2_9B650SnsMusicOverrides[i] != 0 && EventSystem_Should(VB_SNS_MUSIC_UNLOCKED, sns_get_item_state(sCore2_9B650SnsMusicOverrides[i + 2], 1), sCore2_9B650SnsMusicOverrides[i + 2])){
         pad = sCore2_9B650SnsMusicOverrides[i + 1];
     }
 

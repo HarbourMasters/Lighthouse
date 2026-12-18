@@ -175,11 +175,24 @@ void ResolveCatch() {
     sCatchPending = false;
 }
 
+void PrintLabel() {
+    print_dialog((s32)(kLabelOffX + sState.hudX), (s32)(kLabelOffY + sState.hudY), (u8*)"NOISE");
+    if (print_sCurrentPtr != nullptr) {
+        print_sCurrentPtr->scale = kLabelScale;
+        print_sCurrentPtr->rgba[0] = 0xFF;
+        print_sCurrentPtr->rgba[1] = 0xFF;
+        print_sCurrentPtr->rgba[2] = 0xFF;
+        print_sCurrentPtr->rgba[3] = (u8)(sState.hudAlpha * 255.0f);
+    }
+}
+
 void Update() {
-    if (sCfg == nullptr || gsworld_getMap() != sCfg->map) {
+    if (sCfg == nullptr || gsworld_getMap() != sCfg->map || gcpausemenu_isCapturing()) {
         return;
     }
-    if (game_is_frozen() || gcpausemenu_isCapturing()) {
+    // The label stays up over the pause menu
+    if (game_is_frozen()) {
+        PrintLabel();
         return;
     }
     NoiseState& meter = sState;
@@ -211,18 +224,11 @@ void Update() {
         meter.hudOffscreen = true;
     }
 
-    print_dialog((s32)(kLabelOffX + meter.hudX), (s32)(kLabelOffY + meter.hudY), (u8*)"NOISE");
-    if (print_sCurrentPtr != nullptr) {
-        print_sCurrentPtr->scale = kLabelScale;
-        if (inRoom && !meter.hudOffscreen) {
-            meter.targetAlpha = (playerX >= sCfg->innerMin && playerX <= sCfg->innerMax) ? kAlphaNear : kAlphaFar;
-        } else {
-            meter.targetAlpha = 0.0f;
-        }
-        print_sCurrentPtr->rgba[0] = 0xFF;
-        print_sCurrentPtr->rgba[1] = 0xFF;
-        print_sCurrentPtr->rgba[2] = 0xFF;
-        print_sCurrentPtr->rgba[3] = (u8)(meter.hudAlpha * 255.0f);
+    PrintLabel();
+    if (inRoom && !meter.hudOffscreen) {
+        meter.targetAlpha = (playerX >= sCfg->innerMin && playerX <= sCfg->innerMax) ? kAlphaNear : kAlphaFar;
+    } else {
+        meter.targetAlpha = 0.0f;
     }
 
     meter.targetY = dialogUp ? kHudYDialog : kHudYPlain;
@@ -301,7 +307,7 @@ void FillRect(Gfx** gfx, s32 left, s32 top, s32 width, s32 height, u8 red, u8 gr
     gDPPipeSync((*gfx)++);
     gDPSetPrimColor((*gfx)++, 0, 0, red, green, blue, alpha);
     gDPSetCombineMode((*gfx)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-    gDPScisFillRectangle((*gfx)++, left, top, left + width - 1, top + height - 1);
+    gDPScisFillRectangle((*gfx)++, left, top, left + width, top + height);
     gDPPipeSync((*gfx)++);
 }
 

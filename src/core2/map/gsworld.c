@@ -88,7 +88,8 @@ void gsworld_draw(Gfx** gfx, Mtx **mtx, Vtx **vtx) {
         }
         if (!game_is_frozen()) {
             FrameInterpolation_RecordOpenChild("map_xlu", 0);
-            mapModel_xlu_draw(gfx, mtx, vtx);
+//          mapModel_xlu_draw(gfx, mtx, vtx);
+            if (EventSystem_Should(VB_MAP_MODEL_XLU_DRAW, true)) mapModel_xlu_draw(gfx, mtx, vtx);
             FrameInterpolation_RecordCloseChild();
         }
         if (!game_is_frozen()) {

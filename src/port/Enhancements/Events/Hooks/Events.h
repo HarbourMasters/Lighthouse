@@ -425,6 +425,8 @@ typedef enum VBehaviorID {
     // ```
     // #### `args`
     // - `*Actor` (Bottles)
+    // - `s32` (the text id)
+    // - `s32` (the callback's third argument)
     VB_RUN_BOTTLES_TEXT_CALLBACK,
 
     // A listener that returns false skips Bottles' lesson and has to set the text id and flags he shows.
@@ -1270,8 +1272,25 @@ typedef enum VBehaviorID {
     // randf() < 0.05 // the mistake
     // ```
     // #### `args`
-    // - None
+    // - `s32` (enum file_progress_e: FILEPROG_BA_HAS_SEEN_TREX_TEXT or FILEPROG_BB_MUMBO_MISTAKE_INDEX)
     VB_MUMBO_RANDOM_EVENT,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (enum sfx_e: SFX_5D_BANJO_RAAOWW, SFX_5E_BANJO_PHEWWW, or 0x41 for the chant)
+    VB_MUMBO_HUT_SFX,
+
+    // Mumbo's map allowing his random T. rex and mistake events.
+    // #### `result`
+    // ```c
+    // gsworld_getMap() != MAP_E_MM_MUMBOS_SKULL
+    // ```
+    // #### `args`
+    // - None
+    VB_MUMBO_RANDOM_EVENT_MAP,
 
     // A level's scores, spawned jiggies and level flags reset as it loads, along with OnLevelReset.
     // #### `result`
@@ -1290,6 +1309,24 @@ typedef enum VBehaviorID {
     // #### `args`
     // - `s32` (enum map_e)
     VB_LEVEL_LOAD_RESET_MAP_SETPIECES,
+
+    // New note high scores queuing the text about the notes left behind as a level loads. A listener that returns
+    // true queues it in the cutscene level too.
+    // #### `result`
+    // ```c
+    // sLevelState.level != LEVEL_D_CUTSCENE
+    // ```
+    // #### `args`
+    // - None
+    VB_LEVEL_LOAD_NOTES_TEXT,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_LEVEL_UNLOAD_STOP_MUSIC,
 
     // Map flag 0 unlocks the game-over cutscene's skip for the save file, setting FILEPROG_E1_UNKNOWN.
     // #### `result`
@@ -1317,6 +1354,16 @@ typedef enum VBehaviorID {
     // #### `args`
     // - None
     VB_GAME_OVER_MACHINE_ROOM,
+
+    // Save and Quit after the lair's entry cutscene, with Furnace Fun not done, going to the machine room's game-over
+    // cutscene. A listener that returns false sends the player elsewhere.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_SAVE_AND_QUIT_MACHINE_ROOM,
 
     // A level entered from the lair, which plays its entry transition and the player's walk-in.
     // #### `result`
@@ -1364,6 +1411,16 @@ typedef enum VBehaviorID {
     // - None
     VB_LAIR_GRUNTY_TAUNTS,
 
+    // One of Grunty's random lair taunts coming due. A listener that returns false skips its dialog, and the taunt
+    // counts as said.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (D_8037DE00, the text id)
+    VB_LAIR_GRUNTY_TAUNT_DIALOG,
+
     // The map's ambience and channel mask. A listener that returns false has to set them.
     // #### `result`
     // ```c
@@ -1373,6 +1430,16 @@ typedef enum VBehaviorID {
     // - `*s32` (sPlayerPosition, not yet updated this frame)
     // - `*s32` (sTrackId)
     VB_AMBIENCE_MAP_UPDATE,
+
+    // The map's track volumes, from music start and every frame. A listener that returns false has to set them.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*s32` (sPlayerPosition)
+    // - `*s32` (sTrackId, its volumes at their tracks' defaults)
+    VB_AMBIENCE_TRACK_VOLUMES,
 
     // A listener that returns false skips the Stop 'N' Swop display and can draw a different one.
     // #### `result`
@@ -1387,6 +1454,15 @@ typedef enum VBehaviorID {
     // - `*BKModelBin` (sns_egg_model)
     // - `*BKModelBin` (ice_key_model)
     VB_PAUSEMENU_SNS_DRAW,
+
+    // A listener that returns false makes the Stop 'N' Swop page a totals page.
+    // #### `result`
+    // ```c
+    // D_80383010.page == 12
+    // ```
+    // #### `args`
+    // - None
+    VB_PAUSEMENU_SNS_PAGE,
 
     // #### `result`
     // ```c
@@ -1403,6 +1479,20 @@ typedef enum VBehaviorID {
     // #### `args`
     // - `*void` (NULL)
     VB_PAUSEMENU_DRAW_JOYSTICKS,
+
+    // A listener that returns false can draw the B-button sprite elsewhere.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `**Gfx`
+    // - `**Mtx`
+    // - `**Vtx`
+    // - `*BKSprite` (b_button_sprite)
+    // - `s32` (b_button_frame, promoted from `u8`)
+    // - `s32` (b_button_alpha, promoted from `s16`)
+    VB_PAUSEMENU_DRAW_B_BUTTON,
 
     // The pink bold font on the current level's page. A listener that returns false sets a different texture.
     // #### `result`
@@ -1435,6 +1525,16 @@ typedef enum VBehaviorID {
     // - `s32` (gVoidOutReturnLocation[0], the map)
     // - `s32` (gVoidOutReturnLocation[1], the exit)
     VB_VOID_OUT_RESPAWN_TRANSITION,
+
+    // A listener that returns false skips transitionToMap and moves the player another way.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (gVoidOutReturnLocation[0], the map)
+    // - `s32` (gVoidOutReturnLocation[1], the exit)
+    VB_VOID_OUT_KEEP_LEVEL_TRANSITION,
 
     // #### `result`
     // ```c
@@ -1485,6 +1585,46 @@ typedef enum VBehaviorID {
     // - `f64` (function_time, promoted from `f32`)
     VB_GAMESELECT_RESUME_WARP,
 
+    // A file's bedroom: the props and blinking its actor sets up, its idle sounds, the Game Boy music and the
+    // kitchen's bubbling as it's selected, Banjo's 10% gag and the bed and Game Boy reacting as it starts.
+    // #### `result`
+    // ```c
+    // true                                                  // the props, idle sounds and Game Boy music
+    // game_number == CH_GAME_SELECT_SAVEFILE_2_KITCHEN      // the kitchen's bubbling
+    // randf() < 0.1                                         // Banjo's gag
+    // game_number == CH_GAME_SELECT_SAVEFILE_0_BED          // the bed reacting
+    // game_number == CH_GAME_SELECT_SAVEFILE_1_GAMING_CHAIR // the Game Boy reacting
+    // ```
+    // #### `args`
+    // - `*Actor` (the file's game select actor)
+    VB_GAMESELECT_FILE_EXTRAS,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (enum sfx_e: SFX_3EA_BANJO_GUH_HUH for a saved file, SFX_4F_BANJO_WAHOO for an empty one)
+    VB_GAMESELECT_START_VOICE,
+
+    // A listener that returns false sets the camera.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the selected file's game select actor)
+    VB_GAMESELECT_CAMERA,
+
+    // A listener that returns false draws only the zoomboxes.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*ActorMarker` (the actor's)
+    VB_GAMESELECT_DRAW_BANJO,
+
     // Whether one of the numbers on the note door model shows. Each door shows only its cost.
     // #### `result`
     // ```c
@@ -1494,6 +1634,41 @@ typedef enum VBehaviorID {
     // - `*Actor` (the door)
     // - `s32` (i, the number, 0 to 11)
     VB_NOTEDOOR_DRAW_NUMBER,
+
+    // A note door with its volatile flag set despawning as it loads.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the door)
+    VB_NOTEDOOR_VOLATILE_DESPAWN,
+
+    // #### `result`
+    // ```c
+    // (ml_vec3f_distance(spAC, this->position) < 500.0f) && (gcdialog_getCurrentTextId() != 0xF64)
+    // ```
+    // #### `args`
+    // - `*Actor` (the door)
+    VB_NOTEDOOR_SHOW_NOTE_COUNT,
+
+    // A note door the player has enough notes for starting or going on with its fade. A listener that returns false
+    // keeps it closed this frame.
+    // #### `result`
+    // ```c
+    // (ml_vec3f_distance(spAC, sp9C) < phi_f20) || (this->alpha_124_19 != 0xFF)
+    // ```
+    // #### `args`
+    // - `*Actor` (the door)
+    VB_NOTEDOOR_IN_RANGE,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the door)
+    VB_NOTEDOOR_NOT_ENOUGH_NOTES_DIALOG,
 
     // #### `result`
     // ```c
@@ -1546,6 +1721,15 @@ typedef enum VBehaviorID {
     // #### `args`
     // - `*Actor` (the door)
     VB_CCW_SEASON_DOOR_RAISED_INIT,
+
+    // A season door raising its target height 250 above its position. A listener that returns false sets unk1C[1].
+    // #### `result`
+    // ```c
+    // this->state != CH_CCW_SEASON_SWITCH_DOOR_STATE_3_RAISED
+    // ```
+    // #### `args`
+    // - `*Actor` (the door)
+    VB_CCW_SEASON_DOOR_RAISE_HEIGHT,
 
     // Boggy at home in FP once his third jiggy is out.
     // #### `result`
@@ -1607,6 +1791,344 @@ typedef enum VBehaviorID {
     // #### `args`
     // - `*ActorMarker` (Nabnut)
     VB_NABNUT_SNORE_SFX,
+
+    // A sound of the carried acorn as it comes out, which a listener may change. The result is unused.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*s32` (enum sfx_e: SFX_3F2_BOING, then SFX_5_BANJO_LANDING_01)
+    VB_CARRIED_ACORN_SFX,
+
+    // Snacker chasing a swimmer in TTC: below y 600 and outside the sandcastle's and Blubber's ship's circles.
+    // #### `result`
+    // ```c
+    // player_position[1] < 600.0f && !__snackerctl_player_within_distance(2478.0f, 4586.0f, 1750.0f) &&
+    //     !__snackerctl_player_within_distance(-400.0, 2315.0f, 2000.0f)
+    // ```
+    // #### `args`
+    // - `*f32` (player_position)
+    VB_SNACKER_TTC_ZONE,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the baddie)
+    VB_HUMANOID_BADDIE_NOTICE_PLAYER,
+
+    // A humanoid baddie that has turned to the player going on alert and playing its found-player sound. A listener
+    // that returns false has to set its state.
+    // #### `result`
+    // ```c
+    // func_80329480(this)
+    // ```
+    // #### `args`
+    // - `*Actor` (the baddie)
+    VB_HUMANOID_BADDIE_ALERT,
+
+    // #### `result`
+    // ```c
+    // fileProgressFlag_get(this->modelCacheIndex - ACTOR_368_5_MUMBO_TOKEN_SIGN + FILEPROG_90_PAID_TERMITE_COST)
+    // ```
+    // #### `args`
+    // - `*Actor` (the sign)
+    VB_MUMBO_SIGN_PAID,
+
+    // Sir Slush arming his snowballs once he has been drawn.
+    // #### `result`
+    // ```c
+    // this->marker->unk14_21
+    // ```
+    // #### `args`
+    // - `*Actor` (Sir Slush)
+    VB_SNOWMAN_ARM,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (enum sfx_e: SFX_A7_WOODEN_SWOSH or SFX_3F5_UNKNOWN)
+    VB_SNOWMAN_ATTACK_SFX,
+
+    // The static camera of a switch's reveal as the player arrives on its map.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (the static camera)
+    VB_SWITCH_CUTSCENE_STATIC_CAMERA,
+
+    // A cutscene puppet's appendages shown or hidden by its anim sequence before it draws.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the puppet)
+    VB_CUTSCENE_ACTOR_APPENDAGES,
+
+    // The appendage selectors zeroed before the player's or a prop model's draw.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_MODEL_APPENDAGES_CLEAR,
+
+    // A listener that returns false sets the depth mode of an emitter's next model particle.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*ParticleEmitter`
+    VB_PARTICLE_MODEL_DEPTH_MODE,
+
+    // #### `result`
+    // ```c
+    // jiggyscore_isCollected(JIGGY_43_GV_HISTUP)  // Rubee
+    // jiggyscore_isSpawned(JIGGY_45_GV_GOBI_2)    // Trunker
+    // jiggyscore_isCollected(JIGGY_4B_CCW_GNAWTY) // Gnawty, summer and swimming
+    // ```
+    // #### `args`
+    // - `*Actor` (the actor)
+    VB_ACTOR_JIGGY_CHECK,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_CLANKER_CREAK_SFX,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the Grublin Hood)
+    VB_GRUBLIN_HOOD_EMIT_HAT,
+
+    // A listener that returns false skips activateDoubleHealth and gcpausemenu_80314AC8.
+    // #### `result`
+    // ```c
+    // this->actorTypeSpecificField == 0xB
+    // ```
+    // #### `args`
+    // - `*Actor` (the picture)
+    VB_DOUBLE_HEALTH_PICTURE_COMPLETE,
+
+    // #### `result`
+    // ```c
+    // mapSpecificFlags_get(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES)
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_SM_BOTTLES_TALKED,
+
+    // The intro Bottles' first talk marking him talked to. A listener that returns false has to record it.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_SM_BOTTLES_SET_TALKED,
+
+    // The intro Bottles' first talk pointing the camera at the lair. A listener that returns false sets the camera.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_SM_BOTTLES_INTRO_CAMERA,
+
+    // Bottles holding the player to face him as a talk starts.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_SM_BOTTLES_LOCK_PLAYER,
+
+    // B at the intro or bridge Bottles, or at one whose move is known, starting a talk.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    // - `s32` (his move is known)
+    VB_SM_BOTTLES_B_PRESS_TALK,
+
+    // A carried object leaving the player's hands taking one from its item count.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (enum actor_e, the carried actor)
+    VB_CARRIED_OBJECT_ITEM_DEC,
+
+    // A listener that returns false sets the alpha.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the shadow)
+    VB_PLAYER_SHADOW_OPAQUE,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_CLANKER_DRAW,
+
+    // An unlocked Stop 'N' Swop item changing the music: the cellar's and Wozza's cave's second tracks, and the map
+    // tracks the eggs swap.
+    // #### `result`
+    // ```c
+    // sns_get_item_state(item, SNS_UNLOCKED)
+    // ```
+    // #### `args`
+    // - `s32` (enum StopNSwop_Item)
+    VB_SNS_MUSIC_UNLOCKED,
+
+    // A listener that returns false leaves gSaveData alone and has to store the state.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (enum StopNSwop_Item)
+    // - `s32` (SNS_COLLECTED or SNS_UNLOCKED)
+    // - `s32` (the state)
+    VB_SNS_SET_ITEM_STATE,
+
+    // #### `result`
+    // ```c
+    // sns_get_item_state(SNS_ITEM_ICE_KEY, SNS_COLLECTED)
+    // ```
+    // #### `args`
+    // - `*Actor` (the key)
+    VB_ICE_KEY_COLLECTED,
+
+    // Picking up the ice key marking it collected. A listener that returns false has to record it.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_ICE_KEY_PICKUP_COLLECT,
+
+    // A Stop 'N' Swop egg's pickup queuing the text for the first or second egg.
+    // #### `result`
+    // ```c
+    // tmp1 < 3
+    // ```
+    // #### `args`
+    // - `s32` (tmp1, the eggs collected)
+    VB_SNS_EGG_PICKUP_DIALOG,
+
+    // #### `result`
+    // ```c
+    // randf() < 0.015
+    // ```
+    // #### `args`
+    // - `*Actor` (the jiggy)
+    VB_JIGGY_SHINE,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the collectible)
+    VB_COLLECTIBLE_LANDING_SFX,
+
+    // #### `result`
+    // ```c
+    // level_get() == LEVEL_6_LAIR || level_get() == LEVEL_C_BOSS
+    // ```
+    // #### `args`
+    // - `*s32` (the value shown)
+    VB_NOTE_COUNTER_SHOWS_TOTAL,
+
+    // A touched warp cauldron's partner being active.
+    // #### `result`
+    // ```c
+    // fileProgressFlag_get(((actor->actorTypeSpecificField - 1) ^ 1) + 0x49)
+    // ```
+    // #### `args`
+    // - `s32` (enum file_progress_e, the partner's flag)
+    VB_WARP_CAULDRON_PARTNER_ACTIVE,
+
+    // A listener that returns true has filled the position.
+    // #### `result`
+    // ```c
+    // player_getExitPosition(sp20, sp24)
+    // ```
+    // #### `args`
+    // - `s32` (the exit)
+    // - `*s32` (the position, 3)
+    VB_PLAYER_EXIT_POSITION,
+
+    // A listener that returns false has filled the yaw.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (the exit)
+    // - `*s32` (the yaw)
+    VB_PLAYER_EXIT_YAW,
+
+    // #### `result`
+    // ```c
+    // sCore2_37E50Underwater.camera_underwater
+    // ```
+    // #### `args`
+    // - None
+    VB_UNDERWATER_TINT_DRAW,
+
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_TERMITE_FOOTSTEP_SFX,
+
+    // A listener that returns false hides the map's translucent model; its collision stays.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_MAP_MODEL_XLU_DRAW,
+
+    // A model's matrix rotating by yaw, then pitch, then roll. A listener that returns false has rotated it.
+    // #### `result`
+    // ```c
+    // rotation != NULL
+    // ```
+    // #### `args`
+    // - `*f32` (the rotation: pitch, yaw, roll, or NULL)
+    VB_MODEL_MATRIX_ROTATE,
 
     // Text in a font other than the dialog font drawing in white, whatever its color. A listener that returns false
     // draws it in its color and alpha.

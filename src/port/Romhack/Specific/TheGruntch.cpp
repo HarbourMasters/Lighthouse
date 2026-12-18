@@ -9,6 +9,7 @@
 #include "port/Enhancements/Backports/TooieJiggyDance.h"
 #include "port/Enhancements/Cutscenes/CutsceneSkips.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Patches/Patches.h"
 #include "port/Romhack/RomhackConfig.h"
 #include "port/Romhack/Shared/HackShared.h"
 
@@ -238,6 +239,21 @@ static void Gruntch_EnableConditionalActors() {
                      }
                  });
 
+    // The jiggy on map 0x79 appears once the witch switch is pressed
+    COND_ID_HOOK(
+        ShouldActorUpdate, ACTOR_46_JIGGY, EVENT_PRIORITY_NORMAL, sConditionalActorsEnabled, [](IEvent* event) {
+            auto* ev = (ShouldActorUpdate*)event;
+            Actor* self = ev->actor;
+            if (gsworld_getMap() == MAP_79_GL_CCW_LOBBY && chjiggy_getJiggyId(self) == JIGGY_34_LAIR_MM_WITCH_SWITCH) {
+                const bool out = fileProgressFlag_get(FILEPROG_18_MM_WITCH_SWITCH_JIGGY_PRESSED) &&
+                                 !jiggyscore_isCollected(JIGGY_34_LAIR_MM_WITCH_SWITCH);
+                self->marker->propPtr->isNotFeatherEggOrNote = out;
+                if (!out) {
+                    *ev->should = false;
+                }
+            }
+        });
+
     // Force Boggy to be visible
     COND_VB_SHOULD(VB_BOGGY_HOME_VISIBLE, EVENT_PRIORITY_NORMAL, sConditionalActorsEnabled, { *should = true; });
 }
@@ -292,30 +308,6 @@ constexpr WarpMusicGroup kGruntchMusicGroups[] = {
 constexpr s32 kFullChanMaskMaps[] = { 0x07, 0x0C, 0x15, 0x1B, 0x22, 0x26, 0x28, 0x29, 0x2A, 0x2B,
                                       0x2C, 0x2D, 0x2E, 0x36, 0x3C, 0x3D, 0x3F, 0x41, 0x60, 0x6A,
                                       0x6B, 0x6C, 0x6F, 0x71, 0x72, 0x74, 0x75, 0x79, 0x8B };
-
-static bool Gruntch_OnFullChanMaskMap() {
-    const s32 map = gsworld_getMap();
-    for (const s32 listed : kFullChanMaskMaps) {
-        if (listed == map) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static void Gruntch_EnableFullChanMask() {
-    REGISTER_LISTENER(OnMidiChanMask, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
-        if (Gruntch_OnFullChanMaskMap()) {
-            *((OnMidiChanMask*)event)->chanMask = 0xFFFF;
-        }
-    });
-
-    REGISTER_LISTENER(GameFrameUpdate, EVENT_PRIORITY_NORMAL, [](IEvent*) {
-        if (Gruntch_OnFullChanMaskMap()) {
-            musicSlot_stepToChannelMask(0, 0xFFFF, 3.0f);
-        }
-    });
-}
 
 static bool Gruntch_OnBookMap(s32 map) {
     return map == MAP_37_RBB_CONTAINER_1 || map == MAP_38_RBB_CONTAINER_3 || map == MAP_3E_RBB_CONTAINER_2;
@@ -425,6 +417,8 @@ static void Gruntch_EnableJiggyTally() {
 
     // Hide Mt Grumpit's notes and jiggies
     HackShared_SetPauseRowsVisible(LEVEL_2_TREASURE_TROVE_COVE, (1 << 2) | (1 << 3));
+    // Show only the lair's jiggies
+    HackShared_SetPauseRowsVisible(LEVEL_6_LAIR, 1 << 1);
 }
 
 // The second act stays locked until the RBB level-open flag is set
@@ -668,17 +662,17 @@ constexpr StealthNoiseConfig kGruntchStealth = {
 };
 
 // These maps shrink the podium, so its standing check is adjusted to compensate
-// constexpr PodiumFloor kGruntchPodiumFloors[] = {
-//     { MAP_2E_MMM_HONEYCOMB_ROOM, -112.0f },
-//     { MAP_3D_RBB_NAVIGATION_ROOM, -352.0f },
-// };
+constexpr PodiumFloor kGruntchPodiumFloors[] = {
+    { MAP_2E_MMM_HONEYCOMB_ROOM, -112.0f },
+    { MAP_3D_RBB_NAVIGATION_ROOM, -352.0f },
+};
 
 // ------------------------------------------------------- Patch registration
 void RegisterGruntchPatches() {
-    TooieJiggyDance_ForceEnable();
+    TooieJiggyDance_ForceEnable(ASSET_715_SPRITE_SPARKLE_RED, ASSET_715_SPRITE_SPARKLE_RED);
     Storybook_Enable(kGruntchStorybook);
-    // Book pages show again for each new game or loaded save
-    REGISTER_LISTENER(OnSaveLoad, EVENT_PRIORITY_NORMAL, [](IEvent*) { ProximityDialogs_ClearShown(0, 0xFFFF); });
+    // Book pages show again on every visit
+    REGISTER_LISTENER(OnMapLoad, EVENT_PRIORITY_NORMAL, [](IEvent*) { ProximityDialogs_ClearShown(0, 0xFFFF); });
     ProximityDialogs_Enable(kGruntchGameplayDialogs);
     StealthNoise_Enable(kGruntchStealth);
     Gruntch_EnableActGate();
@@ -688,7 +682,7 @@ void RegisterGruntchPatches() {
     Gruntch_EnableVoidOutRespawn();
     Gruntch_EnableEggNoise();
     HackShared_EnableWarpMusicGroups(kGruntchMusicGroups);
-    Gruntch_EnableFullChanMask();
+    HackShared_EnableFullChanMask(kFullChanMaskMaps);
     Gruntch_EnableHealthRules();
     Gruntch_EnableActorTweaks();
     Gruntch_EnableCosmetics();
@@ -699,7 +693,8 @@ void RegisterGruntchPatches() {
     Gruntch_EnableMumboTokenDialogs();
     HackShared_EnableForceAbilitiesUsed(kAllUsedAbilities);
     HackShared_EnableFileSelectGameOver();
-    // HackShared_EnablePodiumCheck(kGruntchPodiumFloors);
+    HackShared_EnablePodiumCheck(kGruntchPodiumFloors);
     HackShared_EnablePuzzleDepositClamp();
+    NoteDoorNumbers_EnableComposer();
     CluckerCutscene_ForceSkip();
 }

@@ -197,7 +197,8 @@ void chSeasonSwitchDoors_update(Actor *this) {
         this->unk1C[2] = this->position[2];
         // [port] A savestate-restored door comes back at its raised position with
         // volatile_initialized cleared.
-        if (this->state != CH_CCW_SEASON_SWITCH_DOOR_STATE_3_RAISED) {
+//      if (this->state != CH_CCW_SEASON_SWITCH_DOOR_STATE_3_RAISED) {
+        if (EventSystem_Should(VB_CCW_SEASON_DOOR_RAISE_HEIGHT, this->state != CH_CCW_SEASON_SWITCH_DOOR_STATE_3_RAISED, this)) {
             this->unk1C[1] += 250.0f;
         }
 

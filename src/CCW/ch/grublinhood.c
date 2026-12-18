@@ -60,7 +60,8 @@ void __chgrublinhood_die(ActorMarker* marker, s32 arg1) {
     actor_playAnimationOnce(actor);
     sfx_playFadeShorthandDefault(SFX_C2_GRUBLIN_EGH, 1.0f, 32000, actor->position, 1250, 2500);
     pCtrl = partEmitMgr_newEmitter(1);
-    __chgrublinhood_emitHat(pCtrl, actor, ASSET_52D_MODEL_GRUBLIN_HOOD_HAT);
+//  __chgrublinhood_emitHat(pCtrl, actor, ASSET_52D_MODEL_GRUBLIN_HOOD_HAT);
+    if (EventSystem_Should(VB_GRUBLIN_HOOD_EMIT_HAT, true, actor)) __chgrublinhood_emitHat(pCtrl, actor, ASSET_52D_MODEL_GRUBLIN_HOOD_HAT);
     SPAWNQUEUE_ADD_ACTOR_F32(ACTOR_4C_STEAM, actor->position[0], actor->position[1], actor->position[2]);
     actor_collisionOff(actor);
     actor->has_met_before = true;

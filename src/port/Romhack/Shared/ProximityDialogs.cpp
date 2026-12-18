@@ -56,7 +56,7 @@ void ProximityDialogs_Run(const ProximityDialogMap* maps, int count) {
         }
         f32 anchor[3] = { page.anchor[0], page.anchor[1], page.anchor[2] };
         if (!(ml_vec3f_distance(anchor, D_8037C5B0) < page.radius)) {
-            return;
+            continue;
         }
         gcdialog_showDialog(page.textId, page.dialogFlags | kDialogFlagSkippable, (f32*)page.dialogPos, NULL, NULL,
                             NULL);

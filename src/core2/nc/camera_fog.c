@@ -61,7 +61,8 @@ void core2_37E50_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx) {
     f32 phi_f2;
     s32 sp30[3];
 
-    if (!sCore2_37E50Underwater.camera_underwater)
+//  if (!sCore2_37E50Underwater.camera_underwater)
+    if (!EventSystem_Should(VB_UNDERWATER_TINT_DRAW, sCore2_37E50Underwater.camera_underwater))
         return;
 
     phi_f2 = (3000.0f < sCore2_37E50Underwater.depth) ? 1.0f : sCore2_37E50Underwater.depth / 3000.0f;

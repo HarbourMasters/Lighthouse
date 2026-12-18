@@ -121,7 +121,8 @@ static LetterFloorTile sLetterFloorTiles[] = {
     {0, 0, 0, 0.0f}
 };
 
-static CheatCode sCheatCodes[0xD] = {
+//static CheatCode sCheatCodes[0xD] = {
+CheatCode sCheatCodes[0xD] = {
     {"knip68n3664j",        0x0001, 0}, // BANJOKAZOOIE
     {"kbgjj552",            0x0002, 0}, // BLUEEGGS
     {"9jlcjndmj92",         0x0004, 0}, // REDFEATHERS

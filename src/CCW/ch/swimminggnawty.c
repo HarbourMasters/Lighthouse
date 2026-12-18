@@ -104,7 +104,8 @@ void chGnawtySwimming_update(Actor *this) {
         }
         chGnawtySwimming_setState(this, CH_GNAWTY_SWIMMING_STATE_1_SWIMMING);
 
-        if (jiggyscore_isCollected(JIGGY_4B_CCW_GNAWTY)) {
+//      if (jiggyscore_isCollected(JIGGY_4B_CCW_GNAWTY)) {
+        if (EventSystem_Should(VB_ACTOR_JIGGY_CHECK, jiggyscore_isCollected(JIGGY_4B_CCW_GNAWTY), this)) {
             levelSpecificFlags_set(LEVEL_FLAG_25_CCW_GNAWTY_JIGGY_COLLECTED, true);
         }
 

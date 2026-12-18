@@ -153,7 +153,8 @@ void player_placeAtExit(s32 exitId, s32 position[3]) {
             sp70[1] = sp7C[1];
         }
         func_8028F85C(sp70);
-        player_getExitYaw(exitId, &sp6C);
+//      player_getExitYaw(exitId, &sp6C);
+        if (EventSystem_Should(VB_PLAYER_EXIT_YAW, true, exitId, &sp6C)) player_getExitYaw(exitId, &sp6C);
         yaw_setIdeal((f32) sp6C);
         yaw_applyIdeal();
         bs_setState(badrone_goto(sp7C, 1.0f, func_8028E0B0, NULL));
@@ -164,7 +165,8 @@ void player_placeAtExit(s32 exitId, s32 position[3]) {
     bsStoredState_setTrot(false);
     baflag_clear(BA_FLAG_16_FLYING);
     baflag_clear(BA_FLAG_18_UNDERWATER);
-    player_getExitYaw(exitId, &sp6C);
+//  player_getExitYaw(exitId, &sp6C);
+    if (EventSystem_Should(VB_PLAYER_EXIT_YAW, true, exitId, &sp6C)) player_getExitYaw(exitId, &sp6C);
     yaw_setIdeal((f32) sp6C);
     yaw_applyIdeal();
 }
@@ -214,7 +216,8 @@ void player_spawnAtMapExit(void) {
         baflag_clear(BA_FLAG_16_FLYING);
         yaw_setIdeal(D_8037BFCC);
         yaw_applyIdeal();
-    } else if (player_getExitPosition(sp20, sp24)) {
+//  } else if (player_getExitPosition(sp20, sp24)) {
+    } else if (EventSystem_Should(VB_PLAYER_EXIT_POSITION, player_getExitPosition(sp20, sp24), sp20, sp24)) {
             player_placeAtExit(sp20, sp24);
     } else {
         sp20 = player_findFirstExit(sp24);
