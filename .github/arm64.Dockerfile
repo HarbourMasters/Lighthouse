@@ -8,7 +8,7 @@ RUN apt-get update; \
         ca-certificates curl wget gnupg software-properties-common lsb-release \
         git ccache ninja-build pkg-config python3 libstdc++-10-dev \
         libgl-dev libopengl-dev libgles-dev libxext-dev \
-        libpng-dev libboost-dev libogg-dev libvorbis-dev zlib1g-dev
+        libpng-dev libboost-dev libogg-dev libvorbis-dev zlib1g-dev libcurl4-openssl-dev
 
 RUN curl -fsSL --retry 5 https://apt.llvm.org/llvm.sh -o /tmp/llvm.sh; \
     bash /tmp/llvm.sh 18; \
