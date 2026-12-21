@@ -29,6 +29,10 @@
 #include "Companion.h"
 #include "factories/bk64/ConfigFactory.h"
 #include "port/Romhack/RomhackTable.h"
+#ifdef USE_RETROACHIEVEMENTS
+#include <rc_consoles.h>
+#include <rc_hash.h>
+#endif
 
 std::string GameExtractor::sStatusText;
 std::string GameExtractor::sLastError;
@@ -200,6 +204,21 @@ void GameExtractor::WritePortVersion() {
 
     Companion::Instance->RegisterCompanionFile("portVersion", writer.ToVector());
 }
+
+#ifdef USE_RETROACHIEVEMENTS
+void GameExtractor::WriteRetroAchievementsHash() {
+    // The base game always counts as US 1.0
+    if (!IsRomhack()) {
+        return;
+    }
+    char hash[33] = {};
+    if (!rc_hash_generate_from_buffer(hash, RC_CONSOLE_NINTENDO_64, mGameData.data(), mGameData.size())) {
+        SPDLOG_WARN("[GameExtractor] Couldn't hash the ROM for RetroAchievements");
+        return;
+    }
+    Companion::Instance->RegisterCompanionFile("raHash", std::vector<char>(hash, hash + 32));
+}
+#endif
 
 std::string GameExtractor::GetRomPath() {
     return mGamePath.generic_string();
@@ -373,6 +392,9 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
     Companion::Instance->SetPhaseCallback([](int phase) { sPhase = phase; });
     Companion::Instance->GetConfig().dialogPack = this->mDialogPack;
     this->WritePortVersion();
+#ifdef USE_RETROACHIEVEMENTS
+    this->WriteRetroAchievementsHash();
+#endif
     try {
         Companion::Instance->Init(ExportType::Binary, assetCount, true);
     } catch (const std::exception& e) {

@@ -27,6 +27,9 @@ public:
     bool GenerateOTR(std::atomic<size_t>& assetCount, std::string appShortName = "");
     bool GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<size_t>& totalAssets, std::string appShortName = "");
     void WritePortVersion();
+#ifdef USE_RETROACHIEVEMENTS
+    void WriteRetroAchievementsHash();
+#endif
     void SetDialogPack(bool enabled) {
         mDialogPack = enabled;
     }
