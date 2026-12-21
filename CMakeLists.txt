@@ -300,6 +300,58 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(dr_libs)
 
+#=================== RetroAchievements ===================
+if(NOT MSVC)
+    find_package(CURL)
+endif()
+if(MSVC OR CURL_FOUND)
+    set(RETROACHIEVEMENTS_DEFAULT ON)
+else()
+    set(RETROACHIEVEMENTS_DEFAULT OFF)
+endif()
+option(USE_RETROACHIEVEMENTS "Enable RetroAchievements (casual mode)" ${RETROACHIEVEMENTS_DEFAULT})
+
+if(USE_RETROACHIEVEMENTS)
+    if(MSVC)
+        vcpkg_install_packages(curl)
+    endif()
+    find_package(CURL REQUIRED)
+
+    FetchContent_Declare(
+        rcheevos
+        GIT_REPOSITORY https://github.com/RetroAchievements/rcheevos.git
+        GIT_TAG 1433173220a7eaede6a9ed7a18e94117be1821e0 # v12.5.0
+    )
+    FetchContent_MakeAvailable(rcheevos)
+
+    file(GLOB RCHEEVOS_SOURCES
+        ${rcheevos_SOURCE_DIR}/src/rapi/*.c
+        ${rcheevos_SOURCE_DIR}/src/rcheevos/*.c
+        ${rcheevos_SOURCE_DIR}/src/rhash/*.c
+    )
+    add_library(rcheevos STATIC
+        ${RCHEEVOS_SOURCES}
+        ${rcheevos_SOURCE_DIR}/src/rc_client.c
+        ${rcheevos_SOURCE_DIR}/src/rc_compat.c
+        ${rcheevos_SOURCE_DIR}/src/rc_util.c
+        ${rcheevos_SOURCE_DIR}/src/rc_version.c
+    )
+    target_include_directories(rcheevos PUBLIC ${rcheevos_SOURCE_DIR}/include)
+    find_package(Threads REQUIRED)
+    target_link_libraries(rcheevos PRIVATE Threads::Threads)
+
+    target_link_libraries(${PROJECT_NAME} PRIVATE rcheevos CURL::libcurl)
+    if(WIN32)
+        target_link_libraries(${PROJECT_NAME} PRIVATE crypt32)
+    endif()
+    if(APPLE)
+        find_library(SECURITY Security)
+        find_library(CORE_FOUNDATION CoreFoundation)
+        target_link_libraries(${PROJECT_NAME} PRIVATE ${SECURITY} ${CORE_FOUNDATION})
+    endif()
+    target_compile_definitions(${PROJECT_NAME} PRIVATE USE_RETROACHIEVEMENTS)
+endif()
+
 #==============================================================================#
 # Libultraship Integration                                                     #
 #==============================================================================#
