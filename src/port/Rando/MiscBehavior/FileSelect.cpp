@@ -1,5 +1,6 @@
 #include "MiscBehavior.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/ShipUtils.h"
 
 #include "save.h"
 
@@ -28,9 +29,13 @@ void Rando::MiscBehavior::InitFileSelectBehavior() {
         int32_t fileNum = gameFile_GameIdToFileIdMap[ev->gamenum];
         bool isRando = fileNum >= 0 && fileNum < 4 && gameFile_saveData[fileNum].magic != 0 &&
                        gameFile_saveData[fileNum].shipSaveData.fileType == FILE_TYPE_SAVE_RANDO;
+        bool isRetroAchievements = fileNum >= 0 && fileNum < 4 && gameFile_saveData[fileNum].magic != 0 &&
+                                   !Ship_IsCStringEmpty(gameFile_saveData[fileNum].shipSaveData.retroAchievementsUser);
 
-        // Cheato zoombox sprite for Rando files, otherwise Vanilla
-        GcZoomboxSprite wanted = isRando ? ZOOMBOX_SPRITE_5B_CHEATO : ZOOMBOX_SPRITE_C_BANJO;
+        // Cheato zoombox sprite for Rando files, a Jiggy for RetroAchievements files, otherwise Vanilla
+        GcZoomboxSprite wanted = isRando               ? ZOOMBOX_SPRITE_5B_CHEATO
+                                 : isRetroAchievements ? ZOOMBOX_SPRITE_6_JIGGY_PAUSE
+                                                       : ZOOMBOX_SPRITE_C_BANJO;
         if (gczoombox_loadSprite((GcZoombox*)ev->zoombox, wanted)) {
             FinishPortraitCrossfade((GcZoombox*)ev->zoombox);
         }
