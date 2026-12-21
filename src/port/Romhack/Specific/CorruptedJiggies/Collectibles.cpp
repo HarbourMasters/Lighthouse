@@ -99,6 +99,7 @@ void CorruptedJiggies_EnableCollectibles() {
         event->Cancelled = true;
     });
     REGISTER_LISTENER(OnLevelLoad, EVENT_PRIORITY_NORMAL, [](IEvent*) { sCoins = 0; });
+    REGISTER_LISTENER(OnGameStart, EVENT_PRIORITY_NORMAL, [](IEvent*) { sLobbyNotes = 0; });
 
     // The second unused cauldron never counts as touched, so the first never warps
     REGISTER_VB_SHOULD(VB_WARP_CAULDRON_PARTNER_ACTIVE, EVENT_PRIORITY_NORMAL, {

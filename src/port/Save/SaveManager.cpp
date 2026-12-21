@@ -921,9 +921,9 @@ void SaveManager_Init() {
                 ev->result = 0; // success
             } else {
                 ev->result = 2; // empty/missing — let decomp treat as scratch slot
-                // The decomp's clear keeps ship data, and the slot may hold another file's romhack data
+                // The decomp's clear keeps ship data, which may be another file's
                 if (ev->saveBuffer) {
-                    ((SaveData*)ev->saveBuffer)->shipSaveData.romhack = {};
+                    ((SaveData*)ev->saveBuffer)->shipSaveData = {};
                 }
             }
         } catch (...) {

@@ -33,40 +33,6 @@ set(PROJECT_BUILD_NAME "Montauk ${PROJECT_PATCH_WORD}" CACHE STRING "" FORCE)
 
 # Get Git Information
 execute_process(
-    COMMAND git branch --show-current
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    OUTPUT_VARIABLE GIT_BRANCH
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-
-set(CMAKE_PROJECT_GIT_BRANCH "${GIT_BRANCH}" CACHE STRING "Git branch" FORCE)
-
-execute_process(
-    COMMAND git rev-parse HEAD
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    OUTPUT_VARIABLE GIT_COMMIT_HASH
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-
-# Get only the first 7 characters of the hash
-string(SUBSTRING "${GIT_COMMIT_HASH}" 0 7 SHORT_COMMIT_HASH)
-
-set(CMAKE_PROJECT_GIT_COMMIT_HASH "${SHORT_COMMIT_HASH}" CACHE STRING "Git commit hash" FORCE)
-
-execute_process(
-    COMMAND git describe --tags --abbrev=0 --exact-match HEAD
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    OUTPUT_VARIABLE GIT_COMMIT_TAG
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-
-if(NOT GIT_COMMIT_TAG)
-    set(GIT_COMMIT_TAG "" CACHE STRING "Git commit tag" FORCE)
-endif()
-
-set(CMAKE_PROJECT_GIT_COMMIT_TAG "${GIT_COMMIT_TAG}" CACHE STRING "Git commit tag" FORCE)
-
-execute_process(
     COMMAND git shortlog -sn --group=author --group=trailer:co-authored-by --since=2025-06-01 HEAD
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     OUTPUT_VARIABLE GIT_SHORTLOG
@@ -198,6 +164,14 @@ file(REMOVE ${CMAKE_CURRENT_SOURCE_DIR}/src/port/build.c ${CMAKE_CURRENT_SOURCE_
 configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/src/port/build.c.in ${CMAKE_BINARY_DIR}/generated/build.c @ONLY)
 configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/res/properties.h.in ${CMAKE_BINARY_DIR}/generated/properties.h @ONLY)
 
+add_custom_target(
+    GenerateGitInfo
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    COMMAND ${CMAKE_COMMAND} -D INPUT=${CMAKE_CURRENT_SOURCE_DIR}/src/port/git.c.in -D OUTPUT=${CMAKE_BINARY_DIR}/generated/git.c -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/GenerateGitInfo.cmake
+    BYPRODUCTS ${CMAKE_BINARY_DIR}/generated/git.c
+    VERBATIM
+)
+
 set(Header_Files "res/resource.h")
 source_group("include" FILES ${Header_Files})
 
@@ -237,7 +211,7 @@ file(GLOB_RECURSE ALL_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
 
 list(FILTER ALL_FILES EXCLUDE REGEX "src/unused/")
 
-list(APPEND ALL_FILES ${CMAKE_CURRENT_SOURCE_DIR}/res/Resource.rc ${CMAKE_BINARY_DIR}/generated/build.c)
+list(APPEND ALL_FILES ${CMAKE_CURRENT_SOURCE_DIR}/res/Resource.rc ${CMAKE_BINARY_DIR}/generated/build.c ${CMAKE_BINARY_DIR}/generated/git.c)
 
 
 # Create source groups that match the real file directory paths
@@ -268,6 +242,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
 else()
     add_executable(${PROJECT_NAME} ${ALL_FILES})
 endif()
+add_dependencies(${PROJECT_NAME} GenerateGitInfo)
 
 ################################################################################
 # MSVC runtime library
