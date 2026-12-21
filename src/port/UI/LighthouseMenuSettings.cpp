@@ -171,6 +171,7 @@ void LighthouseMenu::AddMenuSettings() {
     // General - Settings
     AddWidget(path, "Menu Settings", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Menu Theme", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Menu.Theme"))
         .RaceDisable(false)
         .Options(ComboboxOptions()
@@ -179,6 +180,7 @@ void LighthouseMenu::AddMenuSettings() {
                      .DefaultIndex(Colors::LightBlue));
 #if not defined(__SWITCH__) and not defined(__WIIU__)
     AddWidget(path, "Menu Controller Navigation", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_IMGUI_CONTROLLER_NAV)
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip(
@@ -186,6 +188,7 @@ void LighthouseMenu::AddMenuSettings() {
             "This will disable game inputs while the menu is visible.\n\nD-pad to move between "
             "items, A to select, B to move up in scope."));
     AddWidget(path, "Menu Background Opacity", WIDGET_CVAR_SLIDER_FLOAT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Menu.BackgroundOpacity"))
         .RaceDisable(false)
         .Options(FloatSliderOptions().DefaultValue(0.85f).IsPercentage().Tooltip(
@@ -194,6 +197,7 @@ void LighthouseMenu::AddMenuSettings() {
     AddWidget(path, "General Settings", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Reset All Options", WIDGET_CUSTOM).CustomFunction(DrawResetAll);
     AddWidget(path, "Cursor Always Visible", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("CursorVisibility"))
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
@@ -203,6 +207,7 @@ void LighthouseMenu::AddMenuSettings() {
         .Options(CheckboxOptions().Tooltip("Makes the cursor always visible, even in full screen."));
 #endif
     AddWidget(path, "Search In Sidebar", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Menu.SidebarSearch"))
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
@@ -215,11 +220,13 @@ void LighthouseMenu::AddMenuSettings() {
         .Options(CheckboxOptions().Tooltip(
             "Displays the Search menu as a sidebar entry in Settings instead of in the header."));
     AddWidget(path, "Search Input Autofocus", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Menu.SearchAutofocus"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip(
             "Search input box gets autofocus when visible. Does not affect using other widgets."));
     AddWidget(path, "Open App Files Folder", WIDGET_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
             std::string filesPath = Ship::Context::GetRawInstance()->GetAppDirectoryPath();
@@ -229,6 +236,7 @@ void LighthouseMenu::AddMenuSettings() {
 
     AddWidget(path, "Boot", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Boot Sequence", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("BootSequence"))
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -247,6 +255,7 @@ void LighthouseMenu::AddMenuSettings() {
 
     AddWidget(path, "Save Conversion", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Save Slot", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("SaveConvertSlot"))
         .RaceDisable(false)
         .Options(ComboboxOptions()
@@ -255,6 +264,7 @@ void LighthouseMenu::AddMenuSettings() {
                      .Tooltip("Which game the Import and Export buttons act on. \"All games\" covers every "
                               "slot."));
     AddWidget(path, "Import Save File", WIDGET_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
             int slot = CVarGetInteger(CVAR_SETTING("SaveConvertSlot"), SaveConverter::kSlotAll);
@@ -282,6 +292,7 @@ void LighthouseMenu::AddMenuSettings() {
             "and romhacks, using whichever you currently have loaded.\n\n"
             "This overwrites your existing saves. Stop 'n' Swop items aren't carried over."));
     AddWidget(path, "Export Save File", WIDGET_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
             int slot = CVarGetInteger(CVAR_SETTING("SaveConvertSlot"), SaveConverter::kSlotAll);
@@ -300,6 +311,7 @@ void LighthouseMenu::AddMenuSettings() {
 
     AddWidget(path, "Languages", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Dialog Language", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("DialogLanguage"))
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -332,6 +344,7 @@ void LighthouseMenu::AddMenuSettings() {
                      .LabelPosition(LabelPositions::Far)
                      .ComponentAlignment(ComponentAlignments::Right));
     AddWidget(path, "Add Language Pack from ROM", WIDGET_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
             LighthouseGui::mModalWindow->RegisterPopup(
@@ -343,11 +356,15 @@ void LighthouseMenu::AddMenuSettings() {
                      .Tooltip("Pick a Banjo-Kazooie ROM and extract only its dialog into a slim language pack."));
 
     path.column = SECTION_COLUMN_2;
-    AddWidget(path, "About", WIDGET_CUSTOM).HideInSearch(true).CustomFunction(DrawAbout);
+    AddWidget(path, "About", WIDGET_CUSTOM)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .HideInSearch(true)
+        .CustomFunction(DrawAbout);
 
     // Accessibility Options
     AddWidget(path, "Accessibility", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Disable Screen Shake", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("A11yDisableScreenShake"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip(
@@ -357,6 +374,7 @@ void LighthouseMenu::AddMenuSettings() {
     // Experimental Options
     AddWidget(path, "EXPERIMENTAL", WIDGET_SEPARATOR_TEXT).Options(TextOptions().Color(Colors::Orange));
     AddWidget(path, "ImGui Menu Scaling", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("ImGuiScale"))
         .RaceDisable(false)
         .Options(ComboboxOptions()
@@ -373,18 +391,23 @@ void LighthouseMenu::AddMenuSettings() {
     AddSidebarEntry("Settings", "Audio", 3);
 
     AddWidget(path, "Master Volume", WIDGET_CVAR_SLIDER_INT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Volume.Master"))
         .RaceDisable(false)
         .Options(IntSliderOptions().Min(0).Max(100).DefaultValue(40).ShowButtons(true).Format("%d%%"));
     AddWidget(path, "Music Volume", WIDGET_CVAR_SLIDER_INT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Volume.Music"))
         .RaceDisable(false)
         .Options(IntSliderOptions().Min(0).Max(100).DefaultValue(100).ShowButtons(true).Format("%d%%"));
     AddWidget(path, "Sound Effects Volume", WIDGET_CVAR_SLIDER_INT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Volume.SFX"))
         .RaceDisable(false)
         .Options(IntSliderOptions().Min(0).Max(100).DefaultValue(100).ShowButtons(true).Format("%d%%"));
-    AddWidget(path, "Audio API (Needs reload)", WIDGET_AUDIO_BACKEND).RaceDisable(false);
+    AddWidget(path, "Audio API (Needs reload)", WIDGET_AUDIO_BACKEND)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .RaceDisable(false);
 
     // Graphics Settings
     static int32_t maxFps = 360;
@@ -395,10 +418,12 @@ void LighthouseMenu::AddMenuSettings() {
     AddSidebarEntry("Settings", "Graphics", 2);
     AddWidget(path, "Graphics Options", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Toggle Fullscreen", WIDGET_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) { Ship::Context::GetRawInstance()->GetWindow()->ToggleFullscreen(); })
         .Options(ButtonOptions().Tooltip("Toggles Fullscreen On/Off."));
     AddWidget(path, "Internal Resolution", WIDGET_CVAR_SLIDER_FLOAT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_INTERNAL_RESOLUTION)
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
@@ -424,6 +449,7 @@ void LighthouseMenu::AddMenuSettings() {
                 .Max(2.0f));
 #ifndef __WIIU__
     AddWidget(path, "Anti-aliasing (MSAA)", WIDGET_CVAR_SLIDER_INT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_MSAA_VALUE)
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
@@ -441,6 +467,7 @@ void LighthouseMenu::AddMenuSettings() {
     auto fps = CVarGetInteger(CVAR_SETTING("InterpolationFPS"), 30);
     const char* fpsFormat = fps == 30 ? "Original (%d)" : "%d";
     AddWidget(path, "Current FPS", WIDGET_CVAR_SLIDER_INT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("InterpolationFPS"))
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
@@ -458,11 +485,15 @@ void LighthouseMenu::AddMenuSettings() {
         })
         .Options(IntSliderOptions().Tooltip(tooltip).Min(30).Max(maxFps).DefaultValue(30).Format(fpsFormat));
     AddWidget(path, "Match Refresh Rate", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("MatchRefreshRate"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Matches interpolation value to the refresh rate of your display."));
-    AddWidget(path, "Renderer API (Needs reload)", WIDGET_VIDEO_BACKEND).RaceDisable(false);
+    AddWidget(path, "Renderer API (Needs reload)", WIDGET_VIDEO_BACKEND)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .RaceDisable(false);
     AddWidget(path, "Enable Vsync", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_VSYNC_ENABLED)
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) { info.isHidden = mLighthouseMenu->disabledMap.at(DISABLE_FOR_NO_VSYNC).active; })
@@ -470,6 +501,7 @@ void LighthouseMenu::AddMenuSettings() {
                      .Tooltip("Removes tearing, but clamps your max FPS to your displays refresh rate.")
                      .DefaultValue(true));
     AddWidget(path, "Windowed Fullscreen", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SDL_WINDOWED_FULLSCREEN)
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -477,6 +509,7 @@ void LighthouseMenu::AddMenuSettings() {
         })
         .Options(CheckboxOptions().Tooltip("Enables Windowed Fullscreen Mode."));
     AddWidget(path, "Allow multi-windows", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_ENABLE_MULTI_VIEWPORTS)
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -486,6 +519,7 @@ void LighthouseMenu::AddMenuSettings() {
                      .Tooltip("Allows multiple windows to be opened at once. Requires a reload to take effect.")
                      .DefaultValue(true));
     AddWidget(path, "Enable Mipmaps", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Mipmaps"))
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
@@ -499,6 +533,7 @@ void LighthouseMenu::AddMenuSettings() {
                               "texture at full size.")
                      .DefaultValue(true));
     AddWidget(path, "Texture Filter", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_TEXTURE_FILTER)
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
@@ -519,6 +554,7 @@ void LighthouseMenu::AddMenuSettings() {
 
     AddWidget(path, "Controller Bindings", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Clear Devices", WIDGET_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .Callback([](WidgetInfo& info) {
             LighthouseGui::mModalWindow->RegisterPopup(
                 "Clear Config",
@@ -534,6 +570,7 @@ void LighthouseMenu::AddMenuSettings() {
         })
         .Options(ButtonOptions().Size(Sizes::Inline));
     AddWidget(path, "Popout Bindings Window", WIDGET_WINDOW_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_WINDOW("ControllerConfiguration"))
         .RaceDisable(false)
         .WindowName("Configure Controller")
@@ -543,6 +580,7 @@ void LighthouseMenu::AddMenuSettings() {
     path.column = SECTION_COLUMN_2;
     AddWidget(path, "Additional Control Settings", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Control Scheme", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Controls.Scheme"))
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
@@ -574,6 +612,7 @@ void LighthouseMenu::AddMenuSettings() {
                      .ComboMap(controlSchemeLabels)
                      .DefaultIndex(CONTROL_SCHEME_RETRO));
     AddWidget(path, "Toggle Talon Trot", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Controls.TalonTrotToggle"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip(
@@ -581,6 +620,7 @@ void LighthouseMenu::AddMenuSettings() {
             "crouch and it sticks; tap crouch again to stop.\nWhen off, Talon Trot lasts only while "
             "you hold crouch."));
     AddWidget(path, "Pocket: Hold to Tip-toe", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Controls.PocketTipToeHold"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Pocket scheme only. The R2 button slows movement to a tip-toe walk.\n"
@@ -593,6 +633,7 @@ void LighthouseMenu::AddMenuSettings() {
     AddSidebarEntry("Settings", path.sidebarName, 2);
     AddWidget(path, "Input Viewer", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Toggle Input Viewer", WIDGET_WINDOW_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_WINDOW("InputViewer"))
         .RaceDisable(false)
         .WindowName("Input Viewer")
@@ -601,6 +642,7 @@ void LighthouseMenu::AddMenuSettings() {
 
     AddWidget(path, "Input Viewer Settings", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Popout Input Viewer Settings", WIDGET_WINDOW_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_WINDOW("InputViewerSettings"))
         .RaceDisable(false)
         .WindowName("Input Viewer Settings")
@@ -612,6 +654,7 @@ void LighthouseMenu::AddMenuSettings() {
     path.column = SECTION_COLUMN_1;
     AddSidebarEntry("Settings", path.sidebarName, 3);
     AddWidget(path, "Position", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Notifications.Position"))
         .RaceDisable(false)
         .Options(ComboboxOptions()
@@ -619,6 +662,7 @@ void LighthouseMenu::AddMenuSettings() {
                      .ComboMap(notificationPosition)
                      .DefaultIndex(3));
     AddWidget(path, "Duration (seconds):", WIDGET_CVAR_SLIDER_FLOAT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Notifications.Duration"))
         .RaceDisable(false)
         .Options(FloatSliderOptions()
@@ -629,6 +673,7 @@ void LighthouseMenu::AddMenuSettings() {
                      .Max(30.0f)
                      .DefaultValue(10.0f));
     AddWidget(path, "Background Opacity", WIDGET_CVAR_SLIDER_FLOAT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Notifications.BgOpacity"))
         .RaceDisable(false)
         .Options(FloatSliderOptions()
@@ -636,6 +681,7 @@ void LighthouseMenu::AddMenuSettings() {
                      .DefaultValue(0.5f)
                      .IsPercentage());
     AddWidget(path, "Size:", WIDGET_CVAR_SLIDER_FLOAT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Notifications.Size"))
         .RaceDisable(false)
         .Options(FloatSliderOptions()
@@ -646,6 +692,7 @@ void LighthouseMenu::AddMenuSettings() {
                      .Max(5.0f)
                      .DefaultValue(1.8f));
     AddWidget(path, "Test Notification", WIDGET_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) {
             Notification::Emit({
@@ -662,6 +709,7 @@ void LighthouseMenu::AddMenuSettings() {
     AddSidebarEntry("Settings", path.sidebarName, 1);
 
     AddWidget(path, "Popout Romhack Menu Window", WIDGET_WINDOW_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_WINDOW("RomhackMenu"))
         .WindowName("Romhack Menu")
         .HideInSearch(true)
@@ -672,6 +720,7 @@ void LighthouseMenu::AddMenuSettings() {
     AddSidebarEntry("Settings", path.sidebarName, 1);
 
     AddWidget(path, "Popout Mod Menu Window", WIDGET_WINDOW_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_WINDOW("ModMenu"))
         .WindowName("Mod Menu")
         .HideInSearch(true)

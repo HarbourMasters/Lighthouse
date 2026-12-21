@@ -45,9 +45,11 @@ void LighthouseMenu::AddMenuDevTools() {
     WidgetPath path = { "Dev Tools", "General", SECTION_COLUMN_1 };
 
     AddWidget(path, "Popout Menu", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Menu.Popout"))
         .Options(CheckboxOptions().Tooltip("Changes the menu display from overlay to windowed."));
     AddWidget(path, "Log Level", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_DEVELOPER_TOOLS("LogLevel"))
         .Options(ComboboxOptions()
                      .Tooltip("The log level determines which messages are printed to the console."
@@ -63,6 +65,7 @@ void LighthouseMenu::AddMenuDevTools() {
         });
 #ifdef USE_GBI_TRACE
     AddWidget(path, "GFX Trace Mode", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_DEVELOPER_TOOLS("GFXTrace"))
         .Options(CheckboxOptions().Tooltip(
             "Enables the Gfx trace mode, which will output information about the Gfx commands being run."));
@@ -172,6 +175,7 @@ void LighthouseMenu::AddMenuDevTools() {
     path.sidebarName = "Stats";
     AddSidebarEntry("Dev Tools", path.sidebarName, 1);
     AddWidget(path, "Popout Stats", WIDGET_WINDOW_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_WINDOW("Stats"))
         .WindowName("Stats")
         .HideInSearch(true)
