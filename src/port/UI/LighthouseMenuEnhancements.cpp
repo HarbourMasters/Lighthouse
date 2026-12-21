@@ -72,36 +72,21 @@ void LighthouseMenu::AddMenuEnhancements() {
     path.column = SECTION_COLUMN_1;
 
     AddWidget(path, "Allow Start to Skip Boot Logos", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .CVar(CVAR_ENHANCEMENT("Cutscenes.SkipBootLogos"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
         .Options(CheckboxOptions().Tooltip("Press Start to skip the Rareware and Nintendo logos on boot."));
 
     AddWidget(path, "Allow Start to Skip Intro Cutscenes", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .CVar(CVAR_ENHANCEMENT("Cutscenes.StartSkipIntro"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
         .Options(CheckboxOptions().Tooltip("Press Start to Skip Intro Cutscenes."));
 
     AddWidget(path, "Allow Start to Skip Misc Cutscenes", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .CVar(CVAR_ENHANCEMENT("Cutscenes.SkipMiscCutscenes"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
         .Options(CheckboxOptions().Tooltip("Press Start to skip the Gruntilda's Lair and Game Over cutscenes."));
 
     AddWidget(path, "Skip Jiggy Dance", WIDGET_CVAR_CHECKBOX)
@@ -344,25 +329,15 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Gameplay Behavior", WIDGET_SEPARATOR_TEXT);
 
     AddWidget(path, "Fix CCW Gnawty Rock (Spring)", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .CVar(CVAR_ENHANCEMENT("Fixes.GnawtySpringRock"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
         .Options(CheckboxOptions().Tooltip("Makes Gnawty's rock indestructible in CCW Spring."));
 
     AddWidget(path, "Fix Termite Mound Slopes", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .CVar(CVAR_ENHANCEMENT("Fixes.TermiteMoundSlopes"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
         .Options(CheckboxOptions().Tooltip("Makes slopes in the Mumbo's Mountain termite mound slide instantly."));
 
     AddWidget(path, "Fix Early Claw Swipe During Slide", WIDGET_CVAR_CHECKBOX)
@@ -422,25 +397,15 @@ void LighthouseMenu::AddMenuEnhancements() {
     */
 
     AddWidget(path, "Fix Conga's Name", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .CVar(CVAR_ENHANCEMENT("Fixes.CongaText"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
         .Options(CheckboxOptions().Tooltip("Corrects a spelling error when meeting Conga as a termite."));
 
     AddWidget(path, "Fix Freezeezy Peak Lobby", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .CVar(CVAR_ENHANCEMENT("Fixes.FPLobbyDoorTile"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
         .Options(CheckboxOptions().Tooltip("Fixes the smeared snow trim around the Freezeezy Peak entrance in "
                                            "Gruntilda's Lair. Requires a map reload to take effect."));
 
@@ -455,11 +420,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Furnace Fun Moves", WIDGET_CVAR_COMBOBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.FurnaceFunMoves"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(ComboboxOptions()
                      .Tooltip("Gives new files the moves of an N64 Furnace Fun Moves (FFM) setup file. Egg Firing, "
                               "Flight, and Wonderwing stay unlearned so Bottles still teaches them with their free "
@@ -477,14 +438,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Skip Spiral Mountain Tutorial", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.SkipSMTutorial"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_RANDO).active) {
-                info.activeDisables.push_back(DISABLE_FOR_RANDO);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK, DISABLE_FOR_RANDO)
         .Options(CheckboxOptions().Tooltip(
             "Start in the Lair with all basic moves and the six empty honeycombs collected."));
 
@@ -501,13 +455,8 @@ void LighthouseMenu::AddMenuEnhancements() {
             "Voices keep their normal pitch and volume while you hold A to speed up dialog."));
 
     AddWidget(path, "Always Update Actors", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .CVar(CVAR_ENHANCEMENT("Gameplay.AlwaysUpdateActors"))
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
         .Options(CheckboxOptions().Tooltip(
             "Enemies and other actors keep moving when Banjo is far away instead of freezing. May cost performance."));
 
@@ -520,13 +469,8 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Restorations", WIDGET_SEPARATOR_TEXT);
 
     AddWidget(path, "Restore Return to Lair", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .CVar(CVAR_ENHANCEMENT("Gameplay.ReturnToLair"))
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
         .Options(CheckboxOptions().Tooltip("Restores the unused Return to Lair option when in Worlds."));
 
     path.column = SECTION_COLUMN_2;
@@ -550,53 +494,33 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Permadeath", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.Permadeath"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(CheckboxOptions().Tooltip("Your save file is deleted on death. Lives are ignored."));
 
     AddWidget(path, "Disable Snacker Spawn", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.DisableSnackerSpawn"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(CheckboxOptions().Tooltip(
             "Prevents Snacker the shark from spawning in Treasure Trove Cove and Rusty Bucket Bay."));
 
     AddWidget(path, "Extra Time For GV Water Pyramid", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.WaterPyramidTimer"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(CheckboxOptions().Tooltip("Adds 4 extra seconds to the GV water pyramid hatch timer."));
 
     AddWidget(path, "Easier Boggy Races", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.EasierBoggyRaces"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(CheckboxOptions().Tooltip("Reduces Boggy's max speed during both sled races in Freezeezy Peak.\n"
                                            "Requires a map reload to take effect."));
 
     AddWidget(path, "Easier Mr Vile", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.EasierMrVile"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(CheckboxOptions().Tooltip(
             "Reduces Mr Vile's max speed during all three phases of his mini game in Bubblegloop Swamp."));
 
@@ -697,11 +621,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Note Collection Retention", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.NoteRetention"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(FORCED_ON_FOR_ANCHOR_CONNECTED).active) {
-                info.activeDisables.push_back(FORCED_ON_FOR_ANCHOR_CONNECTED);
-            }
-        })
+        .OverrideFor(FORCED_ON_FOR_ANCHOR_CONNECTED)
         .Options(CheckboxOptions().Tooltip(
             "Notes you've already collected stay collected and don't respawn when you revisit a level. "
             "Collection is always tracked; this toggle controls whether collected notes are skipped on "
@@ -710,11 +630,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Jinjo Collection Retention", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.JinjoRetention"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(FORCED_ON_FOR_ANCHOR_CONNECTED).active) {
-                info.activeDisables.push_back(FORCED_ON_FOR_ANCHOR_CONNECTED);
-            }
-        })
+        .OverrideFor(FORCED_ON_FOR_ANCHOR_CONNECTED)
         .Options(CheckboxOptions().Tooltip(
             "Jinjos you've already collected stay collected across visits instead of resetting each time "
             "you enter a level, so you no longer need all five in one go. Collection is always tracked; "
@@ -806,11 +722,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Fast Transformation", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Cheats.FastTransform"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(CheckboxOptions().Tooltip("Speeds up Mumbo transformation animation by 3x."));
 
     AddWidget(path, "D-pad Cycle Transform", WIDGET_CVAR_CHECKBOX)
@@ -822,11 +734,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "No Mumbo Untransform", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Cheats.NoMumboUntransform"))
         .RaceDisable(false)
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(CheckboxOptions().Tooltip(
             "Disables Mumbo untransforming you when going too far and skips his warning dialog."));
 
