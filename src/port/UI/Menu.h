@@ -28,6 +28,7 @@ public:
     void AddMenuEntry(std::string entryName, const char* entryCvar);
     void AddSearchWidget(SearchWidget widget);
     std::unordered_map<uint32_t, disabledInfo>& GetDisabledMap();
+    void ForEachWidget(const std::function<void(const std::string& menu, WidgetInfo& widget)>& fn);
 
 protected:
     ImVec2 mOriginalSize;
