@@ -39,6 +39,9 @@ using nlohmann::ordered_json;
 namespace fs = std::filesystem;
 const std::string savesFolderPathString(Ship::Context::GetPathRelativeToAppDirectory("saves"));
 const std::filesystem::path savesFolderPath(savesFolderPathString);
+#ifdef USE_RETROACHIEVEMENTS
+static std::string sGlobalOwner;
+#endif
 
 std::string SaveManager_GetSavePath(const std::string& filename) {
     std::string romName = GetActiveRomhackBasename();
@@ -222,6 +225,22 @@ static std::string RetroAchievementsDigest(json content, const std::string& user
     }
     const std::string text = content.dump() + user + (revoked ? "revoked" : "");
     return Companion::CalculateHash(std::vector<uint8_t>(text.begin(), text.end()));
+}
+
+// global.json keeps each account's copy under its username, with the same digest as its save files
+static json AccountGlobalData(const json& global, const std::string& owner) {
+    if (!global.contains("retroAchievements") || !global["retroAchievements"].contains(owner)) {
+        return json::object();
+    }
+    json copy = global["retroAchievements"][owner];
+    const std::string digest = copy.value("digest", "");
+    copy.erase("digest");
+    if (digest != RetroAchievementsDigest(copy, owner, false)) {
+        SPDLOG_WARN("[RetroAchievements] {}'s Stop 'n' Swop data was edited outside the game, so it starts over",
+                    owner);
+        return json::object();
+    }
+    return copy;
 }
 #endif
 
@@ -848,6 +867,11 @@ static void LoadGlobalData() {
     }
     std::ifstream ifs(globalPath);
     json j = json::parse(ifs);
+#ifdef USE_RETROACHIEVEMENTS
+    if (!sGlobalOwner.empty()) {
+        j = AccountGlobalData(j, sGlobalOwner);
+    }
+#endif
 
     gSaveData.snsw = 0;
     if (j.contains("snsItems")) {
@@ -933,8 +957,40 @@ static void SaveGlobalData() {
     j["bottlesBonusCompleted"] = bb;
 
     std::string globalPath = SaveManager_GetSavePath("global.json");
+#ifdef USE_RETROACHIEVEMENTS
+    ordered_json global = ordered_json::object();
+    if (std::ifstream ifs(globalPath); ifs.is_open()) {
+        global = ordered_json::parse(ifs, nullptr, false);
+        if (!global.is_object()) {
+            global = ordered_json::object();
+        }
+    }
+    if (sGlobalOwner.empty()) {
+        if (global.contains("retroAchievements")) {
+            j["retroAchievements"] = global["retroAchievements"];
+        }
+    } else {
+        // RetroAchievements Mode keeps Bottles' Bonus completion to the session
+        j.erase("bottlesBonusCompleted");
+        j["digest"] = RetroAchievementsDigest(j, sGlobalOwner, false);
+        global["retroAchievements"][sGlobalOwner] = j;
+        j = global;
+    }
+#endif
     WriteFileAtomically(globalPath, CollapsedJSONArray(j));
 }
+
+#ifdef USE_RETROACHIEVEMENTS
+// RetroAchievements files share one copy per account. An item another file collected couldn't be collected again for
+// its achievement, and other files' items can come from settings the mode locks.
+void SaveManager_SetGlobalOwner(const std::string& owner) {
+    if (owner == sGlobalOwner) {
+        return;
+    }
+    sGlobalOwner = owner;
+    LoadGlobalData();
+}
+#endif
 
 void SaveManager_MoveInvalidSaveFile(const std::filesystem::path& fileName, const std::string& message) {
     const std::filesystem::path filePath = savesFolderPath / fileName;

@@ -17,5 +17,8 @@ ShipSaveData* SaveManager_GetActiveShipData();
 std::string CollapsedJSONArray(const nlohmann::ordered_json& jsonFile);
 nlohmann::ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum);
 SaveData* Convert_JSONToSaveData(int32_t fileNum);
+#ifdef USE_RETROACHIEVEMENTS
+void SaveManager_SetGlobalOwner(const std::string& owner);
+#endif
 
 #endif // SAVE_MANAGER_H
