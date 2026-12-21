@@ -39,9 +39,6 @@ std::vector<Rom> Roms() {
     return {};
 }
 
-void UpdateMemory() {
-}
-
 int FramesPerTick() {
     return 1;
 }

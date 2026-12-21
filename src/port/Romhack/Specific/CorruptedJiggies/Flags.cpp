@@ -45,14 +45,14 @@ s32 Flags_Game() {
     return Flags_InRange(gameNumber, kGameCount) ? gameNumber : 0;
 }
 
-s32 Flags_FileSlot() {
-    const s32 slot = gameFile_GameIdToFileIdMap[Flags_Game()];
-    return Flags_InRange(slot, kSlotCount) ? slot : Flags_Game();
+s32 Flags_FileSlot(s32 game) {
+    const s32 slot = gameFile_GameIdToFileIdMap[game];
+    return Flags_InRange(slot, kSlotCount) ? slot : game;
 }
 
-u8* Flags_FileBits() {
-    FileFlags& file = sFileFlags[Flags_Game()];
-    return file.loaded ? file.bits : CorruptedJiggies_FileData(Flags_FileSlot()).flags;
+u8* Flags_FileBits(s32 game) {
+    FileFlags& file = sFileFlags[game];
+    return file.loaded ? file.bits : CorruptedJiggies_FileData(Flags_FileSlot(game)).flags;
 }
 
 } // namespace
@@ -65,14 +65,14 @@ bool CorruptedJiggies_GetFileFlag(s32 flag) {
     if (!Flags_InRange(flag, kFileFlagCount)) {
         return false;
     }
-    return (Flags_FileBits()[flag >> 3] >> (flag & 7)) & 1;
+    return (Flags_FileBits(Flags_Game())[flag >> 3] >> (flag & 7)) & 1;
 }
 
 void CorruptedJiggies_SetFileFlag(s32 flag, bool set) {
     if (!Flags_InRange(flag, kFileFlagCount)) {
         return;
     }
-    u8& bits = Flags_FileBits()[flag >> 3];
+    u8& bits = Flags_FileBits(Flags_Game())[flag >> 3];
     bits = set ? (bits | (1 << (flag & 7))) : (bits & ~(1 << (flag & 7)));
 }
 
@@ -85,7 +85,14 @@ void CorruptedJiggies_LoadFileFlags(const CorruptedJiggiesFileData& data) {
 }
 
 void CorruptedJiggies_SaveFileFlags(CorruptedJiggiesFileData& data) {
-    std::copy_n(Flags_FileBits(), sizeof(data.flags), data.flags);
+    std::copy_n(Flags_FileBits(Flags_Game()), sizeof(data.flags), data.flags);
+}
+
+void CorruptedJiggies_GetGlobalFlags(u8* globalBlock) {
+    std::fill_n(globalBlock, kGlobalFlagsSize, 0);
+    for (s32 game = 0; game < kGameCount; game++) {
+        CorruptedJiggies_PackFileFlags(Flags_FileBits(game), game, globalBlock);
+    }
 }
 
 bool CorruptedJiggies_GetMapFlag(s32 flag) {

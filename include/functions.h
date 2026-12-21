@@ -1704,6 +1704,7 @@ int func_80322914(void);
 s32 core2_9B650_getMusicTrackFromMap(enum map_e map_id);
 s32 core2_9B650_getCurrentMusicTrack(void);
 s32 core2_9B650_getCurrentSecondaryMusicTrack(void);
+s32 core2_9B650_getCurrentMusicFlags(void);
 void func_80322764(void);
 void func_8032278C(s32 arg0, s32 arg1);
 

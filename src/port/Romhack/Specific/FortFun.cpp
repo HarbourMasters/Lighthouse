@@ -620,6 +620,10 @@ void FortFun_ResetState(IEvent*) {
 
 } // namespace
 
+u8 FortFun_GetDeaths() {
+    return sDeaths;
+}
+
 // -------------------------------------------------------- Patch registration
 
 // The hidden hatches stay inert
