@@ -5,6 +5,7 @@
 #include "include/core1/sns.h"
 extern "C" {
 #include "core2/abilityprogress.h"
+#include "core2/gsworld.h"
 }
 
 namespace Rando {
@@ -12,11 +13,11 @@ namespace Rando {
 namespace StaticData {
 std::array<std::string, RC_MAX> CheckNames = std::array<std::string, RC_MAX>();
 
-#define RC(id, type, world, actor, cId, x, y, z)      \
-    {                                                 \
-        id, {                                         \
-            id, #id, type, world, actor, cId, x, y, z \
-        }                                             \
+#define RC(id, type, world, actor, cId, x, y, z, ...)                \
+    {                                                                \
+        id, {                                                        \
+            id, #id, type, world, actor, cId, x, y, z, ##__VA_ARGS__ \
+        }                                                            \
     }
 
 // clang-format off
@@ -2044,15 +2045,20 @@ std::unordered_map<int16_t, RandoCheckId> JinjoJiggyChecks = {
     { LEVEL_A_MAD_MONSTER_MANSION, RC_MMM_JIGGY_JINJO },
 };
 
-RandoCheckId GetCheckByPosition(int32_t posX, int32_t posY, int32_t posZ) {
+RandoCheckId GetCheckByPosition(RandoCheckType checkType, int32_t posX, int32_t posY, int32_t posZ) {
+    map_e currentMap = gsworld_getMap();
+
     for (auto& [randoCheckId, randoStaticCheck] : Checks) {
-        if (randoStaticCheck.posX == posX && randoStaticCheck.posY == posY && randoStaticCheck.posZ == posZ) {
+        if (randoStaticCheck.randoCheckType == checkType && randoStaticCheck.posX == posX &&
+            randoStaticCheck.posY == posY && randoStaticCheck.posZ == posZ &&
+            (randoStaticCheck.map == MAP_0_NIL || randoStaticCheck.map == currentMap)) {
             return randoCheckId;
         }
     }
 
     for (auto& [checkId, spawnPos] : multiSpawnCheckMap) {
-        if (std::get<0>(spawnPos) == posX && std::get<1>(spawnPos) == posY && std::get<2>(spawnPos) == posZ) {
+        if (Checks[checkId].randoCheckType == checkType && std::get<0>(spawnPos) == posX &&
+            std::get<1>(spawnPos) == posY && std::get<2>(spawnPos) == posZ) {
             return checkId;
         }
     }

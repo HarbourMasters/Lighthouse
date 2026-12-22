@@ -16,7 +16,8 @@ bool OverrideMusicNoteSpawn(s16 spawnPosition[3], int32_t propAsset) {
     }
 
     s32 position[3] = { spawnPosition[0], spawnPosition[1], spawnPosition[2] };
-    RandoCheckId randoCheckId = Rando::StaticData::GetCheckByPosition(position[0], position[1], position[2]);
+    RandoCheckId randoCheckId =
+        Rando::StaticData::GetCheckByPosition(RCTYPE_MUSIC_NOTE, position[0], position[1], position[2]);
 
     if (randoCheckId == RC_UNKNOWN || !Rando::Logic::IsCheckShuffled(randoCheckId)) {
         return false;

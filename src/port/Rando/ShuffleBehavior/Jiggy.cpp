@@ -55,7 +55,7 @@ bool OverrideJiggyActorSpawn(OnActorSpawn* ev) {
     }
 
     int32_t spawnPosition[3] = { ev->posX, ev->posY, ev->posZ };
-    RandoCheckId randoCheckId = Rando::StaticData::GetCheckByPosition(ev->posX, ev->posY, ev->posZ);
+    RandoCheckId randoCheckId = Rando::StaticData::GetCheckByPosition(RCTYPE_JIGGY, ev->posX, ev->posY, ev->posZ);
 
     if (randoCheckId == RC_UNKNOWN || !Rando::Logic::IsCheckShuffled(randoCheckId)) {
         return false;
