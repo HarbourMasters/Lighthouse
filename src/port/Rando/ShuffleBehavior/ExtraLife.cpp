@@ -3,7 +3,7 @@
 #include "port/Rando/Logic/Logic.h"
 #include "port/Rando/CustomCollectible/CustomCollectible.h"
 
-#define OPTION_ENABLED RANDO_SAVE_OPTIONS[RO_SHUFFLE_MUMBO_TOKENS].optionValue
+#define OPTION_ENABLED RANDO_SAVE_OPTIONS[RO_SHUFFLE_EXTRA_LIVES].optionValue
 
 bool OverrideExtraLifeSpawn(OnActorSpawn* ev) {
     if (ev->actorId != ACTOR_49_EXTRA_LIFE) {
