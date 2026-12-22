@@ -26,9 +26,12 @@ void SetFlagsOnCheckObtained(RandoCheckId randoCheckId) {
         case RC_CC_MUMBO_TOKEN_CLANKERS_LEFT_TOOTH:
             mapSpecificFlags_set(LEVEL_FLAG_0_CC_TOKEN_TOOTH_OPEN, 1);
             break;
+        case RC_GV_JIGGY_WATER_PYRAMID:
         case RC_GV_MUMBO_TOKEN_INSIDE_WATER_PYRAMID:
+            // A token that isn't shuffled is vanilla's, and never becomes eligible.
             if (RANDO_SAVE_CHECKS[RC_GV_JIGGY_WATER_PYRAMID].eligible &&
-                RANDO_SAVE_CHECKS[RC_GV_MUMBO_TOKEN_INSIDE_WATER_PYRAMID].eligible) {
+                (RANDO_SAVE_CHECKS[RC_GV_MUMBO_TOKEN_INSIDE_WATER_PYRAMID].eligible ||
+                 !RANDO_SAVE_CHECKS[RC_GV_MUMBO_TOKEN_INSIDE_WATER_PYRAMID].isShuffled)) {
                 Rando::WorldState::SetRandoInfFlag(RANDO_INF_WATER_PYRAMID_DRAINED, true);
             }
             break;
