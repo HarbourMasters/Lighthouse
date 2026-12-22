@@ -94,6 +94,15 @@ bool Ship_IsCStringEmpty(const char* str) {
     return str == NULL || str[0] == '\0';
 }
 
+void Ship_RefuseGameStart(Actor* actor, s32 gameNumber) {
+    coMusicPlayer_playMusic(COMUSIC_2C_BUZZER, 22000);
+    if (gameNumber == 0) { // CH_GAME_SELECT_SAVEFILE_0_BED
+        func_802C75A0(actor, 1);
+    }
+    subaddie_set_state(actor, 1);
+    actor_loopAnimation(actor);
+}
+
 // Wrappers to use SPDLOG from C code
 void BK_LOG_DEBUG(const char* fmt, ...) {
     va_list args;
@@ -131,9 +140,10 @@ const char* Ship_GetMapName(int map_id) {
 }
 
 int Ship_GetBootSequence(void) {
-    // Romhacks always boot to file select; their intros aren't compatible with the
+    // Globalized romhacks always boot to file select; their intros aren't compatible with the
     // vanilla cutscene/demo path.
-    if (RomhackConfig_IsActive())
+    if (RomhackConfig_IsActive() && RomhackConfig_IsGlobalized() &&
+        !(RomhackConfig_BootsLikeVanilla() && gSelectedGameNum >= 0))
         return BOOTSEQUENCE_FILESELECT;
     return CVarGetInteger(CVAR_SETTING("BootSequence"), BOOTSEQUENCE_DEFAULT);
 }

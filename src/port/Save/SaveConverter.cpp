@@ -8,6 +8,8 @@
 #include <nlohmann/json.hpp>
 #include <spdlog/spdlog.h>
 #include "port/FilePicker.h"
+#include "port/Romhack/RomhackConfig.h"
+#include "port/Romhack/Specific/CorruptedJiggies/CorruptedJiggies.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
@@ -256,7 +258,13 @@ void ExportExtensionBlock(const SaveData& sd, uint8_t* ext) {
     }
 }
 
-bool ImportSlotToGame(const uint8_t* slotPtr, const uint8_t* ext, int destGame, const std::string& fromTag) {
+bool SavesCorruptedJiggies() {
+    const char* id = RomhackConfig_GetIdentifier();
+    return id != nullptr && std::strcmp(id, "CorruptedJiggies") == 0;
+}
+
+bool ImportSlotToGame(const uint8_t* slotPtr, const uint8_t* ext, const uint8_t* globalBlock, int destGame,
+                      const std::string& fromTag) {
     if (slotPtr[0] != SAVE_MAGIC) {
         return false;
     }
@@ -264,7 +272,10 @@ bool ImportSlotToGame(const uint8_t* slotPtr, const uint8_t* ext, int destGame, 
     SaveData sd;
     std::memset(&sd, 0, sizeof(SaveData));
     std::memcpy(&sd, slotPtr, SAVE_SLOT_SIZE); // magic..checksum (first 120 bytes)
-    SwapSlotEndianness(sd.data);               // N64 big-endian -> host byte order
+    if (SavesCorruptedJiggies()) {
+        CorruptedJiggies_ImportSave(sd, slotPtr, globalBlock, SlotClaim(slotPtr));
+    }
+    SwapSlotEndianness(sd.data); // N64 big-endian -> host byte order
     sd.magic = SAVE_MAGIC;
     sd.shipSaveData.fileType = FILE_TYPE_SAVE_VANILLA; // external saves carry no port data
     if (ext != nullptr) {
@@ -356,6 +367,11 @@ bool ExportFileToSlot(uint8_t* buffer, int fileNum, int physSlot) {
     slot[0] = SAVE_MAGIC;                                    // magic; slot[1] keeps Convert's slotIndex
     slot[SAVE_SLOT_SIZE - 6] = slot[SAVE_SLOT_SIZE - 5] = 0; // padding before the checksum
     SwapSlotEndianness(slot + 2);                            // host -> N64 big-endian
+    if (SavesCorruptedJiggies()) {
+        uint8_t* globalBlock = buffer + GLOBAL_OFFSET_BLOCK * EEPROM_BLOCK_SIZE;
+        CorruptedJiggies_ExportSave(*sd, slot, globalBlock, fileNum);
+        StoreChecksumBE(globalBlock + (GLOBAL_SIZE - 4), globalBlock, globalBlock + (GLOBAL_SIZE - 4));
+    }
     StoreChecksumBE(&slot[SAVE_SLOT_SIZE - 4], slot, slot + SAVE_SLOT_SIZE - 4);
 
     std::memcpy(buffer + (size_t)physSlot * SAVE_SLOT_SIZE, slot, SAVE_SLOT_SIZE);
@@ -395,6 +411,8 @@ Result ImportFromRawEeprom(const std::string& srcPath, int slot) {
     }
 
     std::string fromTag = std::filesystem::path(srcPath).filename().string();
+    bytes.resize(std::max(bytes.size(), static_cast<size_t>(EEPROM_TOTAL_SIZE)));
+    const uint8_t* globalBlock = bytes.data() + GLOBAL_OFFSET_BLOCK * EEPROM_BLOCK_SIZE;
     auto slotAt = [&](int s) { return bytes.data() + static_cast<size_t>(s) * SAVE_SLOT_SIZE; };
     const bool hasExtension = bytes.size() >= kRecompBinSize;
     auto extAt = [&](int s) {
@@ -408,7 +426,7 @@ Result ImportFromRawEeprom(const std::string& srcPath, int slot) {
             if (game == 0 || imported[game]) {
                 continue;
             }
-            if (ImportSlotToGame(slotAt(s), extAt(s), game, fromTag)) {
+            if (ImportSlotToGame(slotAt(s), extAt(s), globalBlock, game, fromTag)) {
                 imported[game] = true;
                 res.filesImported++;
             }
@@ -417,7 +435,7 @@ Result ImportFromRawEeprom(const std::string& srcPath, int slot) {
         // Send the first save found into the chosen game file.
         for (int s = 0; s < SAVE_SLOT_COUNT; s++) {
             if (SlotDisplayedGame(slotAt(s)) != 0) {
-                if (ImportSlotToGame(slotAt(s), extAt(s), slot, fromTag)) {
+                if (ImportSlotToGame(slotAt(s), extAt(s), globalBlock, slot, fromTag)) {
                     res.filesImported++;
                 }
                 break;

@@ -8,10 +8,12 @@
 #include "port/UI/cvar_prefixes.h"
 #include "port/UI/LighthouseModMenuWindow.h"
 #include "port/UI/Notification.h"
+#include <algorithm>
 #include <cstddef>
 #include <cstring>
 #include <fstream>
 #include <filesystem>
+#include <iterator>
 #include <map>
 #include <regex>
 
@@ -20,6 +22,9 @@
 
 #include "port/Rando/Logic/Logic.h"
 #include "port/Romhack/RomhackConfig.h"
+#ifdef USE_RETROACHIEVEMENTS
+#include "Companion.h"
+#endif
 
 extern "C" {
 #include "core1/sns.h"
@@ -34,6 +39,9 @@ using nlohmann::ordered_json;
 namespace fs = std::filesystem;
 const std::string savesFolderPathString(Ship::Context::GetPathRelativeToAppDirectory("saves"));
 const std::filesystem::path savesFolderPath(savesFolderPathString);
+#ifdef USE_RETROACHIEVEMENTS
+static std::string sGlobalOwner;
+#endif
 
 std::string SaveManager_GetSavePath(const std::string& filename) {
     std::string romName = GetActiveRomhackBasename();
@@ -205,6 +213,34 @@ std::string CollapsedJSONArray(const nlohmann::ordered_json& jsonFile) {
 
     return result;
 }
+
+#ifdef USE_RETROACHIEVEMENTS
+// The plain json sorts its keys, so the same content always dumps the same text. The digest covers the revoked flag
+// too, so clearing it counts as an edit.
+static std::string RetroAchievementsDigest(json content, const std::string& user, bool revoked) {
+    if (content.contains("ship")) {
+        content["ship"].erase("retroAchievements");
+    }
+    const std::string text = content.dump() + user + (revoked ? "revoked" : "");
+    return Companion::CalculateHash(std::vector<uint8_t>(text.begin(), text.end()));
+}
+
+// global.json keeps each account's copy under its username, with the same digest as its save files
+static json AccountGlobalData(const json& global, const std::string& owner) {
+    if (!global.contains("retroAchievements") || !global["retroAchievements"].contains(owner)) {
+        return json::object();
+    }
+    json copy = global["retroAchievements"][owner];
+    const std::string digest = copy.value("digest", "");
+    copy.erase("digest");
+    if (digest != RetroAchievementsDigest(copy, owner, false)) {
+        SPDLOG_WARN("[RetroAchievements] {}'s Stop 'n' Swop data was edited outside the game, so it starts over",
+                    owner);
+        return json::object();
+    }
+    return copy;
+}
+#endif
 
 ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum) {
     ordered_json j;
@@ -440,6 +476,12 @@ ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum) {
     }
     ship["heardBrentildaHints"] = heardBrentildaHints;
 
+    // Romhack data (all files)
+    const RomhackSaveData& romhack = saveData->shipSaveData.romhack;
+    if (std::any_of(std::begin(romhack.data), std::end(romhack.data), [](u8 byte) { return byte != 0; })) {
+        ship["romhack"] = romhack.data;
+    }
+
     if (saveData->shipSaveData.fileType == FILE_TYPE_SAVE_RANDO) {
         Rando::Logic::GenerateSaveData(saveData);
         shipRando["seedId"] = saveData->shipSaveData.randoSaveData.seedId;
@@ -470,6 +512,18 @@ ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum) {
 
     j["ship"] = ship;
 
+#ifdef USE_RETROACHIEVEMENTS
+    if (!Ship_IsCStringEmpty(saveData->shipSaveData.retroAchievementsUser)) {
+        const std::string user = saveData->shipSaveData.retroAchievementsUser;
+        const bool revoked = saveData->shipSaveData.retroAchievementsRevoked != 0;
+        j["ship"]["retroAchievements"] = {
+            { "revoked", revoked },
+            { "user", user },
+            { "digest", RetroAchievementsDigest(j, user, revoked) },
+        };
+    }
+#endif
+
     return j;
 }
 
@@ -481,6 +535,19 @@ SaveData* Convert_JSONToSaveData(int32_t fileNum) {
         memset(emptySave, 0, sizeof(SaveData));
         return emptySave;
     }
+
+#ifdef USE_RETROACHIEVEMENTS
+    // Before anything below reads j with operator[], which adds the keys it doesn't find
+    const json& file = j;
+    const bool hasRetroAchievements = file.contains("ship") && file["ship"].contains("retroAchievements");
+    const std::string retroAchievementsUser =
+        hasRetroAchievements ? file["ship"]["retroAchievements"].value("user", "") : "";
+    const bool retroAchievementsRevoked =
+        hasRetroAchievements && file["ship"]["retroAchievements"].value("revoked", false);
+    const std::string retroAchievementsDigest =
+        retroAchievementsUser.empty() ? ""
+                                      : RetroAchievementsDigest(j, retroAchievementsUser, retroAchievementsRevoked);
+#endif
 
     SaveData* saveData = new SaveData();
     memset(saveData, 0, sizeof(SaveData));
@@ -670,6 +737,21 @@ SaveData* Convert_JSONToSaveData(int32_t fileNum) {
 
     // Ship Save Data
     saveData->shipSaveData.fileType = j["ship"]["fileType"];
+#ifdef USE_RETROACHIEVEMENTS
+    // Only a vanilla file can be an RA file
+    if (!retroAchievementsUser.empty() && saveData->shipSaveData.fileType == FILE_TYPE_SAVE_VANILLA) {
+        const json& ra = j["ship"]["retroAchievements"];
+        const bool intact = ra.contains("digest") && ra["digest"] == retroAchievementsDigest;
+        saveData->shipSaveData.retroAchievementsRevoked = !intact || retroAchievementsRevoked;
+        if (!intact) {
+            SPDLOG_WARN("[RetroAchievements] File {} revoked: edited outside the game", fileNum);
+        } else if (saveData->shipSaveData.retroAchievementsRevoked) {
+            SPDLOG_INFO("[RetroAchievements] File {} was revoked in an earlier session", fileNum);
+        }
+        std::snprintf(saveData->shipSaveData.retroAchievementsUser,
+                      sizeof(saveData->shipSaveData.retroAchievementsUser), "%s", retroAchievementsUser.c_str());
+    }
+#endif
     // Saves from before the gameplay timer lack fileCreatedAt; treat them as created now.
     if (j["ship"].contains("fileCreatedAt") && j["ship"]["fileCreatedAt"].is_number()) {
         saveData->shipSaveData.fileCreatedAt = j["ship"]["fileCreatedAt"];
@@ -740,6 +822,14 @@ SaveData* Convert_JSONToSaveData(int32_t fileNum) {
         }
     }
 
+    // Romhack data (all files)
+    if (j.contains("ship") && j["ship"].contains("romhack")) {
+        const auto& bytes = j["ship"]["romhack"];
+        for (int i = 0; i < ROMHACK_SAVE_DATA_SIZE && i < (int)bytes.size(); i++) {
+            saveData->shipSaveData.romhack.data[i] = bytes[i].get<uint8_t>();
+        }
+    }
+
     if (j["ship"]["fileType"].get<int>() == FILE_TYPE_SAVE_RANDO) {
         json rando = j["ship"]["rando"];
         saveData->shipSaveData.randoSaveData.seedId = rando["seedId"];
@@ -775,6 +865,11 @@ static void LoadGlobalData() {
     }
     std::ifstream ifs(globalPath);
     json j = json::parse(ifs);
+#ifdef USE_RETROACHIEVEMENTS
+    if (!sGlobalOwner.empty()) {
+        j = AccountGlobalData(j, sGlobalOwner);
+    }
+#endif
 
     gSaveData.snsw = 0;
     if (j.contains("snsItems")) {
@@ -860,8 +955,40 @@ static void SaveGlobalData() {
     j["bottlesBonusCompleted"] = bb;
 
     std::string globalPath = SaveManager_GetSavePath("global.json");
+#ifdef USE_RETROACHIEVEMENTS
+    ordered_json global = ordered_json::object();
+    if (std::ifstream ifs(globalPath); ifs.is_open()) {
+        global = ordered_json::parse(ifs, nullptr, false);
+        if (!global.is_object()) {
+            global = ordered_json::object();
+        }
+    }
+    if (sGlobalOwner.empty()) {
+        if (global.contains("retroAchievements")) {
+            j["retroAchievements"] = global["retroAchievements"];
+        }
+    } else {
+        // RetroAchievements Mode keeps Bottles' Bonus completion to the session
+        j.erase("bottlesBonusCompleted");
+        j["digest"] = RetroAchievementsDigest(j, sGlobalOwner, false);
+        global["retroAchievements"][sGlobalOwner] = j;
+        j = global;
+    }
+#endif
     WriteFileAtomically(globalPath, CollapsedJSONArray(j));
 }
+
+#ifdef USE_RETROACHIEVEMENTS
+// RetroAchievements files share one copy per account. An item another file collected couldn't be collected again for
+// its achievement, and other files' items can come from settings the mode locks.
+void SaveManager_SetGlobalOwner(const std::string& owner) {
+    if (owner == sGlobalOwner) {
+        return;
+    }
+    sGlobalOwner = owner;
+    LoadGlobalData();
+}
+#endif
 
 void SaveManager_MoveInvalidSaveFile(const std::filesystem::path& fileName, const std::string& message) {
     const std::filesystem::path filePath = savesFolderPath / fileName;
@@ -903,6 +1030,10 @@ void SaveManager_Init() {
                 ev->result = 0; // success
             } else {
                 ev->result = 2; // empty/missing — let decomp treat as scratch slot
+                // The decomp's clear keeps ship data, which may be another file's
+                if (ev->saveBuffer) {
+                    ((SaveData*)ev->saveBuffer)->shipSaveData = {};
+                }
             }
         } catch (...) {
             SaveManager_MoveInvalidSaveFile(fileName, "Something went wrong trying to load " + fileName +

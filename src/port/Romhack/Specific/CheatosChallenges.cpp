@@ -1,6 +1,7 @@
 #include <libultraship/bridge.h>
 #include "port/Enhancements/Cutscenes/CutsceneSkips.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Patches/Patches.h"
 #include "port/Romhack/Shared/HackShared.h"
 
 extern "C" {
@@ -47,8 +48,9 @@ void RegisterCheatosChallengesPatches() {
     HackShared_EnableJiggyRelocation(kCheatosJiggies);
     HackShared_SetJiggyLevelCap(2);
     HackShared_EnableWarpMusicGroups(kCheatosMusicGroups);
-    // HackShared_EnablePodiumCheck();
+    HackShared_EnablePodiumCheck();
     HackShared_EnablePuzzleDepositClamp();
+    NoteDoorNumbers_EnableComposer();
     HackShared_EnableFileSelectGameOver();
     HackShared_EnableDialogSuppression(kCheatosSuppressedDialogs);
     HackShared_EnableForceAbilitiesUsed(kAllUsedAbilities);

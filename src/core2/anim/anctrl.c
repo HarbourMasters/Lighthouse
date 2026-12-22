@@ -222,6 +222,7 @@ void anctrl_setSmoothTransition(AnimCtrl *this, s32 arg1){
 }
 
 void anctrl_setDuration(AnimCtrl *this, f32 arg1){
+    CALL_EVENT(OnAnimCtrlSetDuration, this, &arg1); // [port]
     // [port] Original N64: if(IO_READ(0x238) - 0x10000003) arg1 += 3.0f;
     // IO_READ(0x238) reads SI status — adds 3s when no controller is present.
     // On PC we always have input, so the condition is always false.

@@ -710,6 +710,30 @@ void BuildInterpolationCache() {
     gCache.valid = true;
 }
 
+bool PassBlends() {
+    if (!gRenderShould) {
+        return false;
+    }
+    if (!gCache.built) {
+        BuildInterpolationCache();
+    }
+    if (!gCache.valid) {
+        return false;
+    }
+
+    // A large camera jump means a warp or camera cut.
+    if (gCache.prevHasCameraPos && gRenderCurr->hasCameraPos) {
+        float dx = gRenderCurr->cameraPos[0] - gCache.prevCameraPos[0];
+        float dy = gRenderCurr->cameraPos[1] - gCache.prevCameraPos[1];
+        float dz = gRenderCurr->cameraPos[2] - gCache.prevCameraPos[2];
+        constexpr float kCutDistSq = 1000.0f * 1000.0f;
+        if (dx * dx + dy * dy + dz * dz > kCutDistSq) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // Rebuilds the sprite modelview the same way sprite/render.c composes it, so
 // a replayed matrix can't drift from what the game would have written.
 void emitSprite(const SpriteDrawData& L, std::unordered_map<Mtx*, MtxF>& replacements) {
@@ -785,24 +809,23 @@ void emitSprite(const SpriteDrawData& L, std::unordered_map<Mtx*, MtxF>& replace
 
 } // namespace
 
-void FrameInterpolation_ApplyAnimVertices(float t) {
-    if (!gRenderShould) {
-        return;
+std::vector<std::span<const std::byte>> FrameInterpolation_GetMovingVertices() {
+    std::vector<std::span<const std::byte>> moving;
+    if (!PassBlends()) {
+        return moving;
     }
-    if (!gCache.built) {
-        BuildInterpolationCache();
-    }
-    if (!gCache.valid) {
-        return;
-    }
-    if (gCache.prevHasCameraPos && gRenderCurr->hasCameraPos) {
-        float dx = gRenderCurr->cameraPos[0] - gCache.prevCameraPos[0];
-        float dy = gRenderCurr->cameraPos[1] - gCache.prevCameraPos[1];
-        float dz = gRenderCurr->cameraPos[2] - gCache.prevCameraPos[2];
-        constexpr float kCutDistSq = 1000.0f * 1000.0f;
-        if (dx * dx + dy * dy + dz * dz > kCutDistSq) {
-            return;
+    for (const PairedAnimVtx& pair : gCache.pairedAnimVtxs) {
+        if (!pair.snap) {
+            const AnimVtxData& c = gRenderCurr->animVtxs[pair.currIdx];
+            moving.push_back(std::as_bytes(std::span(static_cast<const Vtx*>(c.dst), c.count)));
         }
+    }
+    return moving;
+}
+
+void FrameInterpolation_ApplyAnimVertices(float t) {
+    if (!PassBlends()) {
+        return;
     }
 
     const std::vector<AnimVtxData>& currAnimVtxs = gRenderCurr->animVtxs;
@@ -828,25 +851,8 @@ void FrameInterpolation_ApplyAnimVertices(float t) {
 void FrameInterpolation_Interpolate(float t, std::unordered_map<Mtx*, MtxF>& replacements) {
     replacements.clear();
 
-    if (!gRenderShould) {
+    if (!PassBlends()) {
         return;
-    }
-    if (!gCache.built) {
-        BuildInterpolationCache();
-    }
-    if (!gCache.valid) {
-        return;
-    }
-
-    // A large camera jump means a warp or camera cut.
-    if (gCache.prevHasCameraPos && gRenderCurr->hasCameraPos) {
-        float dx = gRenderCurr->cameraPos[0] - gCache.prevCameraPos[0];
-        float dy = gRenderCurr->cameraPos[1] - gCache.prevCameraPos[1];
-        float dz = gRenderCurr->cameraPos[2] - gCache.prevCameraPos[2];
-        constexpr float kCutDistSq = 1000.0f * 1000.0f;
-        if (dx * dx + dy * dy + dz * dz > kCutDistSq) {
-            return;
-        }
     }
 
     const std::vector<ToMtxData>& prevToMtxs = gRenderPrev->toMtxs;

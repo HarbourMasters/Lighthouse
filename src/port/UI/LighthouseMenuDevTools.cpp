@@ -45,9 +45,11 @@ void LighthouseMenu::AddMenuDevTools() {
     WidgetPath path = { "Dev Tools", "General", SECTION_COLUMN_1 };
 
     AddWidget(path, "Popout Menu", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("Menu.Popout"))
         .Options(CheckboxOptions().Tooltip("Changes the menu display from overlay to windowed."));
     AddWidget(path, "Log Level", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_DEVELOPER_TOOLS("LogLevel"))
         .Options(ComboboxOptions()
                      .Tooltip("The log level determines which messages are printed to the console."
@@ -63,6 +65,7 @@ void LighthouseMenu::AddMenuDevTools() {
         });
 #ifdef USE_GBI_TRACE
     AddWidget(path, "GFX Trace Mode", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_DEVELOPER_TOOLS("GFXTrace"))
         .Options(CheckboxOptions().Tooltip(
             "Enables the Gfx trace mode, which will output information about the Gfx commands being run."));
@@ -95,44 +98,24 @@ void LighthouseMenu::AddMenuDevTools() {
     AddWidget(path, "Cutscenes", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Spiral Mountain Ending Sequence", WIDGET_BUTTON)
         .Callback([](WidgetInfo&) { RequestSequence(SEQ_MODE9_BK); })
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(ButtonOptions().Size(Sizes::Inline).Tooltip("Jump to the post-parade demo."));
     AddWidget(path, "Under 100 Ending Scene", WIDGET_BUTTON)
         .Callback([](WidgetInfo&) { RequestCutsceneMap(MAP_20_CS_END_NOT_100); })
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(ButtonOptions().Size(Sizes::Inline).Tooltip("Jump to the not-100 jiggy ending cutscene."));
     AddWidget(path, "All 100 Ending Scene", WIDGET_BUTTON)
         .Callback([](WidgetInfo&) { RequestSequence(SEQ_ENDING_ALL_100); })
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(ButtonOptions().Size(Sizes::Inline).Tooltip("Jump to the 100-jiggy ending cutscene."));
     AddWidget(path, "Game Over Cutscene", WIDGET_BUTTON)
         .Callback([](WidgetInfo&) { RequestSequence(SEQ_GAME_OVER); })
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(
             ButtonOptions().Size(Sizes::Inline).Tooltip("Jump to the Game Over cutscene in Grunty's machine room."));
     AddWidget(path, "Klungo's Machine Room (Unused)", WIDGET_BUTTON)
         .Callback([](WidgetInfo&) { RequestCutsceneMap(MAP_84_CS_UNUSED_MACHINE_ROOM); })
-        .PreFunc([](WidgetInfo& info) {
-            if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_ROMHACK).active) {
-                info.activeDisables.push_back(DISABLE_FOR_ROMHACK);
-            }
-        })
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(
             ButtonOptions().Size(Sizes::Inline).Tooltip("Unused and incomplete cutscene. It has no exit trigger."));
 
@@ -172,6 +155,7 @@ void LighthouseMenu::AddMenuDevTools() {
     path.sidebarName = "Stats";
     AddSidebarEntry("Dev Tools", path.sidebarName, 1);
     AddWidget(path, "Popout Stats", WIDGET_WINDOW_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_WINDOW("Stats"))
         .WindowName("Stats")
         .HideInSearch(true)

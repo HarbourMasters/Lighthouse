@@ -237,7 +237,10 @@ enum asset_e print_getCurrentMapBoldFontTexture(void){
             return mapToBoldFontTextureMap[i].assetId;
         }
     }
-    return ASSET_708_SPRITE_EGG_PROJECTILE;
+//  return ASSET_708_SPRITE_EGG_PROJECTILE;
+    s32 texture = ASSET_708_SPRITE_EGG_PROJECTILE;
+    CALL_EVENT(OnDefaultBoldFontTexture, &texture); // [port]
+    return texture;
 }
 
 // this function reassigns the referenced font mask pixel
@@ -930,7 +933,8 @@ void printbuffer_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx) {
 
             }//L802F73E8
             if ((print_sGradient2ModeEnabled == 0) && (print_sGradientModeEnabled == 0)) {
-                if (print_sCurrentFont != 0) {
+//              if (print_sCurrentFont != 0) {
+                if (EventSystem_Should(VB_PRINT_FONT_WHITE, print_sCurrentFont != 0, print_sCurrentPtr->string)) {
                     gDPSetCombineMode((*gfx)++, G_CC_DECALRGBA, G_CC_DECALRGBA);
                     gDPSetPrimColor((*gfx)++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
                 } else {

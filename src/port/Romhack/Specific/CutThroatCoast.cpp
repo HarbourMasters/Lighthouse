@@ -1,10 +1,13 @@
 #include <libultraship/bridge.h>
 #include <spdlog/spdlog.h>
+#include <algorithm>
 #include <cmath>
+#include <string>
 #include <vector>
 #include "port/Enhancements/Cutscenes/CutsceneSkips.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Patches/Patches.h"
+#include "port/ResourceHelpers.h"
 #include "port/Romhack/RomhackConfig.h"
 #include "port/Romhack/Shared/HackShared.h"
 
@@ -15,6 +18,8 @@ extern "C" {
 
 extern struct1Cs_1 D_8036C58C[0xD];
 void print_setBoldFontTexture(s32 textureId);
+extern OSContPad sInputs[MAXCONTROLLERS];
+extern struct3s* D_80381034; // the rain
 
 // Acorn replaced with collectible doubloon
 extern ActorInfo chCarriedAcorn;
@@ -76,8 +81,16 @@ void ApplyDataPatches() {
 
 // Lighthouse beam sweep
 constexpr s32 kBeamFirstVtx = 423;
-constexpr s32 kBeamLastVtx = 454;
+constexpr s32 kBeamLastVtx = 446;
 constexpr f32 kBeamDegPerTick = 2.0f;
+constexpr u8 kBeamColor[4] = { 0xFF, 0xFF, 0xC8, 0x00 };
+
+// Holding these turns the beam into a disco light until the next map load
+constexpr u16 kDiscoButtons =
+    A_BUTTON | B_BUTTON | Z_TRIG | U_JPAD | R_JPAD | L_TRIG | R_TRIG | D_CBUTTONS | L_CBUTTONS;
+constexpr f32 kDiscoDegPerTick = 10.0f;
+constexpr u8 kDiscoColorStep = 0x10;
+constexpr u8 kDiscoColorMax = 0xF0;
 
 struct BeamVert {
     Vtx* v;
@@ -87,6 +100,26 @@ BKModelBin* sBeamModelBin = nullptr;
 std::vector<BeamVert> sBeamVerts;
 f32 sBeamAngle = 0.0f;
 f32 sBeamPivotX, sBeamPivotZ;
+bool sDisco = false;
+u8 sDiscoColor[4] = { 0, 0, 0, 0xFF };
+s32 sDiscoStep = 0;
+
+void PaintLighthouseBeam(const u8 color[4]) {
+    for (auto& bv : sBeamVerts) {
+        std::copy_n(color, 4, bv.v->v.cn);
+    }
+}
+
+void StepDiscoColor() {
+    u8& level = sDiscoColor[sDiscoStep / 2];
+    const bool rising = sDiscoStep % 2 == 0;
+    if (level == (rising ? kDiscoColorMax : 0)) {
+        sDiscoStep = (sDiscoStep + 1) % 6;
+    } else {
+        level += rising ? kDiscoColorStep : -kDiscoColorStep;
+    }
+    PaintLighthouseBeam(sDiscoColor);
+}
 
 void UpdateLighthouseBeam() {
     if (gsworld_getMap() != MAP_1B_MMM_MAD_MONSTER_MANSION) {
@@ -109,22 +142,64 @@ void UpdateLighthouseBeam() {
         if (cnt <= kBeamLastVtx) {
             return;
         }
-        for (s32 i = kBeamFirstVtx; i <= kBeamLastVtx; i++) {
-            sBeamVerts.push_back({ &vl->vertices[i], 0.0f, 0.0f });
-        }
         sBeamPivotX = 3563.0f;
         sBeamPivotZ = 8751.0f;
-        for (auto& bv : sBeamVerts) {
-            bv.dx = bv.v->v.ob[0] - sBeamPivotX;
-            bv.dz = bv.v->v.ob[2] - sBeamPivotZ;
+        for (s32 i = kBeamFirstVtx; i <= kBeamLastVtx; i++) {
+            Vtx* vertex = &vl->vertices[i];
+            const f32 dx = vertex->v.ob[0] - sBeamPivotX;
+            const f32 dz = vertex->v.ob[2] - sBeamPivotZ;
+            if (dx != 0.0f || dz != 0.0f) {
+                sBeamVerts.push_back({ vertex, dx, dz });
+            }
         }
+        PaintLighthouseBeam(kBeamColor);
     }
-    sBeamAngle = mlNormalizeAngle(sBeamAngle + kBeamDegPerTick);
+    if (sInputs[0].button == kDiscoButtons) {
+        sDisco = true;
+    }
+    if (sDisco) {
+        StepDiscoColor();
+    }
+    sBeamAngle = mlNormalizeAngle(sBeamAngle + (sDisco ? kDiscoDegPerTick : kBeamDegPerTick));
     f32 rad = sBeamAngle * (f32)(BAD_PI / 180.0);
     f32 c = cosf(rad), s = sinf(rad);
     for (auto& bv : sBeamVerts) {
         bv.v->v.ob[0] = (s16)(sBeamPivotX + bv.dx * c - bv.dz * s);
         bv.v->v.ob[2] = (s16)(sBeamPivotZ + bv.dx * s + bv.dz * c);
+    }
+}
+
+// The gravestone's edges show texture 1, and its lettered quad (vertices 352-355) keeps texture 0.
+// Both of its geo's selector branches carry the same commands, 206 apart.
+constexpr u32 kGraveCommandCount = 468;
+constexpr s32 kGraveBranches[] = { 0, 206 };
+constexpr s32 kGraveSetup = 228; // texture 0's setup
+constexpr s32 kGraveSetupLength = 13;
+constexpr s32 kGraveRetargets[][2] = { { 229, 251 }, { 233, 253 } }; // texture 0's palette and pixel loads, then 1's
+constexpr s32 kGraveQuad = 248;                                      // gsSP2Triangles(14, 15, 16, 14, 17, 15)
+constexpr s32 kGraveQuadVertices = 447;                              // vertices 338-358 into slots 0-20
+Gfx sGraveQuad[kGraveSetupLength + 3];
+
+void CutThroatCoast_PatchGravestone(BKModelBin* bin) {
+    BKGfxList* gfxList = modelbin_getGfxList(bin);
+    Gfx* list = gfxList->list;
+    if (gfxList->size != kGraveCommandCount) {
+        return;
+    }
+    for (s32 branch : kGraveBranches) {
+        if (list[branch + kGraveQuad].words.w0 != 0xB11C1E20) {
+            return;
+        }
+    }
+    std::copy_n(&list[kGraveSetup], kGraveSetupLength, sGraveQuad);
+    sGraveQuad[kGraveSetupLength] = list[kGraveQuadVertices];
+    sGraveQuad[kGraveSetupLength + 1] = list[kGraveQuad];
+    gSPEndDisplayList(&sGraveQuad[kGraveSetupLength + 2]);
+    for (s32 branch : kGraveBranches) {
+        for (const auto& retarget : kGraveRetargets) {
+            list[branch + retarget[0]].words.w1 = list[branch + retarget[1]].words.w1;
+        }
+        gSPDisplayList(&list[branch + kGraveQuad], sGraveQuad);
     }
 }
 
@@ -144,6 +219,19 @@ void RegisterCutThroatCoastPatches() {
     REGISTER_LISTENER(GameFrameUpdate, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
         (void)event;
         UpdateLighthouseBeam();
+    });
+    REGISTER_LISTENER(OnMapLoad, EVENT_PRIORITY_NORMAL, [](IEvent*) {
+        sBeamModelBin = nullptr;
+        sDisco = false;
+        sDiscoColor[0] = sDiscoColor[1] = sDiscoColor[2] = 0;
+        sDiscoStep = 0;
+    });
+
+    // The rain never lets up in this hack
+    REGISTER_LISTENER(GameFrameUpdate, EVENT_PRIORITY_NORMAL, [](IEvent*) {
+        if (D_80381034 != NULL && D_80381034->unk0 == 1) {
+            D_80381034->unk38 = 0.0f;
+        }
     });
 
     HackShared_EnableTransitionPairs(kCutThroatTransitions);
@@ -198,7 +286,14 @@ void RegisterCutThroatCoastPatches() {
         *should = false;
     });
 
-    // TODO: CTC's blob also patches the gravestone model's display lists once it loads.
+    REGISTER_LISTENER(OnModelBinBuilt, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
+        auto* ev = reinterpret_cast<OnModelBinBuilt*>(event);
+        std::string path = ResourceHelpers_GetActiveAssetPath(ASSET_3C9_MODEL_GRAVESTONE);
+        std::replace(path.begin(), path.end(), '\\', '/');
+        if (path == ev->path) {
+            CutThroatCoast_PatchGravestone((BKModelBin*)ev->bin);
+        }
+    });
     NoteDoorNumbers_EnableComposer();
 
     // Exiting via the exit pad should go back to the CTC lobby map
@@ -210,12 +305,7 @@ void RegisterCutThroatCoastPatches() {
         }
     });
 
-    REGISTER_VB_SHOULD(VB_VOID_OUT_RESPAWN_TRANSITION, EVENT_PRIORITY_NORMAL, {
-        s32 map = va_arg(args, s32);
-        s32 exit = va_arg(args, s32);
-        transitionToMap((enum map_e)map, exit, 1);
-        *should = false;
-    });
+    HackShared_EnableVoidOutKeepsLevel();
 
     // The spring door is a rock
     REGISTER_VB_SHOULD(VB_CCW_SEASON_DOOR_RAISED_INIT, EVENT_PRIORITY_NORMAL, {

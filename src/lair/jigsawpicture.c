@@ -82,7 +82,8 @@ void afterPictureComplete(ActorMarker *marker) {
         levelSpecificFlags_set(LEVEL_FLAG_3F_LAIR_GRUNTY_DOOR_OPEN, true);
         return;
     }
-    if (this->actorTypeSpecificField == 0xB) {
+//  if (this->actorTypeSpecificField == 0xB) {
+    if (EventSystem_Should(VB_DOUBLE_HEALTH_PICTURE_COMPLETE, this->actorTypeSpecificField == 0xB, this)) {
         timedFunc_set_0(1.5f, activateDoubleHealth);
         gcpausemenu_80314AC8(0);
     }

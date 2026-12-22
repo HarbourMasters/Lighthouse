@@ -20,7 +20,9 @@ struct {
 
 /* .code */
 void func_80387F80(void){
-    func_8034E71C((Struct73s *)func_8034C5AC(0x131), 0x190, 0.0f); // [port] cast to match decomp behavior
+//  func_8034E71C((Struct73s *)func_8034C5AC(0x131), 0x190, 0.0f); // [port] cast to match decomp behavior
+    Struct73s *rings = (Struct73s *)func_8034C5AC(0x131); // [port] NULL on a romhack's map without mesh 0x131
+    if (rings != NULL) func_8034E71C(rings, 0x190, 0.0f);
 }
 
 void maClankerRings_startMinigame(void){

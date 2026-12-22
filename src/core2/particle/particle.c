@@ -181,7 +181,8 @@ void __particleEmitter_drawOnPass(ParticleEmitter *this, Gfx **gfx, Mtx **mtx, V
             if( 0.0f != this->fade_in || 1.0 != this->fade_out || this->alpha != 0xff ){
                 modelRender_setAlpha((s32) (iPtr->fade*this->alpha));
             }//L802EEF5C
-            modelRender_setDepthMode((this->draw_mode & PART_EMIT_NO_DEPTH)? MODEL_RENDER_DEPTH_NONE : MODEL_RENDER_DEPTH_FULL);
+//          modelRender_setDepthMode((this->draw_mode & PART_EMIT_NO_DEPTH)? MODEL_RENDER_DEPTH_NONE : MODEL_RENDER_DEPTH_FULL);
+            if (EventSystem_Should(VB_PARTICLE_MODEL_DEPTH_MODE, true, this)) modelRender_setDepthMode((this->draw_mode & PART_EMIT_NO_DEPTH)? MODEL_RENDER_DEPTH_NONE : MODEL_RENDER_DEPTH_FULL);
             modelRender_draw(gfx, mtx, position, iPtr->rotation, iPtr->scale, NULL, this->model_20);
             FrameInterpolation_RecordCloseChild();
         }

@@ -39,7 +39,9 @@ DEFINE_EVENT(OnSmMovesCompleted)
 DEFINE_EVENT(OnFpTwinklyMinigameEnd)
 DEFINE_EVENT(OnJigsawPodiumInput, s32 podiumId;)
 DEFINE_EVENT(OnMumboTokenIdResolve, s32* tokenId; s32 * position; s32 mapId;)
+DEFINE_EVENT(OnMoleLearnAction, s32 action;) // mole.c's mole_ability_learn_actions
 DEFINE_EVENT(OnAnimCtrlStart, AnimCtrl* ctrl;)
+DEFINE_EVENT(OnAnimCtrlSetDuration, AnimCtrl* ctrl; f32 * duration;)
 DEFINE_EVENT(OnPlayerAnimChange, AssetID anim_id; f32 duration; AnimControl control; f32 start_position;
              f32 subrange_end; bool smooth;)
 DEFINE_EVENT(OnPlayerAnimReset)

@@ -62,10 +62,13 @@ DEFINE_EVENT(OnLevelItemMax, int32_t item; int32_t level; int32_t * max;)
 // A level's collected jiggies or honeycombs.
 DEFINE_EVENT(OnJiggyScoreLevelTotal, int32_t level; int32_t result;)
 DEFINE_EVENT(OnHoneycombScoreLevelTotal, int32_t level; int32_t result;)
+// A romhack level's collected Mumbo tokens and their total. Both stay 0 for a level without tokens.
+DEFINE_EVENT(OnMumboTokenLevelTotal, int32_t level; int32_t * count; int32_t * max;)
 DEFINE_EVENT(OnTransformationCost, int32_t transformation; int32_t result;)
 DEFINE_EVENT(OnMumboWishwashyId, int32_t* id;)
 // Before actor_new builds the actor, while its info and flags can still change.
 DEFINE_EVENT(OnActorNew, ActorInfo* info; uint32_t * flags;)
+DEFINE_EVENT(OnCubePropsRead, Cube* cube;)
 // sfx = SFX_46_KAZOOIE_CHOKING_UP or SFX_57_KAZOOIE_HEGH from Kazooie's head, SFX_3E_POOP_NOISE from her rear.
 DEFINE_EVENT(OnEggFireSfx, int32_t sfx; int32_t * rate;)
 // sfx = SFX_3F5_UNKNOWN, as Napper wakes.
@@ -75,10 +78,18 @@ DEFINE_EVENT(OnMidiChanMask, int32_t* chanMask;)
 DEFINE_EVENT(OnCrocMaxWalkVelocity, float* velocity;)
 // count = the jiggies a level holds before its last, 9 in vanilla.
 DEFINE_EVENT(OnLastJiggyCount, int32_t* count;)
+// map = where a witch switch's jiggy appears.
+DEFINE_EVENT(OnWitchSwitchJiggyMap, int32_t jiggyId; int32_t * map;)
+// passes = the Stop 'N' Swop egg burst's rounds, 4 in vanilla; flash = the gray of its second burst, 0xFF.
+DEFINE_EVENT(OnSnsEggBurst, int32_t* passes; int32_t * flash;)
+// particle = the common particle a dust puff spawns, 7 in vanilla.
+DEFINE_EVENT(OnDustPuffParticle, int32_t* particle;)
 // scale = f32[3], before the prop's sprite draws.
 DEFINE_EVENT(OnPropSpriteScale, int32_t sprite; float* scale;)
 DEFINE_EVENT(OnNewGame)
 DEFINE_EVENT(OnDefaultBootMap, int32_t* map;)
+DEFINE_EVENT(OnDefaultBoldFontTexture, int32_t* texture;)
+DEFINE_EVENT(OnBootExit, int32_t map; int32_t * exit;)
 // The map a game over, its skipped cutscene, or Save & Quit goes to.
 DEFINE_EVENT(OnGameOverReturnMap, int32_t* map;)
 // result = MapSkyInfo* or MapModelDescription* for the first two.
@@ -86,6 +97,9 @@ DEFINE_EVENT(OnGetMapSkyInfo, int32_t map; void* result;)
 DEFINE_EVENT(OnGetMapModelDescription, int32_t map; void* result;)
 DEFINE_EVENT(OnGetMapMusicTrack, int32_t map; bool secondary; int32_t result;)
 DEFINE_EVENT(OnGetMapLevel, int32_t map; int32_t result;)
+DEFINE_EVENT(OnGetLevel, int32_t level; int32_t result;)
+// result = BKAnimationFileBin*.
+DEFINE_EVENT(OnGetCommonAnim, int32_t asset; void* result;)
 // The file-select commit, for both new game and continue. Unlike OnGameLoad this
 // does not fire for the zoombox preview.
 DEFINE_EVENT(OnGameStart)
@@ -93,5 +107,8 @@ DEFINE_EVENT(EggHeadSpawn, float* pitch; float* spawnHeight; float* minVerticalV
              int32_t * flattenTrajectory;)
 
 DEFINE_EVENT(OnLevelReset, int32_t levelId;)
+DEFINE_EVENT(OnLevelLoad, int32_t levelId;)
+DEFINE_EVENT(OnTimeScoreGet, int32_t level; int32_t result;)
+DEFINE_EVENT(OnTimeScoreTotal, int32_t* total;)
 
 DEFINE_EVENT(OnCheckSpiralMountainAbilities, int32_t result;)

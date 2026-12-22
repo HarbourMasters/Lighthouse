@@ -84,6 +84,8 @@ void StorybookPageUpdate() {
     }
     D_8037C5B0[1] = 0.0f;
     D_8037C5B0[2] = 0.0f;
+    // Banjo is out of sight here, but his idle animations have sounds and rumble
+    anctrl_setAnimTimer(baanim_getAnimCtrlPtr(), 0.0f);
 
     if (!gcdialog_hasCurrentTextId()) {
         const f32 x = StoryStickAxis(sStoryStickX);

@@ -50,6 +50,12 @@ typedef struct {
     ConsumablePickup collected[CONSUMABLE_RETENTION_CAPACITY];
 } ConsumableRetentionSaveData;
 
+#define ROMHACK_SAVE_DATA_SIZE 0x20
+
+typedef struct {
+    u8 data[ROMHACK_SAVE_DATA_SIZE];
+} RomhackSaveData;
+
 typedef struct {
     FileType fileType;
     uint64_t fileCreatedAt;
@@ -58,6 +64,9 @@ typedef struct {
     JinjoRetentionSaveData jinjoRetention;
     ConsumableRetentionSaveData consumableRetention;
     u32 heardBrentildaHints;
+    RomhackSaveData romhack;
+    u8 retroAchievementsRevoked;
+    char retroAchievementsUser[32]; // the account that started an RA file, and empty for any other file
 } ShipSaveData;
 
 typedef struct{

@@ -4,6 +4,7 @@
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Spoiler/Spoiler.h"
+#include "port/ShipUtils.h"
 #include "port/UI/Notification.h"
 #include <spdlog/spdlog.h>
 
@@ -45,9 +46,18 @@ void RegisterMiscBehaviourListeners() {
         int32_t fileNum = gameFile_GameIdToFileIdMap[ev->gamenum];
         bool isRando = fileNum >= 0 && fileNum < 4 && gameFile_saveData[fileNum].magic != 0 &&
                        gameFile_saveData[fileNum].shipSaveData.fileType == FILE_TYPE_SAVE_RANDO;
+        bool isRetroAchievements = fileNum >= 0 && fileNum < 4 && gameFile_saveData[fileNum].magic != 0 &&
+                                   !Ship_IsCStringEmpty(gameFile_saveData[fileNum].shipSaveData.retroAchievementsUser);
+        // An empty slot shows what a new file would be
+        if (fileNum >= 0 && fileNum < 4 && gameFile_saveData[fileNum].magic == 0) {
+            isRando = CVarGetInteger(CVAR_RANDOMIZER_SETTING("Enable"), 0) && !RomhackConfig_IsActive();
+            isRetroAchievements = CVarGetInteger(CVAR_PREFIX_RETROACHIEVEMENTS ".Mode", 0);
+        }
 
-        // Cheato zoombox sprite for Rando files, otherwise Vanilla
-        GcZoomboxSprite wanted = isRando ? ZOOMBOX_SPRITE_5B_CHEATO : ZOOMBOX_SPRITE_C_BANJO;
+        // Cheato zoombox sprite for Rando files, a Jiggy for RetroAchievements files, otherwise Vanilla
+        GcZoomboxSprite wanted = isRando               ? ZOOMBOX_SPRITE_5B_CHEATO
+                                 : isRetroAchievements ? ZOOMBOX_SPRITE_6_JIGGY_PAUSE
+                                                       : ZOOMBOX_SPRITE_C_BANJO;
         if (gczoombox_loadSprite((GcZoombox*)ev->zoombox, wanted)) {
             FinishPortraitCrossfade((GcZoombox*)ev->zoombox);
         }
@@ -113,12 +123,7 @@ void RegisterMiscBehaviourListeners() {
             Actor* actor = va_arg(args, Actor*);
             s32 gameNumber = va_arg(args, s32);
             sSeedGenerationFailed = false;
-            coMusicPlayer_playMusic(COMUSIC_2C_BUZZER, 22000);
-            if (gameNumber == 0) { // CH_GAME_SELECT_SAVEFILE_0_BED
-                func_802C75A0(actor, 1);
-            }
-            subaddie_set_state(actor, 1);
-            actor_loopAnimation(actor);
+            Ship_RefuseGameStart(actor, gameNumber);
             *should = false;
         }
     });

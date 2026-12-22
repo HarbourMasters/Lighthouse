@@ -9,6 +9,8 @@ extern "C" {
 #include "core2/model.h"
 }
 
+constexpr s32 kDialogAllJiggies = 0xAD3;
+
 // The hack draws these from far away, so they don't pop in
 constexpr SpawnRewrite kBubblingBogSpawnRewrites[] = {
     { ACTOR_F_CHIMPY, 0, 0x400, 0x8000 },
@@ -49,9 +51,17 @@ static void BubblingBog_RestoreBogHazard(BKModelBin* bin) {
 
 void RegisterBubblingBogPatches() {
     // The Tooie jiggy animation exists in this hack
-    TooieJiggyDance_ForceEnable();
+    TooieJiggyDance_ForceEnable(ASSET_713_SPRITE_SPARKLE_YELLOW);
     HackShared_EnableForceAbilitiesUsed(kAllUsedAbilities);
     HackShared_EnableSpawnRewrites(kBubblingBogSpawnRewrites);
+
+    // A level's last jiggy shows a dialog with its fanfare (NULL marker)
+    REGISTER_VB_SHOULD(VB_LAST_JIGGY_FANFARE, EVENT_PRIORITY_NORMAL, {
+        ActorMarker* marker = va_arg(args, ActorMarker*);
+        if (*should && marker == NULL && !gcdialog_hasCurrentTextId()) {
+            gcdialog_showDialog(kDialogAllJiggies, 0, NULL, NULL, NULL, NULL);
+        }
+    });
 
     REGISTER_LISTENER(OnMapLoadStub, EVENT_PRIORITY_NORMAL, [](IEvent*) {
         if (gsworld_getMap() == MAP_D_BGS_BUBBLEGLOOP_SWAMP) {

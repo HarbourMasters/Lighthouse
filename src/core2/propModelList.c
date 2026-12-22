@@ -41,7 +41,8 @@ void propModelList_drawModel(Gfx **gfx, Mtx **mtx, Vtx **vtx, f32 position[3], f
     modelRender_func_8033A244(3700.0f);
     modelRender_func_8033A28C(1);
     modelRender_setDepthMode(MODEL_RENDER_DEPTH_FULL);
-    modelRender_func_8033A1FC();
+//  modelRender_func_8033A1FC();
+    if (EventSystem_Should(VB_MODEL_APPENDAGES_CLEAR, true)) modelRender_func_8033A1FC();
     modelRender_draw(gfx, mtx, position, arg4, arg5, NULL, sp2C);
 }
 

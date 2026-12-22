@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <libultraship/libultraship.h>
 #include <fast/Fast3dWindow.h>
 #include "UIWidgets.hpp"
@@ -25,6 +26,7 @@ typedef enum {
     DISABLE_FOR_ROMHACK,
     DISABLE_FOR_RANDO,
     FORCED_ON_FOR_ANCHOR_CONNECTED,
+    SAFE_FOR_RETROACHIEVEMENTS,
 } DisableOption;
 
 struct WidgetInfo;
@@ -117,6 +119,7 @@ struct WidgetInfo {
     bool isHidden = false;
     bool sameLine = false;
     bool raceDisable = true;
+    DisableVec overrides;
     bool hideInSearch = false;
 
     WidgetInfo& CVar(const char* cVar_) {
@@ -214,6 +217,15 @@ struct WidgetInfo {
         return *this;
     }
 
+    template <typename... Reasons> WidgetInfo& OverrideFor(Reasons... reasons) {
+        (overrides.push_back(reasons), ...);
+        return *this;
+    }
+
+    bool HasOverride(DisableOption reason) const {
+        return std::find(overrides.begin(), overrides.end(), reason) != overrides.end();
+    }
+
     WidgetInfo& HideInSearch(bool hide) {
         hideInSearch = hide;
         return *this;
@@ -244,6 +256,7 @@ struct disabledInfo {
     const char* reason;
     bool active = false;
     int32_t value = 0;
+    bool appliesByDefault = false;
 };
 
 // Contains the name displayed in the sidebar (label), the number of columns to use in drawing (columnCount; for visual

@@ -177,8 +177,8 @@ void CheckTracker_DrawCheckCount() {
                                  ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar)) {
                 ImGui::SetWindowFontScale(collectedChecksScale);
                 ImGui::Text("Checks: %s", CheckTracker_GetTotalCheckCountString().c_str());
-                ImGui::End();
             }
+            ImGui::End();
             ImGui::PopStyleColor(3);
         } else {
             ImGui::Text("Checks: %s", CheckTracker_GetTotalCheckCountString().c_str());
@@ -330,8 +330,8 @@ void CheckTrackerWindow::Draw() {
             if (ImGui::BeginChild("CheckTrackerChild")) {
                 DrawCheckTrackerList();
                 expandState = expandToggle;
-                ImGui::EndChild();
             }
+            ImGui::EndChild();
         }
     }
 
@@ -367,8 +367,8 @@ void SettingsWindow::DrawElement() {
         if (!checkTrackerPopoutState) {
             if (ImGui::BeginChild("EmbeddedCheckTrackerChild")) {
                 DrawCheckTrackerList();
-                ImGui::EndChild();
             }
+            ImGui::EndChild();
         } else {
             ImGui::TextColored(UIWidgets::ColorValues.at(WIDGET_COLOR), "Tracker popped out");
         }
@@ -471,8 +471,8 @@ void SettingsWindow::DrawElement() {
                 ImGui::PopID();
                 checkColorIndex++;
             }
-            ImGui::EndChild();
         }
+        ImGui::EndChild();
         ImGui::EndTable();
     }
 }

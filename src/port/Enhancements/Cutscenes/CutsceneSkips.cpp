@@ -32,19 +32,23 @@ s32 globalTimer_getTime(void);
 
 // Vanilla holds back Start-to-skip on the Rareware logo at first boot. This lets it through 30 frames after boot.
 void RegisterSkipBootLogos_Init() {
-    COND_VB_SHOULD(VB_CUTSCENE_TRIGGER_UPDATE, EVENT_PRIORITY_NORMAL,
-                   CVarGetInteger(CVAR_SKIP_BOOT_LOGOS, 0) && !RomhackConfig_IsActive(), {
-                       // 0x18 is the logo's trigger node.
-                       if (va_arg(args, s32) == 0x18 && gsworld_getMap() == MAP_1F_CS_START_RAREWARE &&
-                           globalTimer_getTime() > 30) {
-                           *should = true;
-                       }
-                   });
+    COND_VB_SHOULD(
+        VB_CUTSCENE_TRIGGER_UPDATE, EVENT_PRIORITY_NORMAL,
+        CVarGetInteger(CVAR_SKIP_BOOT_LOGOS, 0) && (!RomhackConfig_IsActive() || RomhackConfig_BootsLikeVanilla()), {
+            // 0x18 is the logo's trigger node.
+            const enum map_e map = gsworld_getMap();
+            if (va_arg(args, s32) == 0x18 && (map == MAP_1F_CS_START_RAREWARE || map == MAP_1E_CS_START_NINTENDO) &&
+                globalTimer_getTime() > 30) {
+                *should = true;
+            }
+        });
 }
 
 void RegisterSkipIntroCutscene_Init() {
     COND_VB_SHOULD(VB_INTRO_CUTSCENE_SKIPPABLE, EVENT_PRIORITY_NORMAL,
-                   CVarGetInteger(CVAR_SKIP_INTRO, 0) && !RomhackConfig_IsActive(), { *should = true; });
+                   CVarGetInteger(CVAR_SKIP_INTRO, 0) &&
+                       (!RomhackConfig_IsActive() || RomhackConfig_BootsLikeVanilla()),
+                   { *should = true; });
 }
 
 void RegisterSkipMiscCutscenes_Init() {

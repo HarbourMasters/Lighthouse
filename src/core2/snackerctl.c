@@ -42,9 +42,11 @@ static SnackerCtlState __snackerctl_update_ttc(void){
 
     playerPosition_get(player_position);
     if(player_isSwimming() || volatileFlag_get(VOLATILE_FLAG_C1_IN_FINAL_CHARACTER_PARADE)){ //(swimming || ???)
-        if(player_position[1] < 600.0f
+//      if(player_position[1] < 600.0f
+        if(EventSystem_Should(VB_SNACKER_TTC_ZONE, player_position[1] < 600.0f
             && !__snackerctl_player_within_distance(2478.0f, 4586.0f, 1750.0f) //within 1750 of sandcastle center
-            && !__snackerctl_player_within_distance(-400.0, 2315.0f, 2000.0f)  //within 2000 of blubber's ship center
+//          && !__snackerctl_player_within_distance(-400.0, 2315.0f, 2000.0f)  //within 2000 of blubber's ship center
+            && !__snackerctl_player_within_distance(-400.0, 2315.0f, 2000.0f), player_position) //within 2000 of blubber's ship center
         ){
             nextState = SNACKER_CTL_STATE_2_TTC;
         }

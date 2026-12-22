@@ -26,6 +26,7 @@ void level_load(enum map_e map){
     sLevelState.level = map_getLevel(map);
     overlayManager_load(leveloverlay_getOverlayFromLevel(sLevelState.level));
     sLevelState.entered_from_lair = 0;
+    CALL_EVENT(OnLevelLoad, sLevelState.level); // [port]
     if(game_getKeepLevelState()){
         game_clearKeepLevelState();
     }else{
@@ -54,7 +55,8 @@ void level_load(enum map_e map){
         func_803219A8();
         if( volatileFlag_getAndSet(VOLATILE_FLAG_17, false) 
             && getGameMode() != 0
-            && sLevelState.level != LEVEL_D_CUTSCENE
+//          && sLevelState.level != LEVEL_D_CUTSCENE
+            && EventSystem_Should(VB_LEVEL_LOAD_NOTES_TEXT, sLevelState.level != LEVEL_D_CUTSCENE)
             && map != MAP_91_FILE_SELECT
         ){
             volatileFlag_set(VOLATILE_FLAG_18, true);
@@ -101,11 +103,13 @@ void level_unload(void){
         if (EventSystem_Should(VB_MAP_SAVESTATE_CLEAR_ALL, true)) {
             mapSavestate_clearAll();
         }
-        func_8032196C();
+//      func_8032196C();
+        if (EventSystem_Should(VB_LEVEL_UNLOAD_STOP_MUSIC, true)) func_8032196C();
     }
 }
 
 enum level_e level_get(void){
+    CALL_CANCELLABLE_RETURN_EVENT(OnGetLevel, sLevelState.level); // [port]
     return sLevelState.level;
 }
 

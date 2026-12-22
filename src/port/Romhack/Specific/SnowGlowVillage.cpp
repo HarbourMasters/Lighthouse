@@ -13,6 +13,8 @@
 
 #include "port/Interpolation/FrameInterpolation.h"
 
+#include "save.h"
+
 extern "C" {
 #include "enums.h"
 #include "structs.h"
@@ -32,15 +34,10 @@ extern struct1Bs D_8036C560[];
 extern ActorInfo D_80394C70; // the unused {MARKER_29A_FF_PRIZE, 0x3C6, 0x34C} prize slot
 extern ActorInfo gChCubMoggy;
 extern u8 D_8036366C[]; // SNS egg collect-burst colours, 6 RGB triples
+extern SaveData gameFile_saveData[4];
 
 extern s32 D_80385F30[0x2C]; // item / score counters, indexed by enum item_e
-extern f32 D_8037C5B0[3];    // player position
 extern s32 D_803726F0[2];    // sparkle sprite config {offset from ASSET_710, size}
-extern struct TrackManagerState {
-    s16 unk0; // current map's music track
-    s16 unk2; // current map's second track
-    s16 unk4;
-} sCore2_9B650CurrentMusic;
 extern struct {
     u32 unk0;
     u32 unk4;
@@ -54,6 +51,7 @@ extern struct {
     u8 unk0;
     u8 level;
 } sLevelState;
+void sns_set_item_state(enum StopNSwop_Item item, s32 set, s32 state);
 void _levelSpecificFlags_updateCRC1(void);
 void _levelSpecificFlags_updateCRC2(void);
 }
@@ -461,6 +459,25 @@ bool SnowGlow_AllSnsCollected() {
            sns_get_item_state(SNS_ITEM_EGG_CYAN, SNS_COLLECTED) && sns_get_item_state(SNS_ITEM_ICE_KEY, SNS_COLLECTED);
 }
 
+// Stop 'N' Swop items save per file in this hack
+constexpr enum StopNSwop_Item kFileSnsItems[] = { SNS_ITEM_EGG_PINK, SNS_ITEM_EGG_CYAN, SNS_ITEM_ICE_KEY };
+
+void SnowGlow_EnableFileSnsItems() {
+    REGISTER_LISTENER(OnSaveLoad, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
+        const SaveData* file = (SaveData*)((OnSaveLoad*)event)->saveData;
+        for (s32 i = 0; i < (s32)ARRAY_COUNT(kFileSnsItems); i++) {
+            sns_set_item_state(kFileSnsItems[i], SNS_COLLECTED, (file->shipSaveData.romhack.data[0] >> i) & 1);
+        }
+    });
+    REGISTER_LISTENER(OnGameSave, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
+        u8& items = gameFile_saveData[((OnGameSave*)event)->fileNum].shipSaveData.romhack.data[0];
+        items = 0;
+        for (s32 i = 0; i < (s32)ARRAY_COUNT(kFileSnsItems); i++) {
+            items |= sns_get_item_state(kFileSnsItems[i], SNS_COLLECTED) << i;
+        }
+    });
+}
+
 // Selectively enable SNS
 void SnowGlow_EnableStopNSwop() {
     REGISTER_LISTENER(OnSaveLoad, EVENT_PRIORITY_NORMAL, [](IEvent*) {
@@ -566,82 +583,20 @@ constexpr s32 kAmbienceAllChanMaps[] = {
     0x05, 0x0C, 0x14, 0x15, 0x25, 0x27, 0x28, 0x29, 0x2A, 0x2D, 0x2E,
     0x36, 0x38, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x48, 0x64, 0x77,
 };
-
-struct ProximityMusicZone {
-    s32 map;
-    f32 anchor[3];
-    f32 outer;
-    f32 inner;
-    s32 track;
+constexpr s32 kAmbienceEngineRoom[] = { MAP_34_RBB_ENGINE_ROOM };
+constexpr AmbienceMasks kSnowGlowAmbience[] = {
+    { kAmbienceAllChanMaps, ARRAY_COUNT(kAmbienceAllChanMaps), 0x7FFF, 0x8000 },
+    { kAmbienceEngineRoom, ARRAY_COUNT(kAmbienceEngineRoom), 0x43FE, 0x800 },
 };
-constexpr ProximityMusicZone kProximityMusicZones[] = {
+
+constexpr MusicZone kSnowGlowMusicZones[] = {
     { MAP_3A_RBB_BOSS_BOOM_BOX, { 500.0f, 100.0f, 300.0f }, 400.0f, 150.0f, 0x7B },
     { MAP_3B_RBB_STORAGE_ROOM, { -500.0f, 100.0f, 280.0f }, 400.0f, 150.0f, 0x7C },
     { MAP_3C_RBB_KITCHEN, { 500.0f, 100.0f, -350.0f }, 400.0f, 150.0f, 0x7D },
 };
 
 void SnowGlow_AmbienceUpdate(s32* playerPos, s32* trackId) {
-    const s32 map = gsworld_getMap();
-
-    // Channel masks
-    if (map == MAP_34_RBB_ENGINE_ROOM) {
-        midichannel_setChanMask(player_getWaterState() == BSWATERGROUP_2_UNDERWATER ? 0x800 : 0x43FE);
-    } else if (map == MAP_91_FILE_SELECT) {
-        midichannel_setChanMaskWithTransitionSpeed(gameSelect_getGameNumber() == 0 ? 0x200 : 0x1FF, 0.5f);
-    } else {
-        for (const s32 m : kAmbienceAllChanMaps) {
-            if (m == map) {
-                midichannel_setChanMask(player_getWaterState() == BSWATERGROUP_2_UNDERWATER ? 0x8000 : 0x7FFF);
-                break;
-            }
-        }
-    }
-
-    // Proximity music
-    const ProximityMusicZone* activeZone = nullptr;
-    f32 zoneDistance = 0.0f;
-    bool onZoneMap = false;
-    for (const auto& zone : kProximityMusicZones) {
-        if (zone.map != map) {
-            continue;
-        }
-        f32 anchor[3] = { zone.anchor[0], zone.anchor[1], zone.anchor[2] };
-        zoneDistance = ml_vec3f_distance(anchor, D_8037C5B0);
-        if (zoneDistance < zone.outer) {
-            activeZone = &zone;
-            break;
-        }
-        onZoneMap = true;
-    }
-
-    if (activeZone != nullptr) {
-        if (sCore2_9B650CurrentMusic.unk2 != activeZone->track) {
-            musicTrack_release((comusic_e)sCore2_9B650CurrentMusic.unk2);
-            musicTrack_load((comusic_e)activeZone->track);
-        }
-        sCore2_9B650CurrentMusic.unk2 = (s16)activeZone->track;
-        if (zoneDistance < activeZone->inner) {
-            trackId[2] = 0;
-            trackId[3] = gcMusic_getDefaultVolumeForTrack((comusic_e)activeZone->track);
-            midichannel_func_8024A9EC(0);
-        }
-        trackId[0] = sCore2_9B650CurrentMusic.unk0;
-        trackId[1] = activeZone->track;
-    } else if (onZoneMap) {
-        trackId[2] = gcMusic_getDefaultVolumeForTrack((comusic_e)sCore2_9B650CurrentMusic.unk0);
-        trackId[3] = 0;
-        midichannel_func_8024A9EC(0);
-        player_getPosition_s32(playerPos);
-    }
-}
-
-void SnowGlow_EnableAmbience() {
-    REGISTER_VB_SHOULD(VB_AMBIENCE_MAP_UPDATE, EVENT_PRIORITY_NORMAL, {
-        s32* playerPos = va_arg(args, s32*);
-        s32* trackId = va_arg(args, s32*); // [main track, second track, main vol, second vol]
-        *should = false;
-        SnowGlow_AmbienceUpdate(playerPos, trackId);
-    });
+    HackShared_UpdateMusicZones(kSnowGlowMusicZones, playerPos, trackId);
 }
 
 // ------------------------------------------------------ Stop 'N' Swop pause page
@@ -711,6 +666,106 @@ void SnowGlow_EnableSnsPausePage() {
         *should = false;
         SnowGlow_DrawSnsPage(gfx, mtx, snsAlpha, angles, eggModel, keyModel);
     });
+
+    // The hack draws the left joystick twice on this page, which only shows while it fades
+    // REGISTER_LISTENER(OnPauseMenuDraw, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
+    //     auto* ev = (OnPauseMenuDraw*)event;
+    //     if (D_80383010.sns_alpha != 0) {
+    //         gcpausemenu_drawSprite(ev->gfx, ev->mtx, ev->vtx, D_80383010.joystick_sprite, D_80383010.joystick_frame,
+    //                                30.0f, 196.0f, 1, (u8)D_80383010.left_joystick_alpha);
+    //     }
+    // });
+}
+
+// -------------------------------------------------------------- Story dialogs
+
+constexpr s32 kStoryMap = MAP_15_GV_WATER_PYRAMID;
+constexpr s32 kStoryJiggies = 20; // FP's and MMM's
+constexpr s32 kStoryCamera = 3;
+constexpr f32 kStoryDialogDelay = 1.5f;
+
+// Always set in this hack
+constexpr enum file_progress_e kStoryFlags[] = {
+    FILEPROG_16_STOOD_ON_JIGSAW_PODIUM,      FILEPROG_17_HAS_HAD_ENOUGH_JIGSAW_PIECES,
+    FILEPROG_CF_HAS_ENTERED_FINAL_FIGHT,     FILEPROG_DF_CAN_REMOVE_ALL_PUZZLE_PIECES,
+    FILEPROG_E0_CAN_PLACE_ALL_PUZZLE_PIECES,
+};
+
+constexpr ProximityDialogPage kLobbyDialog[] = {
+    { { 200.0f, 268.0f, -335.0f }, 600.0f, 0xA7D, 0x8A, 0, 0, MUMBOTOKEN_10_CC_CHOMPA_BEHIND_CLANKERS_TAIL },
+};
+constexpr ProximityDialogPage kSnsMissingDialog[] = {
+    { { 2150.0f, -3560.0f, -50.0f }, 300.0f, 0xA28, 0x8A, 0, 0x0001, -1 },
+};
+constexpr ProximityDialogPage kSnsCompleteDialog[] = {
+    { { 2150.0f, -3560.0f, -50.0f }, 300.0f, 0xA13, 0x8A, 0, 0, MUMBOTOKEN_11_CC_ABOVE_LEVEL_ENTRANCE },
+};
+constexpr ProximityDialogMap kSnsMissingDialogs[] = {
+    { MAP_77_GL_RBB_LOBBY, kLobbyDialog, ARRAY_COUNT(kLobbyDialog), nullptr },
+    { MAP_5_TTC_BLUBBERS_SHIP, kSnsMissingDialog, ARRAY_COUNT(kSnsMissingDialog), nullptr },
+};
+constexpr ProximityDialogMap kSnsCompleteDialogs[] = {
+    { MAP_77_GL_RBB_LOBBY, kLobbyDialog, ARRAY_COUNT(kLobbyDialog), nullptr },
+    { MAP_5_TTC_BLUBBERS_SHIP, kSnsCompleteDialog, ARRAY_COUNT(kSnsCompleteDialog), nullptr },
+};
+
+bool sStoryMapEntered = false;
+bool sStoryIntroShown = false;
+bool sStoryJiggiesShown = false;
+bool sStoryReleaseDue = false;
+
+void SnowGlow_StoryMapDialog() {
+    if (jiggyscore_leveltotal(LEVEL_5_FREEZEEZY_PEAK) + jiggyscore_leveltotal(LEVEL_A_MAD_MONSTER_MANSION) ==
+        kStoryJiggies) {
+        if (!fileProgressFlag_get(FILEPROG_38_RBB_OPEN) && !sStoryJiggiesShown) {
+            sStoryJiggiesShown = true;
+            func_80324DBC(kStoryDialogDelay, (enum asset_e)0xF59, 0, NULL, NULL, NULL, NULL);
+        }
+        return;
+    }
+    if (sStoryIntroShown) {
+        func_80324DBC(kStoryDialogDelay, (enum asset_e)0xF5A, 0, NULL, NULL, NULL, NULL);
+        return;
+    }
+    // The player is held until the dialog closes
+    sStoryIntroShown = true;
+    func_80324DBC(kStoryDialogDelay, (enum asset_e)0xF58, 0x2, NULL, NULL, NULL, NULL);
+    func_80324E38(0.1f, 3);
+    timed_setStaticCameraToNode(2.7f, kStoryCamera);
+    timedFunc_set_0(3.3f, [] { sStoryReleaseDue = true; });
+}
+
+void SnowGlow_StoryUpdate() {
+    if (getGameMode() != GAME_MODE_3_NORMAL) {
+        return;
+    }
+    for (const auto flag : kStoryFlags) {
+        if (!fileProgressFlag_get(flag)) {
+            fileProgressFlag_set(flag, true);
+        }
+    }
+    if (gcdialog_hasCurrentTextId()) {
+        return;
+    }
+    if (sStoryReleaseDue) {
+        sStoryReleaseDue = false;
+        timed_exitStaticCamera(0.0f);
+        func_80324E38(0.0f, 0);
+    }
+    if (gsworld_getMap() == kStoryMap && !sStoryMapEntered) {
+        sStoryMapEntered = true;
+        SnowGlow_StoryMapDialog();
+    }
+    if (SnowGlow_AllSnsCollected()) {
+        ProximityDialogs_Run(kSnsCompleteDialogs, ARRAY_COUNT(kSnsCompleteDialogs));
+    } else {
+        ProximityDialogs_Run(kSnsMissingDialogs, ARRAY_COUNT(kSnsMissingDialogs));
+    }
+}
+
+void SnowGlow_EnableStoryDialogs() {
+    REGISTER_LISTENER(GameFrameUpdate, EVENT_PRIORITY_NORMAL, [](IEvent*) { SnowGlow_StoryUpdate(); });
+    REGISTER_LISTENER(OnMapLoad, EVENT_PRIORITY_NORMAL, [](IEvent*) { sStoryMapEntered = false; });
 }
 
 } // namespace
@@ -731,9 +786,9 @@ extern "C" Actor* SnowGlow_MoggyDraw(ActorMarker* marker, Gfx** gfx, Mtx** mtx, 
 }
 
 // These maps shrink the podium, so its standing check is adjusted to compensate
-// constexpr PodiumFloor kSnowGlowPodiumFloors[] = {
-//     { MAP_15_GV_WATER_PYRAMID, -240.0f },
-// };
+constexpr PodiumFloor kSnowGlowPodiumFloors[] = {
+    { MAP_15_GV_WATER_PYRAMID, -240.0f },
+};
 
 void RegisterSnowGlowVillagePatches() {
     D_80394C70.update_func = SnowGlow_PrizeUpdate;
@@ -756,16 +811,19 @@ void RegisterSnowGlowVillagePatches() {
     SnowGlow_EnableHoneycombTotals();
     SnowGlow_RecolorSnsEggBursts();
     SnowGlow_EnableSnsEggPalettes();
+    SnowGlow_EnableFileSnsItems();
     SnowGlow_EnableStopNSwop();
     SnowGlow_EnableSnsPausePage();
+    SnowGlow_EnableStoryDialogs();
     SnowGlow_SuppressGobi2();
     CluckerCutscene_ForceSkip();
     SnowGlow_RepointSparkleSprite();
-    SnowGlow_EnableAmbience();
+    HackShared_EnableAmbienceTable(kSnowGlowAmbience, SnowGlow_AmbienceUpdate);
     HackShared_EnableWarpMusicGroups(kSnowGlowMusicGroups);
     HackShared_EnableMumboReward();
+    HackShared_EnableVoidOutKeepsLevel();
     HackShared_EnableForceAbilitiesUsed(kAllUsedAbilities);
-    // HackShared_EnablePodiumCheck(kSnowGlowPodiumFloors);
+    HackShared_EnablePodiumCheck(kSnowGlowPodiumFloors);
     NoteDoorNumbers_EnableComposer();
     RomhackConfig_OverrideHoneycombsPerWorld(6);
 }

@@ -245,7 +245,8 @@ void chSnowman_update(Actor *this){
     if(!EventSystem_Should(VB_ACTOR_UPDATE_DISTANCE, subaddie_playerIsWithinSphere(this, 4000), this))
         return;
 
-    if(!local->unkB && this->marker->unk14_21){
+//  if(!local->unkB && this->marker->unk14_21){
+    if(!local->unkB && EventSystem_Should(VB_SNOWMAN_ARM, this->marker->unk14_21, this)){
         local->unkB = 1;
     }//L802E2280
     switch(this->state){
@@ -302,10 +303,12 @@ void chSnowman_update(Actor *this){
                     || actor_animationIsAt(this, 0.28f)
                     || actor_animationIsAt(this, 0.37f)
                 ){
-                    sfx_playFadeShorthandDefault(SFX_A7_WOODEN_SWOSH, 1.3f, 18000, this->position, 800, 3050);
+//                  sfx_playFadeShorthandDefault(SFX_A7_WOODEN_SWOSH, 1.3f, 18000, this->position, 800, 3050);
+                    if (EventSystem_Should(VB_SNOWMAN_ATTACK_SFX, true, SFX_A7_WOODEN_SWOSH)) sfx_playFadeShorthandDefault(SFX_A7_WOODEN_SWOSH, 1.3f, 18000, this->position, 800, 3050);
                 }//L802E24FC
                 if(actor_animationIsAt(this, 0.15f)){
-                    func_8030E878(SFX_3F5_UNKNOWN, randf2(1.35f, 1.5f),32000, this->position, 800.0f, 3050.0f);
+//                  func_8030E878(SFX_3F5_UNKNOWN, randf2(1.35f, 1.5f),32000, this->position, 800.0f, 3050.0f);
+                    if (EventSystem_Should(VB_SNOWMAN_ATTACK_SFX, true, SFX_3F5_UNKNOWN)) func_8030E878(SFX_3F5_UNKNOWN, randf2(1.35f, 1.5f),32000, this->position, 800.0f, 3050.0f);
                 }//L802E2558
 
                 if(actor_animationIsAt(this, 0.45f)){

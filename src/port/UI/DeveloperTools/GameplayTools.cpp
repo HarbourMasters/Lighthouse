@@ -495,8 +495,8 @@ void DrawMonitoringTools() {
             }
             ImGui::EndTable();
         }
-        ImGui::EndChild();
     }
+    ImGui::EndChild();
 }
 
 void GameplayTools_DrawTabBar() {

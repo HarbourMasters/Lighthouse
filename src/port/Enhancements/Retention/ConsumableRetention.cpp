@@ -82,12 +82,18 @@ static bool isConsumableActor(s32 actorId) {
 static bool sSpawningDrop = false;
 
 static void RegisterConsumableRetention_Init() {
-    COND_VB_SHOULD(VB_SPAWN_PROP, EVENT_PRIORITY_NORMAL, CVAR_VALUE, {
-        s16* position = va_arg(args, s16*);
-        s32 spriteAsset = va_arg(args, s32);
-        if (systemActive() && isConsumableSprite(spriteAsset) &&
-            isCollected(pickupAt(position[0], position[1], position[2]))) {
-            *should = false;
+    // Marked as taken, not removed, since a map's savestate is laid out by its prop count
+    COND_HOOK(OnCubePropsRead, EVENT_PRIORITY_NORMAL, CVAR_VALUE, [](IEvent* event) {
+        if (!systemActive()) {
+            return;
+        }
+        Cube* cube = ((OnCubePropsRead*)event)->cube;
+        for (Prop* prop = cube->prop2Ptr; prop < cube->prop2Ptr + cube->prop2Cnt; prop++) {
+            if (!prop->isActorProp && !prop->isModelProp &&
+                isConsumableSprite(prop->spriteProp.spriteId + SPRITE_ASSET_OFFSET) &&
+                isCollected(pickupAt(prop->position_x, prop->position_y, prop->position_z))) {
+                prop->isNotFeatherEggOrNote = false;
+            }
         }
     });
 

@@ -494,10 +494,12 @@ s32 itemscore_timeScores_getTotal(void) {
     for(i = 0; i < 0xE; i++){
         total += sItemscoreTimeScores[i];
     }
+    CALL_EVENT(OnTimeScoreTotal, &total); // [port]
     return total;
 }
 
 u16 itemscore_timeScores_get(enum level_e level_id) {
+    CALL_CANCELLABLE_RETURN_EVENT(OnTimeScoreGet, level_id); // [port]
     return  (u16) sItemscoreTimeScores[level_id];
 }
 

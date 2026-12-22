@@ -1,10 +1,23 @@
 #include <libultraship/bridge.h>
+#include <fast/resource/type/Texture.h>
+#include <ship/Context.h>
+#include <ship/resource/File.h>
+#include <ship/resource/ResourceLoader.h>
+#include <ship/resource/ResourceManager.h>
+#include <ship/resource/archive/Archive.h>
+#include <ship/resource/archive/ArchiveManager.h>
+#include <spdlog/spdlog.h>
+#include <algorithm>
 #include <cstring>
+#include <memory>
+#include <string>
 #include <vector>
 
+#include "port/GameVersion/BaseGameVersion.h"
 #include "port/Romhack/RomhackConfig.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Patches/Patches.h"
+#include "port/Resource/Alt/AltPathPool.h"
 #include "port/Resource/Importers/ModelFactory.h"
 #include "port/ShipInit.hpp"
 
@@ -38,14 +51,12 @@ constexpr s32 kDigitVertexCmd = 12;              // the first quad's G_VTX in th
 // The texture for each digit 0-8; the model has no '9'
 constexpr s32 kDigitTexture[9] = { 2, 4, 5, 6, 7, 8, 9, 10, 11 };
 constexpr s32 kSixTexture = 9;
-constexpr size_t kDigitBytes = 32 * 32 * 4; // RGBA32 32x32
 
 bool sComposeNoteDoors = false;
 bool sNoteDoorsComposed = false;
 bool sNoteDoorsUnmatched = false;
 std::vector<u64> sComposedNoteDoorList;
 Gfx sNoteDoorNumberLists[kNoteDoorCount][kThreeDigitLength];
-u8 sNineTexture[kDigitBytes];
 uintptr_t sDigitImages[10];
 
 u8 GfxOpcode(const Gfx& gfx) {
@@ -73,7 +84,96 @@ bool NoteDoorModelMatches(BKGfxList* gfxList, BKVertexList* vertexList, BKTextur
            GfxOpcode(gfxList->list[kThreeDigitList + kDigitVertexCmd]) == 0x04; // G_VTX
 }
 
-// The '9' is the '6' with its bytes reversed, which turns the glyph upside down.
+// A texture's data, palette included, runs to where the next one starts
+bool IsBlank(BKTextureList* textureList, s32 texture) {
+    const s32 start = textureList_getTextureInfo(textureList, texture)->offset;
+    s32 end = textureList->size;
+    for (s32 i = 0; i < textureList->count; i++) {
+        const s32 next = textureList_getTextureInfo(textureList, i)->offset;
+        if (next > start && next < end) {
+            end = next;
+        }
+    }
+    const u8* data = textureList_getDataPtr(textureList);
+    return std::all_of(data + start, data + end, [](u8 b) { return b == 0; });
+}
+
+// A texture pack's alt copy still comes first
+bool ServeBaseFile(Ship::Archive& base, const std::string& path) {
+    auto file = base.LoadFile(path);
+    if (file == nullptr) {
+        return false;
+    }
+    auto resourceManager = Ship::Context::GetRawInstance()->GetResourceManager();
+    auto resource = resourceManager->GetResourceLoader()->LoadResource(path, file);
+    if (resource == nullptr) {
+        return false;
+    }
+    resourceManager->CacheExternalResource(path, resource);
+    return true;
+}
+
+// The Corrupted Jiggies leaves these blank and copies them in at load
+void ServeBaseTextures(BKTextureList* textureList, const std::string& model) {
+    const std::string basePath = Lighthouse::BaseArchivePath();
+    // A local, since a range-for over *GetArchives() frees the list before the loop runs
+    auto archives = Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager()->GetArchives();
+    auto base = std::find_if(archives->begin(), archives->end(),
+                             [&](const auto& archive) { return archive->GetPath() == basePath; });
+    if (base == archives->end()) {
+        SPDLOG_WARN("[NoteDoorNumbers] No base archive at '{}'", basePath);
+        return;
+    }
+    for (s32 texture = 0; texture < textureList->count; texture++) {
+        if (!IsBlank(textureList, texture)) {
+            continue;
+        }
+        const std::string path = model + "_tex_" + std::to_string(texture);
+        if (!ServeBaseFile(**base, path)) {
+            SPDLOG_WARN("[NoteDoorNumbers] No base copy of {}", path);
+        }
+        ServeBaseFile(**base, path + "_TLUT");
+    }
+}
+
+std::shared_ptr<Fast::Texture> UpsideDown(const Fast::Texture& texture, const std::string& path) {
+    auto initData = std::make_shared<Ship::ResourceInitData>();
+    initData->Path = path;
+    auto flipped = std::make_shared<Fast::Texture>(initData);
+    flipped->Type = texture.Type;
+    flipped->Width = texture.Width;
+    flipped->Height = texture.Height;
+    flipped->Flags = texture.Flags;
+    flipped->HByteScale = texture.HByteScale;
+    flipped->VPixelScale = texture.VPixelScale;
+    flipped->ImageDataSize = texture.ImageDataSize;
+    flipped->mImageBuffer = std::make_shared<std::vector<char>>(texture.ImageDataSize);
+    flipped->ImageData = (uint8_t*)flipped->mImageBuffer->data();
+    const size_t texels = texture.ImageDataSize / sizeof(u32);
+    for (size_t i = 0; i < texels; i++) {
+        std::memcpy(flipped->ImageData + i * sizeof(u32), texture.ImageData + (texels - 1 - i) * sizeof(u32),
+                    sizeof(u32));
+    }
+    return flipped;
+}
+
+// The '6' upside down, at "<model>_nine", and from a texture pack's '6' at its alt path
+const char* ServeNine(const std::string& sixPath) {
+    const std::string ninePath = sixPath.substr(0, sixPath.rfind("_tex_")) + "_nine";
+    auto resourceManager = Ship::Context::GetRawInstance()->GetResourceManager();
+    for (const std::string& prefix : { std::string(), Ship::IResource::gAltAssetPrefix }) {
+        if (!prefix.empty() && !resourceManager->GetArchiveManager()->HasFile(prefix + sixPath)) {
+            continue;
+        }
+        auto six = std::static_pointer_cast<Fast::Texture>(resourceManager->LoadResource(prefix + sixPath, true));
+        if (six != nullptr && six->ImageData != nullptr && six->Type == Fast::TextureType::RGBA32bpp) {
+            resourceManager->CacheExternalResource(prefix + ninePath, UpsideDown(*six, prefix + ninePath));
+        }
+    }
+    return InternAltPath("__OTR__" + ninePath);
+}
+
+// Digits draw by path, since a texture pack can replace them
 bool FindDigitImages(BKGfxList* gfxList, BKTextureList* textureList) {
     uintptr_t byTexture[12] = {};
     for (u32 i = 0; i < gfxList->size; i++) {
@@ -92,11 +192,9 @@ bool FindDigitImages(BKGfxList* gfxList, BKTextureList* textureList) {
             return false;
         }
     }
-    const u8* six = textureList_getDataPtr(textureList) + textureList_getTextureInfo(textureList, kSixTexture)->offset;
-    for (size_t i = 0; i < kDigitBytes; i++) {
-        sNineTexture[i] = six[kDigitBytes - 1 - i];
-    }
-    sDigitImages[9] = (uintptr_t)sNineTexture;
+    const std::string sixPath = (const char*)byTexture[kSixTexture] + std::strlen("__OTR__");
+    ServeBaseTextures(textureList, sixPath.substr(0, sixPath.rfind("_tex_")));
+    sDigitImages[9] = (uintptr_t)ServeNine(sixPath);
     return true;
 }
 

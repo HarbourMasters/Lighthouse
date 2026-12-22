@@ -131,8 +131,10 @@ void __chSmBottles_skipIntroTutorial(void) {
  * camera that points to the lair. Otherwise, use the camera for the ability.
  */
 void __chSmBottles_setStaticCameraToNode(Actor *this) {
-    if (this->actorTypeSpecificField == CH_SM_MOLE_ID_1_INTRO && !mapSpecificFlags_get(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES)) {
-        timed_setStaticCameraToNode(0.0f, 0x12);
+//  if (this->actorTypeSpecificField == CH_SM_MOLE_ID_1_INTRO && !mapSpecificFlags_get(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES)) {
+    if (this->actorTypeSpecificField == CH_SM_MOLE_ID_1_INTRO && !EventSystem_Should(VB_SM_BOTTLES_TALKED, mapSpecificFlags_get(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES), this)) {
+//      timed_setStaticCameraToNode(0.0f, 0x12);
+        if (EventSystem_Should(VB_SM_BOTTLES_INTRO_CAMERA, true, this)) timed_setStaticCameraToNode(0.0f, 0x12);
     }
     else { //L80388F68
         timed_setStaticCameraToNode(0.0f, chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].camera_node);
@@ -188,7 +190,8 @@ void __chSmBottles_setState(Actor *this, s32 next_state) {
 
         case SM_BOTTLES_STATE_5_UNKNOWN:
             __chSmBottles_setStaticCameraToNode(this);
-            func_8028F94C(2, this->position);
+//          func_8028F94C(2, this->position);
+            if (EventSystem_Should(VB_SM_BOTTLES_LOCK_PLAYER, true, this)) func_8028F94C(2, this->position);
             __chSmBottles_talk(this);
             break;
 
@@ -214,7 +217,8 @@ void __chSmBottles_setState(Actor *this, s32 next_state) {
             sfxsource_setSampleRate(this->unk44_31, 0x6590);
 
             __chSmBottles_setStaticCameraToNode(this);
-            func_8028F94C(2, this->position);
+//          func_8028F94C(2, this->position);
+            if (EventSystem_Should(VB_SM_BOTTLES_LOCK_PLAYER, true, this)) func_8028F94C(2, this->position);
             break;
     }
 
@@ -254,7 +258,7 @@ static void __chSmBottles_textActions(ActorMarker *marker, enum asset_e text_id,
 void __chSmBottles_textCallback(ActorMarker *marker, enum asset_e text_id, s32 arg2) {
     Actor *actor = marker_getActor(marker);
 
-    if (EventSystem_Should(VB_RUN_BOTTLES_TEXT_CALLBACK, true, actor)) {
+    if (EventSystem_Should(VB_RUN_BOTTLES_TEXT_CALLBACK, true, actor, text_id, arg2)) {
         if (!mapSpecificFlags_get(SM_SPECIFIC_FLAG_3_ALL_SM_ABILITIES_LEARNED) && chmole_learnedAllSpiralMountainAbilities()) {
             mapSpecificFlags_set(SM_SPECIFIC_FLAG_3_ALL_SM_ABILITIES_LEARNED, true);
             gcdialog_showDialog(ASSET_E12_DIALOG_BOTTLES_LEARNED_TUTORIAL_MOVES, 0xe, actor->position, actor->marker, __chSmBottles_textCallback, NULL);
@@ -341,7 +345,8 @@ void __chSmBottles_talk(Actor *this) {
     if (EventSystem_Should(VB_TEACH_MOLEHILL_ABILITY, true, this, &text_id, &text_flags)) {
     switch (this->actorTypeSpecificField) {
         case CH_SM_MOLE_ID_1_INTRO://L8038965C
-            if (mapSpecificFlags_get(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES)) {
+//          if (mapSpecificFlags_get(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES)) {
+            if (EventSystem_Should(VB_SM_BOTTLES_TALKED, mapSpecificFlags_get(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES), this)) {
                 text_flags |= 1;
 
                 if (fileProgressFlag_get(FILEPROG_DB_SKIPPED_TUTORIAL)) {
@@ -355,7 +360,8 @@ void __chSmBottles_talk(Actor *this) {
             }
             else {//L803896E8
                 text_id = chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].teach_text_id;
-                mapSpecificFlags_set(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES, TRUE);
+//              mapSpecificFlags_set(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES, TRUE);
+                if (EventSystem_Should(VB_SM_BOTTLES_SET_TALKED, true, this)) mapSpecificFlags_set(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES, TRUE);
             }
             break;
 
@@ -511,7 +517,8 @@ void chSmBottles_update(Actor *this) {
             this->yaw_ideal = (f32) subaddie_getYawToPlayer(this);
             subaddie_turnToYaw(this, 4.0f);
 
-            if ((this->actorTypeSpecificField == CH_SM_MOLE_ID_1_INTRO && !mapSpecificFlags_get(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES)) ||
+//          if ((this->actorTypeSpecificField == CH_SM_MOLE_ID_1_INTRO && !mapSpecificFlags_get(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES)) ||
+            if ((this->actorTypeSpecificField == CH_SM_MOLE_ID_1_INTRO && !EventSystem_Should(VB_SM_BOTTLES_TALKED, mapSpecificFlags_get(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES), this)) ||
                 (this->actorTypeSpecificField == CH_SM_MOLE_ID_8_BRIDGE && !mapSpecificFlags_get(SM_SPECIFIC_FLAG_2)) ||
                 (this->actorTypeSpecificField == CH_SM_MOLE_ID_8_BRIDGE && mapSpecificFlags_get(SM_SPECIFIC_FLAG_3_ALL_SM_ABILITIES_LEARNED) && !mapSpecificFlags_get(SM_SPECIFIC_FLAG_F))
             ) {//L80389C50
@@ -540,7 +547,8 @@ void chSmBottles_update(Actor *this) {
                     if (this->actorTypeSpecificField != CH_SM_MOLE_ID_8_BRIDGE || !fileProgressFlag_get(FILEPROG_FC_DEFEAT_GRUNTY)) {
                         if (func_8028EFC8() && face_buttons[FACE_BUTTON(BUTTON_B)] == TRUE) {
                             if (sp34 || this->actorTypeSpecificField == CH_SM_MOLE_ID_1_INTRO || this->actorTypeSpecificField == CH_SM_MOLE_ID_8_BRIDGE) {
-                                __chSmBottles_setState(this, SM_BOTTLES_STATE_5_UNKNOWN);
+//                              __chSmBottles_setState(this, SM_BOTTLES_STATE_5_UNKNOWN);
+                                if (EventSystem_Should(VB_SM_BOTTLES_B_PRESS_TALK, true, this, sp34)) __chSmBottles_setState(this, SM_BOTTLES_STATE_5_UNKNOWN);
                             }
                             else {
                                 if (subaddie_playerIsWithinSphereAndActive(this, 150) && !sp34) {

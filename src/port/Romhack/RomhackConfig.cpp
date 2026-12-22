@@ -15,9 +15,12 @@
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/ShipInit.hpp"
 extern "C" {
+#include "core2/gc/pauseMenu.h"
 #include "core2/gc/sky.h"
 #include "core2/map/mapModel.h"
 #include "lair/jigsawpicture.h"
+
+extern struct1Bs D_8036C560[11];
 }
 
 /*
@@ -78,6 +81,7 @@ static int sJiggySizes[11] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 static int sJiggyFlags[11] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 static char* sLevelNames[13] = {};
 static std::unordered_map<int, int> sWarpDests;
+static std::unordered_map<int, std::pair<int, int>> sReturnToLair;
 static std::string sRomName;
 
 // Custom code anchor populated by the CUSTOM_CODE section. Empty when the
@@ -85,6 +89,7 @@ static std::string sRomName;
 static std::string sCustomCodeHashHex;
 static uint32_t sCustomCodeRamBase = 0;
 static int sCustomCodeKind = -1;
+static std::shared_ptr<Ship::File> sCustomCode;
 
 // ROM SHA1 — populated by the ROM_HASH section. Always emitted by Torch for
 // any romhack; serves as the fallback identifier when no custom-code blob is
@@ -142,6 +147,11 @@ static void LoadGameConfig() {
     }
     for (const auto& entry : config.worldByMap) {
         sSceneRemaps[entry.map] = entry.level;
+    }
+    for (const auto& entry : config.returnToLair) {
+        if (entry.world < 11) {
+            sReturnToLair[entry.world] = { (int16_t)entry.map, (int16_t)entry.exit };
+        }
     }
     for (const auto& entry : config.music) {
         sMusicAssign[entry.map] = { entry.track, entry.alternate };
@@ -207,6 +217,7 @@ static void LoadGameConfig() {
     if (config.hasCustomCode) {
         sCustomCodeRamBase = config.customCodeRamBase;
         sCustomCodeHashHex = HexString(config.customCodeSha1, sizeof(config.customCodeSha1));
+        sCustomCode = archive->LoadFile("assets/aCustomCode");
     }
     sCustomCodeKind = static_cast<int>(config.customCodeKind);
     if (config.hasRomHash) {
@@ -285,6 +296,28 @@ extern "C" const char* RomhackConfig_GetIdentifier(void) {
     return nullptr;
 }
 
+extern "C" bool RomhackConfig_BootsLikeVanilla(void) {
+    const char* identifier = RomhackConfig_GetIdentifier();
+    return identifier != nullptr &&
+           (std::strcmp(identifier, "JiggiesOfTime") == 0 || std::strcmp(identifier, "TootysAdventure") == 0);
+}
+
+// Tooty's Adventure patches the vanilla game, whose overlays aren't globalized.
+extern "C" bool RomhackConfig_IsGlobalized(void) {
+    const char* identifier = RomhackConfig_GetIdentifier();
+    return identifier == nullptr || std::strcmp(identifier, "TootysAdventure") != 0;
+}
+
+// `size` bytes of the hack's code at RAM `address`, or nullptr if it doesn't hold them.
+extern "C" const unsigned char* RomhackConfig_GetCustomCode(unsigned int address, unsigned int size) {
+    LoadGameConfig();
+    if (sCustomCode == nullptr || !sCustomCode->IsLoaded || !sCustomCode->Buffer || address < sCustomCodeRamBase ||
+        address - sCustomCodeRamBase + size > sCustomCode->Buffer->size()) {
+        return nullptr;
+    }
+    return reinterpret_cast<const unsigned char*>(sCustomCode->Buffer->data()) + (address - sCustomCodeRamBase);
+}
+
 extern "C" int RomhackConfig_GetNewGameMap(void) {
     ROMHACK_GUARD_INT;
     return sNewGameMap;
@@ -301,35 +334,15 @@ extern "C" int RomhackConfig_GetMaxGoldFeathers(void) {
     ROMHACK_GUARD_INT;
     return sGoldFeathersNormalMax;
 }
-extern "C" int RomhackConfig_GetNotesMax(void) {
-    ROMHACK_GUARD_INT;
-    return sNotesMax;
-}
-extern "C" int RomhackConfig_GetJiggiesPerWorld(void) {
-    ROMHACK_GUARD_INT;
-    return sJiggiesPerWorld;
-}
 extern "C" void RomhackConfig_OverrideJiggiesPerWorld(int value) {
     sJiggiesPerWorld = value;
-}
-extern "C" int RomhackConfig_GetHoneycombsPerWorld(void) {
-    ROMHACK_GUARD_INT;
-    return sHoneycombsPerWorld;
 }
 extern "C" void RomhackConfig_OverrideHoneycombsPerWorld(int value) {
     sHoneycombsPerWorld = value;
 }
-extern "C" int RomhackConfig_GetExtraHcStart(void) {
-    ROMHACK_GUARD_INT;
-    return sExtraHcStart;
-}
 extern "C" int RomhackConfig_GetKnowAllMoves(void) {
     ROMHACK_GUARD_INT;
     return sKnowAllMoves;
-}
-extern "C" int RomhackConfig_GetSpecialLevel(void) {
-    ROMHACK_GUARD_INT;
-    return sSpecialLevel;
 }
 extern "C" int RomhackConfig_GetHideJiggiesLevel(void) {
     ROMHACK_GUARD_INT;
@@ -396,6 +409,22 @@ extern "C" int RomhackConfig_GetWarpDest(int warp_index) {
     return (it != sWarpDests.end()) ? it->second : -1;
 }
 
+extern "C" int RomhackConfig_GetNamedWarpDest(int warp_id) {
+    ROMHACK_GUARD_INT;
+    s32 dest = -1;
+    if (warp_id == WARP_ID_SM_EXIT_BANJOS_HOUSE && (sWarpExitBanjosHouse >= 0 || sStartLevel1 >= 0)) {
+        dest =
+            sWarpExitBanjosHouse >= 0 ? sWarpExitBanjosHouse : (MAP_1_SM_SPIRAL_MOUNTAIN << 8) + WARP_SM_12_FROM_HOUSE;
+        // START_LEVEL_1 swaps the map and keeps the exit.
+        if (sStartLevel1 >= 0) {
+            dest = (sStartLevel1 << 8) | (dest & 0xFF);
+        }
+    } else if (warp_id == WARP_ID_LAIR_ENTER_LAIR_FROM_SM_LEVEL) {
+        dest = sWarpEnterLair;
+    }
+    return dest;
+}
+
 extern "C" void RomhackConfig_ClearWarpDest(int warp_index) {
     LoadGameConfig();
     sWarpDests.erase(warp_index);
@@ -424,6 +453,10 @@ static void RegisterRomhackConfig_Init() {
             if (sJiggyFlags[i] >= 0) {
                 PICTURE_INFO[i].progress_flag = (u16)sJiggyFlags[i];
             }
+        }
+        for (const auto& [world, dest] : sReturnToLair) {
+            D_8036C560[world].map = (s16)dest.first;
+            D_8036C560[world].exit = (s16)dest.second;
         }
     }
     COND_HOOK(OnGetMapSkyInfo, EVENT_PRIORITY_NORMAL, romhack, [](IEvent* event) {
@@ -476,6 +509,14 @@ static void RegisterRomhackConfig_Init() {
         ev->result = it->second;
         event->Cancelled = true;
     });
+    COND_HOOK(OnGetCommonAnim, EVENT_PRIORITY_NORMAL, romhack, [](IEvent* event) {
+        auto* ev = (OnGetCommonAnim*)event;
+        if (ev->asset < ROMHACK_ASSETS_BEGIN || ev->asset >= ROMHACK_ASSETS_END) {
+            return;
+        }
+        ev->result = assetcache_get((enum asset_e)ev->asset);
+        event->Cancelled = true;
+    });
     COND_HOOK(OnWarpDispatch, EVENT_PRIORITY_NORMAL, romhack, [](IEvent* event) {
         auto* ev = (OnWarpDispatch*)event;
         auto it = sWarpDests.find(ev->warpIndex);
@@ -487,17 +528,7 @@ static void RegisterRomhackConfig_Init() {
     });
     COND_HOOK(OnNamedWarp, EVENT_PRIORITY_NORMAL, romhack, [](IEvent* event) {
         auto* ev = (OnNamedWarp*)event;
-        s32 dest = -1;
-        if (ev->warpId == WARP_ID_SM_EXIT_BANJOS_HOUSE && (sWarpExitBanjosHouse >= 0 || sStartLevel1 >= 0)) {
-            dest = sWarpExitBanjosHouse >= 0 ? sWarpExitBanjosHouse
-                                             : (MAP_1_SM_SPIRAL_MOUNTAIN << 8) + WARP_SM_12_FROM_HOUSE;
-            // START_LEVEL_1 swaps the map and keeps the exit.
-            if (sStartLevel1 >= 0) {
-                dest = (sStartLevel1 << 8) | (dest & 0xFF);
-            }
-        } else if (ev->warpId == WARP_ID_LAIR_ENTER_LAIR_FROM_SM_LEVEL) {
-            dest = sWarpEnterLair;
-        }
+        const s32 dest = RomhackConfig_GetNamedWarpDest(ev->warpId);
         if (dest >= 0) {
             func_8031CC8C((NodeProp*)ev->nodeProp, dest);
             event->Cancelled = true;

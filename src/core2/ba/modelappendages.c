@@ -62,7 +62,8 @@ void modelAppendages_loadBlinkingEyes(void){
 void modelAppendages_loadAppendage(void) {
     s32 is_model_visible; // [port] must hold values > 1 for geo selector branches
 
-    modelRender_func_8033A1FC();
+//  modelRender_func_8033A1FC();
+    if (EventSystem_Should(VB_MODEL_APPENDAGES_CLEAR, true)) modelRender_func_8033A1FC();
     switch (baModel_getModelId()) {
         case ASSET_34D_MODEL_BANJOKAZOOIE_LOW_POLY:
         case ASSET_34E_MODEL_BANJOKAZOOIE_HIGH_POLY:

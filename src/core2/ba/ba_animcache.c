@@ -59,6 +59,7 @@ void __animcommoncache_loadAll(void) {
 }
 
 BKAnimationFileBin *animcommoncache_get(enum asset_e asset_id) {
+    CALL_CANCELLABLE_RETURN_EVENT(OnGetCommonAnim, asset_id); // [port]
     if((u32)asset_id >= 0x2CA){ // [port] bounds check — 0xFFFE sentinel truncated in 15-bit bitfields overflows array
         return NULL;
     }

@@ -14,6 +14,9 @@ const char* GameStatus_GetLevelName(enum level_e level);
 // [port] As above, for the level containing map_id; falls back to a debug map name.
 const char* GameStatus_GetMapLevelName(int map_id);
 
+// [port] The romhack's name for the level, or NULL.
+const char* GameStatus_GetRomhackLevelName(enum level_e level);
+
 // [port] Per-level game stats (romhack-aware max values).
 void GameStatus_GetLevelStats(int map_id, s32* noteVal, s32* noteMax, s32* jiggyVal, s32* jiggyMax, s32* hcVal,
                               s32* hcMax);

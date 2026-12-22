@@ -70,8 +70,13 @@ void chRBBSpinningPipeSfxCtrl_update(Actor *this){
         chRBBSpinningPipeSfxCtrl_setState(this, CH_RBB_SPINNING_PIPE_SFX_CTRL_STATE_1_INIT);
     }
     else{//L8038FD34
-        if(local->marker == NULL)
-            local->marker = actorArray_findActorFromActorId(*local->actorId)->marker;
+//      if(local->marker == NULL)
+//          local->marker = actorArray_findActorFromActorId(*local->actorId)->marker;
+        if(local->marker == NULL){
+            Actor *pipe = actorArray_findActorFromActorId(*local->actorId); // [port] NULL on a romhack's map without the pipe
+            if(pipe == NULL) return;
+            local->marker = pipe->marker;
+        }
         sp20 = func_8038A6B8(local->marker);
         tmp_f2 = 1.5 * sp20 + 0.5;
         func_802F9DB8(local->unk0, tmp_f2, tmp_f2, 0.0f);

@@ -58,8 +58,10 @@ void func_80389ABC(Actor *this){
 void chRubee_update(Actor *this){
     if(!this->volatile_initialized){
         this->lifetime_value = (f32) rubeeEggPot_getEggGoal();
-        this->has_met_before = jiggyscore_isCollected(JIGGY_43_GV_HISTUP) || mapSpecificFlags_get(0);
-        this->unk138_23 = jiggyscore_isCollected(JIGGY_43_GV_HISTUP) || mapSpecificFlags_get(2);
+//      this->has_met_before = jiggyscore_isCollected(JIGGY_43_GV_HISTUP) || mapSpecificFlags_get(0);
+        this->has_met_before = EventSystem_Should(VB_ACTOR_JIGGY_CHECK, jiggyscore_isCollected(JIGGY_43_GV_HISTUP), this) || mapSpecificFlags_get(0);
+//      this->unk138_23 = jiggyscore_isCollected(JIGGY_43_GV_HISTUP) || mapSpecificFlags_get(2);
+        this->unk138_23 = EventSystem_Should(VB_ACTOR_JIGGY_CHECK, jiggyscore_isCollected(JIGGY_43_GV_HISTUP), this) || mapSpecificFlags_get(2);
         this->volatile_initialized = true;
     }
 

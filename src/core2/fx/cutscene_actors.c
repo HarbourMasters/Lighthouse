@@ -83,7 +83,8 @@ ActorInfo D_80368570 = {
 /* .code */
 void func_802E0710(Actor *this){
     actor_predrawMethod(this);
-    func_80361E9C(this);
+//  func_80361E9C(this);
+    if (EventSystem_Should(VB_CUTSCENE_ACTOR_APPENDAGES, true, this)) func_80361E9C(this);
 }
 
 Actor *func_802E0738(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx){
