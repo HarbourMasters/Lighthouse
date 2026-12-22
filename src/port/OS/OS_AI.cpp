@@ -7,6 +7,7 @@
 
 #include <libultraship/libultraship.h>
 
+#include "port/RetroAchievements/Sounds.h"
 #include "port/UI/cvar_prefixes.h"
 
 extern "C" {
@@ -63,6 +64,11 @@ extern "C" s32 osAiSetNextBuffer(void* buff, size_t len) {
         std::vector<uint8_t> silence((size_t)AudioPlayerGetDesiredBuffered() * 4, 0);
         AudioPlayerPlayFrame(silence.data(), silence.size());
     }
+
+#ifdef USE_RETROACHIEVEMENTS
+    // Unlock sounds mix in before the master volume
+    RetroAchievements::Sounds::Mix((int16_t*)buff, len / 4);
+#endif
 
     float masterVol = CVarGetInteger(CVAR_SETTING("Volume.Master"), 40) / 100.0f;
     if (masterVol >= 1.0f) {

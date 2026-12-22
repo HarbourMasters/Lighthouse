@@ -65,6 +65,8 @@ typedef struct {
     ConsumableRetentionSaveData consumableRetention;
     u32 heardBrentildaHints;
     RomhackSaveData romhack;
+    u8 retroAchievementsRevoked;
+    char retroAchievementsUser[32]; // the account that started an RA file, and empty for any other file
 } ShipSaveData;
 
 typedef struct{

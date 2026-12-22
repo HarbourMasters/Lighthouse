@@ -84,6 +84,7 @@ constexpr s32 kRevealPlayed = 0xB;      // play flag
 constexpr s32 kReturnExit = 0x1E;
 constexpr s32 kSlotCount = 4;
 constexpr s32 kFileFlagCount = 0x4A;
+constexpr s32 kGlobalFlagsSize = 0x1C; // three games' file flags
 
 // A save file's data, in its save slot's romhack block
 struct CorruptedJiggiesFileData {
@@ -94,7 +95,9 @@ struct CorruptedJiggiesFileData {
 CorruptedJiggiesFileData& CorruptedJiggies_FileData(s32 slot);
 void CorruptedJiggies_LoadFileFlags(const CorruptedJiggiesFileData& data);
 void CorruptedJiggies_SaveFileFlags(CorruptedJiggiesFileData& data);
+void CorruptedJiggies_GetGlobalFlags(u8* globalBlock);
 void CorruptedJiggies_ImportSave(SaveData& save, const u8* slot, const u8* globalBlock, s32 game);
+void CorruptedJiggies_PackFileFlags(const u8* flags, s32 game, u8* globalBlock);
 void CorruptedJiggies_ExportSave(const SaveData& save, u8* slot, u8* globalBlock, s32 game);
 
 // ------------------------------------------------------------------- Scripts

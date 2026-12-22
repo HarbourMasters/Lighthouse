@@ -637,6 +637,8 @@ void gameSelect_initAndUpdate(Actor * this){
         gameFile_8033CE40();
          if(chGameSelectBottomZoombox == NULL){
             chGameSelectBottomZoombox = gczoombox_new(0xA0, ZOOMBOX_SPRITE_C_BANJO, 2, 0, NULL);
+            // [port] A zoombox only takes a new portrait before it opens or once it's fully open.
+            CALL_EVENT(OnFileSelectPortrait, CH_GAME_SELECT_SAVEFILE_0_BED, chGameSelectBottomZoombox);
             gczoombox_open(chGameSelectBottomZoombox);
             gczoombox_func_803184C8(chGameSelectBottomZoombox, 30.0f, 5, 2, 0.4f, 0, 0);
         }//L802C57FC

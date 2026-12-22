@@ -675,6 +675,7 @@ static void RegisterModMenuWidgets() {
     enableModsWidget = { .name = "Enable Mods", .type = WidgetType::WIDGET_CVAR_CHECKBOX };
     enableModsWidget.CVar(CVAR_SETTING("Mods.AlternateAssets"))
         .RaceDisable(false)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .Options(UIWidgets::CheckboxOptions()
                      .DisabledTooltip("Temporarily disabled while editing mods list.")
                      .Color(THEME_COLOR)
@@ -690,6 +691,7 @@ static void RegisterModMenuWidgets() {
     tabHotkeyWidget = { .name = "Mods Tab Hotkey", .type = WidgetType::WIDGET_CVAR_CHECKBOX };
     tabHotkeyWidget.CVar(CVAR_SETTING("Mods.AlternateAssetsHotkey"))
         .RaceDisable(false)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .Options(UIWidgets::CheckboxOptions()
                      .Color(THEME_COLOR)
                      .Tooltip("Allows pressing the Tab key to toggle mods")
@@ -699,6 +701,7 @@ static void RegisterModMenuWidgets() {
 
     generateRomhackWidget = { .name = "Generate Romhack from ROM", .type = WidgetType::WIDGET_BUTTON };
     generateRomhackWidget.RaceDisable(false)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .Callback([](WidgetInfo& info) {
             LighthouseGui::RegisterPopup(
                 "Generate Romhack from ROM",

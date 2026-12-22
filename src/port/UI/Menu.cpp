@@ -286,6 +286,18 @@ std::unordered_map<uint32_t, disabledInfo>& Menu::GetDisabledMap() {
     return disabledMap;
 }
 
+void Menu::ForEachWidget(const std::function<void(const std::string& menu, WidgetInfo& widget)>& fn) {
+    for (auto& [label, entry] : menuEntries) {
+        for (auto& [name, sidebar] : entry.sidebars) {
+            for (auto& column : sidebar.columnWidgets) {
+                for (auto& widget : column) {
+                    fn(label, widget);
+                }
+            }
+        }
+    }
+}
+
 void Menu::MenuDrawItem(WidgetInfo& widget, uint32_t width, UIWidgets::Colors menuThemeIndex) {
     disabledTempTooltip = "This setting is disabled because: \n";
     disabledValue = false;
@@ -297,13 +309,20 @@ void Menu::MenuDrawItem(WidgetInfo& widget, uint32_t width, UIWidgets::Colors me
         if (widget.isHidden) {
             return;
         }
-        if (!widget.activeDisables.empty()) {
-            widget.options->disabled = true;
-            for (auto option : widget.activeDisables) {
-                disabledTempTooltip += std::string("\n- ") + disabledMap.at(option).reason;
-            }
-            widget.options->disabledTooltip = disabledTempTooltip.c_str();
+    }
+    bool lockedByDefault = false;
+    for (const auto& [reason, info] : disabledMap) {
+        if (info.active && info.appliesByDefault != widget.HasOverride((DisableOption)reason)) {
+            widget.activeDisables.push_back((DisableOption)reason);
+            lockedByDefault |= info.appliesByDefault;
         }
+    }
+    if (!widget.activeDisables.empty()) {
+        widget.options->disabled = true;
+        for (auto option : widget.activeDisables) {
+            disabledTempTooltip += std::string("\n- ") + disabledMap.at(option).reason;
+        }
+        widget.options->disabledTooltip = disabledTempTooltip.c_str();
     }
     if (widget.raceDisable && raceDisableActive) {
         widget.options->disabled = true;
@@ -478,7 +497,9 @@ void Menu::MenuDrawItem(WidgetInfo& widget, uint32_t width, UIWidgets::Colors me
             } break;
             case WIDGET_CUSTOM: {
                 if (widget.customFunction != nullptr) {
+                    ImGui::BeginDisabled(lockedByDefault);
                     widget.customFunction(widget);
+                    ImGui::EndDisabled();
                 }
             } break;
             case WIDGET_WINDOW_BUTTON: {
@@ -500,7 +521,7 @@ void Menu::MenuDrawItem(WidgetInfo& widget, uint32_t width, UIWidgets::Colors me
                 if (options->showButton) {
                     UIWidgets::WindowButton(widget.name.c_str(), widget.cVar, window, *options);
                 }
-                if (!window->IsVisible() && options->embedWindow) {
+                if (!window->IsVisible() && options->embedWindow && !lockedByDefault) {
                     window->DrawElement();
                 }
             } break;

@@ -59,18 +59,22 @@ void CorruptedJiggies_ImportSave(SaveData& save, const u8* slot, const u8* globa
     }
 }
 
+void CorruptedJiggies_PackFileFlags(const u8* flags, s32 game, u8* globalBlock) {
+    for (s32 i = 0; i < kFileFlagCount; i++) {
+        const s32 bit = game * kFileFlagCount + i;
+        const bool set = (flags[i >> 3] >> (i & 7)) & 1;
+        u8& bits = globalBlock[bit >> 3];
+        bits = set ? (bits | (1 << (bit & 7))) : (bits & ~(1 << (bit & 7)));
+    }
+}
+
 void CorruptedJiggies_ExportSave(const SaveData& save, u8* slot, u8* globalBlock, s32 game) {
     const auto& file = *(const CorruptedJiggiesFileData*)save.shipSaveData.romhack.data;
     u8* data = slot + kSlotHeader;
     std::memmove(&data[kTwelfthTime + 2], &data[kTwelfthTime], kPastTimesSize);
     data[kTwelfthTime] = (u8)(file.time >> 8);
     data[kTwelfthTime + 1] = (u8)file.time;
-    for (s32 i = 0; i < kFileFlagCount; i++) {
-        const s32 bit = game * kFileFlagCount + i;
-        const bool set = (file.flags[i >> 3] >> (i & 7)) & 1;
-        u8& bits = globalBlock[bit >> 3];
-        bits = set ? (bits | (1 << (bit & 7))) : (bits & ~(1 << (bit & 7)));
-    }
+    CorruptedJiggies_PackFileFlags(file.flags, game, globalBlock);
 }
 
 void CorruptedJiggies_EnableSaveData() {
