@@ -37,7 +37,7 @@ void LighthouseMenu::AddMenuRando() {
 
     AddWidget(path, "Enable Rando", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_RANDOMIZER_SETTING("Enable"))
-        .OverrideFor(DISABLE_FOR_ROMHACK)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .Options(CheckboxOptions().Tooltip("Enables Randomizer on the next new save file."));
     AddWidget(path, "Logic Mode", WIDGET_CUSTOM).CustomFunction([](WidgetInfo& info) {
         int32_t currentIndex = CVarGetInteger(Rando::StaticData::Options[RO_LOGIC].cvar, 0);

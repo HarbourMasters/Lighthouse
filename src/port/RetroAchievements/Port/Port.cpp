@@ -5,16 +5,15 @@
  * A file plays for achievements once it has an owner. A new file gets one when it starts with RetroAchievements Mode
  * on. Only a reset ends a session, since Jiggies of Time's set watches the intro after save and quit.
  *
- * The lock turns checkboxes off and sets everything else to its default. Rando's settings stay unlocked apart from
- * its switch, since they only shape the next seed. At the file select the lock reloads its settings right away,
- * since the file's save loads in the same call.
+ * The lock turns checkboxes off and sets everything else to its default. Rando's settings stay unlocked, since they
+ * only shape the next seed. At the file select the lock reloads its settings right away, since the file's save loads
+ * in the same call.
  */
 
 #ifdef USE_RETROACHIEVEMENTS
 
 #include <algorithm>
 #include <cstdio>
-#include <cstring>
 #include <filesystem>
 #include <set>
 
@@ -147,8 +146,7 @@ void LockMenu(std::vector<std::string>& changed) {
         if (widget.HasOverride(SAFE_FOR_RETROACHIEVEMENTS)) {
             return;
         }
-        if (menu == "Rando" &&
-            (widget.cVar == nullptr || std::strcmp(widget.cVar, CVAR_RANDOMIZER_SETTING("Enable")) != 0)) {
+        if (menu == "Rando") {
             return;
         }
         if (widget.type == WIDGET_WINDOW_BUTTON) {
@@ -200,6 +198,18 @@ void RegisterRetroAchievementsMenu() {
             widget.OverrideFor(SAFE_FOR_RETROACHIEVEMENTS);
         }
     });
+}
+
+// Turning one of the two switches for new files on turns the other off.
+void OnNewFileSwitchChanged() {
+    static bool sRandoWasOn = false;
+    const bool rando = CVarGetInteger(CVAR_RANDOMIZER_SETTING("Enable"), 0) != 0;
+    if (rando && CVarGetInteger(CVAR_RA("Mode"), 0) != 0) {
+        // The mode was the one turned on if rando was on before.
+        CVarSetInteger(sRandoWasOn ? CVAR_RANDOMIZER_SETTING("Enable") : CVAR_RA("Mode"), 0);
+        Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+    }
+    sRandoWasOn = CVarGetInteger(CVAR_RANDOMIZER_SETTING("Enable"), 0) != 0;
 }
 
 std::set<std::string> InstalledRomhackHashes() {
@@ -345,6 +355,8 @@ void Toast(const char* badge, const std::string& heading, const std::string& tit
 } // namespace RetroAchievements::Port
 
 static RegisterShipInitFunc initFunc(RegisterRetroAchievements, { "BOOT" });
+static RegisterShipInitFunc newFileSwitchFunc(OnNewFileSwitchChanged,
+                                              { CVAR_RA("Mode"), CVAR_RANDOMIZER_SETTING("Enable") });
 static RegisterMenuInitFunc menuInitFunc(RegisterRetroAchievementsMenu);
 
 #endif
