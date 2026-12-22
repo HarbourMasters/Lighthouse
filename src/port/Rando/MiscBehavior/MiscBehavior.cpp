@@ -132,6 +132,7 @@ void RegisterMiscBehaviourListeners() {
         OnLoadFileSelect* ev = (OnLoadFileSelect*)event;
 
         selectedFileNum = DEFAULT_FILE_NUM;
+        ShipInit::Init("IS_RANDO");
     });
 }
 
