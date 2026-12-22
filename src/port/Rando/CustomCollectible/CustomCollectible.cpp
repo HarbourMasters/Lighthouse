@@ -245,6 +245,10 @@ ActorInfo CustomCollectible::GetActorAndDrawInfo(RandoItemId randoItemId) {
 }
 
 void CustomCollectible::OnCollect(struct actorMarker_s* self, struct actorMarker_s* other) {
+    if (other != baMarker_get()) {
+        return;
+    }
+
     Actor* actor = marker_getActor(self);
     ActorLocal_CustomCollectible* customLocal = (ActorLocal_CustomCollectible*)&actor->local;
 

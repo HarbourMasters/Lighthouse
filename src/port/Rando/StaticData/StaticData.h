@@ -30,7 +30,7 @@ struct RandoStaticCheck {
     int32_t posX;
     int32_t posY;
     int32_t posZ;
-    map_e map = MAP_0_NIL;
+    map_e mapId = MAP_0_NIL;
 };
 
 RandoCheckId GetCheckByPosition(RandoCheckType checkType, int32_t posX, int32_t posY, int32_t posZ);

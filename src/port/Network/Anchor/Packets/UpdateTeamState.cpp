@@ -481,7 +481,7 @@ void Anchor::ApplyLoadedTeamState(nlohmann::json& state) {
             s32 n = std::min((s32)checks.size(), (s32)RC_MAX);
             for (s32 rc = RC_UNKNOWN + 1; rc < n; rc++) {
                 if (checks[rc]) {
-                    AdoptRemoteCheck(rc);
+                    AdoptRemoteCheck(rc, false);
                 }
             }
         }

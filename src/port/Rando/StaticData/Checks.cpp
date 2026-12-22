@@ -511,7 +511,7 @@ std::map<RandoCheckId, RandoStaticCheck> Checks = {
     RC(RC_CCW_EXTRA_LIFE_SUMMER_NEAR_THE_BIG_FLOWER,                            RCTYPE_EXTRA_LIFE,      LEVEL_8_CLICK_CLOCK_WOOD,       RI_EXTRA_LIFE,         NULL,                                                                   3604, 22, -4012),
     RC(RC_CCW_EXTRA_LIFE_SUMMER_TREEHOUSE,                                      RCTYPE_EXTRA_LIFE,      LEVEL_8_CLICK_CLOCK_WOOD,       RI_EXTRA_LIFE,         NULL,                                                                   5848, 4244, 612),
     RC(RC_CCW_EXTRA_LIFE_SUMMER_TOP_ROOM,                                       RCTYPE_EXTRA_LIFE,      LEVEL_8_CLICK_CLOCK_WOOD,       RI_EXTRA_LIFE,         NULL,                                                                   833, 441, 133),
-    RC(RC_CCW_EXTRA_LIFE_WINTER_BENEATH_SIR_SLUSH,                              RCTYPE_EXTRA_LIFE,      LEVEL_8_CLICK_CLOCK_WOOD,       RI_EXTRA_LIFE,         NULL,                                                                   -3157, 300, -3149),
+    RC(RC_CCW_EXTRA_LIFE_WINTER_BENEATH_SIR_SLUSH,                              RCTYPE_EXTRA_LIFE,      LEVEL_8_CLICK_CLOCK_WOOD,       RI_EXTRA_LIFE,         NULL,                                                                   -1600, 4019, 4300),
     RC(RC_CCW_EXTRA_LIFE_WINTER_UNDER_THE_ICY_LAKE,                             RCTYPE_EXTRA_LIFE,      LEVEL_8_CLICK_CLOCK_WOOD,       RI_EXTRA_LIFE,         NULL,                                                                   3078, -338, 3076),
     RC(RC_CCW_HONEYCOMB_BEEHIVE_AUTUMN_ABOVE_THE_LAKE_1,                        RCTYPE_HONEYCOMB,       LEVEL_8_CLICK_CLOCK_WOOD,       RI_HONEYCOMB,          NULL,                                                                   0, 0, 0),
     RC(RC_CCW_HONEYCOMB_BEEHIVE_AUTUMN_ABOVE_THE_LAKE_2,                        RCTYPE_HONEYCOMB,       LEVEL_8_CLICK_CLOCK_WOOD,       RI_HONEYCOMB,          NULL,                                                                   0, 0, 0),
@@ -2051,7 +2051,7 @@ RandoCheckId GetCheckByPosition(RandoCheckType checkType, int32_t posX, int32_t 
     for (auto& [randoCheckId, randoStaticCheck] : Checks) {
         if (randoStaticCheck.randoCheckType == checkType && randoStaticCheck.posX == posX &&
             randoStaticCheck.posY == posY && randoStaticCheck.posZ == posZ &&
-            (randoStaticCheck.map == MAP_0_NIL || randoStaticCheck.map == currentMap)) {
+            (randoStaticCheck.mapId == MAP_0_NIL || randoStaticCheck.mapId == currentMap)) {
             return randoCheckId;
         }
     }

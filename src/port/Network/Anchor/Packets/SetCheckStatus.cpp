@@ -4,6 +4,7 @@
 
 #include "port/UI/cvar_prefixes.h"
 #include "port/Rando/Rando.h"
+#include "port/Rando/CheckTracker/CheckTracker.h"
 #include "port/Rando/Helpers/Helpers.h"
 #include "port/Rando/CustomCollectible/CustomCollectible.h"
 #include "port/Rando/StaticData/StaticData.h"
@@ -37,19 +38,22 @@ void Anchor::SendPacket_SetCheckStatus(s32 rc, s32 map) {
     SendJsonToRemote(payload);
 }
 
-// Adopt a check a teammate obtained: despawn our copy, mark obtained silently (no item grant,
-// notification, or re-broadcast).
-void Anchor::AdoptRemoteCheck(s32 rcRaw) {
+// Adopt a check a teammate obtained: despawn our copy, mark obtained silently (no notification
+// or re-broadcast). giveItem is false for a team state.
+void Anchor::AdoptRemoteCheck(s32 rcRaw, bool giveItem) {
     RandoCheckId rc = (RandoCheckId)rcRaw;
 
     if (rc <= RC_UNKNOWN || rc >= RC_MAX || RANDO_SAVE_CHECKS[rc].eligible) {
         return;
     }
 
+    RANDO_SAVE_CHECKS[rc].eligible = true;
+    RANDO_SAVE_CHECKS[rc].received = true;
+    CheckTracker_AddToCheckCount((uint32_t)rc);
     CustomCollectible::DespawnByRC(rc);
     // Traps only hit whoever picked them up
-    if (Rando::StaticData::Items[RANDO_SAVE_CHECKS[rc].randoItemId].randoItemType != RITYPE_TRAP) {
-        ItemQueue::GiveItem(RANDO_SAVE_CHECKS[rc].randoItemId);
+    if (giveItem && Rando::StaticData::Items[RANDO_SAVE_CHECKS[rc].randoItemId].randoItemType != RITYPE_TRAP) {
+        ApplyRemote([&] { ItemQueue::GiveItem(RANDO_SAVE_CHECKS[rc].randoItemId); });
     }
 }
 
@@ -72,7 +76,7 @@ void Anchor::HandlePacket_SetCheckStatus(nlohmann::json& payload) {
         func_802D6924();
     }
 
-    AdoptRemoteCheck(rc);
+    AdoptRemoteCheck(rc, true);
 
     if (CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1) && ShouldShowNotifications()) {
         Rando::Helpers::SendNotification(RANDO_SAVE_CHECKS[rc].randoItemId,

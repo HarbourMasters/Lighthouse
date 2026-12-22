@@ -304,7 +304,7 @@ public:
     // at the send and receive choke points, so a new packet type is unsynced by default.
     static bool AllowedWithoutGameSync(const std::string& packetType);
 
-    void AdoptRemoteCheck(s32 rc);
+    void AdoptRemoteCheck(s32 rc, bool giveItem);
     void CheckRandoRoomCompatibility();
 
     bool ShouldShowNotifications();
