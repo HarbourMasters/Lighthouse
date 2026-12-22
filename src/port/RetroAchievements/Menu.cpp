@@ -70,7 +70,7 @@ void LoginError() {
     if (error.empty()) {
         return;
     }
-    TextWrappedColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Red), error);
+    TextWrappedColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Yellow), error);
     if (UIWidgets::Button("Dismiss##LoginError", UIWidgets::ButtonOptions().Color(THEME_COLOR))) {
         DismissLoginError();
     }

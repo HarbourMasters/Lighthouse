@@ -371,7 +371,7 @@ void Toast(const char* badge, const std::string& heading, const std::string& tit
     Notification::Emit({
         .itemIcon = badge,
         .prefix = heading,
-        .prefixColor = ImVec4(1.0f, 0.8f, 0.2f, 1.0f),
+        .prefixColor = UIWidgets::ColorValues.at(UIWidgets::Colors::Gold),
         .message = title,
         .suffix = suffix,
         .remainingTime = seconds,

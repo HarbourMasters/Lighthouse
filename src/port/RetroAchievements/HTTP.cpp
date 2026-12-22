@@ -2,7 +2,9 @@
 
 #include "HTTP.h"
 
+#include <atomic>
 #include <cstdlib>
+#include <filesystem>
 #include <initializer_list>
 #include <mutex>
 #include <shared_mutex>
@@ -59,13 +61,30 @@ void ReturnHandle(CURL* curl) {
     sIdle.push_back(curl);
 }
 
+std::atomic<const char*> sSystemCertificateFile = nullptr;
+
 const char* CertificateFile() {
     for (const char* name : { "CURL_CA_BUNDLE", "SSL_CERT_FILE" }) {
         if (const char* value = std::getenv(name); value != nullptr && value[0] != '\0') {
             return value;
         }
     }
-    return nullptr;
+    return sSystemCertificateFile;
+}
+
+// A libcurl packaged with a release looks for certificates where its build machine kept them
+bool FindSystemCertificateFile() {
+    for (const char* file : { "/etc/ssl/cert.pem",                  // macOS, Alpine, the BSDs
+                              "/etc/ssl/certs/ca-certificates.crt", // Debian, Arch
+                              "/etc/pki/tls/certs/ca-bundle.crt",   // Fedora
+                              "/etc/ssl/ca-bundle.pem" }) {         // openSUSE
+        std::error_code error;
+        if (std::filesystem::exists(file, error)) {
+            sSystemCertificateFile = file;
+            return true;
+        }
+    }
+    return false;
 }
 
 Response Fetch(const std::string& url, const std::string& postData, const std::string& contentType,
@@ -105,7 +124,11 @@ Response Fetch(const std::string& url, const std::string& postData, const std::s
         curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, (long)postData.size());
     }
 
-    const CURLcode result = curl_easy_perform(curl);
+    CURLcode result = curl_easy_perform(curl);
+    if (result == CURLE_SSL_CACERT_BADFILE && CertificateFile() == nullptr && FindSystemCertificateFile()) {
+        curl_easy_setopt(curl, CURLOPT_CAINFO, CertificateFile());
+        result = curl_easy_perform(curl);
+    }
     long status = 0;
     if (result == CURLE_OK) {
         curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
