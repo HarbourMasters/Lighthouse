@@ -127,8 +127,8 @@ inline bool ShouldSpawnJinjoJiggy(int16_t levelId) {
 inline int32_t GetTotalSnsItemsCollected() {
     int32_t snsCount = 0;
 
-    for (auto& location : Rando::Logic::shuffledPool) {
-        if (!location.eligible) {
+    for (auto& location : RANDO_SAVE_CHECKS) {
+        if (!location.received) {
             continue;
         }
 

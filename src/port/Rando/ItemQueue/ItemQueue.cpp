@@ -10,6 +10,7 @@
 #include "port/Rando/Rando.h"
 #include "port/Rando/CheckTracker/CheckTracker.h"
 #include "port/Rando/Helpers/Helpers.h"
+#include "port/Rando/Logic/Logic.h"
 #include "port/Rando/StaticData/StaticData.h"
 #include "port/Rando/Traps/Traps.h"
 
@@ -32,6 +33,7 @@ extern ActorInfo chJinjoYellow;
 extern ActorInfo chJinjoPink;
 extern ActorInfo chJinjoOrange;
 extern void spawnOrbit();
+void gcparade_beginFinalParade(void);
 }
 
 constexpr u8 kAllJinjos = 0x1F; // all five color bits collected
@@ -63,11 +65,11 @@ void ItemQueue::Process() {
     }
 
     if (!randoSaveCheck.received) {
+        RANDO_SAVE_CHECKS[randoCheckId].received = true;
         ItemQueue::GiveItem(randoSaveCheck.randoItemId);
         if (CVAR_SHOW_RANDO_NOTIFICATIONS) {
             Rando::Helpers::SendNotification(randoSaveCheck.randoItemId, "You");
         }
-        RANDO_SAVE_CHECKS[randoCheckId].received = true;
     }
 
     itemQueue.pop();
@@ -246,32 +248,15 @@ void ItemQueue::GiveItem(RandoItemId randoItemId) {
             }
             break;
         case RITYPE_SNS_EGG:
-            comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
-            FUNC_8030E624(SFX_114_BRICKWALL_BREAKING, 0.8f, 15000);
-            switch (randoItemId) {
-                case RI_STOP_N_SWOP_EGG_BLUE:
-                    sns_set_item_and_update_payload(SNS_ITEM_EGG_BLUE, 0, 1);
-                    break;
-                case RI_STOP_N_SWOP_EGG_CYAN:
-                    sns_set_item_and_update_payload(SNS_ITEM_EGG_CYAN, 0, 1);
-                    break;
-                case RI_STOP_N_SWOP_EGG_GREEN:
-                    sns_set_item_and_update_payload(SNS_ITEM_EGG_GREEN, 0, 1);
-                    break;
-                case RI_STOP_N_SWOP_EGG_PINK:
-                    sns_set_item_and_update_payload(SNS_ITEM_EGG_PINK, 0, 1);
-                    break;
-                case RI_STOP_N_SWOP_EGG_RED:
-                    sns_set_item_and_update_payload(SNS_ITEM_EGG_RED, 0, 1);
-                    break;
-                case RI_STOP_N_SWOP_EGG_YELLOW:
-                    sns_set_item_and_update_payload(SNS_ITEM_EGG_YELLOW, 0, 1);
-                    break;
-            }
-            break;
         case RITYPE_SNS_KEY:
-            sns_set_item_and_update_payload(SNS_ITEM_ICE_KEY, 0, 1);
+            // Not written to the game's Stop 'n' Swop state: that's in the global save every file shares.
             comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
+            if (itemType == RITYPE_SNS_EGG) {
+                FUNC_8030E624(SFX_114_BRICKWALL_BREAKING, 0.8f, 15000);
+            }
+            if (Rando::Logic::GetTotalSnsItemsCollected() >= 7) {
+                gcparade_beginFinalParade();
+            }
             break;
         case RITYPE_AP_ITEM:
             break;

@@ -1,6 +1,7 @@
 #include "port/ShipInit.hpp"
 #include "port/Enhancements/Events/Hooks/Events.h"
-#include "port/Rando/Rando.h"
+#include "port/Rando/Logic/Logic.h"
+#include "port/Rando/CustomCollectible/CustomCollectible.h"
 
 extern "C" {
 void marker_despawn(ActorMarker* marker);
@@ -26,7 +27,35 @@ void ModifyStopNSwopWorldBehavior(void* snsActor) {
     }
 }
 
+bool OverrideStopNSwopSpawn(OnActorSpawn* ev) {
+    if (ev->actorId != ACTOR_25E_SNS_EGG && ev->actorId != ACTOR_25D_ICE_KEY) {
+        return false;
+    }
+
+    int32_t spawnPosition[3] = { ev->posX, ev->posY, ev->posZ };
+    RandoCheckId randoCheckId = Rando::StaticData::GetCheckByPosition(RCTYPE_STOP_N_SWOP, ev->posX, ev->posY, ev->posZ);
+
+    if (randoCheckId == RC_UNKNOWN || !Rando::Logic::IsCheckShuffled(randoCheckId)) {
+        return false;
+    }
+
+    if (!Rando::Logic::IsCheckObtained(randoCheckId)) {
+        CustomCollectible::Spawn(spawnPosition, randoCheckId);
+    }
+
+    return true;
+}
+
 void RegisterRandoStopNSwap() {
+    COND_HOOK(OnActorSpawn, EVENT_PRIORITY_NORMAL, IS_RANDO && OPTION_ENABLED, [](IEvent* event) {
+        OnActorSpawn* ev = (OnActorSpawn*)event;
+
+        bool replaceStopNSwop = OverrideStopNSwopSpawn(ev);
+        if (replaceStopNSwop) {
+            event->Cancelled = true;
+        }
+    });
+
     COND_HOOK(OnActorTick, EVENT_PRIORITY_NORMAL, IS_RANDO && OPTION_ENABLED, [](IEvent* event) {
         OnActorTick* ev = (OnActorTick*)event;
         ModifyStopNSwopWorldBehavior(ev->actor);
