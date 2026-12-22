@@ -233,8 +233,14 @@ void ItemQueue::GiveItem(RandoItemId randoItemId) {
             item_inc(ITEM_1C_MUMBO_TOKEN);
             break;
         case RITYPE_MUSIC_NOTE:
-            coMusicPlayer_playMusic(COMUSIC_9_NOTE_COLLECTED, 16000);
             sItemscoreNoteScores[worldId]++;
+            // Vanilla's 100th note test reads the score from before the note, and it's already raised.
+            if (sItemscoreNoteScores[worldId] == 100) {
+                coMusicPlayer_playMusic(COMUSIC_36_100TH_NOTE_COLLECTED, 20000);
+                item_inc(ITEM_16_LIFE);
+            } else {
+                coMusicPlayer_playMusic(COMUSIC_9_NOTE_COLLECTED, 16000);
+            }
             if (worldId == map_getLevel(gsworld_getMap())) {
                 item_set(ITEM_C_NOTE, sItemscoreNoteScores[map_getLevel(gsworld_getMap())]);
             }
