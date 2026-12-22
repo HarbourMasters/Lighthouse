@@ -13,6 +13,7 @@
 #ifdef USE_RETROACHIEVEMENTS
 
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <filesystem>
 #include <set>
@@ -29,6 +30,7 @@
 #include "port/FrameHost.h"
 #include "port/Patches/Patches.h"
 #include "port/RetroAchievements/Menu.h"
+#include "port/RetroAchievements/Port/Lock.h"
 #include "port/RetroAchievements/RetroAchievements.h"
 #include "port/Romhack/RomhackConfig.h"
 #include "port/Romhack/RomhackTable.h"
@@ -65,6 +67,10 @@ constexpr const char* kTriggerFFParade = CVAR_DEVELOPER_TOOLS("TriggerFFParade")
 
 constexpr const char* kLockOwner = "RetroAchievements Mode";
 
+// The file the file select shows, or -1.
+int32_t sShownFile = -1;
+std::atomic<bool> sLocked = false;
+
 SaveData& FileSave(int32_t file) {
     return gameFile_saveData[gameFile_GameIdToFileIdMap[file]];
 }
@@ -78,9 +84,19 @@ bool IsRetroAchievementsFile(const SaveData& save) {
     return !Ship_IsCStringEmpty(save.shipSaveData.retroAchievementsUser) || BecomesRetroAchievementsFile(save);
 }
 
+// The lock is only for a RetroAchievements file.
+bool WantsLock() {
+    return RetroAchievements::IsRetroAchievementsFileInPlay() ||
+           (sShownFile >= 0 && IsRetroAchievementsFile(FileSave(sShownFile)));
+}
+
 void SelectFile(int32_t file) {
     SaveManager_SetGlobalOwner("");
+    sShownFile = file;
     RetroAchievements::OnFileSelected(file);
+    if (RetroAchievements::IsModeActive()) {
+        RetroAchievements::Port::LockSettings();
+    }
     SettingLocks::ReloadNow();
 }
 
@@ -97,6 +113,7 @@ void RegisterRetroAchievements() {
     // The start hook below has already given a new file its owner.
     REGISTER_LISTENER(OnGameStart, EVENT_PRIORITY_LOW, [](IEvent*) {
         SaveManager_SetGlobalOwner(FileSave(gSelectedGameNum).shipSaveData.retroAchievementsUser);
+        sShownFile = -1;
         RetroAchievements::OnFileStarted(gSelectedGameNum);
     });
 
@@ -314,13 +331,23 @@ std::string ModeBlocker() {
 
 std::vector<std::string> LockSettings() {
     std::vector<std::string> changed;
+    sLocked = WantsLock();
+    if (!sLocked) {
+        SettingLocks::Unlock(kLockOwner);
+        return changed;
+    }
     // The menu and its windows belong to the render thread.
     Graphics_RunOnRenderThread([](void* changed) { LockMenu(*(std::vector<std::string>*)changed); }, &changed);
     return changed;
 }
 
 size_t UnlockSettings() {
+    sLocked = false;
     return SettingLocks::Unlock(kLockOwner);
+}
+
+bool AreSettingsLocked() {
+    return sLocked;
 }
 
 bool IsFileRevoked(int32_t file) {

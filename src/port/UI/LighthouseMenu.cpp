@@ -7,7 +7,7 @@
 #include "port/Patches/Patches.h"
 #include "port/Network/Anchor/Anchor.h"
 #include "port/Rando/Rando.h"
-#include "port/RetroAchievements/RetroAchievements.h"
+#include "port/RetroAchievements/Port/Lock.h"
 #include <ship/window/gui/GuiMenuBar.h>
 #include <ship/window/gui/GuiElement.h>
 #include <variant>
@@ -187,7 +187,7 @@ void LighthouseMenu::InitElement() {
            },
             "Forced on while connected to Anchor" } },
         { SAFE_FOR_RETROACHIEVEMENTS,
-          { .evaluation = [](disabledInfo& info) -> bool { return RetroAchievements::IsModeActive(); },
+          { .evaluation = [](disabledInfo& info) -> bool { return RetroAchievements::Port::AreSettingsLocked(); },
             .reason = "RetroAchievements Mode Active",
             .appliesByDefault = true } },
     };
