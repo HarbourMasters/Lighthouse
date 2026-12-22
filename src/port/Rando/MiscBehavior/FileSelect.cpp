@@ -1,4 +1,5 @@
 #include "MiscBehavior.h"
+#include <libultraship/bridge/consolevariablebridge.h>
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/ShipUtils.h"
 
@@ -31,6 +32,11 @@ void Rando::MiscBehavior::InitFileSelectBehavior() {
                        gameFile_saveData[fileNum].shipSaveData.fileType == FILE_TYPE_SAVE_RANDO;
         bool isRetroAchievements = fileNum >= 0 && fileNum < 4 && gameFile_saveData[fileNum].magic != 0 &&
                                    !Ship_IsCStringEmpty(gameFile_saveData[fileNum].shipSaveData.retroAchievementsUser);
+        // An empty slot shows what a new file would be
+        if (fileNum >= 0 && fileNum < 4 && gameFile_saveData[fileNum].magic == 0) {
+            isRando = CVarGetInteger(CVAR_RANDOMIZER_SETTING("Enable"), 0) && !RomhackConfig_IsActive();
+            isRetroAchievements = CVarGetInteger(CVAR_PREFIX_RETROACHIEVEMENTS ".Mode", 0);
+        }
 
         // Cheato zoombox sprite for Rando files, a Jiggy for RetroAchievements files, otherwise Vanilla
         GcZoomboxSprite wanted = isRando               ? ZOOMBOX_SPRITE_5B_CHEATO
