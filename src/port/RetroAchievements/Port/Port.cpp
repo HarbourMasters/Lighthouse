@@ -117,8 +117,8 @@ void RegisterRetroAchievements() {
         RetroAchievements::OnFileStarted(gSelectedGameNum);
     });
 
-    // Low priority, so a file another start hook refuses doesn't get an owner.
-    REGISTER_VB_SHOULD(VB_GAMESELECT_START_GAME, EVENT_PRIORITY_LOW, {
+    // After the other start hooks, so a file one of them refuses doesn't get an owner.
+    REGISTER_VB_SHOULD(VB_GAMESELECT_START_GAME, EVENT_PRIORITY_HIGH, {
         Actor* actor = va_arg(args, Actor*);
         s32 gameNumber = va_arg(args, s32);
         SaveData& save = FileSave(gameNumber);
