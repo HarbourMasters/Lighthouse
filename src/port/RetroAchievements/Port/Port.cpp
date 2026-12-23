@@ -29,7 +29,6 @@
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/FrameHost.h"
 #include "port/Patches/Patches.h"
-#include "port/RetroAchievements/Menu.h"
 #include "port/RetroAchievements/Port/Lock.h"
 #include "port/RetroAchievements/RetroAchievements.h"
 #include "port/Romhack/RomhackConfig.h"
@@ -204,16 +203,6 @@ void LockMenu(std::vector<std::string>& changed) {
     hide("Console");
 }
 
-// Keeps the core's pages usable while the mode locks the rest of the menu.
-void RegisterRetroAchievementsMenu() {
-    RetroAchievements::Menu::Register();
-    LighthouseGui::mLighthouseMenu->ForEachWidget([](const std::string& menu, WidgetInfo& widget) {
-        if (menu == "RetroAchievements") {
-            widget.OverrideFor(SAFE_FOR_RETROACHIEVEMENTS);
-        }
-    });
-}
-
 // Turning one of the two switches for new files on turns the other off.
 void OnNewFileSwitchChanged() {
     static bool sRandoWasOn = false;
@@ -381,6 +370,5 @@ void Toast(const char* badge, const std::string& heading, const std::string& tit
 static RegisterShipInitFunc initFunc(RegisterRetroAchievements, { "BOOT" });
 static RegisterShipInitFunc newFileSwitchFunc(OnNewFileSwitchChanged,
                                               { CVAR_RA("Mode"), CVAR_RANDOMIZER_SETTING("Enable") });
-static RegisterMenuInitFunc menuInitFunc(RegisterRetroAchievementsMenu);
 
 #endif

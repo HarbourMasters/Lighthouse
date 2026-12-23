@@ -24,6 +24,7 @@ public:
     void AddMenuNetwork();
     void AddMenuDevTools();
     void AddMenuRando();
+    void AddMenuAchievements();
 
 private:
     char mGitCommitHashTruncated[8];
