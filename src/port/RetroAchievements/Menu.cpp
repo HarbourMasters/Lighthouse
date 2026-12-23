@@ -620,12 +620,12 @@ void IndicatorWindow::Draw() {
 
 void Register() {
     auto& menu = Port::MainMenu();
-    menu.AddMenuEntry("RetroAchievements", CVAR_RA("SidebarSection"));
-    menu.AddSidebarEntry("RetroAchievements", "Account", 2);
-    menu.AddSidebarEntry("RetroAchievements", "Config", 1);
-    menu.AddSidebarEntry("RetroAchievements", "Achievements", 1);
+    menu.AddMenuEntry("Achievements", CVAR_RA("SidebarSection"));
+    menu.AddSidebarEntry("Achievements", "Account", 2);
+    menu.AddSidebarEntry("Achievements", "Config", 1);
+    menu.AddSidebarEntry("Achievements", "Achievements", 1);
 
-    WidgetPath path = { "RetroAchievements", "Account", SECTION_COLUMN_1 };
+    WidgetPath path = { "Achievements", "Account", SECTION_COLUMN_1 };
     menu.AddWidget(path, "RetroAchievementsAccount", WIDGET_CUSTOM).CustomFunction(AccountPage).HideInSearch(true);
     path.sidebarName = "Config";
     menu.AddWidget(path, "RetroAchievementsConfig", WIDGET_CUSTOM).CustomFunction(ConfigPage).HideInSearch(true);

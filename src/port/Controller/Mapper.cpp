@@ -766,7 +766,7 @@ static bool WriteUserMappingLines(const std::vector<std::string>& lines) {
             SPDLOG_ERROR("Failed to open \"{}\" for writing", tempPath);
             return false;
         }
-        file << "# SoH user gamepad mappings, written by the built-in gamepad mapper.\n";
+        file << "# Lighthouse user gamepad mappings, written by the built-in gamepad mapper.\n";
         file << "# Loaded on top of gamecontrollerdb.txt, so entries here win.\n";
         for (const auto& line : lines) {
             file << line << "\n";

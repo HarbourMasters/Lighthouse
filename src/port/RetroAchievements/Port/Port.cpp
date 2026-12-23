@@ -29,7 +29,6 @@
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/FrameHost.h"
 #include "port/Patches/Patches.h"
-#include "port/RetroAchievements/Menu.h"
 #include "port/RetroAchievements/Port/Lock.h"
 #include "port/RetroAchievements/RetroAchievements.h"
 #include "port/Romhack/RomhackConfig.h"
@@ -117,8 +116,8 @@ void RegisterRetroAchievements() {
         RetroAchievements::OnFileStarted(gSelectedGameNum);
     });
 
-    // Low priority, so a file another start hook refuses doesn't get an owner.
-    REGISTER_VB_SHOULD(VB_GAMESELECT_START_GAME, EVENT_PRIORITY_LOW, {
+    // After the other start hooks, so a file one of them refuses doesn't get an owner.
+    REGISTER_VB_SHOULD(VB_GAMESELECT_START_GAME, EVENT_PRIORITY_HIGH, {
         Actor* actor = va_arg(args, Actor*);
         s32 gameNumber = va_arg(args, s32);
         SaveData& save = FileSave(gameNumber);
@@ -202,16 +201,6 @@ void LockMenu(std::vector<std::string>& changed) {
         changed.push_back("Trigger Furnace Fun Parade");
     }
     hide("Console");
-}
-
-// Keeps the core's pages usable while the mode locks the rest of the menu.
-void RegisterRetroAchievementsMenu() {
-    RetroAchievements::Menu::Register();
-    LighthouseGui::mLighthouseMenu->ForEachWidget([](const std::string& menu, WidgetInfo& widget) {
-        if (menu == "RetroAchievements") {
-            widget.OverrideFor(SAFE_FOR_RETROACHIEVEMENTS);
-        }
-    });
 }
 
 // Turning one of the two switches for new files on turns the other off.
@@ -381,6 +370,5 @@ void Toast(const char* badge, const std::string& heading, const std::string& tit
 static RegisterShipInitFunc initFunc(RegisterRetroAchievements, { "BOOT" });
 static RegisterShipInitFunc newFileSwitchFunc(OnNewFileSwitchChanged,
                                               { CVAR_RA("Mode"), CVAR_RANDOMIZER_SETTING("Enable") });
-static RegisterMenuInitFunc menuInitFunc(RegisterRetroAchievementsMenu);
 
 #endif
