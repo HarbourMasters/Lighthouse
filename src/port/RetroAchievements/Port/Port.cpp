@@ -163,9 +163,6 @@ void LockMenu(std::vector<std::string>& changed) {
         if (widget.HasOverride(SAFE_FOR_RETROACHIEVEMENTS)) {
             return;
         }
-        if (menu == "Rando") {
-            return;
-        }
         if (widget.type == WIDGET_WINDOW_BUTTON) {
             hide(widget.windowName);
             return;
