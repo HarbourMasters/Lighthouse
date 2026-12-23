@@ -91,9 +91,9 @@ void LighthouseMenu::InitElement() {
     AddMenuSettings();
     AddMenuEnhancements();
     AddMenuNetwork();
-    AddMenuDevTools();
     AddMenuRando();
     AddMenuAchievements();
+    AddMenuDevTools();
 
     if (CVarGetInteger(CVAR_SETTING("Menu.SidebarSearch"), 0)) {
         InsertSidebarSearch();
