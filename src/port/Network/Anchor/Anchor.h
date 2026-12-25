@@ -176,7 +176,6 @@ private:
     void HandlePacket_RequestTeamState(nlohmann::json& payload);
     void HandlePacket_RequestTeleport(nlohmann::json& payload);
     void HandlePacket_ServerMessage(nlohmann::json& payload);
-    void HandlePacket_SetCheckStatus(nlohmann::json& payload);
     void HandlePacket_SetFlag(nlohmann::json& payload);
     void HandlePacket_SetItemCount(nlohmann::json& payload);
     void HandlePacket_SetAbility(nlohmann::json& payload);
@@ -233,7 +232,6 @@ public:
     inline static const std::string REQUEST_TEAM_STATE = "REQUEST_TEAM_STATE";
     inline static const std::string REQUEST_TELEPORT = "REQUEST_TELEPORT";
     inline static const std::string SERVER_MESSAGE = "SERVER_MESSAGE";
-    inline static const std::string SET_CHECK_STATUS = "SET_CHECK_STATUS";
     inline static const std::string SET_FLAG = "SET_FLAG";
     inline static const std::string ITEM_COUNT = "ITEM_COUNT";
     inline static const std::string SET_ABILITY = "SET_ABILITY";
@@ -304,7 +302,6 @@ public:
     // at the send and receive choke points, so a new packet type is unsynced by default.
     static bool AllowedWithoutGameSync(const std::string& packetType);
 
-    void AdoptRemoteCheck(s32 rc);
     void CheckRandoRoomCompatibility();
 
     bool ShouldShowNotifications();
@@ -331,7 +328,6 @@ public:
     void SendPacket_PlayerUpdate(bool full = false, uint32_t targetClientId = 0);
     bool SendPacket_RequestTeamState(bool force = false);
     void SendPacket_RequestTeleport(uint32_t clientId);
-    void SendPacket_SetCheckStatus(s32 rc, s32 map);
     void SendPacket_SetFlag(u8 flagSpace, s16 flag, u32 values = 1, s32 count = 1);
     void SendPacket_SetItemCount(s16 item, s32 delta);
     void SendPacket_SetAbility(s16 move, u8 value);

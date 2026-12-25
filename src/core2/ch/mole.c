@@ -240,30 +240,27 @@ void chmole_additionalAbilityLearnActions(ActorMarker *marker, enum asset_e arg1
 int chmole_learnAbility(Actor *this){
     s32 teach_text_id;
     s32 sp28 = 0xe;
-    // [port] Rando hands out its own item here, whether or not the vanilla move is known.
-    if (EventSystem_Should(VB_TEACH_MOLEHILL_ABILITY, true, this, &teach_text_id, &sp28)) {
-        // Known Ability: Refresher Dialog
-        if(player_isAbilityUnlocked(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability)){
-            sp28 = 0xf;
-            teach_text_id = moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].refresher_text_id;
-        }//L802D99EC
-        // New Ability: Learn Dialog & Misc Actions
-        else{
-            func_80347A14(0);
-            this->has_met_before = TRUE;
-            teach_text_id = moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].teach_text_id;
-            player_unlockAbility(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability);
-            switch(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability){
-                case ABILITY_9_FLIGHT:
-                case ABILITY_D_SHOCK_JUMP:
-                    gcsfx_playWithPitch(SFX_113_PAD_APPEARS, 0.9f, 32000);
-                    break;
-                case ABILITY_13_1ST_NOTEDOOR:
-                    func_802FAD64(ITEM_C_NOTE);
-                    break;
-            }
-        }//L802D9A9C
-    }
+    // Known Ability: Refresher Dialog
+    if(player_isAbilityUnlocked(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability)){
+        sp28 = 0xf;
+        teach_text_id = moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].refresher_text_id;
+    }//L802D99EC
+    // New Ability: Learn Dialog & Misc Actions
+    else{
+        func_80347A14(0);
+        this->has_met_before = TRUE;
+        teach_text_id = moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].teach_text_id;
+        player_unlockAbility(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability);
+        switch(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability){
+            case ABILITY_9_FLIGHT:
+            case ABILITY_D_SHOCK_JUMP:
+                gcsfx_playWithPitch(SFX_113_PAD_APPEARS, 0.9f, 32000);
+                break;
+            case ABILITY_13_1ST_NOTEDOOR:
+                func_802FAD64(ITEM_C_NOTE);
+                break;
+        }
+    }//L802D9A9C
     gcdialog_showDialog(teach_text_id, sp28, this->position, this->marker, chmole_healthRefill, chmole_additionalAbilityLearnActions);
     return TRUE;
 }
@@ -492,16 +489,14 @@ void chmole_update(Actor *this){
 
 int chmole_learnedAllSpiralMountainAbilities(void){
     // Checks if the player has learned all of the Spiral Mountain abilities.
-    CALL_CANCELLABLE_RETURN_EVENT(OnCheckSpiralMountainAbilities) {
-        return player_isAbilityUnlocked(ABILITY_F_DIVE)
-            && player_isAbilityUnlocked(ABILITY_4_CLAW_SWIPE)
-            && player_isAbilityUnlocked(ABILITY_C_ROLL)
-            && player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP)
-            && player_isAbilityUnlocked(ABILITY_0_BARGE)
-            && player_isAbilityUnlocked(ABILITY_A_HOLD_A_JUMP_HIGHER)
-            && player_isAbilityUnlocked(ABILITY_7_FEATHERY_FLAP)
-            && player_isAbilityUnlocked(ABILITY_8_FLAP_FLIP)
-            && player_isAbilityUnlocked(ABILITY_5_CLIMB)
-            ;
-    }
+    return player_isAbilityUnlocked(ABILITY_F_DIVE)
+        && player_isAbilityUnlocked(ABILITY_4_CLAW_SWIPE)
+        && player_isAbilityUnlocked(ABILITY_C_ROLL)
+        && player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP)
+        && player_isAbilityUnlocked(ABILITY_0_BARGE)
+        && player_isAbilityUnlocked(ABILITY_A_HOLD_A_JUMP_HIGHER)
+        && player_isAbilityUnlocked(ABILITY_7_FEATHERY_FLAP)
+        && player_isAbilityUnlocked(ABILITY_8_FLAP_FLIP)
+        && player_isAbilityUnlocked(ABILITY_5_CLIMB)
+    ;
 }

@@ -13,13 +13,9 @@ extern int32_t gSelectedFileNum;
 
 using nlohmann::json;
 json Ship_RetrieveSaveFile(int32_t filenum);
-extern std::string Ship_ConvertEnumToReadableName(const std::string& input);
-extern std::vector<file_progress_e> worldOpenFlags;
-
 extern std::vector<std::string> abilityNameList;
 
 void TableCellCenteredSetCursorPosY(float size);
-void TableCellCenteredText(const char* text);
 uint32_t Ship_Hash(std::string str);
 std::string Ship_FormatTimeDisplay(uint64_t value);
 
@@ -35,11 +31,6 @@ bool Ship_IsCStringEmpty(const char* str);
 
 struct actor_s;
 void Ship_RefuseGameStart(struct actor_s* actor, s32 gameNumber);
-
-// Raw reads of the jiggy/honeycomb score bitfields, bypassing
-// OnIsJiggyScoreCollected and OnIsHoneycombScoreCollected.
-u32 Ship_IsJiggyCollectedRaw(enum jiggy_e jiggy_id);
-bool Ship_GetHoneycombScoreRaw(enum honeycomb_e indx);
 
 // SPDLOG level wrappers callable from C
 void BK_LOG_DEBUG(const char* fmt, ...);

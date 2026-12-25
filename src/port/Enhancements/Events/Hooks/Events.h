@@ -416,7 +416,7 @@ typedef enum VBehaviorID {
     // - None
     VB_ZOOMBOX_FAST_VOICE,
 
-    // Rando object behavior
+    // Object behavior
 
     // A listener that returns false skips Bottles' text callback in Spiral Mountain.
     // #### `result`
@@ -429,17 +429,6 @@ typedef enum VBehaviorID {
     // - `s32` (the callback's third argument)
     VB_RUN_BOTTLES_TEXT_CALLBACK,
 
-    // A listener that returns false skips Bottles' lesson and has to set the text id and flags he shows.
-    // #### `result`
-    // ```c
-    // true
-    // ```
-    // #### `args`
-    // - `*Actor` (Bottles)
-    // - `*s32` (the text id)
-    // - `*s32` (the text flags)
-    VB_TEACH_MOLEHILL_ABILITY,
-
     // A listener that returns false skips the jiggy's spawn.
     // #### `result`
     // ```c
@@ -450,27 +439,6 @@ typedef enum VBehaviorID {
     // - `*f32` (the position)
     VB_SPAWN_JIGGY,
 
-    // A witch switch jiggy's jingle in the lair, whose track a listener may change. The result is unused.
-    // #### `result`
-    // ```c
-    // true
-    // ```
-    // #### `args`
-    // - `s32` (jiggy_e)
-    // - `*s32` (comusic_e, the track)
-    VB_JIGGY_SPAWN_JINGLE,
-
-    // A Clanker tooth's jiggy spawning, except with the player at x < 0, z > 5400, where jiggy_spawn spawns it. It's
-    // asked every frame until the jiggy is spawned.
-    // #### `result`
-    // ```c
-    // true
-    // ```
-    // #### `args`
-    // - `s32` (jiggy_e, promoted from `u8`)
-    // - `*f32` (the position)
-    VB_CC_TOOTH_PLACE_JIGGY,
-
     // A listener that returns false leaves the prop out as its cube loads.
     // #### `result`
     // ```c
@@ -480,15 +448,6 @@ typedef enum VBehaviorID {
     // - `*s16` (the position)
     // - `s32` (enum asset_e, the sprite; -1 for a marker or model prop)
     VB_SPAWN_PROP,
-
-    // A spawned actor taking its prop's secondary id, selector and scale.
-    // #### `result`
-    // ```c
-    // TRUE
-    // ```
-    // #### `args`
-    // - `*Actor` (the actor)
-    VB_APPLY_CUBE_PROP_DATA,
 
     // A listener that returns false skips spawning one of a bundle's actors, and can hand back one it spawned instead.
     // #### `result`
@@ -502,15 +461,6 @@ typedef enum VBehaviorID {
     // - `*f32` (the position)
     // - `**Actor` (the actor)
     VB_SPAWN_BUNDLE_ACTOR,
-
-    // A listener that returns true skips giving a jiggy list spawn its slot and jiggy id.
-    // #### `result`
-    // ```c
-    // false
-    // ```
-    // #### `args`
-    // - `*Actor` (the actor)
-    VB_BUNDLE_SPAWN_SET_ACTOR_DATA,
 
     // #### `result`
     // ```c
@@ -539,44 +489,6 @@ typedef enum VBehaviorID {
     // #### `args`
     // - `s32` (the text id)
     VB_QUEUE_TIMED_DIALOG,
-
-    // A listener that returns true skips counting a collected jinjo and OnJinjoCollected.
-    // #### `result`
-    // ```c
-    // false
-    // ```
-    // #### `args`
-    // - `*f32` (the jinjo's position)
-    VB_UPDATE_JINJO_HUD,
-
-    // A jinjo stepping up midichannel_incOrDecCounter's counter, which nothing reads.
-    // #### `result`
-    // ```c
-    // true
-    // ```
-    // #### `args`
-    // - None
-    VB_SET_JINJO_COUNT,
-
-    // An empty honeycomb or jiggy already collected, which despawns.
-    // #### `result`
-    // ```c
-    // honeycombscore_get(local->uid)    // empty honeycombs
-    // jiggyscore_isCollected(local->id) // jiggies
-    // ```
-    // #### `args`
-    // - `*Actor` (the collectable)
-    VB_COLLECTABLE_ALREADY_HELD,
-
-    // FP's Christmas tree jiggy collected from anywhere, or made collidable.
-    // #### `result`
-    // ```c
-    // false                                                       // collected anywhere
-    // levelSpecificFlags_get(LEVEL_FLAG_29_FP_XMAS_TREE_COMPLETE) // collidable
-    // ```
-    // #### `args`
-    // - `*Actor` (the jiggy)
-    VB_XMAS_TREE_JIGGY_COLLIDABLE,
 
     // Dialog and localization
 
@@ -2246,7 +2158,6 @@ template <EventID* Event> void ActorEvent_ForwardTo(IEvent* payload) {
 #include "List/EngineEvent.h"
 #include "List/BehaviorEvent.h"
 #include "List/GameEvent.h"
-#include "List/RandoEvent.h"
 
 typedef struct {
     IEvent Event;

@@ -342,7 +342,6 @@ void __chSmBottles_talk(Actor *this) {
     text_flags = 0xe;
     text_id = 0;
 
-    if (EventSystem_Should(VB_TEACH_MOLEHILL_ABILITY, true, this, &text_id, &text_flags)) {
     switch (this->actorTypeSpecificField) {
         case CH_SM_MOLE_ID_1_INTRO://L8038965C
 //          if (mapSpecificFlags_get(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES)) {
@@ -417,8 +416,6 @@ void __chSmBottles_talk(Actor *this) {
             __chSmBottles_getRefresherDialog(this, &text_id, &text_flags);
             break;
     }//L80389904
-
-    }
 
     if (text_id) {
         gcdialog_showDialog(text_id, text_flags, this->position, this->marker, __chSmBottles_textCallback, __chSmBottles_textActions);

@@ -11,10 +11,9 @@
 #include "port/UI/MenuTypes.h"
 #include "port/UI/LighthouseMenu.h"
 #include "port/UI/LighthouseGui.hpp"
-#include "port/Rando/CheckTracker/CheckTracker.h"
 //#include "soh/Enhancements/randomizer/randomizer_entrance_tracker.h"
 //#include "soh/Enhancements/randomizer/randomizer_item_tracker.h"
-#include "port/Rando/Rando.h"
+#include "save.h"
 
 namespace fs = std::filesystem;
 
@@ -113,10 +112,6 @@ void applyPreset(std::string presetName, std::vector<PresetSection> includeSecti
             }
             if (i == PRESET_SECTION_TRACKERS) {
                 // ItemTracker_LoadFromPreset(info.presetValues["blocks"][blockInfo[i].names[1]]["windows"]);
-                if (info.presetValues["blocks"][blockInfo[i].names[1]]["windows"].contains("Check Tracker")) {
-                    Rando::CheckTracker::LoadFromPreset(
-                        info.presetValues["blocks"][blockInfo[i].names[1]]["windows"]["Check Tracker"]);
-                }
                 // if (info.presetValues["blocks"][blockInfo[i].names[1]]["windows"].contains("Entrance Tracker")) {
                 //     EntranceTracker::LoadFromPreset(
                 //         info.presetValues["blocks"][blockInfo[i].names[1]]["windows"]["Entrance Tracker"]);
@@ -378,19 +373,6 @@ void DrawEditPresetPopup() {
             // }
 
             // auto window = ImGui::FindWindowByName("Entrance Tracker");
-            auto window = ImGui::FindWindowByName("Check Tracker");
-            if (window != nullptr) {
-                auto size = window->Size;
-                auto pos = window->Pos;
-                presets[newPresetName].presetValues["blocks"][blockInfo[PRESET_SECTION_TRACKERS].names[1]]["windows"]
-                                                   ["Check Tracker"]["size"]["width"] = size.x;
-                presets[newPresetName].presetValues["blocks"][blockInfo[PRESET_SECTION_TRACKERS].names[1]]["windows"]
-                                                   ["Check Tracker"]["size"]["height"] = size.y;
-                presets[newPresetName].presetValues["blocks"][blockInfo[PRESET_SECTION_TRACKERS].names[1]]["windows"]
-                                                   ["Check Tracker"]["pos"]["x"] = pos.x;
-                presets[newPresetName].presetValues["blocks"][blockInfo[PRESET_SECTION_TRACKERS].names[1]]["windows"]
-                                                   ["Check Tracker"]["pos"]["y"] = pos.y;
-            }
         }
         presets[newPresetName].fileName = newPresetName;
         std::fill_n(presets[newPresetName].apply, PRESET_SECTION_MAX, true);

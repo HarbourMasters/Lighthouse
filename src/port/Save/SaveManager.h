@@ -10,6 +10,10 @@
 
 #define CVAR_NAME_BOTTLES_BONUS CVAR_ENHANCEMENT("Saving.PersistBottlesBonus")
 
+#define DEFAULT_FILE_NUM -1
+
+extern int16_t selectedFileNum;
+
 void SaveManager_Init();
 std::string SaveManager_GetSavePath(const std::string& filename);
 int32_t SaveManager_GetActiveSlot();

@@ -67,11 +67,9 @@ void __chJinjo_collected(ActorMarker *this, ActorMarker *other){
         If multiple Jinjos of a color are collected, it overflows into the next Jinjo.
         Example, two Green Jinjos -> Orange Jinjo collected & no Green Jinjo collected
         */
-        if (!EventSystem_Should(VB_UPDATE_JINJO_HUD, false, actorPtr->position)) {
-            if (item_adjustByDiffWithHud(ITEM_12_JINJOS, 1 << ((this->id + 6) & 0x1F)) == 0x1f) // [port] MIPS SLL uses low 5 bits; mask to avoid UB
-                localPtr->unk4 = 1;
-            CALL_EVENT(OnJinjoCollected, this->id); // [port]
-        }
+        if (item_adjustByDiffWithHud(ITEM_12_JINJOS, 1 << ((this->id + 6) & 0x1F)) == 0x1f) // [port] MIPS SLL uses low 5 bits; mask to avoid UB
+            localPtr->unk4 = 1;
+        CALL_EVENT(OnJinjoCollected, this->id); // [port]
         actor_loopAnimation(actorPtr);
         this->collidable = false;
     }
@@ -268,9 +266,7 @@ void chJinjo_update(Actor * this){
                     func_80326310(this);
                     if(local->unk4 == 0){
                         func_8032BB88(this, -1, 4000);
-                        if (EventSystem_Should(VB_SET_JINJO_COUNT, true)) {
-                            midichannel_incOrDecCounter(true);
-                        }
+                        midichannel_incOrDecCounter(true);
                     }
                 }//L802CE518
 
@@ -285,9 +281,7 @@ void chJinjo_update(Actor * this){
 
                 if(local->unk4 && actor_animationIsAt(this, 0.95f)){
                     func_8032BB88(this, -1, 4000);
-                    if (EventSystem_Should(VB_SET_JINJO_COUNT, true)) {
-                        midichannel_incOrDecCounter(true);
-                    }
+                    midichannel_incOrDecCounter(true);
                 }
             }//L802CE598
 

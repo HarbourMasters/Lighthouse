@@ -161,6 +161,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnCarryThrow);
     REGISTER_EVENT(OnAbilityLearned);
     REGISTER_EVENT(OnJiggySpawned);
+    REGISTER_EVENT(OnJiggySpawnJingle);
     REGISTER_EVENT(OnHoneycombDropSpawn);
     REGISTER_EVENT(OnTimedJiggyExpired);
     REGISTER_EVENT(OnChallengeTimerSet);
@@ -219,29 +220,16 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnLevelLoad);
     REGISTER_EVENT(OnTimeScoreGet);
     REGISTER_EVENT(OnTimeScoreTotal);
-    REGISTER_EVENT(OnCheckSpiralMountainAbilities);
     REGISTER_EVENT(OnReset);
     REGISTER_EVENT(SetAnimSpeedMult);
 
-    // Register rando events
-    REGISTER_EVENT(InitRandoEvents);
     REGISTER_EVENT(OnLoadFileSelect);
     REGISTER_EVENT(OnSaveLoad);
     REGISTER_EVENT(OnActorSpawn);
     REGISTER_EVENT(OnLoadActorSaveState);
-    REGISTER_EVENT(OnSaveActorSaveState);
     REGISTER_EVENT(OnActorCollision);
-    REGISTER_EVENT(OnFindActorFromActorId);
-    REGISTER_EVENT(OnFindActorMarkerFromJiggyId);
-    REGISTER_EVENT(OnFindClosestActorFromActorId);
     REGISTER_EVENT(OnSetJiggyList);
-    REGISTER_EVENT(OnIsJiggyScoreCollected);
     REGISTER_EVENT(OnIsJiggyScoreSpawned);
-    REGISTER_EVENT(SetRandoInfFlag);
-    REGISTER_EVENT(OnRandoCheckObtained);
-    REGISTER_EVENT(OnIsHoneycombScoreCollected);
-    REGISTER_EVENT(ClearBundleDespawnQueue);
-    REGISTER_EVENT(OnIsMumboTokenScoreCollected);
     REGISTER_EVENT(OnSnSItemState);
 
     Rando::Init();

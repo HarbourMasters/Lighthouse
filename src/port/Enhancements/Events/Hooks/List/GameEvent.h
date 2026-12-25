@@ -31,6 +31,8 @@ DEFINE_EVENT(OnCarryThrow, int32_t markerId; float* start; float* target;)
 // move = ability_e; value = 1 learned, 0 cleared.
 DEFINE_EVENT(OnAbilityLearned, int32_t move; int32_t value;)
 DEFINE_EVENT(OnJiggySpawned, int32_t jiggyId; float x; float y; float z;)
+// jingle = COMUSIC_3D_JIGGY_SPAWN, as a witch switch jiggy appears in the lair.
+DEFINE_EVENT(OnJiggySpawnJingle, int32_t jiggyId; int32_t * jingle;)
 DEFINE_EVENT(OnHoneycombDropSpawn, int32_t honeycombId; int32_t bundleId; float x; float y; float z;)
 DEFINE_EVENT(OnTimedJiggyExpired, int32_t jiggyId;)
 // A timed challenge started or reset its hourglass.
@@ -109,4 +111,20 @@ DEFINE_EVENT(OnLevelLoad, int32_t levelId;)
 DEFINE_EVENT(OnTimeScoreGet, int32_t level; int32_t result;)
 DEFINE_EVENT(OnTimeScoreTotal, int32_t* total;)
 
-DEFINE_EVENT(OnCheckSpiralMountainAbilities, int32_t result;)
+DEFINE_EVENT(OnLoadFileSelect)
+
+DEFINE_EVENT(OnSaveLoad, void* saveData;)
+
+DEFINE_EVENT(OnSaveClear, void* result;)
+
+DEFINE_EVENT(OnActorSpawn, int32_t actorId; int32_t posX; int32_t posY; int32_t posZ; int32_t rot; Actor * result;)
+
+DEFINE_EVENT(OnLoadActorSaveState, Actor* actor; int32_t posX; int32_t posY; int32_t posZ;)
+
+DEFINE_EVENT(OnActorCollision, Prop* propId;)
+
+DEFINE_EVENT(OnSetJiggyList, int32_t levelId;)
+
+DEFINE_EVENT(OnIsJiggyScoreSpawned, int32_t jiggyId; int32_t result;)
+
+DEFINE_EVENT(OnSnSItemState, int32_t snsItem; int32_t set; int32_t result;)
