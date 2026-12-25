@@ -44,16 +44,6 @@ void TableCellCenteredSetCursorPosY(float size) {
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + offsetY);
 }
 
-extern uint32_t Ship_Hash(std::string str) {
-    const size_t len = str.size();
-    uint32_t hval = 0x811c9dc5;
-    for (size_t pos = 0; pos < len; pos++) {
-        hval ^= (uint32_t)str[pos];
-        hval *= 0x01000193;
-    }
-    return hval;
-}
-
 extern std::string Ship_FormatTimeDisplay(uint64_t value) {
     uint32_t sec = value / 10;
     uint32_t hh = sec / 3600;

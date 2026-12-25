@@ -91,6 +91,7 @@ void LighthouseMenu::InitElement() {
     AddMenuSettings();
     AddMenuEnhancements();
     AddMenuNetwork();
+    AddMenuRando();
     AddMenuAchievements();
     AddMenuDevTools();
 

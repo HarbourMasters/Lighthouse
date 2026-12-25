@@ -1,29 +1,35 @@
 #ifndef RANDO_H
 #define RANDO_H
 
-#include <libultraship/libultra/gbi.h>
-#include "port/Romhack/RomhackConfig.h"
-#include "port/Save/SaveManager.h"
-#include "save.h"
+#include <cstdint>
+#include <string>
+#include <string_view>
 
-extern "C" {
-extern SaveData gameFile_saveData[4];
-}
+#include "port/Rando/Types.h"
 
-#define IS_RANDO                          \
-    (!RomhackConfig_IsActive() &&         \
-     (selectedFileNum == DEFAULT_FILE_NUM \
-          ? false                         \
-          : gameFile_saveData[selectedFileNum].shipSaveData.fileType == FILE_TYPE_SAVE_RANDO))
-
-// Loaded rando file's seed id, or 0 if none.
-#define RANDO_SEED \
-    (selectedFileNum == DEFAULT_FILE_NUM ? 0 : gameFile_saveData[selectedFileNum].shipSaveData.randoSaveData.seedId)
+#define IS_RANDO (Rando::SaveData() != nullptr)
+#define RANDO_SAVE_CHECKS Rando::SaveData()->randoSaveChecks
+#define RANDO_SAVE_OPTIONS Rando::SaveData()->randoSaveOptions
+#define RANDO_SEED (IS_RANDO ? Rando::Hash(Rando::SaveData()->seed) : 0)
 
 namespace Rando {
+RandoSaveData* SaveData();
+std::string NormalizeSeed(std::string_view text);
 
-void Init();
+inline bool IsPlaced(RandoCheckId randoCheckId) {
+    return SaveData()->randoSaveChecks[randoCheckId].randoItemId != RI_UNKNOWN;
+}
 
+bool IsShuffled(RandoCheckId randoCheckId);
+
+// FNV-1a. std::hash differs between standard libraries.
+inline uint32_t Hash(std::string_view text) {
+    uint32_t hash = 2166136261u;
+    for (const char c : text) {
+        hash = (hash ^ (uint8_t)c) * 16777619u;
+    }
+    return hash;
+}
 } // namespace Rando
 
 #endif // RANDO_H

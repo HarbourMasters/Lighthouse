@@ -23,6 +23,7 @@
 #include "port/Enhancements/Trackers/WorldTracker/WorldTracker.h"
 // #include "Enhancements/Trackers//TimeSplits/Timesplits.h"
 // #include "Enhancements/Trackers/TimeSplits/TimesplitsSettings.h"
+#include "port/Rando/CheckTracker/CheckTracker.h"
 
 #include "Notification.h"
 #include "port/Controller/Mapper.h"
@@ -63,6 +64,8 @@ std::shared_ptr<CosmeticsEditorWindow> mCosmeticsEditorWindow;
 // std::shared_ptr<AudioEditor> mAudioEditorWindow;
 std::shared_ptr<LighthouseMenu> mLighthouseMenu;
 std::shared_ptr<Notification::Window> mNotificationWindow;
+std::shared_ptr<Rando::CheckTracker::CheckTrackerWindow> mRandoCheckTrackerWindow;
+std::shared_ptr<Rando::CheckTracker::SettingsWindow> mRandoCheckTrackerSettingsWindow;
 std::shared_ptr<WorldTracker::WorldTrackerWindow> mWorldTrackerWindow;
 std::shared_ptr<WorldTracker::SettingsWindow> mWorldTrackerSettingsWindow;
 // std::shared_ptr<ItemTrackerWindow> mItemTrackerWindow;
@@ -189,6 +192,14 @@ void SetupGuiElements() {
     gui->AddGuiWindow(mNotificationWindow);
     mNotificationWindow->Show();
 
+    mRandoCheckTrackerWindow = std::make_shared<Rando::CheckTracker::CheckTrackerWindow>(
+        CVAR_WINDOW("CheckTracker"), "Check Tracker", ImVec2(375, 460));
+    gui->AddGuiWindow(mRandoCheckTrackerWindow);
+
+    mRandoCheckTrackerSettingsWindow = std::make_shared<Rando::CheckTracker::SettingsWindow>(
+        CVAR_WINDOW("CheckTrackerSettings"), "Check Tracker Settings");
+    gui->AddGuiWindow(mRandoCheckTrackerSettingsWindow);
+
     mWorldTrackerWindow = std::make_shared<WorldTracker::WorldTrackerWindow>(CVAR_WINDOW("WorldTracker"),
                                                                              "World Tracker", ImVec2(375, 460));
     gui->AddGuiWindow(mWorldTrackerWindow);
@@ -232,6 +243,8 @@ void Destroy() {
     // mCollisionViewerWindow = nullptr;
     // mEventLogWindow = nullptr;
     mNotificationWindow = nullptr;
+    mRandoCheckTrackerWindow = nullptr;
+    mRandoCheckTrackerSettingsWindow = nullptr;
     mWorldTrackerWindow = nullptr;
     mWorldTrackerSettingsWindow = nullptr;
 
@@ -259,11 +272,11 @@ void SetAttached(bool attached) {
     auto gui = Ship::Context::GetRawInstance()->GetWindow()->GetGui();
     gui->SetMenu(attached ? mLighthouseMenu : nullptr);
     const std::shared_ptr<Ship::GuiWindow> windows[] = {
-        mModalWindow,          mInputEditorWindow,  mGamepadMapperWindow, mModMenuWindow,
-        mRomhackMenuWindow,    mSaveEditorWindow,   mGameplayToolsWindow, mCosmeticsEditorWindow,
-        mDisplayOverlayWindow, mNotificationWindow, mWorldTrackerWindow,  mWorldTrackerSettingsWindow,
-        mCrosshairWindow,      mInputViewer,        mInputViewerSettings, mEventDebuggerWindow,
-        mOcclusionDebugWindow, mAnchorRoomWindow,
+        mModalWindow,          mInputEditorWindow,          mGamepadMapperWindow,     mModMenuWindow,
+        mRomhackMenuWindow,    mSaveEditorWindow,           mGameplayToolsWindow,     mCosmeticsEditorWindow,
+        mDisplayOverlayWindow, mNotificationWindow,         mRandoCheckTrackerWindow, mRandoCheckTrackerSettingsWindow,
+        mWorldTrackerWindow,   mWorldTrackerSettingsWindow, mCrosshairWindow,         mInputViewer,
+        mInputViewerSettings,  mEventDebuggerWindow,        mOcclusionDebugWindow,    mAnchorRoomWindow,
     };
     for (const auto& window : windows) {
         if (attached) {

@@ -1,6 +1,5 @@
 #include "PortEnhancements.h"
 #include "port/Save/SaveManager.h"
-#include "port/Rando/Rando.h"
 #include "port/ShipInit.hpp"
 #include "port/ShipUtils.h"
 
@@ -154,6 +153,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnGameFlagSet);
     REGISTER_EVENT(OnItemCountChanged);
     REGISTER_EVENT(OnCollectibleCollected);
+    REGISTER_EVENT(OnCollectibleScoreSet);
     REGISTER_EVENT(OnConsumableCollected);
     REGISTER_EVENT(OnNoteCollected);
     REGISTER_EVENT(OnJinjoCollected);
@@ -231,8 +231,6 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnSetJiggyList);
     REGISTER_EVENT(OnIsJiggyScoreSpawned);
     REGISTER_EVENT(OnSnSItemState);
-
-    Rando::Init();
 }
 
 void PortEnhancements_Exit() {

@@ -61,6 +61,7 @@ void jiggyscore_setCollected(s32 indx,  s32 val){
             jiggyscore.D_803832C0[(indx - 1) / 8] |= (1 << (indx & 7));
         else
             jiggyscore.D_803832C0[(indx - 1) / 8] &= ~(1 << (indx & 7));
+        CALL_EVENT(OnCollectibleScoreSet, ANCHOR_COLLECTIBLE_JIGGY, indx, val); // [port]
     }
 }
 

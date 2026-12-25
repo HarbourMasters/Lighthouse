@@ -5,6 +5,7 @@
 #include "port/FrameHost.h"
 #include "port/GameStatus.h"
 #include "port/Network/Anchor/Anchor.h"
+#include "port/Rando/Rando.h"
 #include "port/UI/UIWidgets.hpp"
 #include "port/UI/Notification.h"
 #include "port/Save/Types.h"
@@ -325,6 +326,7 @@ void SaveEditor_DrawProgressTab() {
                 if (world->jiggyCount > 0) {
                     ImGui::Text("Jiggies");
                     ImGui::TableNextColumn();
+                    ImGui::BeginDisabled(IS_RANDO);
                     for (int i = world->jiggyStart; i < (world->jiggyStart + world->jiggyCount); i++) {
                         std::string labelStr = "##jiggy" + std::to_string(i);
                         bool isCollected = SaveEditor_IsJiggyCollected((jiggy_e)i);
@@ -356,6 +358,7 @@ void SaveEditor_DrawProgressTab() {
                             });
                         }
                     }
+                    ImGui::EndDisabled();
                 } else {
                     ImGui::TableNextColumn();
                 }
@@ -369,6 +372,7 @@ void SaveEditor_DrawProgressTab() {
                         CVarGetInteger(CVAR_ENHANCEMENT("Fixes.MumboTokenMMM"), 0)) {
                         tokenCount++;
                     }
+                    ImGui::BeginDisabled(IS_RANDO);
                     for (int i = 1; i <= tokenCount; i++) {
                         int32_t tokenId =
                             (i > world->mumboCount) ? MUMBOTOKEN_74_MMM_INSIDE_LOGGO : world->mumboStart + (i - 1);
@@ -395,6 +399,7 @@ void SaveEditor_DrawProgressTab() {
                             });
                         }
                     }
+                    ImGui::EndDisabled();
                 } else {
                     ImGui::TableNextColumn();
                 }
@@ -403,6 +408,7 @@ void SaveEditor_DrawProgressTab() {
                 if (world->honeycombCount > 0) {
                     ImGui::Text("Empty Honeycombs");
                     ImGui::TableNextColumn();
+                    ImGui::BeginDisabled(IS_RANDO);
                     for (int combId = world->honeycombStart; combId < (world->honeycombStart + world->honeycombCount);
                          combId++) {
                         std::string labelStr = "##comb" + std::to_string(combId);
@@ -421,6 +427,7 @@ void SaveEditor_DrawProgressTab() {
                             });
                         }
                     }
+                    ImGui::EndDisabled();
                 }
                 ImGui::EndTable();
             }

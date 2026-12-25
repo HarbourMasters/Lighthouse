@@ -71,7 +71,8 @@ void bsjig_jiggy_update(void){
 
     if(anctrl_isAt(aCtrl, 0.835f)){
         D_8037D4B0++;
-        item_inc(ITEM_E_JIGGY);
+//      item_inc(ITEM_E_JIGGY);
+        if (EventSystem_Should(VB_COUNT_LEVEL_JIGGY, true)) item_inc(ITEM_E_JIGGY);
         func_8030E58C(SFX_4B_GULPING, 1.3f);
     }
 
@@ -103,7 +104,8 @@ void bsjig_jiggy_end(void){
     sp2C = 0;
     sp24  = marker_getActor(bsjig_gJiggyMarker)->unk38_31;
     if(D_8037D4B0 == 0)
-        item_inc(ITEM_E_JIGGY);
+//      item_inc(ITEM_E_JIGGY);
+        if (EventSystem_Should(VB_COUNT_LEVEL_JIGGY, true)) item_inc(ITEM_E_JIGGY);
 
     func_802B0CD8();
     modelAppendages_setKazooiesUpperHalfVisibility(false);

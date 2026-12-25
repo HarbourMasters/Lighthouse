@@ -19,6 +19,8 @@ DEFINE_EVENT(OnGameFlagSet, int32_t flagSpace; int32_t index; int32_t value; int
 DEFINE_EVENT(OnItemCountChanged, int32_t item; int32_t count; int32_t diff;)
 // kind = AnchorCollectibleSpace.
 DEFINE_EVENT(OnCollectibleCollected, int32_t kind; int32_t id;)
+// kind = AnchorCollectibleSpace, a jiggy, empty honeycomb or Mumbo token; value = 1 set, 0 cleared.
+DEFINE_EVENT(OnCollectibleScoreSet, int32_t kind; int32_t id; int32_t value;)
 // prop = Prop*, an egg, feather or extra life picked up.
 DEFINE_EVENT(OnConsumableCollected, void* prop;)
 DEFINE_EVENT(OnNoteCollected, ActorMarker* marker;)

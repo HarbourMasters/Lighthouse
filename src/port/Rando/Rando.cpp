@@ -1,9 +1,165 @@
 #include "Rando.h"
+
+#include <exception>
+#include <random>
+#include <string>
+#include <utility>
+
 #include <libultraship/bridge/consolevariablebridge.h>
-#include "MiscBehavior/MiscBehavior.h"
+#include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/FrameHost.h"
+#include "port/Rando/ItemQueue/ItemQueue.h"
+#include "port/Rando/Logic/Logic.h"
+#include "port/Rando/Spoiler/Spoiler.h"
+#include "port/Rando/StaticData/StaticData.h"
+#include "port/Romhack/RomhackConfig.h"
+#include "port/Save/SaveManager.h"
+#include "port/ShipInit.hpp"
+#include "port/ShipUtils.h"
+#include "port/UI/Notification.h"
+#include "port/UI/cvar_prefixes.h"
 
-void Rando::Init() {
-    CVarSetInteger(CVAR_RANDOMIZER_SETTING("Enable"), 0);
-
-    Rando::MiscBehavior::InitFileSelectBehavior();
+extern "C" {
+extern SaveData gameFile_saveData[4];
+extern s8 gameFile_GameIdToFileIdMap[4];
 }
+
+namespace Rando {
+static RandoSaveData* sSaveData;
+
+enum class Notice { None, Generated, Loaded };
+static std::string sPendingLog;
+static Notice sPendingNotice = Notice::None;
+
+RandoSaveData* SaveData() {
+    return sSaveData;
+}
+
+std::string NormalizeSeed(std::string_view text) {
+    std::string seed;
+    for (const char c : text) {
+        const bool kept = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '-' ||
+                          c == '_' || (c == ' ' && !seed.empty());
+        if (kept && seed.size() < sizeof(RandoSaveData::seed) - 1) {
+            seed += c;
+        }
+    }
+    while (!seed.empty() && seed.back() == ' ') {
+        seed.pop_back();
+    }
+    return seed;
+}
+
+bool IsShuffled(RandoCheckId randoCheckId) {
+    return StaticData::IsShuffledBy(RANDO_SAVE_OPTIONS, randoCheckId);
+}
+
+static std::string GetSeed() {
+    std::string seed = NormalizeSeed(CVarGetString(CVAR_RANDOMIZER_SETTING("InputSeed"), ""));
+    if (seed.empty()) {
+        static const char kAlphabet[] = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+        std::random_device random;
+        for (int32_t i = 0; i < 8; i++) {
+            seed += kAlphabet[random() & 0x1F];
+        }
+    }
+    return seed;
+}
+
+static void EmitFailure(const char* prefix, const char* message) {
+    Notification::Emit({
+        .prefix = prefix,
+        .prefixColor = ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
+        .message = message,
+    });
+}
+
+static bool Generate(RandoSaveData* rando) {
+    const bool usesLog = CVarGetInteger(CVAR_RANDOMIZER_SETTING("UseExistingLog"), 0);
+    try {
+        if (usesLog) {
+            Spoiler::LoadFile(CVarGetString(CVAR_RANDOMIZER_SETTING("SpoilerFile"), ""), rando);
+            sPendingNotice = Notice::Loaded;
+        } else {
+            GetSeed().copy(rando->seed, sizeof(rando->seed) - 1);
+            for (const StaticData::RandoStaticOption& option : StaticData::Options) {
+                rando->randoSaveOptions[option.randoOptionId] = CVarGetInteger(option.cvar, option.defaultValue);
+            }
+            Logic::Generate(rando);
+            sPendingLog = Spoiler::GetLog(*rando);
+            sPendingNotice = Notice::Generated;
+        }
+        return true;
+    } catch (const std::exception& e) {
+        EmitFailure(usesLog ? "Spoiler Log:" : "Seed Failure:", e.what());
+        return false;
+    }
+}
+
+static void SetSaveData(ShipSaveData* ship) {
+    const bool isRando = ship != nullptr && ship->fileType == FILE_TYPE_SAVE_RANDO &&
+                         ship->randoSaveData.seed[0] != '\0' && !RomhackConfig_IsActive();
+    RandoSaveData* rando = isRando ? &ship->randoSaveData : nullptr;
+    if (rando != sSaveData) {
+        sSaveData = rando;
+        ShipInit::Init("IS_RANDO");
+    }
+}
+
+static void RegisterRando_Init() {
+    COND_VB_SHOULD(VB_GAMESELECT_START_GAME, EVENT_PRIORITY_NORMAL, true, {
+        Actor* actor = va_arg(args, Actor*);
+        s32 gameNumber = va_arg(args, s32);
+        auto& save = gameFile_saveData[gameFile_GameIdToFileIdMap[gameNumber]];
+        ShipSaveData* ship = &save.shipSaveData;
+        sPendingLog.clear();
+        sPendingNotice = Notice::None;
+        if (save.magic == 0) {
+            ship->fileType = FILE_TYPE_SAVE_VANILLA;
+            ship->randoSaveData = {};
+            if (CVarGetInteger(CVAR_RANDOMIZER_SETTING("Enable"), 0) && !RomhackConfig_IsActive()) {
+                if (Generate(&ship->randoSaveData)) {
+                    ship->fileType = FILE_TYPE_SAVE_RANDO;
+                } else {
+                    Ship_RefuseGameStart(actor, gameNumber);
+                    *should = false;
+                }
+            }
+        } else if (ship->fileType == FILE_TYPE_SAVE_RANDO && ship->randoSaveData.seed[0] == '\0') {
+            Ship_RefuseGameStart(actor, gameNumber);
+            *should = false;
+        }
+    });
+
+    COND_HOOK(OnLoadFileSelect, EVENT_PRIORITY_NORMAL, true, [](IEvent* event) { SetSaveData(nullptr); });
+
+    COND_HOOK(OnGameLoad, EVENT_PRIORITY_NORMAL, true,
+              [](IEvent* event) { SetSaveData(&gameFile_saveData[((OnGameLoad*)event)->fileNum].shipSaveData); });
+
+    COND_HOOK(OnGameStart, EVENT_PRIORITY_NORMAL, true, [](IEvent* event) {
+        SetSaveData(SaveManager_GetActiveShipData());
+        if (IS_RANDO) {
+            const std::string log = std::exchange(sPendingLog, {});
+            if (!log.empty() && !Spoiler::WriteFile(sSaveData->seed, log)) {
+                EmitFailure("Spoiler Log:", "It couldn't be written.");
+            }
+            ItemQueue::RequeueMissedItems();
+            const Notice notice = std::exchange(sPendingNotice, Notice::None);
+            if (notice == Notice::Generated) {
+                Notification::Emit({ .message = "Seed Generation completed!" });
+            } else if (notice == Notice::Loaded) {
+                Notification::Emit({ .message = "Loaded from Spoiler Log.", .messageColor = ImVec4(0, 0.85f, 0, 1) });
+            }
+        }
+    });
+
+    COND_HOOK(OnGameErase, EVENT_PRIORITY_HIGH, true,
+              [](IEvent* event) { SetSaveData(SaveManager_GetActiveShipData()); });
+
+    COND_HOOK(OnReset, EVENT_PRIORITY_NORMAL, true,
+              [](IEvent* event) { Lighthouse::RunOnGameThread([] { SetSaveData(nullptr); }); });
+}
+
+static RegisterShipInitFunc initFunc(RegisterRando_Init);
+
+} // namespace Rando

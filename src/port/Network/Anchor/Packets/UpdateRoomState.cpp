@@ -6,6 +6,7 @@
 #include "port/Romhack/RomhackConfig.h"
 #include "port/Romhack/RomhackCompat.h"
 #include "port/Rando/Rando.h"
+#include "port/Save/SaveManager.h"
 #include "port/UI/LighthouseGui.hpp"
 #include "port/UI/LighthouseModals.h"
 #include "port/UI/Notification.h"
