@@ -44,13 +44,6 @@ void TableCellCenteredSetCursorPosY(float size) {
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + offsetY);
 }
 
-void TableCellCenteredText(const char* text) {
-    float textHeight = ImGui::GetTextLineHeight();
-    float offsetY = (32.0f - textHeight + 5.0f) * 0.5f;
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + offsetY);
-    ImGui::Text("%s", text);
-}
-
 extern uint32_t Ship_Hash(std::string str) {
     const size_t len = str.size();
     uint32_t hval = 0x811c9dc5;
@@ -172,33 +165,7 @@ float Ship_GetRumbleScale(void) {
     return 1.0f;
 }
 
-u8* jiggyscore_getPtr(void);
-u8* honeycombscore_get_ptr(void);
-
-u32 Ship_IsJiggyCollectedRaw(enum jiggy_e jiggy_id) {
-    if (jiggy_id <= 0 || jiggy_id >= 0x65) {
-        return 0;
-    }
-    return (jiggyscore_getPtr()[(jiggy_id - 1) / 8] & (1 << (jiggy_id & 7))) != 0;
-}
-
-bool Ship_GetHoneycombScoreRaw(enum honeycomb_e indx) {
-    if (indx <= 0 || indx >= 0x19) { // HONEYCOMB_COUNT
-        return 0;
-    }
-    return (honeycombscore_get_ptr()[(indx - 1) / 8] & (1 << (indx & 7))) != 0;
-}
-
 } // extern "C"
-
-std::vector<file_progress_e> worldOpenFlags = {
-    FILEPROG_31_MM_OPEN, FILEPROG_32_TTC_OPEN, FILEPROG_33_CC_OPEN,  FILEPROG_34_BGS_OPEN, FILEPROG_35_FP_OPEN,
-    FILEPROG_36_GV_OPEN, FILEPROG_37_MMM_OPEN, FILEPROG_38_RBB_OPEN, FILEPROG_39_CCW_OPEN,
-};
-
-std::vector<std::string> levelAbbreviations = {
-    "MM", "TTC", "CC", "BGS", "FP", "GL", "GV", "CCW", "RBB", "MMM", "SM",
-};
 
 json Ship_RetrieveSaveFile(int32_t filenum) {
     if (filenum < 0 || filenum > 2) {
@@ -217,56 +184,6 @@ json Ship_RetrieveSaveFile(int32_t filenum) {
     file >> jsonSave;
 
     return jsonSave;
-}
-
-std::string Ship_ConvertEnumToReadableName(const std::string& input) {
-    std::string result;
-    std::string content = input;
-
-    // Step 1: Remove "RC_" prefix if present
-    const std::string prefix = "RC_";
-    if (content.rfind(prefix, 0) == 0) {
-        content = content.substr(prefix.size());
-    }
-
-    // Step 2: Remove level abbreviation if present
-    for (auto& abbr : levelAbbreviations) {
-        std::string prefix = abbr + "_";
-        if (content.rfind(prefix, 0) == 0) {
-            content = content.substr(prefix.size());
-            break;
-        }
-    }
-
-    // Step 3: Split the string by '_'
-    std::vector<std::string> words;
-    std::string word;
-    std::istringstream stream(content);
-    while (std::getline(stream, word, '_')) {
-        words.push_back(word);
-    }
-
-    // Step 4: Capitalize the first letter of each word
-    for (auto& w : words) {
-        std::transform(w.begin(), w.end(), w.begin(), [](unsigned char c) { return std::tolower(c); });
-        if (!w.empty()) {
-            if (w == "hp") {
-                w = "HP";
-            } else {
-                w[0] = std::toupper(w[0]);
-            }
-        }
-    }
-
-    // Step 5: Join the words with spaces
-    for (size_t i = 0; i < words.size(); ++i) {
-        result += words[i];
-        if (i < words.size() - 1) {
-            result += " ";
-        }
-    }
-
-    return result;
 }
 
 typedef struct {

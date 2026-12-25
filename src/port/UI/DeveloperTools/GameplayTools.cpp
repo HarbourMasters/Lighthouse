@@ -1,9 +1,7 @@
 #include "GameplayTools.h"
 #include "CameraTools.h"
 #include "Warps.h"
-#include "port/Rando/Rando.h"
-#include "port/Rando/Logic/Logic.h"
-#include "port/Rando/CustomObject/CustomObject.h"
+#include "SaveEditorTooltips.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/FrameHost.h"
 
@@ -16,6 +14,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <map>
 #include <string>
 #include <vector>
 #include <imgui.h>
@@ -24,6 +23,7 @@
 #include "port/UI/LighthouseGui.hpp"
 #include "port/UI/cvar_prefixes.h"
 
+#include "functions.h"
 #include "enums.h"
 #include "prop.h"
 #include "actor.h"
@@ -43,7 +43,36 @@ typedef struct chjiggy_s {
 typedef struct {
     enum mumbotoken_e uid;
 } ActorLocal_MumboToken;
+
+extern ActorInfo chJinjoBlue;
+extern ActorInfo chJinjoGreen;
+extern ActorInfo chJinjoYellow;
+extern ActorInfo chJinjoPink;
+extern ActorInfo chJinjoOrange;
+extern ActorInfo chJiggy;
+extern ActorInfo chEmptyHoneycomb;
+extern ActorInfo chMumboToken;
+extern ActorInfo sumusicNote;
+
+extern ActorInfo chSnsEgg;
+extern ActorInfo chIceKey;
 }
+
+// clang-format off
+static std::map<actor_e, std::pair<ActorInfo, int32_t>> actorInfoMap = {
+    { ACTOR_2D_MUMBO_TOKEN,     { chMumboToken,     ACTOR_FLAG_UNKNOWN_6 } },
+    { ACTOR_46_JIGGY,           { chJiggy,          ACTOR_FLAG_UNKNOWN_6 | ACTOR_FLAG_UNKNOWN_7 | ACTOR_FLAG_UNKNOWN_21 } },
+    { ACTOR_47_EMPTY_HONEYCOMB, { chEmptyHoneycomb, ACTOR_FLAG_UNKNOWN_6 | ACTOR_FLAG_UNKNOWN_21 } },
+    { ACTOR_51_MUSIC_NOTE,      { sumusicNote,      ACTOR_FLAG_UNKNOWN_21 } },
+    { ACTOR_5E_JINJO_YELLOW,    { chJinjoYellow,    ACTOR_FLAG_UNKNOWN_6 | ACTOR_FLAG_UNKNOWN_8 } },
+    { ACTOR_5F_JINJO_ORANGE,    { chJinjoOrange,    ACTOR_FLAG_UNKNOWN_6 | ACTOR_FLAG_UNKNOWN_8 } },
+    { ACTOR_60_JINJO_BLUE,      { chJinjoBlue,      ACTOR_FLAG_UNKNOWN_6 | ACTOR_FLAG_UNKNOWN_8 } },
+    { ACTOR_61_JINJO_PINK,      { chJinjoPink,      ACTOR_FLAG_UNKNOWN_6 | ACTOR_FLAG_UNKNOWN_8 } },
+    { ACTOR_62_JINJO_GREEN,     { chJinjoGreen,     ACTOR_FLAG_UNKNOWN_6 | ACTOR_FLAG_UNKNOWN_8 } },
+    { ACTOR_25E_SNS_EGG,        { chSnsEgg,         ACTOR_FLAG_UNKNOWN_9 | ACTOR_FLAG_UNKNOWN_10 | ACTOR_FLAG_UNKNOWN_15 } },
+    { ACTOR_25D_ICE_KEY,        { chIceKey,         ACTOR_FLAG_UNKNOWN_9 | ACTOR_FLAG_UNKNOWN_10 | ACTOR_FLAG_UNKNOWN_15 } },
+};
+// clang-format on
 
 typedef struct {
     int32_t flagId;
@@ -263,8 +292,7 @@ void GameplayTools_ObjectSpawner() {
             actorLocal->index = selectedJiggy;
         }
         ImGui::TableNextColumn();
-        RandoCheckId jiggyCheckId = Rando::StaticData::GetCheckByJiggyId(selectedJiggy);
-        std::string jiggyText = Ship_ConvertEnumToReadableName(Rando::StaticData::Checks[jiggyCheckId].name);
+        std::string jiggyText = SaveEditor_GetJiggyTooltip((jiggy_e)selectedJiggy);
         jiggyText += ": " + std::to_string(selectedJiggy);
 
         UIWidgets::SliderInt("##jiggyIndex", &selectedJiggy,
@@ -284,8 +312,7 @@ void GameplayTools_ObjectSpawner() {
             actorLocal->uid = (honeycomb_e)selectedHoneycomb;
         }
         ImGui::TableNextColumn();
-        RandoCheckId honeycombCheckId = Rando::StaticData::GetCheckByHoneycombId((honeycomb_e)selectedHoneycomb);
-        std::string honeycombText = Ship_ConvertEnumToReadableName(Rando::StaticData::Checks[honeycombCheckId].name);
+        std::string honeycombText = SaveEditor_GetHoneycombTooltip((honeycomb_e)selectedHoneycomb);
         honeycombText += ": " + std::to_string(selectedHoneycomb);
 
         UIWidgets::SliderInt("##honeycombIndex", &selectedHoneycomb,
@@ -305,8 +332,7 @@ void GameplayTools_ObjectSpawner() {
             actorLocal->uid = (mumbotoken_e)selectedToken;
         }
         ImGui::TableNextColumn();
-        RandoCheckId tokenCheckId = Rando::StaticData::GetCheckByMumboTokenId((mumbotoken_e)selectedToken);
-        std::string tokenText = Ship_ConvertEnumToReadableName(Rando::StaticData::Checks[tokenCheckId].name);
+        std::string tokenText = SaveEditor_GetMumboTokenTooltip((mumbotoken_e)selectedToken);
         tokenText += ": " + std::to_string(selectedToken);
 
         UIWidgets::SliderInt("##tokenIndex", &selectedToken,
@@ -374,8 +400,7 @@ void DrawGrantUnlocks() {
 
 // Index 0 traces every space; the rest are ANCHOR_FLAGSPACE_* ids offset by one.
 static const std::unordered_map<int32_t, const char*> flagTraceSpaces = {
-    { 0, "All" },          { 1, "File Progress" }, { 2, "Volatile" }, { 3, "Level Specific" },
-    { 4, "Map Specific" }, { 5, "Rando Inf" },
+    { 0, "All" }, { 1, "File Progress" }, { 2, "Volatile" }, { 3, "Level Specific" }, { 4, "Map Specific" },
 };
 
 void DrawFlagTracer() {

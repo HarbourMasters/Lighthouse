@@ -60,6 +60,29 @@ uint8_t collectedBits(int32_t level);
 }
 
 #include <vector>
+#include "prop.h"
+
+typedef struct {
+    s16 flags;
+    // u8 pad2[0x2];
+    s32 actor_id;
+    s32 count;
+    s16 sfx_id;
+    s16 sfx_volume;
+    s16 sfx_sampleRate;
+    // u8 pad12[0x2];
+    f32 velocity_x;
+    f32 randomVelocity_x;
+    f32 velocity_y;
+    f32 randomVelocity_y;
+    f32 velocity_z;
+    f32 randomVelocity_z;
+    f32 bounce_factor;
+    f32 yaw;
+} BundleInfo;
+
+void ApplyBundleActorPhysics(Actor* actor, int32_t bundle_id, BundleInfo* bundle_info, f32 bundleYaw);
+
 std::vector<int32_t> CarrySync_SnapshotCollected();
 void CarrySync_RestoreCollected(const std::vector<int32_t>& flat);
 void CarrySync_ClearForLevel(int32_t levelId);

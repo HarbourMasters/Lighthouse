@@ -13,12 +13,11 @@
 #include "port/Enhancements/Events/PortEnhancements.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Enhancements/Retention/Retention.h"
+#include "port/Save/SaveConverter.h"
 #include "port/Save/SaveManager.h"
 #include "port/Romhack/RomhackConfig.h"
-#include "port/Rando/Rando.h"
-#include "port/Rando/Logic/Logic.h"
-#include "port/Rando/CustomObject/CustomObject.h"
 
+#include <cstring>
 #include <vector>
 #include <unordered_map>
 #include <unordered_set>
@@ -92,12 +91,6 @@ int32_t sPendingSeedLevel = -1;
 
 bool applyEnabled() {
     return CVAR_VALUE;
-}
-
-// Rando drives note props on this same VB when they're shuffled, writing *should for every one
-// of them — hand the class over rather than race it on listener order.
-bool randoOwnsNoteProps() {
-    return IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MUSIC_NOTES].optionValue;
 }
 
 NoteRetentionSaveData* store() {
@@ -238,31 +231,23 @@ extern "C" void NoteRetention_RequestReseed(void) {
     sPendingSeedLevel = (int32_t)level_get();
 }
 
-// Retention numbers a map's notes from 0 as they spawn, and the rando logic lists every note check
-// by map, so counting those covers each map's notes.
+// Retention numbers a map's notes from 0 as they spawn.
 void retention::setLevelNotesCollected(int32_t level, bool collected) {
     NoteRetentionSaveData* s = store();
     if (s == nullptr || !systemActive()) {
         return;
     }
-    std::unordered_map<int32_t, int32_t> notesPerMap;
-    for (const auto& [regionId, region] : Rando::Logic::Regions) {
-        if (region.mapId <= 0 || (int32_t)map_getLevel((enum map_e)region.mapId) != level) {
+    for (const SaveConverter::NoteMapDef& map : SaveConverter::NoteMaps()) {
+        if (map.levelId != level) {
             continue;
         }
-        for (const auto& [checkId, check] : region.checks) {
-            auto it = Rando::StaticData::Checks.find(checkId);
-            if (it != Rando::StaticData::Checks.end() && it->second.randoCheckType == RCTYPE_MUSIC_NOTE) {
-                notesPerMap[region.mapId]++;
+        // A file can hold bits past a map's count.
+        std::memset(s->collected[map.mapId], 0, sizeof(s->collected[map.mapId]));
+        for (int32_t index = 0; index < map.noteCount && indexInRange(map.mapId, index); index++) {
+            if (collected) {
+                s->collected[map.mapId][index >> 3] |= (uint8_t)(1 << (index & 7));
             }
-        }
-    }
-    for (const auto& [mapId, count] : notesPerMap) {
-        for (int32_t index = 0; index < count && indexInRange(mapId, index); index++) {
-            const uint8_t bit = (uint8_t)(1 << (index & 7));
-            uint8_t& byte = s->collected[mapId][index >> 3];
-            byte = collected ? (uint8_t)(byte | bit) : (uint8_t)(byte & ~bit);
-            auto live = activeNoteSet.find(noteKey(mapId, index));
+            auto live = activeNoteSet.find(noteKey(map.mapId, index));
             if (collected && applyEnabled() && live != activeNoteSet.end()) {
                 ActorMarker* marker = live->second;
                 activeNoteSet.erase(live);
@@ -420,11 +405,6 @@ static void RegisterRetentionSaving_Init() {
         int32_t noteIndex = noteCounter++;
         if (!indexInRange(mapId, noteIndex)) {
             return; // out of addressable range
-        }
-
-        // Counter already advanced, so indices stay aligned; rando spawns these itself.
-        if (randoOwnsNoteProps()) {
-            return;
         }
 
         // We own this note: suppress the static sprite prop.

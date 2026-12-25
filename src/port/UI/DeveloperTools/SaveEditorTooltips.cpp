@@ -4,7 +4,6 @@
 #include <unordered_map>
 
 #include "enums.h"
-#include "port/Rando/Types.h"
 
 static const std::unordered_map<int32_t, const char*> jiggyTooltips = {
     { JIGGY_01_MM_JINJO, "Rescue all the Jinjos" },
@@ -252,7 +251,7 @@ static const std::unordered_map<int32_t, const char*> mumboTokenTooltips = {
     { MUMBOTOKEN_71_CCW_WINTER_BROKEN_BEEHIVE, "In the broken Zubba's nest" },
     { MUMBOTOKEN_72_CCW_WINTER_WALKWAY_FRONT_OF_NABNUTS_HOUSE, "On the walkway in front of Nabnut's house" },
     { MUMBOTOKEN_73_CCW_WINTER_SIR_SLUSH_BETWEEN_BIG_FLOWER_AND_MUMBOS_SKULL, "Under a Sir Slush" },
-    { RP_MUMBO_TOKEN_INSIDE_LOGGO, "Inside Loggo" }, // only reachable with the MMM duplicate-id fix enabled
+    { MUMBOTOKEN_74_MMM_INSIDE_LOGGO, "Inside Loggo" }, // only reachable with the MMM duplicate-id fix enabled
 };
 
 static const char* LookupTooltip(const std::unordered_map<int32_t, const char*>& tooltips, int32_t id) {

@@ -37,13 +37,7 @@ const int kExtNoteLevelOrder[kExtNoteLevels] = {
     LEVEL_A_MAD_MONSTER_MANSION, LEVEL_9_RUSTY_BUCKET_BAY,    LEVEL_8_CLICK_CLOCK_WOOD,
 };
 
-struct NoteMapDef {
-    int mapId;
-    int levelId;
-    int noteCount;
-};
-
-const NoteMapDef kNoteMaps[] = {
+const SaveConverter::NoteMapDef kNoteMaps[] = {
     { MAP_2_MM_MUMBOS_MOUNTAIN, LEVEL_1_MUMBOS_MOUNTAIN, 90 },
     { MAP_5_TTC_BLUBBERS_SHIP, LEVEL_2_TREASURE_TROVE_COVE, 8 },
     { MAP_6_TTC_NIPPERS_SHELL, LEVEL_2_TREASURE_TROVE_COVE, 6 },
@@ -393,6 +387,10 @@ void ClearStaleClaims(uint8_t* buffer, int fileNum, int keepSlot) {
 } // namespace
 
 namespace SaveConverter {
+
+std::span<const NoteMapDef> NoteMaps() {
+    return kNoteMaps;
+}
 
 Result ImportFromRawEeprom(const std::string& srcPath, int slot) {
     Result res;

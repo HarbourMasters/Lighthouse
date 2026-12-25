@@ -264,27 +264,26 @@ void __baMarker_resolveCollision(Prop *other_prop){
     tmp_struct_type sp64;
     s32 tmp1;
 
-    CALL_CANCELLABLE_EVENT(OnActorCollision, other_prop) {
-        if (other_prop->isActorProp) {
-            plyr_collision_type = MARKER_COLLISION_FUNC_0;
-            obj_collision_type = MARKER_COLLISION_FUNC_0;
-            marker = other_prop->actorProp.marker;
-            actor = NULL;
-            if (marker->unk3E_0) {
-                actor = marker_getActor(marker);
-                if (actor->despawn_flag)
-                    return;
-
-                if (actor->is_bundle && func_802C9C14(actor)) {
-                    return;
-                }
-
-            }//L8028BD1C
-            plyr_hitbox_type = player_getActiveHitbox(marker);
-            if (func_8033D410(playerMarker, marker))
+//  if(*((u32*)(((u32)other_prop) + 8)) & 1){
+    if (other_prop->isActorProp) {
+        plyr_collision_type = MARKER_COLLISION_FUNC_0;
+        obj_collision_type = MARKER_COLLISION_FUNC_0;
+        marker = other_prop->actorProp.marker;
+        actor = NULL;
+        if(marker->unk3E_0){
+            actor = marker_getActor(marker);
+            if(actor->despawn_flag)
                 return;
 
-            switch (marker->id) {
+            if(actor->is_bundle && func_802C9C14(actor))
+                return;
+            
+        }//L8028BD1C
+        plyr_hitbox_type = player_getActiveHitbox(marker);
+        if(func_8033D410(playerMarker, marker))
+            return;
+        
+        switch(marker->id){
             case 0x125: //L8028BE88
             case 0x126: //L8028BE88
                 obj_collision_type = MARKER_COLLISION_FUNC_1;
@@ -296,19 +295,19 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case 0xBA: //L8028BEA8
-                if (marker->unk40_31 == 1
+                if( marker->unk40_31 == 1
                     || marker->unk40_31 == 2
                     || marker->unk40_31 == 3
                     || marker->unk40_31 == 4
                     || marker->unk40_31 == 5
                     || marker->unk40_31 == 6
-                    ) {
+                ){
                     obj_collision_type = MARKER_COLLISION_FUNC_1;
                 }
                 break;
 
             case MARKER_B5_RED_FEATHER_COLLECTIBLE: //L8028BEF4
-                if (__baMarker_8028BC20(marker) != HITBOX_0_NONE)
+                if(__baMarker_8028BC20(marker) != HITBOX_0_NONE)
                     return;
                 if (chCollectible_collectRedFeather((ActorProp*)other_prop)) {
                     marker_despawn(marker);
@@ -316,55 +315,55 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case MARKER_1E5_GOLD_FEATHER_COLLECTIBLE: //L8028BF24
-                if (__baMarker_8028BC20(marker))
+                if(__baMarker_8028BC20(marker))
                     return;
-
+                
                 if (chCollectible_collectGoldFeather((ActorProp*)other_prop)) {
                     marker_despawn(marker);
                 }
                 break;
-
+            
             case 0x9E: //L8028BF54
             case 0xA1: //L8028BF54
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER) {
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
                     func_802A02B4(1);
                     obj_collision_type = MARKER_COLLISION_FUNC_2_DIE;
                 }
                 break;
 
             case 0x28: //L8028BF74
-                if (plyr_hitbox_type == HITBOX_6_WONDERWING) {
+                if( plyr_hitbox_type == HITBOX_6_WONDERWING){
                     sfxsource_playHighPriority(SFX_20_METAL_CLANK_1);
                 }
-                else {
+                else{
                     func_8030E6D4(SFX_65_METALLIC_SCRATCH);
                 }
 
-                if (plyr_hitbox_type != HITBOX_6_WONDERWING) {
+                if(plyr_hitbox_type != HITBOX_6_WONDERWING){
                     plyr_collision_type = MARKER_COLLISION_FUNC_2_DIE;
                 }
                 break;
 
             case MARKER_F5_BGS_ELEVATED_WALKWAY_SWITCH: //L8028BFB0
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER)
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER)
                     __baMarker_8028BAB0(JIGGY_20_BGS_ELEVATED_WALKWAY, BGS_SPECIFIC_FLAG_1, BGS_SPECIFIC_FLAG_3_WALKWAY_JIGGY_TIMER_RUNNING, BGS_SPECIFIC_FLAG_7);
                 break;
-
+                
             case MARKER_FD_BGS_MAZE_SWITCH: //L8028BFD4
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER)
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER)
                     __baMarker_8028BAB0(JIGGY_25_BGS_MAZE, BGS_SPECIFIC_FLAG_A, BGS_SPECIFIC_FLAG_C_MAZE_JIGGY_TIMER_RUNNING, BGS_SPECIFIC_FLAG_8);
                 break;
-
+                
             case MARKER_EC_GV_SUN_SWITCH: //L8028BFF8
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER) {
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
                     mapSpecificFlags_set(3, 1);
                     func_8030E6D4(SFX_90_SWITCH_PRESS);
                 }
                 break;
-
+                
             case MARKER_F2_HONEYCOMB_SWITCH: //L8028C01C
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER) {
-                    if (!mapSpecificFlags_get(0xD)) {
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
+                    if(!mapSpecificFlags_get(0xD)){
                         mapSpecificFlags_set(0xD, 1);
                         func_8030E6D4(SFX_90_SWITCH_PRESS);
                         gcStaticCamera_activate(0x14);
@@ -374,9 +373,9 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case MARKER_15F_RBB_HONEYCOMB_SWITCH: //L8028C070
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER) {
-                    if (!mapSpecificFlags_get(0)) {
-                        mapSpecificFlags_set(0, 1);
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
+                    if(!mapSpecificFlags_get(0)){
+                        mapSpecificFlags_set(0,1);
                         func_8030E6D4(SFX_90_SWITCH_PRESS);
                         gcStaticCamera_activate(0x7E);
                         timedFunc_set_1(1.5f, (GenFunction_1)__baMarker_8028BA00, 0xf);
@@ -385,99 +384,99 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case MARKER_F1_GV_STAR_SWITCH: //L8028C0C8
-                if (player_movementGroup() == BSGROUP_1_INTR)
+                if(player_movementGroup() == BSGROUP_1_INTR)
                     return;
-                if (!mapSpecificFlags_get(5)) {
+                if(!mapSpecificFlags_get(5)){
                     mapSpecificFlags_set(5, 1);
                     func_8030E6D4(SFX_90_SWITCH_PRESS);
                 }
                 break;
-
+                
             case MARKER_231_WARP_CAULDRON: //L8028C104
             case MARKER_244_DINGPOT: //L8028C104
-            {
+                {
 
-                if (player_movementGroup() == BSGROUP_1_INTR)
-                    return;
-                player_getPosition(spAC);
-                spAC[1] += 40.0f;
-                if (collisionTri_isHitFromAbove_actor(spAC, actor, 0x87) == 0)
-                    return;
-                volatileFlag_set(VOLATILE_FLAG_1E, 1);
-                /**
-                 * This should use the following fileprog flags:
-                 *
-                 * FILEPROG_49_PINK_CAULDRON_1_ACTIVE
-                 * FILEPROG_4A_PINK_CAULDRON_2_ACTIVE
-                 * FILEPROG_4B_GREEN_CAULDRON_1_ACTIVE
-                 * FILEPROG_4C_GREEN_CAULDRON_2_ACTIVE
-                 * FILEPROG_4D_RED_CAULDRON_1_ACTIVE
-                 * FILEPROG_4E_RED_CAULDRON_2_ACTIVE
-                 * FILEPROG_4F_UNUSED_CAULDRON_1_ACTIVE
-                 * FILEPROG_50_UNUSED_CAULDRON_2_ACTIVE
-                 * FILEPROG_51_YELLOW_CAULDRON_1_ACTIVE
-                 * FILEPROG_52_YELLOW_CAULDRON_2_ACTIVE
-                 */
-//              if (fileProgressFlag_get(((actor->actorTypeSpecificField - 1) ^ 1) + 0x49)) {
-                if (EventSystem_Should(VB_WARP_CAULDRON_PARTNER_ACTIVE, fileProgressFlag_get(((actor->actorTypeSpecificField - 1) ^ 1) + 0x49), ((actor->actorTypeSpecificField - 1) ^ 1) + 0x49)) {
-                    actor->unk10_12 = 2;
-                }
-                else {
-                    actor->unk10_12 = 1;
-                }
-            }
-            break;
-
-            case MARKER_FE_MMM_CLOCK_SWITCH: //L8028C1A4
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER) {
-                    if (player_movementGroup() == BSGROUP_1_INTR)
+                    if(player_movementGroup() == BSGROUP_1_INTR)
                         return;
-                    if (!mapSpecificFlags_get(0)) {
-                        mapSpecificFlags_set(0, 1);
-                        func_8030E6D4(SFX_90_SWITCH_PRESS);
+                    player_getPosition(spAC);
+                    spAC[1] += 40.0f;
+                    if(collisionTri_isHitFromAbove_actor(spAC, actor, 0x87) == 0)
+                        return;
+                    volatileFlag_set(VOLATILE_FLAG_1E, 1);
+                    /**
+                     * This should use the following fileprog flags:
+                     * 
+                     * FILEPROG_49_PINK_CAULDRON_1_ACTIVE
+                     * FILEPROG_4A_PINK_CAULDRON_2_ACTIVE
+                     * FILEPROG_4B_GREEN_CAULDRON_1_ACTIVE
+                     * FILEPROG_4C_GREEN_CAULDRON_2_ACTIVE
+                     * FILEPROG_4D_RED_CAULDRON_1_ACTIVE
+                     * FILEPROG_4E_RED_CAULDRON_2_ACTIVE
+                     * FILEPROG_4F_UNUSED_CAULDRON_1_ACTIVE
+                     * FILEPROG_50_UNUSED_CAULDRON_2_ACTIVE
+                     * FILEPROG_51_YELLOW_CAULDRON_1_ACTIVE
+                     * FILEPROG_52_YELLOW_CAULDRON_2_ACTIVE
+                     */
+//                  if(fileProgressFlag_get(((actor->actorTypeSpecificField - 1) ^ 1) + 0x49)){
+                    if (EventSystem_Should(VB_WARP_CAULDRON_PARTNER_ACTIVE, fileProgressFlag_get(((actor->actorTypeSpecificField - 1) ^ 1) + 0x49), ((actor->actorTypeSpecificField - 1) ^ 1) + 0x49)) {
+                        actor->unk10_12 = 2;
+                    }
+                    else{
+                        actor->unk10_12 = 1;
                     }
                 }
                 break;
 
-            case MARKER_23F_LAIR_FLIGHT_PAD_SWITCH: //L8028C1EC
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER) {
-                    if (player_movementGroup() == BSGROUP_1_INTR)
+            case MARKER_FE_MMM_CLOCK_SWITCH: //L8028C1A4
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
+                    if(player_movementGroup() == BSGROUP_1_INTR)
                         return;
-                    if (!mapSpecificFlags_get(0)) {
-                        mapSpecificFlags_set(0, 1);
+                    if(!mapSpecificFlags_get(0)){
+                        mapSpecificFlags_set(0,1);
+                        func_8030E6D4(SFX_90_SWITCH_PRESS);
+                    }
+                }
+                break;
+            
+            case MARKER_23F_LAIR_FLIGHT_PAD_SWITCH: //L8028C1EC
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
+                    if(player_movementGroup() == BSGROUP_1_INTR)
+                        return;
+                    if(!mapSpecificFlags_get(0)){
+                        mapSpecificFlags_set(0,1);
                         func_8030E6D4(SFX_90_SWITCH_PRESS);
                     }
                 }
                 break;
 
             case 0x110: //L8028C238
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER) {
-                    if (player_movementGroup() == BSGROUP_1_INTR)
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
+                    if(player_movementGroup() == BSGROUP_1_INTR)
                         return;
-                    if (!mapSpecificFlags_get(0)) {
+                    if(!mapSpecificFlags_get(0)){
                         mapSpecificFlags_set(0, 1);
                         func_8030E6D4(SFX_90_SWITCH_PRESS);
                     }
                 }
                 break;
-
+                
             case 0x113: //L8028C284
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER) {
-                    if (player_movementGroup() == BSGROUP_1_INTR)
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
+                    if(player_movementGroup() == BSGROUP_1_INTR)
                         return;
-                    if (!mapSpecificFlags_get(1)) {
-                        mapSpecificFlags_set(1, 1);
+                    if(!mapSpecificFlags_get(1)){
+                        mapSpecificFlags_set(1,1);
                         func_8030E6D4(SFX_90_SWITCH_PRESS);
                     }
                 }
                 break;
-
+                
             case 0x115: //L8028C2D0
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER) {
-                    if (player_movementGroup() == BSGROUP_1_INTR)
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
+                    if(player_movementGroup() == BSGROUP_1_INTR)
                         return;
-                    if (!mapSpecificFlags_get(2)) {
-                        mapSpecificFlags_set(2, 1);
+                    if(!mapSpecificFlags_get(2)){
+                        mapSpecificFlags_set(2,1);
                         func_8030E6D4(SFX_90_SWITCH_PRESS);
                     }
                 }
@@ -501,7 +500,7 @@ void __baMarker_resolveCollision(Prop *other_prop){
             case MARKER_166_CC_WITCH_SWITCH: //L8028C3F4
                 __baMarker_8028BB1C(plyr_hitbox_type, 0x400000 | VOLATILE_FLAG_BC_WITCH_SWITCH_PRESSED_CC, MAP_6A_GL_TTC_AND_CC_PUZZLE, 0x7A, 0x17, 0x14, 0x9A);
                 break;
-
+           
             case MARKER_22B_FP_WITCH_SWITCH: //L8028C42C
                 __baMarker_8028BB1C(plyr_hitbox_type, 0x400000 | VOLATILE_FLAG_BB_WITCH_SWITCH_PRESSED_FP, MAP_6F_GL_FP_LOBBY, 0x3A, 0x13, 0x15, 0x47);
                 break;
@@ -513,30 +512,30 @@ void __baMarker_resolveCollision(Prop *other_prop){
             case MARKER_103_MM_WITCH_SWITCH: //L8028C49C
                 __baMarker_8028BB1C(plyr_hitbox_type, 0x400000 | VOLATILE_FLAG_B6_WITCH_SWITCH_PRESSED_MM, MAP_69_GL_MM_LOBBY, 0x26, 1, 4, 0x18);
                 break;
-
+                
             case MARKER_104_MMM_WITCH_SWITCH: //L8028C4D4
                 s32 jiggyMap = MAP_6F_GL_FP_LOBBY; // [port]
                 CALL_EVENT(OnWitchSwitchJiggyMap, JIGGY_39_LAIR_MMM_WITCH_SWITCH, &jiggyMap); // [port]
 //              __baMarker_8028BB1C(plyr_hitbox_type, 0x400000 | VOLATILE_FLAG_B7_WITCH_SWITCH_PRESSED_MMM, MAP_6F_GL_FP_LOBBY, 0x27, 2, 0x14, 0x19);
                 __baMarker_8028BB1C(plyr_hitbox_type, 0x400000 | VOLATILE_FLAG_B7_WITCH_SWITCH_PRESSED_MMM, jiggyMap, 0x27, 2, 0x14, 0x19);
                 break;
-
+                
             case MARKER_105_TTC_WITCH_SWITCH: //L8028C50C
                 __baMarker_8028BB1C(plyr_hitbox_type, 0x400000 | VOLATILE_FLAG_B8_WITCH_SWITCH_PRESSED_TTC, MAP_6D_GL_TTC_LOBBY, 0x28, 3, 0x14, 0x1A);
                 break;
-
+                
             case MARKER_106_RBB_WITCH_SWITCH: //L8028C544
                 __baMarker_8028BB1C(plyr_hitbox_type, 0x400000 | VOLATILE_FLAG_B9_WITCH_SWITCH_PRESSED_RBB, MAP_76_GL_640_NOTE_DOOR, 0x29, 4, 0xe, 0x1C);
                 break;
-
+                
             case MARKER_11B_WATER_LEVEL_SWITCH_1: //L8028C57C
                 __baMarker_8028BB1C(plyr_hitbox_type, 0x22, MAP_77_GL_RBB_LOBBY, 0x2D, 5, 0xA, 0x23);
                 break;
-
+                
             case MARKER_11C_WATER_LEVEL_SWITCH_2: //L8028C5B0
                 __baMarker_8028BB1C(plyr_hitbox_type, 0x24, MAP_77_GL_RBB_LOBBY, 0x2E, 6, 0xA, 0x25);
                 break;
-
+                
             case MARKER_11D_WATER_LEVEL_SWITCH_3: //L8028C5E4
                 __baMarker_8028BB1C(plyr_hitbox_type, 0x26, MAP_76_GL_640_NOTE_DOOR, 0x2F, 0x7, 0xA, 0x27);
                 break;
@@ -546,68 +545,67 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case MARKER_F3_GV_KAZOOIE_TARGET: //L8028C64C
-                if (plyr_hitbox_type == HITBOX_3_BEAK_BOMB) {
-                    mapSpecificFlags_set(6, 1);
+                if(plyr_hitbox_type == HITBOX_3_BEAK_BOMB){
+                    mapSpecificFlags_set(6,1);
                     obj_collision_type = MARKER_COLLISION_FUNC_1;
                 }
                 break;
 
 
             case MARKER_52_JIGGY: //L8028C66C
-            {
-                if (__baMarker_8028BC20(marker))
-                    return;
+                {
+                    if(__baMarker_8028BC20(marker))
+                        return;
+                    
+                    player_getPosition(spA0);
+                    jiggy_id = chjiggy_getJiggyId(actor);
+                    if( jiggy_id != JIGGY_2F_FP_XMAS_TREE
+                        || (player_isStable() && !(3600.0f < ml_distanceSquared_vec3f(actor->position, spA0)))
+                    ){
+                        jiggyscore_setCollected(jiggy_id, true);
+                        CALL_EVENT(OnCollectibleCollected, ANCHOR_COLLECTIBLE_JIGGY, jiggy_id);
+                        item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, 1);
+                        if(jiggy_id == JIGGY_20_BGS_ELEVATED_WALKWAY || jiggy_id == JIGGY_25_BGS_MAZE){
+                            func_802D6924();
+                        }
+//                      if(jiggyscore_total() < 3){
+                        if (EventSystem_Should(VB_JIGGY_COLLECT_TUTORIAL, jiggyscore_total() < 3)) {
+                            __baMarker_8028B848();
+                        }
 
-                player_getPosition(spA0);
-                jiggy_id = chjiggy_getJiggyId(actor);
-//              if (jiggy_id != JIGGY_2F_FP_XMAS_TREE
-                if (jiggy_id != JIGGY_2F_FP_XMAS_TREE || EventSystem_Should(VB_XMAS_TREE_JIGGY_COLLIDABLE, false, actor)
-                    || (player_isStable() && !(3600.0f < ml_distanceSquared_vec3f(actor->position, spA0)))
-                    ) {
-                    jiggyscore_setCollected(jiggy_id, true);
-                    CALL_EVENT(OnCollectibleCollected, ANCHOR_COLLECTIBLE_JIGGY, jiggy_id);
-                    item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, 1);
-                    if (jiggy_id == JIGGY_20_BGS_ELEVATED_WALKWAY || jiggy_id == JIGGY_25_BGS_MAZE) {
-                        func_802D6924();
+//                      if(comusic_isTrackQueued(COMUSIC_30_5TH_JINJO_COLLECTED)){
+                        if(EventSystem_Should(VB_JINJO_JINGLE_LOOK_AT, comusic_isTrackQueued(COMUSIC_30_5TH_JINJO_COLLECTED))){
+                            __baMarker_8028B8DC();
+                        }
+                        SPAWNQUEUE_ADD_4(__baMarker_8028B904, reinterpret_cast(u32, other_prop->actorProp.position_x), reinterpret_cast(u32, other_prop->actorProp.position_y), reinterpret_cast(u32, other_prop->actorProp.position_z), jiggy_id);
+                        marker_despawn(marker);
                     }
-//                  if (jiggyscore_total() < 3) {
-                    if (EventSystem_Should(VB_JIGGY_COLLECT_TUTORIAL, jiggyscore_total() < 3)) {
-                        __baMarker_8028B848();
-                    }
-
-//                  if(comusic_isTrackQueued(COMUSIC_30_5TH_JINJO_COLLECTED)){
-                    if(EventSystem_Should(VB_JINJO_JINGLE_LOOK_AT, comusic_isTrackQueued(COMUSIC_30_5TH_JINJO_COLLECTED))){
-                        __baMarker_8028B8DC();
-                    }
-                    SPAWNQUEUE_ADD_4(__baMarker_8028B904, reinterpret_cast(u32, other_prop->actorProp.position_x), reinterpret_cast(u32, other_prop->actorProp.position_y), reinterpret_cast(u32, other_prop->actorProp.position_z), jiggy_id);
-                    marker_despawn(marker);
                 }
-            }
-            break;
+                break;
 
             case MARKER_53_EMPTY_HONEYCOMB: //L8028C774
-            {
-
-                if (__baMarker_8028BC20(marker))
-                    return;
-                sp98 = func_802CA1C4(marker_getActor(marker));
-//              if(sp98 != HONEYCOMB_12_MMM_FLOORBOARD || player_getTransformation() == TRANSFORM_3_PUMPKIN)
-                if (sp98 != HONEYCOMB_12_MMM_FLOORBOARD
-                    || EventSystem_Should(VB_HONEYCOMB_PUMPKIN_REQUIREMENT_MET, player_getTransformation() == TRANSFORM_3_PUMPKIN))
                 {
-                    honeycombscore_set(sp98, 1);
-                    CALL_EVENT(OnCollectibleCollected, ANCHOR_COLLECTIBLE_HONEYCOMB, sp98);
-                    coMusicPlayer_playMusic(COMUSIC_17_EMPTY_HONEYCOMB_COLLECTED, 28000);
-                    timedFunc_set_1(2.0f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_B_EMPTY_HONEYCOMB_TEXT);
-                    item_inc(ITEM_13_EMPTY_HONEYCOMB);
-                    if (!(item_getCount(ITEM_13_EMPTY_HONEYCOMB) < 6)) {
-                        gcpausemenu_80314AC8(0);
+                    
+                    if(__baMarker_8028BC20(marker))
+                        return;
+                    sp98 = func_802CA1C4(marker_getActor(marker));
+//                  if(sp98 != HONEYCOMB_12_MMM_FLOORBOARD || player_getTransformation() == TRANSFORM_3_PUMPKIN)
+                    if (sp98 != HONEYCOMB_12_MMM_FLOORBOARD
+                        || EventSystem_Should(VB_HONEYCOMB_PUMPKIN_REQUIREMENT_MET, player_getTransformation() == TRANSFORM_3_PUMPKIN))
+                    {
+                        honeycombscore_set(sp98, 1);
+                        CALL_EVENT(OnCollectibleCollected, ANCHOR_COLLECTIBLE_HONEYCOMB, sp98);
+                        coMusicPlayer_playMusic(COMUSIC_17_EMPTY_HONEYCOMB_COLLECTED, 28000);
+                        timedFunc_set_1(2.0f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_B_EMPTY_HONEYCOMB_TEXT);
+                        item_inc(ITEM_13_EMPTY_HONEYCOMB);
+                        if(!(item_getCount(ITEM_13_EMPTY_HONEYCOMB) < 6)){
+                            gcpausemenu_80314AC8(0);
+                        }
+                        fxSparkle_emptyHoneycomb(&other_prop->actorProp.position_x);
+                        marker_despawn(marker);
                     }
-                    fxSparkle_emptyHoneycomb(&other_prop->actorProp.position_x);
-                    marker_despawn(marker);
                 }
-            }
-            break;
+                break;
 
             case 0x54: //L8028C820
                 coMusicPlayer_playMusic(COMUSIC_19_LOW_PITCH_FLUTES, 28000);
@@ -617,16 +615,16 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case MARKER_55_HONEYCOMB: //L8028C86C
-                if (__baMarker_8028BC20(marker))
+                if(__baMarker_8028BC20(marker))
                     return;
-
-                if (gsworld_getMap() == MAP_8E_GL_FURNACE_FUN
+                
+                if( gsworld_getMap() == MAP_8E_GL_FURNACE_FUN
                     && volatileFlag_get(VOLATILE_FLAG_0_IN_FURNACE_FUN_QUIZ)
                     && !fileProgressFlag_get(FILEPROG_A6_FURNACE_FUN_COMPLETE)
-                    ) {
+                ){
                     progressDialog_setAndTriggerDialog_4(VOLATILE_FLAG_A6_FF_FOUND_HONEYCOMB);
                     func_8030E6D4(SFX_126_AUDIENCE_BOOING);
-                }
+                }  
 
                 coMusicPlayer_playMusic(COMUSIC_16_HONEYCOMB_COLLECTED, 28000);
                 timedFunc_set_1(0.75f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_A_HONEYCOMB_TEXT);
@@ -636,8 +634,8 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case MARKER_169_SNS_EGG: //L8028C908
-            { //ONLY THIS CASE DOESN'T MATCH
-                if (EventSystem_Should(VB_RUN_SNS_MAP_CHECK, true, SNS_MAP_CHECK_PICKUP, actor)) {
+                { //ONLY THIS CASE DOESN'T MATCH
+                    if (EventSystem_Should(VB_RUN_SNS_MAP_CHECK, true, SNS_MAP_CHECK_PICKUP, actor)) {
                     switch (gsworld_getMap())
                     {
                     case MAP_1D_MMM_CELLAR: //L8028C95C
@@ -659,57 +657,57 @@ void __baMarker_resolveCollision(Prop *other_prop){
                         sns_set_item_and_update_payload(SNS_ITEM_EGG_PINK, 0, 1);
                         break;
                     }
-                }
-                comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
-                FUNC_8030E624(SFX_114_BRICKWALL_BREAKING, 0.8f, 15000);
-                tmp_v0_2 = 3 * (actor->actorTypeSpecificField - 1);
-
-                tmp_f0 = 0.9f; \
+                    }
+                    comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
+                    FUNC_8030E624(SFX_114_BRICKWALL_BREAKING, 0.8f, 15000);
+                    tmp_v0_2 = 3*(actor->actorTypeSpecificField - 1);
+                    
+                    tmp_f0 = 0.9f;\
                     sp64 = D_80363660;
-                //+C
-                sp78 = 0xA;
-//              sp94 = 0xAA;
-                sp88[3] = 0xAA;
-                s32 burstPasses = 4; // [port]
-                s32 burstFlash = 0xFF; // [port]
-                CALL_EVENT(OnSnsEggBurst, &burstPasses, &burstFlash); // [port]
+                    //+C
+                    sp78 = 0xA;
+//                  sp94 = 0xAA;
+                    sp88[3] = 0xAA;
+                    s32 burstPasses = 4; // [port]
+                    s32 burstFlash = 0xFF; // [port]
+                    CALL_EVENT(OnSnsEggBurst, &burstPasses, &burstFlash); // [port]
 
-//              for (sp7C = 0; sp7C < 4; sp7C++) { //L8028CA4C
-                for (sp7C = 0; sp7C < burstPasses; sp7C++) { //L8028CA4C
-
-                    for (i = 0; i < 3; i++) {
-                        sp88[i] = D_8036366C[tmp_v0_2 + i];
+//                  for(sp7C = 0; sp7C < 4; sp7C++){ //L8028CA4C
+                    for (sp7C = 0; sp7C < burstPasses; sp7C++) { //L8028CA4C
+                        
+                        for(i = 0 ; i < 3; i++){
+                            sp88[i] = D_8036366C[tmp_v0_2 + i];
+                        }
+                        func_802EE354(actor, 0x3ED, 0x23, sp78, 0.2f, tmp_f0, 3.0f, (f32*)sp88, 0, (f32*)&sp64);
+                        
+                        for(i = 0 ; i < 3; i++){
+//                          sp88[i] = 0xFF;
+                            sp88[i] = burstFlash;
+                        }
+                        func_802EE354(actor, 0x3ED, 0xe, sp78, 0.2f, tmp_f0, 3.0f, (f32*)sp88, 0, (f32*)&sp64);
+                        
+                        sp78 += 0x32;
+                        tmp_f0 += -0.15;
+                        if(tmp_f0 < 0.01){
+                            tmp_f0 = 0.01f;
+                        }
+                
+                        sp64.unk0 -= 50.0f;
+                        sp64.unk2 += 260.0f;
+//                      sp94 -= 0x1e;
+                        sp88[3] -= 0x1e;
                     }
-                    func_802EE354(actor, 0x3ED, 0x23, sp78, 0.2f, tmp_f0, 3.0f, (f32*)sp88, 0, (f32*)&sp64);
-
-                    for (i = 0; i < 3; i++) {
-//                      sp88[i] = 0xFF;
-                        sp88[i] = burstFlash;
+                
+                    tmp1 = sns_get_item_state(SNS_ITEM_EGG_YELLOW, 0) + sns_get_item_state(SNS_ITEM_EGG_RED, 0) + sns_get_item_state(SNS_ITEM_EGG_GREEN, 0)
+                        + sns_get_item_state(SNS_ITEM_EGG_BLUE, 0) + sns_get_item_state(SNS_ITEM_EGG_PINK, 0) + sns_get_item_state(SNS_ITEM_EGG_CYAN, 0);
+//                  if(tmp1 < 3){
+                    if (EventSystem_Should(VB_SNS_EGG_PICKUP_DIALOG, tmp1 < 3, tmp1)) {
+                        func_80324DBC(2.5f, ASSET_DB3_DIALOG_SNS_EGG_1_TEXT + tmp1 - 1, 0x20, 0, 0, 0, 0);
                     }
-                    func_802EE354(actor, 0x3ED, 0xe, sp78, 0.2f, tmp_f0, 3.0f, (f32*)sp88, 0, (f32*)&sp64);
-
-                    sp78 += 0x32;
-                    tmp_f0 += -0.15;
-                    if (tmp_f0 < 0.01) {
-                        tmp_f0 = 0.01f;
-                    }
-
-                    sp64.unk0 -= 50.0f;
-                    sp64.unk2 += 260.0f;
-//                  sp94 -= 0x1e;
-                    sp88[3] -= 0x1e;
+                    
+                    marker_despawn(marker);
                 }
-
-                tmp1 = sns_get_item_state(SNS_ITEM_EGG_YELLOW, 0) + sns_get_item_state(SNS_ITEM_EGG_RED, 0) + sns_get_item_state(SNS_ITEM_EGG_GREEN, 0)
-                    + sns_get_item_state(SNS_ITEM_EGG_BLUE, 0) + sns_get_item_state(SNS_ITEM_EGG_PINK, 0) + sns_get_item_state(SNS_ITEM_EGG_CYAN, 0);
-//              if (tmp1 < 3) {
-                if (EventSystem_Should(VB_SNS_EGG_PICKUP_DIALOG, tmp1 < 3, tmp1)) {
-                    func_80324DBC(2.5f, ASSET_DB3_DIALOG_SNS_EGG_1_TEXT + tmp1 - 1, 0x20, 0, 0, 0, 0);
-                }
-
-                marker_despawn(marker);
-            }
-            break;
+                break;
             case MARKER_168_ICE_KEY: //L8028CC7C
 //              sns_set_item_and_update_payload(SNS_ITEM_ICE_KEY, 0, 1);
                 if (EventSystem_Should(VB_ICE_KEY_PICKUP_COLLECT, true)) sns_set_item_and_update_payload(SNS_ITEM_ICE_KEY, 0, 1);
@@ -717,9 +715,9 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 func_80324DBC(2.5f, ASSET_DB5_DIALOG_ICE_KEY_TEXT, 0x20, 0, 0, 0, 0);
                 marker_despawn(marker);
                 break;
-
+            
             case MARKER_5F_MUSIC_NOTE: //L8028CCC8
-                if (__baMarker_8028BC20(marker))
+                if(__baMarker_8028BC20(marker))
                     return;
 
                 __baMarker_resolveMusicNoteCollision(other_prop);
@@ -728,7 +726,7 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case MARKER_60_BLUE_EGG_COLLECTIBLE: //L8028CCF0
-                if (__baMarker_8028BC20(marker))
+                if(__baMarker_8028BC20(marker))
                     return;
                 if (chCollectible_collectEgg((ActorProp*)other_prop)) {
                     marker_despawn(marker);
@@ -736,18 +734,18 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case MARKER_6B_GLOOPBUBBLE: //L8028CD20
-                if (player_getWaterState() == BSWATERGROUP_2_UNDERWATER) {
+                if(player_getWaterState() == BSWATERGROUP_2_UNDERWATER){
                     item_adjustByDiffWithHud(ITEM_17_AIR, fxairscore_count_to_time(2));
                 }
                 break;
 
             case MARKER_61_EXTRA_LIFE: //L8028CD50
-                if (__baMarker_8028BC20(marker))
+                if(__baMarker_8028BC20(marker))
                     return;
-                if (gsworld_getMap() == MAP_8E_GL_FURNACE_FUN
+                if( gsworld_getMap() == MAP_8E_GL_FURNACE_FUN
                     && volatileFlag_get(VOLATILE_FLAG_0_IN_FURNACE_FUN_QUIZ)
                     && !fileProgressFlag_get(FILEPROG_A6_FURNACE_FUN_COMPLETE)
-                    ) {
+                ){
                     progressDialog_setAndTriggerDialog_4(VOLATILE_FLAG_A7_FF_FOUND_EXTRALIFE);
                     func_8030E6D4(SFX_127_AUDIENCE_MIXED);
                 }
@@ -758,16 +756,16 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 CALL_EVENT(OnConsumableCollected, other_prop);
                 marker_despawn(marker);
                 break;
-
+            
 
 
             case MARKER_D4_SPRING_PAD: //L8028CDEC
             case 0x242: //L8028CDEC
-                if (player_isAbilityUnlocked(ABILITY_D_SHOCK_JUMP)) {
+                if(player_isAbilityUnlocked(ABILITY_D_SHOCK_JUMP)){
                     baflag_set(BA_FLAG_2_ON_SPRING_PAD);
                 }
                 else {
-                    if (!volatileFlag_getAndSet(VOLATILE_FLAG_C_HAS_SEEN_SPRING_PAD, 1)) {
+                    if(!volatileFlag_getAndSet(VOLATILE_FLAG_C_HAS_SEEN_SPRING_PAD, 1)){
                         gcdialog_showDialog(ASSET_A24_DIALOG_JUMP_PAD_DISCOVERED, 4, 0, 0, 0, 0);
                     }
                 }
@@ -776,26 +774,26 @@ void __baMarker_resolveCollision(Prop *other_prop){
             case MARKER_45_FLIGHT_PAD: //L8028CE3C
             case MARKER_240_LAIR_SWITCH_FLIGHT_PAD: //L8028CE3C
             case MARKER_261_FIGHT_FLIGHT_PAD: //L8028CE3C
-                if (player_isAbilityUnlocked(ABILITY_9_FLIGHT)) {
+                if(player_isAbilityUnlocked(ABILITY_9_FLIGHT)){
                     baflag_set(BA_FLAG_1_ON_FLIGHT_PAD);
                 }
-                else if (!volatileFlag_getAndSet(VOLATILE_FLAG_D_HAS_SEEN_FLIGHT_PAD, 1)) {
+                else if(! volatileFlag_getAndSet(VOLATILE_FLAG_D_HAS_SEEN_FLIGHT_PAD, 1)){
                     gcdialog_showDialog(ASSET_A25_DIALOG_FLY_DISC_DISCOVERED, 4, 0, 0, 0, 0);
                 }
                 break;
 
             case MARKER_11_WADING_BOOTS: //L8028CE8C
-                if (__baMarker_8028BC20(marker))
+                if(__baMarker_8028BC20(marker))
                     return;
-                if (bsStoredState_getTransformation() != TRANSFORM_1_BANJO)
+                if(bsStoredState_getTransformation() != TRANSFORM_1_BANJO)
                     return;
                 if(player_isInFirstPersonView())
                     return;
-                if (func_8028F25C())
+                if(func_8028F25C())
                     return;
-                if (chwadingboots_802D6E0C(actor) == 0)
+                if(chwadingboots_802D6E0C(actor) == 0)
                     return;
-
+                
                 baflag_set(BA_FLAG_E_TOUCHING_WADING_BOOTS);
                 func_802A6388(chwadingboots_802D6E4C(actor));
                 bs_checkInterrupt(BS_INTR_1B);
@@ -804,20 +802,20 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case MARKER_38_TURBO_TALON_TRAINERS: //L8028CF38
-                if (__baMarker_8028BC20(marker))
+                if(__baMarker_8028BC20(marker))
                     return;
 
                 tmp1 = bsStoredState_getTransformation();
-                if (tmp1 != TRANSFORM_1_BANJO && tmp1 != TRANSFORM_5_CROC)
+                if(tmp1 != TRANSFORM_1_BANJO && tmp1 != TRANSFORM_5_CROC)
                     return;
-
-                if (func_8028F25C())
+                
+                if(func_8028F25C())
                     return;
 
                 if(player_isInFirstPersonView())
                     return;
-
-                if (!chtrainers_canUse(actor))
+                
+                if(!chtrainers_canUse(actor))
                     return;
 
                 baflag_set(BA_FLAG_10_TOUCHING_TURBO_TRAINERS);
@@ -828,84 +826,83 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 break;
 
             case MARKER_1AE_ZUBBA: //L8028CFEC
-                switch (plyr_hitbox_type) {
-                case HITBOX_1_BEAK_BUSTER:
-                case HITBOX_2_BEAK_BARGE:
-                case HITBOX_5_PECK:
-                case HITBOX_6_WONDERWING:
-                    obj_collision_type = MARKER_COLLISION_FUNC_2_DIE;
-                    break;
-                default:
-                    plyr_collision_type = MARKER_COLLISION_FUNC_2_DIE;
-                    break;
+                switch(plyr_hitbox_type){
+                    case HITBOX_1_BEAK_BUSTER:
+                    case HITBOX_2_BEAK_BARGE:
+                    case HITBOX_5_PECK:
+                    case HITBOX_6_WONDERWING:
+                        obj_collision_type = MARKER_COLLISION_FUNC_2_DIE;
+                        break;
+                    default:
+                        plyr_collision_type = MARKER_COLLISION_FUNC_2_DIE;
+                        break;
                 }
                 break;
 
             case MARKER_1B1_CCW_GOBI: //L8028D024
-                if (plyr_hitbox_type == HITBOX_1_BEAK_BUSTER)
+                if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER)
                     obj_collision_type = MARKER_COLLISION_FUNC_1;
                 break;
-            }//L8028D034
-            if (baiFrame_getState() == 3) {
-                plyr_collision_type = MARKER_COLLISION_FUNC_0;
-            }
-            if (obj_collision_type) {
-                baflag_set(BA_FLAG_8);
-            }
-            marker_callCollisionFunc(playerMarker, marker, plyr_collision_type);
-            marker_callCollisionFunc(marker, playerMarker, obj_collision_type);
-            if (marker->unk3E_0) {
-                func_8032B258(actor, (enum collision_e)obj_collision_type);
-            }
+        }//L8028D034
+        if(baiFrame_getState() == 3){
+            plyr_collision_type = MARKER_COLLISION_FUNC_0;
         }
-        else if (other_prop->isModelProp)//L8028D0B0 //ModelProp
+        if(obj_collision_type){
+            baflag_set(BA_FLAG_8);
+        }
+        marker_callCollisionFunc(playerMarker, marker, plyr_collision_type);
+        marker_callCollisionFunc(marker, playerMarker, obj_collision_type);
+        if(marker->unk3E_0){
+            func_8032B258(actor, (enum collision_e)obj_collision_type);
+        }
+    }
+    else if(other_prop->isModelProp)//L8028D0B0 //ModelProp
+    {
+        tmp2 = other_prop->modelProp.modelId + MODEL_ASSET_OFFSET;
+        switch (tmp2)
         {
-            tmp2 = other_prop->modelProp.modelId + MODEL_ASSET_OFFSET;
-            switch (tmp2)
-            {
-            case 0x2E8:
-                baflag_set(BA_FLAG_1_ON_FLIGHT_PAD); //on flight pad
-                break;
-            case 0x2DD: //on shock spring pad
-                baflag_set(BA_FLAG_2_ON_SPRING_PAD);
-                break;
-            default:
-                func_80332790(tmp2);
-                break;
-            }
+        case 0x2E8:
+            baflag_set(BA_FLAG_1_ON_FLIGHT_PAD); //on flight pad
+            break;
+        case 0x2DD: //on shock spring pad
+            baflag_set(BA_FLAG_2_ON_SPRING_PAD);
+            break;
+        default:
+            func_80332790(tmp2);
+            break;
         }
-        else {//L8028D10C //SpriteProp
-            tmp3 = other_prop->spriteProp.spriteId + SPRITE_ASSET_OFFSET;
-            switch (tmp3)
-            {
-            case ASSET_6D6_SPRITE_MUSIC_NOTE: //L8028D144
-                if (!__baMarker_8028BC60()) {
-                    other_prop->spriteProp.isNotFeatherEggOrNote = 0;
-                    __baMarker_resolveMusicNoteCollision(other_prop);
-                }
-                break;
-            case ASSET_6D7_SPRITE_BLUE_EGGS: //L8028D16C
-                if (!__baMarker_8028BC60()) {
-                    other_prop->spriteProp.isNotFeatherEggOrNote = 0;
-                    chCollectible_collectEgg((ActorProp*)other_prop);
-                }
-                break;
-            case ASSET_580_SPRITE_RED_FEATHER: //L8028D194
-                if (!__baMarker_8028BC60()) {
-                    other_prop->spriteProp.isNotFeatherEggOrNote = 0;
-                    chCollectible_collectRedFeather((ActorProp*)other_prop);
-                }
-                break;
-            case ASSET_6D1_SPRITE_GOLDFEATHER: //L8028D1BC
-                if (!__baMarker_8028BC60()) {
-                    other_prop->spriteProp.isNotFeatherEggOrNote = 0;
-                    chCollectible_collectGoldFeather((ActorProp*)other_prop);
-                }
-                break;
-            default:
-                func_80332790(tmp3);
-                break;
+    }
+    else{//L8028D10C //SpriteProp
+        tmp3 = other_prop->spriteProp.spriteId + SPRITE_ASSET_OFFSET;
+        switch (tmp3)
+        {
+        case ASSET_6D6_SPRITE_MUSIC_NOTE: //L8028D144
+            if(!__baMarker_8028BC60()){
+                other_prop->spriteProp.isNotFeatherEggOrNote = 0;
+                __baMarker_resolveMusicNoteCollision(other_prop);
             }
+            break;
+        case ASSET_6D7_SPRITE_BLUE_EGGS: //L8028D16C
+            if(!__baMarker_8028BC60()){
+                other_prop->spriteProp.isNotFeatherEggOrNote = 0;
+                chCollectible_collectEgg((ActorProp*)other_prop);
+            }
+            break;
+        case ASSET_580_SPRITE_RED_FEATHER: //L8028D194
+            if(!__baMarker_8028BC60()){
+                other_prop->spriteProp.isNotFeatherEggOrNote = 0;
+                chCollectible_collectRedFeather((ActorProp*)other_prop);
+            }
+            break;
+        case ASSET_6D1_SPRITE_GOLDFEATHER: //L8028D1BC
+            if(!__baMarker_8028BC60()){
+                other_prop->spriteProp.isNotFeatherEggOrNote = 0;
+                chCollectible_collectGoldFeather((ActorProp*)other_prop);
+            }
+            break;
+        default:
+            func_80332790(tmp3);
+            break;
         }
     }
 }
@@ -969,7 +966,8 @@ void baMarker_update(void){
                     if(!D_8037BF8C && other_prop->isActorProp && other_prop->isModelProp){
                         D_8037BF8C = other_prop->actorProp.marker;
                     }
-                    __baMarker_resolveCollision(other_prop);
+//                  __baMarker_resolveCollision(other_prop);
+                    CALL_CANCELLABLE_EVENT(OnActorCollision, other_prop) __baMarker_resolveCollision(other_prop);
                     other_prop->isCollisionResolved = 1;
                     sp58[temp_s2] = other_prop;
                     temp_s2++;

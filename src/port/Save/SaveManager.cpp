@@ -20,14 +20,15 @@
 #include "save.h"
 #include "Types.h"
 
-#include "port/Rando/Logic/Logic.h"
 #include "port/Romhack/RomhackConfig.h"
 #ifdef USE_RETROACHIEVEMENTS
 #include "Companion.h"
 #endif
 
+#include "functions.h"
 extern "C" {
 #include "core1/sns.h"
+#include "lair/jigsawpicture.h"
 
 extern SaveData gameFile_saveData[4];
 extern s8 gameFile_GameIdToFileIdMap[4];
@@ -42,6 +43,8 @@ const std::filesystem::path savesFolderPath(savesFolderPathString);
 #ifdef USE_RETROACHIEVEMENTS
 static std::string sGlobalOwner;
 #endif
+
+int16_t selectedFileNum = DEFAULT_FILE_NUM;
 
 std::string SaveManager_GetSavePath(const std::string& filename) {
     std::string romName = GetActiveRomhackBasename();
@@ -156,24 +159,6 @@ static uint32_t ClampPuzzleCount(int puzzle, uint32_t value, const char* name) {
         return static_cast<uint32_t>(cost);
     }
     return value;
-}
-
-void RandoSaveCheck_to_json(nlohmann::json& j, const RandoSaveCheck& randoSaveCheck) {
-    j = nlohmann::json::array({ randoSaveCheck.randoCheckId, randoSaveCheck.randoItemId, randoSaveCheck.shuffledCheckId,
-                                randoSaveCheck.randoCollectionId, randoSaveCheck.isShuffled, randoSaveCheck.obtained,
-                                randoSaveCheck.skipped });
-}
-
-RandoSaveCheck RandoSaveCheck_from_json(const nlohmann::json& j, RandoSaveCheck& randoSaveCheck) {
-    j.at(0).get_to(randoSaveCheck.randoCheckId);
-    j.at(1).get_to(randoSaveCheck.randoItemId);
-    j.at(2).get_to(randoSaveCheck.shuffledCheckId);
-    j.at(3).get_to(randoSaveCheck.randoCollectionId);
-    j.at(4).get_to(randoSaveCheck.isShuffled);
-    j.at(5).get_to(randoSaveCheck.obtained);
-    j.at(6).get_to(randoSaveCheck.skipped);
-
-    return randoSaveCheck;
 }
 
 std::string CollapsedJSONArray(const nlohmann::ordered_json& jsonFile) {
@@ -416,7 +401,6 @@ ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum) {
 
     // Ship Save Data
     ordered_json ship = ordered_json::object();
-    ordered_json shipRando = ordered_json::object();
 
     ship["fileType"] = static_cast<int>(saveData->shipSaveData.fileType);
     ship["fileCreatedAt"] = static_cast<int>(saveData->shipSaveData.fileCreatedAt);
@@ -482,34 +466,6 @@ ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum) {
     const RomhackSaveData& romhack = saveData->shipSaveData.romhack;
     if (std::any_of(std::begin(romhack.data), std::end(romhack.data), [](u8 byte) { return byte != 0; })) {
         ship["romhack"] = romhack.data;
-    }
-
-    if (saveData->shipSaveData.fileType == FILE_TYPE_SAVE_RANDO) {
-        Rando::Logic::GenerateSaveData(saveData);
-        shipRando["seedId"] = saveData->shipSaveData.randoSaveData.seedId;
-
-        for (int i = RC_UNKNOWN; i < RC_MAX; i++) {
-            json jsonSaveChecks = nlohmann::json::object();
-            RandoSaveCheck randoSaveCheck = saveData->shipSaveData.randoSaveData.randoSaveCheck[i];
-            RandoSaveCheck_to_json(jsonSaveChecks, randoSaveCheck);
-
-            shipRando["randoSaveCheck"][Rando::StaticData::Checks[(RandoCheckId)i].name] = jsonSaveChecks;
-        }
-
-        for (int o = RO_LOGIC; o < RO_MAX; o++) {
-            RandoSaveOption randoSaveOption = saveData->shipSaveData.randoSaveData.randoSaveOption[o];
-
-            shipRando["randoSaveOption"][Rando::StaticData::Options[(RandoOptionId)o].name] =
-                randoSaveOption.optionValue;
-        }
-
-        nlohmann::json randoInfArray = nlohmann::json::array();
-        for (int f = RANDO_INF_UNKNOWN; f < RANDO_INF_MAX; f++) {
-            randoInfArray.push_back(saveData->shipSaveData.randoSaveData.randoSaveFlag[f].flagState);
-        }
-        shipRando["randoSaveFlag"] = randoInfArray;
-
-        ship["rando"] = shipRando;
     }
 
     j["ship"] = ship;
@@ -832,31 +788,6 @@ SaveData* Convert_JSONToSaveData(int32_t fileNum) {
         }
     }
 
-    if (j["ship"]["fileType"].get<int>() == FILE_TYPE_SAVE_RANDO) {
-        json rando = j["ship"]["rando"];
-        saveData->shipSaveData.randoSaveData.seedId = rando["seedId"];
-
-        for (int i = RC_UNKNOWN; i < RC_MAX; i++) {
-            json jsonSaveChecks = rando["randoSaveCheck"][Rando::StaticData::Checks[(RandoCheckId)i].name];
-            RandoSaveCheck randoSaveCheck = RandoSaveCheck_from_json(jsonSaveChecks, randoSaveCheck);
-
-            saveData->shipSaveData.randoSaveData.randoSaveCheck[i] = randoSaveCheck;
-        }
-
-        for (int o = RO_LOGIC; o < RO_MAX; o++) {
-            RandoSaveOption randoSaveOption = {
-                .name = Rando::StaticData::Options[(RandoOptionId)o].name,
-                .optionValue = rando["randoSaveOption"][Rando::StaticData::Options[(RandoOptionId)o].name],
-            };
-
-            saveData->shipSaveData.randoSaveData.randoSaveOption[o] = randoSaveOption;
-        }
-
-        for (int f = RANDO_INF_UNKNOWN; f < RANDO_INF_MAX; f++) {
-            saveData->shipSaveData.randoSaveData.randoSaveFlag[f].flagState = rando["randoSaveFlag"][f];
-        }
-    }
-
     return saveData;
 }
 
@@ -1102,6 +1033,20 @@ void SaveManager_Init() {
     REGISTER_LISTENER(OnGameLoad, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
         OnGameLoad* ev = (OnGameLoad*)event;
         gSelectedFileNum = ev->fileNum;
+        selectedFileNum = ev->fileNum;
+    });
+
+    REGISTER_LISTENER(OnLoadFileSelect, EVENT_PRIORITY_NORMAL,
+                      [](IEvent* event) { selectedFileNum = DEFAULT_FILE_NUM; });
+
+    // A randomizer file would load without its checks.
+    REGISTER_VB_SHOULD(VB_GAMESELECT_START_GAME, EVENT_PRIORITY_NORMAL, {
+        Actor* actor = va_arg(args, Actor*);
+        s32 gameNumber = va_arg(args, s32);
+        if (gameFile_saveData[gameFile_GameIdToFileIdMap[gameNumber]].shipSaveData.fileType == FILE_TYPE_SAVE_RANDO) {
+            Ship_RefuseGameStart(actor, gameNumber);
+            *should = false;
+        }
     });
 
     REGISTER_LISTENER(OnSaveLoad, EVENT_PRIORITY_NORMAL, [](IEvent* event) {

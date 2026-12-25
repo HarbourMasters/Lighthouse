@@ -243,8 +243,6 @@ void Anchor::ProcessIncomingPacketQueue() {
                 HandlePacket_RequestTeleport(payload);
             else if (packetType == SERVER_MESSAGE)
                 HandlePacket_ServerMessage(payload);
-            else if (packetType == SET_CHECK_STATUS)
-                HandlePacket_SetCheckStatus(payload);
             else if (packetType == SET_FLAG)
                 HandlePacket_SetFlag(payload);
             else if (packetType == ITEM_COUNT)

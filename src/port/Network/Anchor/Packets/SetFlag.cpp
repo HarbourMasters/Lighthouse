@@ -116,12 +116,7 @@ void Anchor::HandlePacket_SetFlag(nlohmann::json& payload) {
         return;
     }
 
-    if (flagSpace == ANCHOR_FLAGSPACE_RANDO_INF) {
-        // Non-derived rando flag; set directly.
-        if (IS_RANDO && flag > RANDO_INF_UNKNOWN && flag < RANDO_INF_MAX) {
-            RANDO_SAVE_FLAGS[flag].flagState = 1;
-        }
-    } else if (flagSpace == ANCHOR_FLAGSPACE_VOLATILE) {
+    if (flagSpace == ANCHOR_FLAGSPACE_VOLATILE) {
         bool wasSet = volatileFlag_get((enum volatile_flags_e)flag) != 0;
         ApplyRemote([&] { volatileFlag_set((enum volatile_flags_e)flag, 1); });
         if (!wasSet && ShouldShowNotifications()) {
@@ -139,7 +134,6 @@ void Anchor::HandlePacket_SetFlag(nlohmann::json& payload) {
         if (!wasSet) {
             AnchorPuzzles_ReplayLairFlag(flag);
         }
-        // Vanilla only; rando reports world access via SET_CHECK_STATUS instead.
         if (!wasSet && !IS_RANDO && ShouldShowNotifications()) {
             if (const char* opened = LevelOpenSeenFlagName(flag)) {
                 Notification::Emit({

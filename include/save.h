@@ -1,8 +1,6 @@
 #ifndef __SAVE_H__
 #define __SAVE_H__
 
-#include "port/Rando/Types.h"
-
 typedef enum {
     FILE_TYPE_SAVE_VANILLA,
     FILE_TYPE_SAVE_RANDO,
@@ -11,9 +9,6 @@ typedef enum {
 
 typedef struct {
     int32_t seedId;
-    RandoSaveFlag randoSaveFlag[RANDO_INF_MAX];
-    RandoSaveCheck randoSaveCheck[RC_MAX];
-    RandoSaveOption randoSaveOption[RO_MAX];
 } RandoSaveData;
 
 // Note collection retention: per-map bitfield of collected music notes, keyed by

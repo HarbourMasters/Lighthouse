@@ -2,8 +2,6 @@
 #include <algorithm>
 #include "port/Enhancements/Retention/Retention.h"
 #include "port/GameStatus.h"
-#include "port/Rando/Logic/Logic.h"
-#include "port/Rando/ObjectBehavior/ObjectBehavior.h"
 #include "port/Romhack/RomhackConfig.h"
 #include "port/Save/Types.h"
 #include "port/ShipUtils.h"
@@ -259,41 +257,7 @@ void WorldTracker_DrawTracker() {
 }
 
 uint8_t WorldTracker_GetJinjoBits(int32_t levelId) {
-    if (!IS_RANDO) {
-        return collectedBits(levelId);
-    }
-
-    uint8_t jinjoBits = 0;
-
-    if (RANDO_SAVE_OPTIONS[RO_SHUFFLE_JINJOS].optionValue) {
-        for (auto& pool : Rando::Logic::shuffledPool) {
-            if (pool.obtained && pool.randoItemId >= RI_JINJO_BLUE && pool.randoItemId <= RI_JINJO_YELLOW &&
-                Rando::StaticData::Checks[pool.shuffledCheckId].worldId == levelId) {
-                jinjoBits |= jinjoBitFromActor(Rando::StaticData::Items[pool.randoItemId].actorId);
-            }
-        }
-        return jinjoBits;
-    }
-
-    for (auto& [randoCheckId, randoStaticCheck] : Rando::StaticData::Checks) {
-        if (randoStaticCheck.randoCheckType != RCTYPE_JIGGY || randoStaticCheck.collectionId != (10 * levelId) - 9) {
-            continue;
-        }
-
-        bool jinjoJiggyCollected = Rando::Logic::IsCheckShuffled(randoCheckId)
-                                       ? Rando::Logic::IsCheckObtained(randoCheckId)
-                                       : jiggyscore_isCollected((enum jiggy_e)randoStaticCheck.collectionId);
-        if (jinjoJiggyCollected) {
-            return 0x1F;
-        }
-        break;
-    }
-
-    if (levelId == level_get()) {
-        jinjoBits = item_getCount(ITEM_12_JINJOS) & 0x1F;
-    }
-
-    return jinjoBits;
+    return collectedBits(levelId);
 }
 
 namespace WorldTracker {
@@ -366,10 +330,7 @@ void UpdateWorldTracker() {
         worldTrackerObject[i].tokenLevelTotal = collectedTokens;
 
         for (int j = 0; j < 5; j++) {
-            int32_t jinjoIndex =
-                (GetJinjoActorMarkerId((actor_e)(int32_t)(ACTOR_5E_JINJO_YELLOW + j)) - MARKER_5A_JINJO_BLUE);
-            u8 jinjoBit = jinjoBitFromActor(ACTOR_5E_JINJO_YELLOW + j);
-            worldTrackerObject[i].hasJinjo[jinjoIndex] = (collectedJinjos & jinjoBit) != 0 ? 1 : 0;
+            worldTrackerObject[i].hasJinjo[j] = (collectedJinjos >> j) & 1;
         }
     }
 

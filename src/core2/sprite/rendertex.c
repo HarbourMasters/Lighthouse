@@ -78,10 +78,8 @@ void func_80347DF0(Struct81s *arg0){
     if (actor == NULL) {
         return;
     }
-    if (!EventSystem_Should(VB_BUNDLE_SPAWN_SET_ACTOR_DATA, false, actor)) {
-        actor->unk54 = 3.0f;
-        func_803333DC(arg0, actor);
-    }
+    actor->unk54 = 3.0f;
+    func_803333DC(arg0, actor);
 }
 
 void func_80347E34(Struct81s *arg0){
