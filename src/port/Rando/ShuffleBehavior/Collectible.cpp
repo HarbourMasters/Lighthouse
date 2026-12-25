@@ -4,8 +4,8 @@
  *  The pickup's count, jig, fanfare and text are held back here.
  *
  *  The game adds a collected jiggy to the count of the level the player is in.
- *  Here the count follows the jiggies owned for that level, and a jiggy for
- *  another level shows the total.
+ *  Here the count and the tenth jiggy's fanfare follow the jiggies owned for
+ *  that level, and a jiggy for another level shows the total.
  */
 
 #include "port/Enhancements/Events/Hooks/Events.h"
@@ -17,7 +17,11 @@
 #include "functions.h"
 
 namespace Rando {
+static int32_t sRaisedLevel;
+
 static void RegisterCollectible_Init() {
+    sRaisedLevel = 0;
+
     COND_VB_SHOULD(VB_COUNT_COLLECTED_JIGGY, EVENT_PRIORITY_NORMAL, IS_RANDO, {
         if (IsPlaced(StaticData::GetCheckByFlag(RCTYPE_JIGGY, va_arg(args, s32)))) {
             *should = false;
@@ -34,10 +38,23 @@ static void RegisterCollectible_Init() {
         const s32 diff = jiggyscore_leveltotal(level_get()) - item_getCount(ITEM_E_JIGGY);
         if (diff != 0) {
             item_adjustByDiffWithHud(ITEM_E_JIGGY, diff);
+            if (bs_getState() != BS_44_JIG_JIGGY) {
+                sRaisedLevel = level_get();
+            }
         } else {
             code_73640_printItemCount(ITEM_26_JIGGY_TOTAL);
         }
         *should = false;
+    });
+
+    COND_VB_SHOULD(VB_LAST_JIGGY_FANFARE, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        const bool raises = va_arg(args, ActorMarker*) != nullptr
+                                ? jiggyscore_leveltotal(level_get()) > item_getCount(ITEM_E_JIGGY)
+                                : sRaisedLevel == level_get();
+        sRaisedLevel = 0;
+        if (!raises) {
+            *should = false;
+        }
     });
 
     COND_VB_SHOULD(VB_JIGGY_COLLECT_TUTORIAL, EVENT_PRIORITY_NORMAL, IS_RANDO, { *should = false; });

@@ -1,15 +1,16 @@
 #ifndef RANDO_H
 #define RANDO_H
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
 #include "port/Rando/Types.h"
-#include "port/ShipUtils.h"
 
 #define IS_RANDO (Rando::SaveData() != nullptr)
 #define RANDO_SAVE_CHECKS Rando::SaveData()->randoSaveChecks
-#define RANDO_SEED (IS_RANDO ? Ship_Hash(Rando::SaveData()->seed) : 0)
+#define RANDO_SAVE_OPTIONS Rando::SaveData()->randoSaveOptions
+#define RANDO_SEED (IS_RANDO ? Rando::Hash(Rando::SaveData()->seed) : 0)
 
 namespace Rando {
 RandoSaveData* SaveData();
@@ -17,6 +18,17 @@ std::string NormalizeSeed(std::string_view text);
 
 inline bool IsPlaced(RandoCheckId randoCheckId) {
     return SaveData()->randoSaveChecks[randoCheckId].randoItemId != RI_UNKNOWN;
+}
+
+bool IsShuffled(RandoCheckId randoCheckId);
+
+// FNV-1a. std::hash differs between standard libraries.
+inline uint32_t Hash(std::string_view text) {
+    uint32_t hash = 2166136261u;
+    for (const char c : text) {
+        hash = (hash ^ (uint8_t)c) * 16777619u;
+    }
+    return hash;
 }
 } // namespace Rando
 

@@ -16,7 +16,6 @@ json Ship_RetrieveSaveFile(int32_t filenum);
 extern std::vector<std::string> abilityNameList;
 
 void TableCellCenteredSetCursorPosY(float size);
-uint32_t Ship_Hash(std::string str);
 std::string Ship_FormatTimeDisplay(uint64_t value);
 
 template <typename T, typename Container> bool ContainerContains(const T& element, const Container& container) {

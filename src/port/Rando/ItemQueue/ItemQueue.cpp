@@ -15,10 +15,14 @@
 #include <cstring>
 #include <deque>
 
+#include <libultraship/bridge/consolevariablebridge.h>
+#include <spdlog/fmt/fmt.h>
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Rando/Rando.h"
 #include "port/Rando/StaticData/StaticData.h"
 #include "port/ShipInit.hpp"
+#include "port/UI/Notification.h"
+#include "port/UI/cvar_prefixes.h"
 
 #include "functions.h"
 
@@ -44,7 +48,7 @@ int32_t GetReceivedCount(RandoItemType randoItemType, int32_t levelId) {
     return count;
 }
 
-static bool IsEligible(RandoCheckId randoCheckId) {
+bool IsEligible(RandoCheckId randoCheckId) {
     const StaticData::RandoStaticCheck& check = StaticData::Checks[randoCheckId];
     switch (check.randoCheckType) {
         case RCTYPE_JIGGY:
@@ -91,9 +95,10 @@ static uintptr_t PackCoordinate(f32 value) {
 }
 
 static void GiveItem(RandoCheckId randoCheckId) {
-    const RandoItemId randoItemId = RANDO_SAVE_CHECKS[randoCheckId].randoItemId;
-    sReceivedCounts[randoItemId]++;
-    switch (StaticData::Items[randoItemId].randoItemType) {
+    const StaticData::RandoStaticCheck& check = StaticData::Checks[randoCheckId];
+    const StaticData::RandoStaticItem& item = StaticData::Items[RANDO_SAVE_CHECKS[randoCheckId].randoItemId];
+    sReceivedCounts[item.randoItemId]++;
+    switch (item.randoItemType) {
         case RITYPE_JIGGY: {
             f32 position[3];
             player_getPosition(position);
@@ -102,7 +107,7 @@ static void GiveItem(RandoCheckId randoCheckId) {
                 __baMarker_8028B848();
             }
             SPAWNQUEUE_ADD_4(__baMarker_8028B904, PackCoordinate(position[0]), PackCoordinate(position[1]),
-                             PackCoordinate(position[2]), StaticData::Checks[randoCheckId].flag);
+                             PackCoordinate(position[2]), check.randoCheckType == RCTYPE_JIGGY ? check.flag : 0);
             break;
         }
         case RITYPE_EMPTY_HONEYCOMB:
@@ -120,6 +125,10 @@ static void GiveItem(RandoCheckId randoCheckId) {
             break;
         default:
             break;
+    }
+    if (IsShuffled(randoCheckId) && CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
+        Notification::Emit({ .message = "You collected",
+                             .suffix = fmt::format("{}{}{}", item.article, *item.article ? " " : "", item.name) });
     }
 }
 

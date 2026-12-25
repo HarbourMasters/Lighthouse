@@ -45,6 +45,12 @@ extern const RandoStaticCheck Checks[RC_MAX];
 extern const RandoStaticItem Items[RI_MAX];
 extern const RandoStaticOption Options[RO_MAX];
 
+// Whether a file with these options shuffles a check.
+inline bool IsShuffledBy(const int32_t* options, RandoCheckId randoCheckId) {
+    const RandoOptionId option = Checks[randoCheckId].randoOptionId;
+    return option != RO_MAX && options[option] != RO_GENERIC_OFF;
+}
+
 RandoCheckId GetCheckByFlag(RandoCheckType randoCheckType, int32_t flag);
 RandoCheckId GetCheckByKey(std::string_view key);
 RandoItemId GetItemByKey(std::string_view key);

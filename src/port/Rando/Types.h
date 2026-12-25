@@ -73,6 +73,7 @@ typedef enum {
 typedef struct {
     RandoItemId randoItemId;
     bool received;
+    bool skipped;
 } RandoSaveCheck;
 
 typedef struct {

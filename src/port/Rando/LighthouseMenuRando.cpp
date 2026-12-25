@@ -1,9 +1,16 @@
 #include "port/UI/LighthouseMenu.h"
 
+#include <algorithm>
+
+#include "port/Rando/Spoiler/Spoiler.h"
+#include "port/Rando/StaticData/StaticData.h"
+
 namespace LighthouseGui {
 using namespace UIWidgets;
 
 void LighthouseMenu::AddMenuRando() {
+    Rando::Spoiler::RefreshFiles();
+
     // Add Rando Menu
     AddMenuEntry("Rando", CVAR_SETTING("Menu.RandoSidebarSection"));
 
@@ -15,6 +22,65 @@ void LighthouseMenu::AddMenuRando() {
         .CVar(CVAR_RANDOMIZER_SETTING("Enable"))
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .Options(CheckboxOptions().Tooltip("Enables Randomizer on the next new save file."));
-}
+    AddWidget(path, "Seed", WIDGET_CUSTOM).OverrideFor(SAFE_FOR_RETROACHIEVEMENTS).CustomFunction([](WidgetInfo& info) {
+        CVarInputString("Seed", CVAR_RANDOMIZER_SETTING("InputSeed"),
+                        InputOptions()
+                            .Color(WIDGET_COLOR)
+                            .PlaceholderText("Random")
+                            .Tooltip("Leave empty for a random seed. Up to 31 letters, numbers, spaces, - and _."));
+    });
+    AddWidget(path, "Load Existing Spoiler Log", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(CVAR_RANDOMIZER_SETTING("UseExistingLog"))
+        .RaceDisable(false)
+        .Options(CheckboxOptions().Tooltip("Uses a Spoiler Log in the randomizer folder."));
+    AddWidget(path, "Available Spoiler Logs", WIDGET_CUSTOM)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CustomFunction([](WidgetInfo& info) {
+            const std::vector<std::string>& files = Rando::Spoiler::GetFiles();
+            const std::string picked = CVarGetString(CVAR_RANDOMIZER_SETTING("SpoilerFile"), "");
+            int32_t index = (int32_t)(std::find(files.begin(), files.end(), picked) - files.begin());
+            ImGui::BeginDisabled(!CVarGetInteger(CVAR_RANDOMIZER_SETTING("UseExistingLog"), 0));
+            if (Combobox("Spoiler Log", &index, files, ComboboxOptions().Color(WIDGET_COLOR)) &&
+                index < (int32_t)files.size()) {
+                CVarSetString(CVAR_RANDOMIZER_SETTING("SpoilerFile"), files[index].c_str());
+                Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+            }
+            if (Button("Refresh", ButtonOptions().Color(WIDGET_COLOR).Tooltip("Refreshes the list of Spoiler Logs."))) {
+                Rando::Spoiler::RefreshFiles();
+            }
+            ImGui::EndDisabled();
+        });
+    AddWidget(path, "Send Collection Notifications", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(CVAR_RANDOMIZER_SETTING("RandoNotifications"))
+        .Options(CheckboxOptions().Tooltip("Sends notifications when you collect a Rando Item.").DefaultValue(true));
 
+    // Shuffle Options
+    path = { "Rando", "Shuffle Options", SECTION_COLUMN_1 };
+    AddSidebarEntry("Rando", path.sidebarName, 1);
+
+    AddWidget(path, "Collectibles", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Shuffle Empty Honeycombs", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_EMPTY_HONEYCOMBS].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Empty Honeycombs into the Pool."));
+    AddWidget(path, "Shuffle Jiggies", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_JIGGIES].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Jiggies into the Pool."));
+    AddWidget(path, "Shuffle Mumbo Tokens", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_MUMBO_TOKENS].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Mumbo Tokens into the Pool."));
+
+    // Check Tracker
+    path = { "Rando", "Check Tracker", SECTION_COLUMN_1 };
+    AddSidebarEntry("Rando", path.sidebarName, 1);
+    AddWidget(path, "Popout Settings", WIDGET_WINDOW_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(CVAR_WINDOW("CheckTrackerSettings"))
+        .WindowName("Check Tracker Settings")
+        .HideInSearch(true);
+}
 } // namespace LighthouseGui

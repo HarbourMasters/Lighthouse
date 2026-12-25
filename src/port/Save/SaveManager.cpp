@@ -406,7 +406,7 @@ ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum) {
     ship["fileType"] = static_cast<int>(saveData->shipSaveData.fileType);
     ship["fileCreatedAt"] = static_cast<int>(saveData->shipSaveData.fileCreatedAt);
     if (saveData->shipSaveData.fileType == FILE_TYPE_SAVE_RANDO) {
-        ship["rando"] = Rando::Spoiler::ToJSON(saveData->shipSaveData.randoSaveData);
+        ship["rando"] = Rando::Spoiler::ToJSON(saveData->shipSaveData.randoSaveData, true);
     }
 
     // Note retention (all files): sparse per-map collected bitfields.
