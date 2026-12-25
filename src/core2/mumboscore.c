@@ -41,6 +41,7 @@ void mumboscore_set(enum mumbotoken_e indx,  bool val){
             sMumboTokenScore[(indx - 1) / 8] |= (1 << (indx & 7));
         else
             sMumboTokenScore[(indx - 1) / 8] &= ~(1 << (indx & 7));
+        CALL_EVENT(OnCollectibleScoreSet, ANCHOR_COLLECTIBLE_MUMBO, indx, val); // [port]
     }
 }
 

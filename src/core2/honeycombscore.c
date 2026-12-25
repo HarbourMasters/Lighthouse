@@ -43,6 +43,7 @@ void honeycombscore_set(enum honeycomb_e indx,  bool val){
             sHoneycombScore[(indx - 1) / 8] |= (1 << (indx & 7));
         else
             sHoneycombScore[(indx - 1) / 8] &= ~(1 << (indx & 7));
+        CALL_EVENT(OnCollectibleScoreSet, ANCHOR_COLLECTIBLE_HONEYCOMB, indx, val); // [port]
     }
 }
 

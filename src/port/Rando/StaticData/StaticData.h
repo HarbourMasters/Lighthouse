@@ -45,6 +45,7 @@ extern const RandoStaticCheck Checks[RC_MAX];
 extern const RandoStaticItem Items[RI_MAX];
 extern const RandoStaticOption Options[RO_MAX];
 
+RandoCheckId GetCheckByFlag(RandoCheckType randoCheckType, int32_t flag);
 RandoCheckId GetCheckByKey(std::string_view key);
 RandoItemId GetItemByKey(std::string_view key);
 RandoOptionId GetOptionByName(std::string_view name);

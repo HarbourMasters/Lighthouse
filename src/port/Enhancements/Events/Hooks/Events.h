@@ -439,6 +439,53 @@ typedef enum VBehaviorID {
     // - `*f32` (the position)
     VB_SPAWN_JIGGY,
 
+    // A listener that returns false skips a collected jiggy's count toward the total.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (jiggy_e)
+    VB_COUNT_COLLECTED_JIGGY,
+
+    // A listener that returns false skips a collected jiggy's count toward the level's.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_COUNT_LEVEL_JIGGY,
+
+    // A listener that returns false skips the jig a collected jiggy starts.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (jiggy_e)
+    VB_QUEUE_JIGGY_JIG,
+
+    // A listener that returns false skips what a collected empty honeycomb gives: its jingle, first-time text,
+    // count and health upgrade.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (honeycomb_e)
+    VB_GIVE_EMPTY_HONEYCOMB,
+
+    // A listener that returns false skips what a collected Mumbo token gives. It's asked twice for a token: for
+    // its sound and first-time text, then for its count.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (mumbotoken_e)
+    VB_GIVE_MUMBO_TOKEN,
+
     // A listener that returns false leaves the prop out as its cube loads.
     // #### `result`
     // ```c

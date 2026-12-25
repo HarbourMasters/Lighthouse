@@ -6,6 +6,7 @@
 #include <libultraship/bridge/consolevariablebridge.h>
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/FrameHost.h"
+#include "port/Rando/ItemQueue/ItemQueue.h"
 #include "port/Rando/Logic/Logic.h"
 #include "port/Rando/StaticData/StaticData.h"
 #include "port/Romhack/RomhackConfig.h"
@@ -61,7 +62,11 @@ static void Generate(RandoSaveData* rando) {
 static void SetSaveData(ShipSaveData* ship) {
     const bool isRando = ship != nullptr && ship->fileType == FILE_TYPE_SAVE_RANDO &&
                          ship->randoSaveData.seed[0] != '\0' && !RomhackConfig_IsActive();
-    sSaveData = isRando ? &ship->randoSaveData : nullptr;
+    RandoSaveData* rando = isRando ? &ship->randoSaveData : nullptr;
+    if (rando != sSaveData) {
+        sSaveData = rando;
+        ShipInit::Init("IS_RANDO");
+    }
 }
 
 static void RegisterRando_Init() {
@@ -88,8 +93,12 @@ static void RegisterRando_Init() {
     COND_HOOK(OnGameLoad, EVENT_PRIORITY_NORMAL, true,
               [](IEvent* event) { SetSaveData(&gameFile_saveData[((OnGameLoad*)event)->fileNum].shipSaveData); });
 
-    COND_HOOK(OnGameStart, EVENT_PRIORITY_NORMAL, true,
-              [](IEvent* event) { SetSaveData(SaveManager_GetActiveShipData()); });
+    COND_HOOK(OnGameStart, EVENT_PRIORITY_NORMAL, true, [](IEvent* event) {
+        SetSaveData(SaveManager_GetActiveShipData());
+        if (IS_RANDO) {
+            ItemQueue::RequeueMissedItems();
+        }
+    });
 
     COND_HOOK(OnGameErase, EVENT_PRIORITY_HIGH, true,
               [](IEvent* event) { SetSaveData(SaveManager_GetActiveShipData()); });

@@ -564,7 +564,8 @@ void __baMarker_resolveCollision(Prop *other_prop){
                     ){
                         jiggyscore_setCollected(jiggy_id, true);
                         CALL_EVENT(OnCollectibleCollected, ANCHOR_COLLECTIBLE_JIGGY, jiggy_id);
-                        item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, 1);
+//                      item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, 1);
+                        if (EventSystem_Should(VB_COUNT_COLLECTED_JIGGY, true, jiggy_id)) item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, 1);
                         if(jiggy_id == JIGGY_20_BGS_ELEVATED_WALKWAY || jiggy_id == JIGGY_25_BGS_MAZE){
                             func_802D6924();
                         }
@@ -577,7 +578,8 @@ void __baMarker_resolveCollision(Prop *other_prop){
                         if(EventSystem_Should(VB_JINJO_JINGLE_LOOK_AT, comusic_isTrackQueued(COMUSIC_30_5TH_JINJO_COLLECTED))){
                             __baMarker_8028B8DC();
                         }
-                        SPAWNQUEUE_ADD_4(__baMarker_8028B904, reinterpret_cast(u32, other_prop->actorProp.position_x), reinterpret_cast(u32, other_prop->actorProp.position_y), reinterpret_cast(u32, other_prop->actorProp.position_z), jiggy_id);
+//                      SPAWNQUEUE_ADD_4(__baMarker_8028B904, reinterpret_cast(u32, other_prop->actorProp.position_x), reinterpret_cast(u32, other_prop->actorProp.position_y), reinterpret_cast(u32, other_prop->actorProp.position_z), jiggy_id);
+                        if (EventSystem_Should(VB_QUEUE_JIGGY_JIG, true, jiggy_id)) SPAWNQUEUE_ADD_4(__baMarker_8028B904, reinterpret_cast(u32, other_prop->actorProp.position_x), reinterpret_cast(u32, other_prop->actorProp.position_y), reinterpret_cast(u32, other_prop->actorProp.position_z), jiggy_id);
                         marker_despawn(marker);
                     }
                 }
@@ -595,11 +597,19 @@ void __baMarker_resolveCollision(Prop *other_prop){
                     {
                         honeycombscore_set(sp98, 1);
                         CALL_EVENT(OnCollectibleCollected, ANCHOR_COLLECTIBLE_HONEYCOMB, sp98);
-                        coMusicPlayer_playMusic(COMUSIC_17_EMPTY_HONEYCOMB_COLLECTED, 28000);
-                        timedFunc_set_1(2.0f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_B_EMPTY_HONEYCOMB_TEXT);
-                        item_inc(ITEM_13_EMPTY_HONEYCOMB);
-                        if(!(item_getCount(ITEM_13_EMPTY_HONEYCOMB) < 6)){
-                            gcpausemenu_80314AC8(0);
+//                      coMusicPlayer_playMusic(COMUSIC_17_EMPTY_HONEYCOMB_COLLECTED, 28000);
+//                      timedFunc_set_1(2.0f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_B_EMPTY_HONEYCOMB_TEXT);
+//                      item_inc(ITEM_13_EMPTY_HONEYCOMB);
+//                      if(!(item_getCount(ITEM_13_EMPTY_HONEYCOMB) < 6)){
+//                          gcpausemenu_80314AC8(0);
+//                      }
+                        if (EventSystem_Should(VB_GIVE_EMPTY_HONEYCOMB, true, sp98)) {
+                            coMusicPlayer_playMusic(COMUSIC_17_EMPTY_HONEYCOMB_COLLECTED, 28000);
+                            timedFunc_set_1(2.0f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_B_EMPTY_HONEYCOMB_TEXT);
+                            item_inc(ITEM_13_EMPTY_HONEYCOMB);
+                            if(!(item_getCount(ITEM_13_EMPTY_HONEYCOMB) < 6)){
+                                gcpausemenu_80314AC8(0);
+                            }
                         }
                         fxSparkle_emptyHoneycomb(&other_prop->actorProp.position_x);
                         marker_despawn(marker);
