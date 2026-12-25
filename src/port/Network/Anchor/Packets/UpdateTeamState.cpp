@@ -9,6 +9,7 @@
 #include "port/Enhancements/Retention/Retention.h"
 #include "port/Romhack/RomhackCompat.h"
 #include "port/Rando/Rando.h"
+#include "port/Save/SaveManager.h"
 #include <algorithm>
 #include <string>
 #include <vector>

@@ -23,6 +23,7 @@ public:
     void AddMenuEnhancements();
     void AddMenuNetwork();
     void AddMenuDevTools();
+    void AddMenuRando();
     void AddMenuAchievements();
 
 private:

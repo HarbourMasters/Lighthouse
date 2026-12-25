@@ -3,6 +3,7 @@
 #include <spdlog/spdlog.h>
 #include <libultraship/bridge/consolevariablebridge.h>
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Rando/Spoiler/Spoiler.h"
 #include "port/ShipInit.hpp"
 #include "port/ShipUtils.h"
 #include "port/UI/cvar_prefixes.h"
@@ -404,6 +405,9 @@ ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum) {
 
     ship["fileType"] = static_cast<int>(saveData->shipSaveData.fileType);
     ship["fileCreatedAt"] = static_cast<int>(saveData->shipSaveData.fileCreatedAt);
+    if (saveData->shipSaveData.fileType == FILE_TYPE_SAVE_RANDO) {
+        ship["rando"] = Rando::Spoiler::ToJSON(saveData->shipSaveData.randoSaveData);
+    }
 
     // Note retention (all files): sparse per-map collected bitfields.
     ordered_json noteRetention = ordered_json::object();
@@ -695,6 +699,14 @@ SaveData* Convert_JSONToSaveData(int32_t fileNum) {
 
     // Ship Save Data
     saveData->shipSaveData.fileType = j["ship"]["fileType"];
+    if (saveData->shipSaveData.fileType == FILE_TYPE_SAVE_RANDO) {
+        try {
+            Rando::Spoiler::FromJSON(j["ship"].at("rando"), &saveData->shipSaveData.randoSaveData);
+        } catch (const std::exception& e) {
+            SPDLOG_WARN("SaveManager: file {} is a randomizer file this build can't load: {}", fileNum, e.what());
+            saveData->shipSaveData.randoSaveData = {};
+        }
+    }
 #ifdef USE_RETROACHIEVEMENTS
     // Only a vanilla file can be an RA file
     if (!retroAchievementsUser.empty() && saveData->shipSaveData.fileType == FILE_TYPE_SAVE_VANILLA) {
@@ -1038,16 +1050,6 @@ void SaveManager_Init() {
 
     REGISTER_LISTENER(OnLoadFileSelect, EVENT_PRIORITY_NORMAL,
                       [](IEvent* event) { selectedFileNum = DEFAULT_FILE_NUM; });
-
-    // A randomizer file would load without its checks.
-    REGISTER_VB_SHOULD(VB_GAMESELECT_START_GAME, EVENT_PRIORITY_NORMAL, {
-        Actor* actor = va_arg(args, Actor*);
-        s32 gameNumber = va_arg(args, s32);
-        if (gameFile_saveData[gameFile_GameIdToFileIdMap[gameNumber]].shipSaveData.fileType == FILE_TYPE_SAVE_RANDO) {
-            Ship_RefuseGameStart(actor, gameNumber);
-            *should = false;
-        }
-    });
 
     REGISTER_LISTENER(OnSaveLoad, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
         OnSaveLoad* ev = (OnSaveLoad*)event;

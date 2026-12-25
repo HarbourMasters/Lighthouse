@@ -1,29 +1,18 @@
 #ifndef RANDO_H
 #define RANDO_H
 
-#include <libultraship/libultra/gbi.h>
-#include "port/Romhack/RomhackConfig.h"
-#include "port/Save/SaveManager.h"
-#include "save.h"
+#include <string>
+#include <string_view>
 
-extern "C" {
-extern SaveData gameFile_saveData[4];
-}
+#include "port/Rando/Types.h"
+#include "port/ShipUtils.h"
 
-#define IS_RANDO                          \
-    (!RomhackConfig_IsActive() &&         \
-     (selectedFileNum == DEFAULT_FILE_NUM \
-          ? false                         \
-          : gameFile_saveData[selectedFileNum].shipSaveData.fileType == FILE_TYPE_SAVE_RANDO))
-
-// Loaded rando file's seed id, or 0 if none.
-#define RANDO_SEED \
-    (selectedFileNum == DEFAULT_FILE_NUM ? 0 : gameFile_saveData[selectedFileNum].shipSaveData.randoSaveData.seedId)
+#define IS_RANDO (Rando::SaveData() != nullptr)
+#define RANDO_SEED (IS_RANDO ? Ship_Hash(Rando::SaveData()->seed) : 0)
 
 namespace Rando {
-
-void Init();
-
+RandoSaveData* SaveData();
+std::string NormalizeSeed(std::string_view text);
 } // namespace Rando
 
 #endif // RANDO_H

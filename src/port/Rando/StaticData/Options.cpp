@@ -1,0 +1,21 @@
+#include "StaticData.h"
+
+#include "port/UI/cvar_prefixes.h"
+
+namespace Rando {
+namespace StaticData {
+#define RO(id, defaultValue) { id, #id, CVAR_RANDOMIZER_SETTING("Options." #id), defaultValue },
+
+// clang-format off
+const RandoStaticOption Options[RO_MAX] = {
+    RO(RO_SHUFFLE_EMPTY_HONEYCOMBS, RO_GENERIC_OFF)
+    RO(RO_SHUFFLE_JIGGIES,          RO_GENERIC_OFF)
+    RO(RO_SHUFFLE_MUMBO_TOKENS,     RO_GENERIC_OFF)
+};
+// clang-format on
+
+#undef RO
+
+} // namespace StaticData
+
+} // namespace Rando
