@@ -66,9 +66,10 @@ static std::string GetItemForm(RandoItemId randoItemId, const std::string& form)
     }
     std::string name =
         form == "a" ? fmt::format("{}{}{}", item.article, *item.article ? " " : "", item.name) : item.name;
-    const size_t world = name.find(" - ");
-    if (world != std::string::npos) {
-        name.replace(world, 3, " for ");
+    const size_t world = name.find(" (");
+    if (world != std::string::npos && name.back() == ')') {
+        name.pop_back();
+        name.replace(world, 2, " for ");
     }
     std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return (char)std::toupper(c); });
     return ResourceMgr_GetLangString(name.c_str());
