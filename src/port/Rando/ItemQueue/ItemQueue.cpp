@@ -300,7 +300,7 @@ static bool CanGive() {
 }
 
 static bool CanJig() {
-    return sQuietFrames == kQuietFrames && bs_getState() != BS_44_JIG_JIGGY && bs_getState() != BS_34_JIG_NOTEDOOR &&
+    return bs_getState() != BS_44_JIG_JIGGY && bs_getState() != BS_34_JIG_NOTEDOOR &&
            !baflag_isTrue(BA_FLAG_7_TOUCHING_JIGGY);
 }
 
