@@ -186,7 +186,7 @@ static void RegisterPickup_Init() {
         }
         const RandoCheckId check = GetCheckOf(prop);
         if (IsWaiting(check)) {
-            const RandoItemId item = RANDO_SAVE_CHECKS[check].randoItemId;
+            const RandoItemId item = GetShownItem(check);
             if (!LooksTheSame(item, StaticData::Checks[check].randoItemId) && CanDrawItem(item)) {
                 DrawItem(item, prop, gfx, mtx);
                 *should = false;

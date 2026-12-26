@@ -8,6 +8,8 @@
 #include "port/ShipInit.hpp"
 
 namespace Rando {
+constexpr int32_t kDisguiseStride = 7919;
+
 static RandoCheckId GetEggCheck() {
     switch (gsworld_getMap()) {
         case MAP_1D_MMM_CELLAR:
@@ -60,6 +62,21 @@ RandoCheckId GetCheckOf(Actor* actor) {
     }
 }
 
+RandoItemId GetShownItem(RandoCheckId randoCheckId) {
+    const RandoItemId held = RANDO_SAVE_CHECKS[randoCheckId].randoItemId;
+    if (StaticData::Items[held].randoItemType != RITYPE_TRAP) {
+        return held;
+    }
+    for (int32_t i = 0; i < RC_MAX; i++) {
+        const RandoCheckId other = (RandoCheckId)((randoCheckId * kDisguiseStride + i) % RC_MAX);
+        const RandoItemId item = RANDO_SAVE_CHECKS[other].randoItemId;
+        if (IsShuffled(other) && StaticData::Items[item].randoItemType != RITYPE_TRAP && CanDrawItem(item)) {
+            return item;
+        }
+    }
+    return held;
+}
+
 RandoCheckId GetCheckOf(const Prop* prop) {
     if (prop == nullptr) {
         return RC_UNKNOWN;
@@ -78,7 +95,7 @@ bool ShowsAnotherItem(RandoCheckId randoCheckId) {
     if (!IsPlaced(randoCheckId)) {
         return false;
     }
-    const RandoItemId shown = RANDO_SAVE_CHECKS[randoCheckId].randoItemId;
+    const RandoItemId shown = GetShownItem(randoCheckId);
     return !LooksTheSame(shown, StaticData::Checks[randoCheckId].randoItemId) && CanDrawItem(shown);
 }
 
@@ -86,7 +103,7 @@ bool PlayShownItemCollected(RandoCheckId randoCheckId, const f32 position[3]) {
     if (!ShowsAnotherItem(randoCheckId)) {
         return false;
     }
-    const StaticData::RandoStaticItem& shown = StaticData::Items[RANDO_SAVE_CHECKS[randoCheckId].randoItemId];
+    const StaticData::RandoStaticItem& shown = StaticData::Items[GetShownItem(randoCheckId)];
     s16 at[3] = { (s16)position[0], (s16)position[1], (s16)position[2] };
     switch (shown.randoItemType) {
         case RITYPE_JINJO:
@@ -120,8 +137,8 @@ static bool AppearsAsJiggy(RandoCheckId randoCheckId) {
     if (!IsPlaced(randoCheckId)) {
         return false;
     }
-    const RandoItemId shown = ShowsAnotherItem(randoCheckId) ? RANDO_SAVE_CHECKS[randoCheckId].randoItemId
-                                                             : StaticData::Checks[randoCheckId].randoItemId;
+    const RandoItemId shown =
+        ShowsAnotherItem(randoCheckId) ? GetShownItem(randoCheckId) : StaticData::Checks[randoCheckId].randoItemId;
     return StaticData::Items[shown].randoItemType == RITYPE_JIGGY;
 }
 
@@ -145,7 +162,7 @@ static void RegisterSpots_Init() {
         Mtx** mtx = va_arg(args, Mtx**);
         const RandoCheckId check = GetCheckOf(actor);
         if (IsDrawnAsAnotherItem(check)) {
-            DrawItem(RANDO_SAVE_CHECKS[check].randoItemId, actor, gfx, mtx);
+            DrawItem(GetShownItem(check), actor, gfx, mtx);
             *should = false;
         }
     });

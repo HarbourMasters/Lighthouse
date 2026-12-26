@@ -103,7 +103,12 @@
     RI(RI_STOP_N_SWOP_EGG_PINK, "a", "Mystery Pink Egg", RITYPE_SNS_EGG, 0, 0x5) \
     RI(RI_STOP_N_SWOP_EGG_RED, "a", "Mystery Red Egg", RITYPE_SNS_EGG, 0, 0x2) \
     RI(RI_STOP_N_SWOP_EGG_YELLOW, "a", "Mystery Yellow Egg", RITYPE_SNS_EGG, 0, 0x1) \
-    RI(RI_STOP_N_SWOP_ICE_KEY, "a", "Mystery Ice Key", RITYPE_ICE_KEY, 0, 0x7)
+    RI(RI_STOP_N_SWOP_ICE_KEY, "a", "Mystery Ice Key", RITYPE_ICE_KEY, 0, 0x7) \
+    RI(RI_TRAP_DAMAGE, "a", "Damage Trap", RITYPE_TRAP, 0, 0x0) \
+    RI(RI_TRAP_EXPLOSION, "an", "Explosion Trap", RITYPE_TRAP, 0, 0x0) \
+    RI(RI_TRAP_SLIDE, "a", "Slide Trap", RITYPE_TRAP, 0, 0x0) \
+    RI(RI_TRAP_SLOW, "a", "Slow Sneakers Trap", RITYPE_TRAP, 0, 0x0) \
+    RI(RI_TRAP_STUN, "a", "Stun Trap", RITYPE_TRAP, 0, 0x0)
 // clang-format on
 
 #endif // RANDO_ITEM_TABLE_H

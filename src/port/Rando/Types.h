@@ -47,6 +47,7 @@ typedef enum {
     RITYPE_MUMBO_TOKEN,
     RITYPE_MUSIC_NOTE,
     RITYPE_SNS_EGG,
+    RITYPE_TRAP,
     RITYPE_MAX,
 } RandoItemType;
 
@@ -91,6 +92,8 @@ typedef enum {
     RO_SHUFFLE_MUMBO_TOKENS,
     RO_SHUFFLE_MUSIC_NOTES,
     RO_SHUFFLE_STOP_N_SWOP,
+    RO_TRAPS,
+    RO_TRAP_PERCENTAGE,
     RO_MAX,
 } RandoOptionId;
 

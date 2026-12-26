@@ -708,6 +708,15 @@ typedef enum VBehaviorID {
     // - `*Prop` (the extra life's)
     VB_GIVE_EXTRA_LIFE,
 
+    // Standing still and pressing B takes the Turbo Talon Trainers off.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_TAKE_OFF_TURBO_TRAINERS,
+
     // A listener that returns false leaves the prop out as its cube loads.
     // #### `result`
     // ```c

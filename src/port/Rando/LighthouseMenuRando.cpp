@@ -135,6 +135,26 @@ void LighthouseMenu::AddMenuRando() {
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_EXTRA_LIVES].cvar)
         .Options(CheckboxOptions().Tooltip("Shuffles Extra Lives into the Pool."));
 
+    AddWidget(path, "Traps", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Enable Traps", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_TRAPS].cvar)
+        .Options(CheckboxOptions().Tooltip("Replaces some shuffled Beehive Honeycombs, Blue Eggs and Extra Lives with "
+                                           "traps. Needs at least one of those shuffles enabled."));
+    AddWidget(path, "Trap Percentage", WIDGET_CVAR_SLIDER_INT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_TRAP_PERCENTAGE].cvar)
+        .PreFunc([](WidgetInfo& info) {
+            info.isHidden = CVarGetInteger(Rando::StaticData::Options[RO_TRAPS].cvar, RO_GENERIC_OFF) == RO_GENERIC_OFF;
+        })
+        .Options(IntSliderOptions()
+                     .Min(0)
+                     .Max(100)
+                     .DefaultValue(Rando::StaticData::Options[RO_TRAP_PERCENTAGE].defaultValue)
+                     .ShowButtons(true)
+                     .Format("%d%%")
+                     .Tooltip("Share of shuffled Beehive Honeycombs, Blue Eggs and Extra Lives that become traps."));
+
     // Check Tracker
     path = { "Rando", "Check Tracker", SECTION_COLUMN_1 };
     AddSidebarEntry("Rando", path.sidebarName, 1);

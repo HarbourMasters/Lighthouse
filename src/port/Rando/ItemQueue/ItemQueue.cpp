@@ -23,6 +23,7 @@
 #include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Rando.h"
 #include "port/Rando/StaticData/StaticData.h"
+#include "port/Rando/Traps/Traps.h"
 #include "port/ShipInit.hpp"
 #include "port/UI/Notification.h"
 #include "port/UI/cvar_prefixes.h"
@@ -50,6 +51,7 @@ constexpr int32_t kQuietFrames = 2;
 constexpr f32 kPadNearby = 1200.0f;
 static std::deque<RandoCheckId> sQueue;
 static std::deque<s32> sPendingJigs;
+static std::deque<RandoItemId> sSpawnedTraps;
 static int32_t sQuietFrames;
 static int32_t sReceivedCounts[RI_MAX];
 
@@ -90,9 +92,14 @@ void AddCheck(RandoCheckId randoCheckId) {
     sQueue.push_back(randoCheckId);
 }
 
+void AddTrap(RandoItemId randoItemId) {
+    sSpawnedTraps.push_back(randoItemId);
+}
+
 void RequeueMissedItems() {
     sQueue.clear();
     sPendingJigs.clear();
+    sSpawnedTraps.clear();
     std::fill(std::begin(sReceivedCounts), std::end(sReceivedCounts), 0);
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
         const RandoSaveCheck& check = RANDO_SAVE_CHECKS[id];
@@ -277,9 +284,10 @@ static void GiveNext() {
     const RandoItemId randoItemId = RANDO_SAVE_CHECKS[randoCheckId].randoItemId;
     const RandoItemType randoItemType = StaticData::Items[randoItemId].randoItemType;
     const RandoCheckType randoCheckType = StaticData::Checks[randoCheckId].randoCheckType;
-    const bool waitsForTalk =
-        randoItemType == RITYPE_SNS_EGG || randoItemType == RITYPE_ICE_KEY || randoCheckType == RCTYPE_MOLEHILL;
-    if (waitsForTalk && sQuietFrames < kQuietFrames) {
+    const bool waitsForTalk = randoItemType == RITYPE_TRAP || randoItemType == RITYPE_SNS_EGG ||
+                              randoItemType == RITYPE_ICE_KEY || randoCheckType == RCTYPE_MOLEHILL;
+    if ((waitsForTalk && sQuietFrames < kQuietFrames) ||
+        (randoItemType == RITYPE_TRAP && !Traps::Spring(randoItemId))) {
         std::rotate(sQueue.begin(), sQueue.begin() + 1, sQueue.end());
         return;
     }
@@ -294,6 +302,9 @@ static void Process() {
         return;
     }
     sQuietFrames = gcdialog_hasCurrentTextId() ? 0 : std::min(sQuietFrames + 1, kQuietFrames);
+    if (!sSpawnedTraps.empty() && sQuietFrames == kQuietFrames && Traps::Spring(sSpawnedTraps.front())) {
+        sSpawnedTraps.pop_front();
+    }
     if (!sQueue.empty()) {
         GiveNext();
     }
