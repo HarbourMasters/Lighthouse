@@ -1,6 +1,7 @@
 #include "CheckTracker.h"
 
 #include <atomic>
+#include <bitset>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -12,6 +13,7 @@
 #include "port/FrameHost.h"
 #include "port/GameStatus.h"
 #include "port/Rando/ItemQueue/ItemQueue.h"
+#include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Rando.h"
 #include "port/Rando/StaticData/StaticData.h"
 #include "port/ShipInit.hpp"
@@ -20,6 +22,10 @@
 
 #include "functions.h"
 
+#define DEFAULT_LOGIC_COLOR \
+    Color_RGBA8 {           \
+        200, 200, 200, 255  \
+    }
 #define DEFAULT_COLLECTED_COLOR \
     Color_RGBA8 {               \
         100, 255, 100, 255      \
@@ -41,10 +47,12 @@
 #define CVAR_NAME_HIDE_COMPLETED_WORLD "gRando.CheckTracker.HideCompletedWorld"
 #define CVAR_NAME_SHOW_COLLECTED_CHECKS "gRando.CheckTracker.ShowCollectedChecks"
 #define CVAR_NAME_SHOW_WORLD_CHECKS "gRando.CheckTracker.ShowWorldChecks"
+#define CVAR_NAME_SHOW_LOGIC "gRando.CheckTracker.ShowLogic"
 #define CVAR_NAME_SEPARATE_COLLECTED_CHECKS "gRando.CheckTracker.SeparateCollectedChecks"
 #define CVAR_NAME_COLLECTED_CHECKS_OPACITY "gRando.CheckTracker.CollectedChecksOpacity"
 #define CVAR_NAME_COLLECTED_CHECKS_SCALE "gRando.CheckTracker.CollectedChecksScale"
 #define CVAR_NAME_HIDE_COLLECTED "gRando.CheckTracker.HideCollected"
+#define CVAR_NAME_LOGIC_COLOR "gRando.CheckTracker.LogicColor"
 #define CVAR_NAME_COLLECTED_COLOR "gRando.CheckTracker.CollectedColor"
 #define CVAR_NAME_SKIPPED_COLOR "gRando.CheckTracker.SkippedColor"
 #define CVAR_NAME_HIDE_SKIPPED "gRando.CheckTracker.HideSkipped"
@@ -58,10 +66,12 @@
 #define CVAR_HIDE_COMPLETED_WORLD CVarGetInteger(CVAR_NAME_HIDE_COMPLETED_WORLD, 0)
 #define CVAR_SHOW_COLLECTED_CHECKS CVarGetInteger(CVAR_NAME_SHOW_COLLECTED_CHECKS, 1)
 #define CVAR_SHOW_WORLD_CHECKS CVarGetInteger(CVAR_NAME_SHOW_WORLD_CHECKS, 1)
+#define CVAR_SHOW_LOGIC CVarGetInteger(CVAR_NAME_SHOW_LOGIC, 0)
 #define CVAR_SEPARATE_COLLECTED_CHECKS CVarGetInteger(CVAR_NAME_SEPARATE_COLLECTED_CHECKS, 0)
 #define CVAR_COLLECTED_CHECKS_OPACITY CVarGetFloat(CVAR_NAME_COLLECTED_CHECKS_OPACITY, 0.5f)
 #define CVAR_COLLECTED_CHECKS_SCALE CVarGetFloat(CVAR_NAME_COLLECTED_CHECKS_SCALE, 1.0f)
 #define CVAR_HIDE_COLLECTED CVarGetInteger(CVAR_NAME_HIDE_COLLECTED, 0)
+#define CVAR_LOGIC_COLOR CVarGetColor(CVAR_NAME_LOGIC_COLOR ".Value", DEFAULT_LOGIC_COLOR)
 #define CVAR_COLLECTED_COLOR CVarGetColor(CVAR_NAME_COLLECTED_COLOR ".Value", DEFAULT_COLLECTED_COLOR)
 #define CVAR_SKIPPED_COLOR CVarGetColor(CVAR_NAME_SKIPPED_COLOR ".Value", DEFAULT_SKIPPED_COLOR)
 #define CVAR_HIDE_SKIPPED CVarGetInteger(CVAR_NAME_HIDE_SKIPPED, 0)
@@ -78,6 +88,7 @@ struct Row {
     RandoItemId randoItemId;
     bool collected;
     bool skipped;
+    bool inLogic;
 };
 
 struct Rows {
@@ -88,8 +99,11 @@ struct Rows {
 static std::mutex sRowsMutex;
 static std::shared_ptr<const Rows> sRows;
 static std::atomic<bool> sDrawn;
+static int32_t sLogicReceivedCount;
+static std::bitset<RC_MAX> sInLogic;
 
 static const std::vector<std::tuple<const char*, Color_RGBA8, const char*>> kCheckColors = {
+    { CVAR_NAME_LOGIC_COLOR, DEFAULT_LOGIC_COLOR, "Out of Logic" },
     { CVAR_NAME_COLLECTED_COLOR, DEFAULT_COLLECTED_COLOR, "Check Collected" },
     { CVAR_NAME_SKIPPED_COLOR, DEFAULT_SKIPPED_COLOR, "Check Skipped" },
     { CVAR_NAME_ITEM_COLOR, DEFAULT_ITEM_COLOR, "Obtained Item" },
@@ -118,6 +132,16 @@ static void UpdateRows() {
         SetRows(nullptr);
         return;
     }
+    int32_t received = 0;
+    for (const RandoSaveCheck& check : RANDO_SAVE_CHECKS) {
+        received += check.received;
+    }
+    if (sLogicReceivedCount != received) {
+        sLogicReceivedCount = received;
+        sInLogic = RANDO_SAVE_OPTIONS[RO_LOGIC] == RO_LOGIC_NO_LOGIC ? std::bitset<RC_MAX>().set()
+                                                                     : Logic::GetChecksInLogic(*SaveData());
+    }
+
     auto rows = std::make_shared<Rows>();
     rows->level = level_get();
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
@@ -125,7 +149,7 @@ static void UpdateRows() {
         if (IsShuffled(randoCheckId)) {
             const RandoSaveCheck& check = RANDO_SAVE_CHECKS[id];
             rows->checks.push_back(
-                { randoCheckId, check.randoItemId, ItemQueue::IsEligible(randoCheckId), check.skipped });
+                { randoCheckId, check.randoItemId, ItemQueue::IsEligible(randoCheckId), check.skipped, sInLogic[id] });
         }
     }
     SetRows(rows);
@@ -160,6 +184,9 @@ static void DrawCheckRow(const Row& row) {
     ImVec4 itemTextColor = VecFromRGBA8(CVAR_ITEM_COLOR);
     if (row.skipped) {
         checkTextColor = itemTextColor = VecFromRGBA8(CVAR_SKIPPED_COLOR);
+    }
+    if (!row.collected && !row.inLogic && CVAR_SHOW_LOGIC) {
+        checkTextColor = VecFromRGBA8(CVAR_LOGIC_COLOR);
     }
 
     ImGui::BeginGroup();
@@ -321,6 +348,7 @@ void SettingsWindow::DrawElement() {
         ImGui::SeparatorText("Window Settings");
         if (ImGui::BeginChild("WindowSettingsChild")) {
             UIWidgets::CVarCheckbox("Only Show Current Level", CVAR_NAME_SHOW_CURRENT_LEVEL);
+            UIWidgets::CVarCheckbox("Dim Out of Logic Checks", CVAR_NAME_SHOW_LOGIC);
             UIWidgets::CVarCheckbox("Hide Completed Worlds", CVAR_NAME_HIDE_COMPLETED_WORLD);
             UIWidgets::CVarCheckbox("Hide Collected Checks", CVAR_NAME_HIDE_COLLECTED);
             UIWidgets::CVarCheckbox("Hide Skipped Checks", CVAR_NAME_HIDE_SKIPPED);
@@ -413,6 +441,7 @@ void SettingsWindow::DrawElement() {
 
 static void RegisterCheckTracker_Init() {
     if (IS_RANDO) {
+        sLogicReceivedCount = -1;
         UpdateRows();
     } else {
         SetRows(nullptr);

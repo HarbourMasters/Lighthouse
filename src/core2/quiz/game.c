@@ -629,7 +629,8 @@ bool func_802D42F8(Actor *this) {
 
 void chMumboSwitch_update(Actor *this){
     func_802D3CE8(this);
-    this->unk38_0 = BOOL(gsworld_getMap() == MAP_7A_GL_CRYPT || item_getCount(ITEM_1C_MUMBO_TOKEN) >= this->actorTypeSpecificField || func_802D42F8(this));
+//  this->unk38_0 = BOOL(gsworld_getMap() == MAP_7A_GL_CRYPT || item_getCount(ITEM_1C_MUMBO_TOKEN) >= this->actorTypeSpecificField || func_802D42F8(this));
+    this->unk38_0 = BOOL(gsworld_getMap() == MAP_7A_GL_CRYPT || EventSystem_Should(VB_AFFORD_MUMBO_PAD, item_getCount(ITEM_1C_MUMBO_TOKEN) >= this->actorTypeSpecificField, this) || func_802D42F8(this));
     mapSpecificFlags_set(0x1F, (player_isStableWithExtraSteps() && func_8028FB48(0x78000000)) || player_movementGroup() == BSGROUP_D_TRANSFORMING);
     switch(this->state){
         case 0x12: //L802D4468

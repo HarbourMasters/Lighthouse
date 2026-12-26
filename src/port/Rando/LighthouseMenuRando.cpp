@@ -1,12 +1,18 @@
 #include "port/UI/LighthouseMenu.h"
 
 #include <algorithm>
+#include <unordered_map>
 
 #include "port/Rando/Spoiler/Spoiler.h"
 #include "port/Rando/StaticData/StaticData.h"
 
 namespace LighthouseGui {
 using namespace UIWidgets;
+
+static const std::unordered_map<int32_t, const char*> kLogicLabels = {
+    { RO_LOGIC_GLITCHLESS, "Glitchless" },
+    { RO_LOGIC_NO_LOGIC, "No Logic" },
+};
 
 void LighthouseMenu::AddMenuRando() {
     Rando::Spoiler::RefreshFiles();
@@ -29,6 +35,14 @@ void LighthouseMenu::AddMenuRando() {
                             .PlaceholderText("Random")
                             .Tooltip("Leave empty for a random seed. Up to 31 letters, numbers, spaces, - and _."));
     });
+    AddWidget(path, "Logic", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_LOGIC].cvar)
+        .Options(ComboboxOptions()
+                     .ComboMap(kLogicLabels)
+                     .DefaultIndex(RO_LOGIC_GLITCHLESS)
+                     .Tooltip("Glitchless places items so that every seed can be finished without glitches.\n"
+                              "No Logic places items anywhere, so a seed may be impossible to finish."));
     AddWidget(path, "Load Existing Spoiler Log", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_RANDOMIZER_SETTING("UseExistingLog"))

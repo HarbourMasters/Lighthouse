@@ -298,7 +298,8 @@ void jigsawPicture_setState(Actor *this, s32 next_state){
             func_803115C4(0xF7B);
             func_803115C4(0xF80);
             func_803115C4(0xF7F);
-            if (item_getCount(ITEM_26_JIGGY_TOTAL) > 0) {
+//          if (item_getCount(ITEM_26_JIGGY_TOTAL) > 0) {
+            if (EventSystem_Should(VB_HAVE_JIGSAW_JIGGY, item_getCount(ITEM_26_JIGGY_TOTAL) > 0, this)) {
                 gcdialog_showDialog(fileProgressFlag_get(FILEPROG_16_STOOD_ON_JIGSAW_PODIUM) ? 0xF5A : 0xF59, 6, sp50, this->marker, bottlesInstructionsCallback, NULL);
                 fileProgressFlag_set(FILEPROG_17_HAS_HAD_ENOUGH_JIGSAW_PIECES, 1);
             } else {
@@ -317,7 +318,8 @@ void jigsawPicture_setState(Actor *this, s32 next_state){
                 local->unk4--;
                 local->unk0 &= ~(1 << temp_s1);
                 fileProgressFlag_setN(PICTURE_INFO[this->actorTypeSpecificField - 1].progress_flag, local->unk4, PICTURE_INFO[this->actorTypeSpecificField - 1].size_bits);
-                item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, 1);
+//              item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, 1);
+                if (EventSystem_Should(VB_SPEND_JIGSAW_JIGGY, true)) item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, 1);
             }
             break;
 
@@ -330,7 +332,8 @@ void jigsawPicture_setState(Actor *this, s32 next_state){
                 addOrRemovePieceFromDisplay(this, temp_s1, 1);
                 local->unk0 |= (1 << temp_s1);
                 fileProgressFlag_setN(PICTURE_INFO[this->actorTypeSpecificField - 1].progress_flag, local->unk4, PICTURE_INFO[this->actorTypeSpecificField - 1].size_bits);
-                item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, -1);
+//              item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, -1);
+                if (EventSystem_Should(VB_SPEND_JIGSAW_JIGGY, true)) item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, -1);
                 unlockAdditionalActions(this);
             }
             break;
@@ -343,14 +346,18 @@ void jigsawPicture_setState(Actor *this, s32 next_state){
                 else{
                     sp4C = item_getCount(ITEM_26_JIGGY_TOTAL);
                 }
+                s32 placeAll = sp4C; // [port]
+                CALL_EVENT(OnJigsawPlaceAll, this, &placeAll); // [port]
                 comusic_playTrack(COMUSIC_67_INSERTING_JIGGY);
                 this->lifetime_value = 1.0f;
-                for(phi_s0 = 0; phi_s0 < sp4C; phi_s0++){
+//              for(phi_s0 = 0; phi_s0 < sp4C; phi_s0++){
+                for(phi_s0 = 0; phi_s0 < placeAll; phi_s0++){
                     local->unk4++;
                     temp_s1 = getPicturePiecePosition(this);
                     addOrRemovePieceFromDisplay(this, temp_s1, 1);
                     local->unk0 |= (1 << temp_s1);
-                    item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, -1);
+//                  item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, -1);
+                    if (EventSystem_Should(VB_SPEND_JIGSAW_JIGGY, true)) item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, -1);
                 }
                 fileProgressFlag_setN(PICTURE_INFO[this->actorTypeSpecificField - 1].progress_flag, local->unk4, PICTURE_INFO[this->actorTypeSpecificField - 1].size_bits);
                 unlockAdditionalActions(this);
@@ -385,7 +392,8 @@ void setInitialJigsawPictureOpacity(Actor *this) {
 }
 
 void addPieces(Actor *this, s32 arg1) {
-    if (item_getCount(ITEM_26_JIGGY_TOTAL) > 0) {
+//  if (item_getCount(ITEM_26_JIGGY_TOTAL) > 0) {
+    if (EventSystem_Should(VB_HAVE_JIGSAW_JIGGY, item_getCount(ITEM_26_JIGGY_TOTAL) > 0, this)) {
         jigsawPicture_setState(this, arg1);
         return;
     }
@@ -479,7 +487,8 @@ void updateJigsawPictureActor(Actor *this) {
             }
             if (subaddie_playerIsWithinSphereAndActive(this, 300)) {
                 if ((this->actorTypeSpecificField == 0xA) && !fileProgressFlag_get(FILEPROG_F6_SEEN_DOOR_OF_GRUNTY_PUZZLE_PODIUM)) {
-                    phi_a0 = (item_getCount(ITEM_26_JIGGY_TOTAL) < PICTURE_INFO[this->actorTypeSpecificField - 1].cost) ? 0xFAB : 0xFC0;
+//                  phi_a0 = (item_getCount(ITEM_26_JIGGY_TOTAL) < PICTURE_INFO[this->actorTypeSpecificField - 1].cost) ? 0xFAB : 0xFC0;
+                    phi_a0 = EventSystem_Should(VB_LACK_JIGSAW_PICTURE_COST, item_getCount(ITEM_26_JIGGY_TOTAL) < PICTURE_INFO[this->actorTypeSpecificField - 1].cost, this) ? 0xFAB : 0xFC0;
                     if (gcdialog_showDialog(phi_a0, 0, NULL, NULL, NULL, NULL)) {
                         fileProgressFlag_set(FILEPROG_F6_SEEN_DOOR_OF_GRUNTY_PUZZLE_PODIUM, true);
                     }
@@ -539,6 +548,7 @@ void updateJigsawPictureActor(Actor *this) {
         this->marker->isBanjoOnTop = false;
         player_getPosition(sp44);
         if (ml_distanceSquared_vec3f(sp44, this->position) < 250000.0f) {
+            CALL_EVENT(OnJigsawCountShown, this); // [port]
             if (!this->unk38_0) {
                 itemPrint_reset();
                 this->unk38_0 = true;
