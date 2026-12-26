@@ -201,6 +201,14 @@ static void RegisterPickup_Init() {
                   itemPrintValues[ITEM_C_NOTE] = (f32)owned;
               });
 
+    COND_HOOK(OnItemPrintValue, EVENT_PRIORITY_NORMAL, IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MUSIC_NOTES],
+              [](IEvent* event) {
+                  auto* ev = (OnItemPrintValue*)event;
+                  if (ev->item == ITEM_C_NOTE) {
+                      *ev->value += itemscore_noteScores_getTotal() - item_getCount(ITEM_C_NOTE);
+                  }
+              });
+
     COND_VB_SHOULD(VB_REFUSE_DIALOG, EVENT_PRIORITY_NORMAL, IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MUSIC_NOTES], {
         const s32 textId = va_arg(args, s32);
         if (textId == 0xD9C || textId == kHighScoreText) {

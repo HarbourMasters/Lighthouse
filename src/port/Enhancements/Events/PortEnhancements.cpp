@@ -154,6 +154,7 @@ void PortEnhancements_Register() {
     // Register game events
     REGISTER_EVENT(OnGameFlagSet);
     REGISTER_EVENT(OnItemCountChanged);
+    REGISTER_EVENT(OnItemPrintValue);
     REGISTER_EVENT(OnCollectibleCollected);
     REGISTER_EVENT(OnCollectibleScoreSet);
     REGISTER_EVENT(OnConsumableCollected);

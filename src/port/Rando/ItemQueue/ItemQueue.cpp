@@ -191,10 +191,13 @@ static void GiveAbility(enum ability_e ability) {
 static void GiveNote(const StaticData::RandoStaticItem& item) {
     if (item.levelId == level_get()) {
         item_inc(ITEM_C_NOTE);
-    } else if (++sItemscoreNoteScores[item.levelId] == kNotesALevel) {
-        coMusicPlayer_playMusic(COMUSIC_36_100TH_NOTE_COLLECTED, 20000);
-        item_inc(ITEM_16_LIFE);
-        return;
+    } else {
+        code_73640_printItemCount(ITEM_C_NOTE);
+        if (++sItemscoreNoteScores[item.levelId] == kNotesALevel) {
+            coMusicPlayer_playMusic(COMUSIC_36_100TH_NOTE_COLLECTED, 20000);
+            item_inc(ITEM_16_LIFE);
+            return;
+        }
     }
     if (sItemscoreNoteScores[item.levelId] < kNotesALevel) {
         coMusicPlayer_playMusic(COMUSIC_9_NOTE_COLLECTED, 16000);
