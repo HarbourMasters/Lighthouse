@@ -239,7 +239,8 @@ Actor *actor_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx) {
     this = marker_getActorAndRotation(marker, sp3C);
     modelRender_setPreDrawCallback((model_render_pre_draw_callback_f)actor_predrawMethod, (void *)this);
     modelRender_setPostDrawCallback((model_render_post_draw_callback_f)actor_postdrawMethod, (void *)marker);
-    modelRender_draw(gfx, mtx, this->position, sp3C, this->scale, (this->unk104 != NULL) ? D_8036E580 : NULL, func_803257B4(marker));
+//  modelRender_draw(gfx, mtx, this->position, sp3C, this->scale, (this->unk104 != NULL) ? D_8036E580 : NULL, func_803257B4(marker));
+    if (EventSystem_Should(VB_DRAW_ACTOR_MODEL, true, marker, gfx, mtx, vtx)) modelRender_draw(gfx, mtx, this->position, sp3C, this->scale, (this->unk104 != NULL) ? D_8036E580 : NULL, func_803257B4(marker));
     return this;
 }
 
@@ -262,6 +263,7 @@ Actor *fxTouchSparkle_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx)
         this->position[1] -= D_8036E58C[1];
         this->position[2] -= D_8036E58C[2];
     }
+/*
     codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
     if (this->unk124_11 != 0) {
         func_803382FC(this->alpha_124_19);
@@ -275,6 +277,22 @@ Actor *fxTouchSparkle_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx)
     codeAEDA0_drawSprite(gfx);
     func_80344138(sp3C, marker->propPtr->frame, marker->propPtr->isMirrored, this->position, scale, gfx, mtx);
     codeAEDA0_postDrawSprite(gfx);
+*/
+    if (EventSystem_Should(VB_DRAW_ACTOR_MODEL, true, marker, gfx, mtx, vtx)) {
+        codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
+        if (this->unk124_11 != 0) {
+            func_803382FC(this->alpha_124_19);
+            codeAEDA0_setSpriteDrawMode(0xC);
+        } else if (codeBD100_getSpriteType(sp3C) & 0xB00) {
+            codeAEDA0_setSpriteDrawMode(0xB);
+        } else {
+            codeAEDA0_setSpriteDrawMode(0xE);
+        }
+        func_80344C38(&func_803257A4, marker);
+        codeAEDA0_drawSprite(gfx);
+        func_80344138(sp3C, marker->propPtr->frame, marker->propPtr->isMirrored, this->position, scale, gfx, mtx);
+        codeAEDA0_postDrawSprite(gfx);
+    }
     if (this->unk104 != NULL) {
         this->position[0] = this->position[0] + D_8036E58C[0];
         this->position[1] = this->position[1] + D_8036E58C[1];
@@ -367,7 +385,8 @@ Actor *actor_drawFullDepth(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx)
     modelRender_setDepthMode(MODEL_RENDER_DEPTH_FULL);
     modelRender_setPreDrawCallback((model_render_pre_draw_callback_f)actor_predrawMethod, (void *)this);
     modelRender_setPostDrawCallback((model_render_post_draw_callback_f)actor_postdrawMethod, (void *)marker);
-    modelRender_draw(gfx, mtx, this->position, rotation, this->scale, (this->unk104 != NULL) ?  D_8036E580 : NULL, func_803257B4(marker));
+//  modelRender_draw(gfx, mtx, this->position, rotation, this->scale, (this->unk104 != NULL) ?  D_8036E580 : NULL, func_803257B4(marker));
+    if (EventSystem_Should(VB_DRAW_ACTOR_MODEL, true, marker, gfx, mtx, vtx)) modelRender_draw(gfx, mtx, this->position, rotation, this->scale, (this->unk104 != NULL) ?  D_8036E580 : NULL, func_803257B4(marker));
     return this;
 }
 

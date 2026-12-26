@@ -486,6 +486,21 @@ typedef enum VBehaviorID {
     // - `s32` (mumbotoken_e)
     VB_GIVE_MUMBO_TOKEN,
 
+    // A listener that returns false draws something else in an actor's place. actor_draw and actor_drawFullDepth ask
+    // once the model renderer has the actor's callbacks, and the listener has to draw a model or call
+    // modelRender_reset().
+    // fxTouchSparkle_draw asks before it sets up the actor's sprite.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*ActorMarker`
+    // - `**Gfx`
+    // - `**Mtx`
+    // - `**Vtx`
+    VB_DRAW_ACTOR_MODEL,
+
     // A listener that returns false leaves the prop out as its cube loads.
     // #### `result`
     // ```c
