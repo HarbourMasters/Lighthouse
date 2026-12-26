@@ -47,6 +47,7 @@ typedef enum {
     RITYPE_MUMBO_TOKEN,
     RITYPE_MUSIC_NOTE,
     RITYPE_SNS_EGG,
+    RITYPE_TRAP,
     RITYPE_MAX,
 } RandoItemType;
 
@@ -79,10 +80,20 @@ typedef enum {
 // clang-format on
 
 typedef enum {
+    RO_GAME_MODE,
     RO_LOGIC,
+    RO_SHUFFLE_BEEHIVE_HONEYCOMBS,
+    RO_SHUFFLE_BLUE_EGGS,
     RO_SHUFFLE_EMPTY_HONEYCOMBS,
+    RO_SHUFFLE_EXTRA_LIVES,
     RO_SHUFFLE_JIGGIES,
+    RO_SHUFFLE_JINJOS,
+    RO_SHUFFLE_MOLEHILLS,
     RO_SHUFFLE_MUMBO_TOKENS,
+    RO_SHUFFLE_MUSIC_NOTES,
+    RO_SHUFFLE_STOP_N_SWOP,
+    RO_TRAPS,
+    RO_TRAP_PERCENTAGE,
     RO_MAX,
 } RandoOptionId;
 
@@ -90,6 +101,11 @@ typedef enum {
     RO_GENERIC_OFF,
     RO_GENERIC_ON,
 } RandoOptionGenericOffOn;
+
+typedef enum {
+    RO_GAME_MODE_STANDARD,
+    RO_GAME_MODE_STOP_N_SWOP_HUNT,
+} RandoOptionGameMode;
 
 typedef enum {
     RO_LOGIC_GLITCHLESS,
@@ -100,6 +116,7 @@ typedef struct {
     RandoItemId randoItemId;
     bool received;
     bool skipped;
+    bool eligible;
 } RandoSaveCheck;
 
 typedef struct {

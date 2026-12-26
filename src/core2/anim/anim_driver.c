@@ -72,7 +72,8 @@ void lairBottlesDialog_update(Actor *this){
                 this->has_met_before = TRUE;
             }
         }
-        else if(lairBottlesDialog_levelOpenedAndNotLearnedAllMoves(this)){
+//      else if(lairBottlesDialog_levelOpenedAndNotLearnedAllMoves(this)){
+        else if(EventSystem_Should(VB_LAIR_BOTTLES_LEVEL_MOVES, lairBottlesDialog_levelOpenedAndNotLearnedAllMoves(this), this)){
             didnt_learn_moves_text_id = (volatileFlag_get(VOLATILE_FLAG_16) ? VER_SELECT(ASSET_F6E_DIALOG_DIDNT_LEARN_ALL_MOVES_FROM_MM, 0xAD4, 0, 0) : VER_SELECT(ASSET_F68_DIALOG_MM_THREE_NEW_MOVES_TO_LEARN, 0x0ACE, 0, 0)) + this->actorTypeSpecificField - 1;
             if(!volatileFlag_get(VOLATILE_FLAG_16)
                 && level_get() == LEVEL_6_LAIR)

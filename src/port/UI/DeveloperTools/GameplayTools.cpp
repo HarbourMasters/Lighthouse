@@ -8,6 +8,9 @@
 #include "port/UI/UIWidgets.hpp"
 #include "port/UI/Notification.h"
 #include "port/Patches/Patches.h"
+#include "port/Rando/ItemQueue/ItemQueue.h"
+#include "port/Rando/Rando.h"
+#include "port/Rando/StaticData/StaticData.h"
 #include "port/ShipInit.hpp"
 #include "port/ShipUtils.h"
 #include "port/GameStatus.h"
@@ -87,6 +90,7 @@ int32_t spawnPosition[3];
 actor_e selectedJinjo = ACTOR_60_JINJO_BLUE;
 int32_t selectedSnsItem = SNS_ITEM_EGG_YELLOW;
 int32_t selectedJiggy = JIGGY_01_MM_JINJO;
+int32_t selectedTrap = 0;
 int32_t selectedHoneycomb = HONEYCOMB_1_MM_HILL;
 int32_t selectedToken = MUMBOTOKEN_01_MM_STUMP_NEAR_CONGA;
 
@@ -374,6 +378,30 @@ void GameplayTools_ObjectSpawner() {
             Actor* newActor = actor_new(spawnPosition, 0, &actorInfoMap.at(ACTOR_25D_ICE_KEY).first,
                                         actorInfoMap.at(ACTOR_25D_ICE_KEY).second);
         }
+
+        static std::vector<RandoItemId> traps;
+        static std::vector<const char*> trapNames;
+        if (traps.empty()) {
+            for (int32_t id = RI_UNKNOWN + 1; id < RI_MAX; id++) {
+                if (Rando::StaticData::Items[id].randoItemType == RITYPE_TRAP) {
+                    traps.push_back((RandoItemId)id);
+                    trapNames.push_back(Rando::StaticData::Items[id].name);
+                }
+            }
+        }
+        ImGui::TableNextColumn();
+
+        ImGui::TableNextColumn();
+        UIWidgets::ButtonOptions trapOptions = { .color = THEME_COLOR };
+        trapOptions.disabled = !IS_RANDO;
+        trapOptions.disabledTooltip = "Needs a randomizer file";
+        if (UIWidgets::Button("Spawn Trap", trapOptions)) {
+            Lighthouse::RunOnGameThread([trap = traps[selectedTrap]] { Rando::ItemQueue::AddTrap(trap); });
+        }
+        ImGui::TableNextColumn();
+        UIWidgets::Combobox(
+            "##trap", &selectedTrap, trapNames,
+            UIWidgets::ComboboxOptions().Color(THEME_COLOR).LabelPosition(UIWidgets::LabelPositions::None));
 
         ImGui::EndTable();
     }

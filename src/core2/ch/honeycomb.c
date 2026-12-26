@@ -153,7 +153,8 @@ void chHoneycomb_update(Actor *this){
     if(this->yaw < 0.0f)    this->yaw += 360.0f;
 
     for(i = 0; i < 4; i++){
-        if(randf() < 0.03){
+//      if(randf() < 0.03){
+        if (EventSystem_Should(VB_COLLECTIBLE_SHINE, randf() < 0.03, this)) {
             commonParticle_add(this->marker, i+5, func_80329904);
             commonParticle_new(8, this->marker->unk14_21);
         }

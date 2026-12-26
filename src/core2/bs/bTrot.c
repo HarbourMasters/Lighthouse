@@ -47,7 +47,8 @@ void func_802A8850(void){
         && stateTimer_isActive(STATE_TIMER_3_TURBO_TALON)
         && baphysics_get_target_horizontal_velocity() == 0.0f
     ){
-        stateTimer_clear(STATE_TIMER_3_TURBO_TALON);
+//      stateTimer_clear(STATE_TIMER_3_TURBO_TALON);
+        if (EventSystem_Should(VB_TAKE_OFF_TURBO_TRAINERS, true)) stateTimer_clear(STATE_TIMER_3_TURBO_TALON);
     }
 
 }

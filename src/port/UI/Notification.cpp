@@ -113,6 +113,10 @@ void Window::Draw() {
             ImGui::SameLine();
             ImGui::TextColored(notification.suffixColor, "%s", notification.suffix.c_str());
         }
+        if (notification.count > 1) {
+            ImGui::SameLine();
+            ImGui::TextColored(notification.messageColor, "x%u", notification.count);
+        }
         if (notification.stacked) {
             ImGui::EndGroup();
         }
@@ -172,8 +176,15 @@ void Emit(Options notification) {
     }
     {
         std::lock_guard<std::mutex> lock(notificationsMutex);
-        notification.id = nextId++;
-        notifications.push_back(notification);
+        Options* newest = notifications.empty() ? nullptr : &notifications.back();
+        if (newest != nullptr && newest->prefix == notification.prefix && newest->message == notification.message &&
+            newest->suffix == notification.suffix && newest->itemIcon == notification.itemIcon) {
+            newest->count++;
+            newest->remainingTime = notification.remainingTime;
+        } else {
+            notification.id = nextId++;
+            notifications.push_back(notification);
+        }
     }
     if (!notification.mute) {
         // TODO: play game notification sound

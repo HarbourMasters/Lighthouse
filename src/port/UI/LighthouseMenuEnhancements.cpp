@@ -420,7 +420,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Furnace Fun Moves", WIDGET_CVAR_COMBOBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.FurnaceFunMoves"))
         .RaceDisable(false)
-        .OverrideFor(DISABLE_FOR_ROMHACK)
+        .OverrideFor(DISABLE_FOR_ROMHACK, DISABLE_FOR_RANDO)
         .Options(ComboboxOptions()
                      .Tooltip("Gives new files the moves of an N64 Furnace Fun Moves (FFM) setup file. Egg Firing, "
                               "Flight, and Wonderwing stay unlearned so Bottles still teaches them with their free "
@@ -621,7 +621,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Note Collection Retention", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.NoteRetention"))
         .RaceDisable(false)
-        .OverrideFor(FORCED_ON_FOR_ANCHOR_CONNECTED)
+        .OverrideFor(FORCED_ON_FOR_ANCHOR_CONNECTED, DISABLE_FOR_RANDO)
         .Options(CheckboxOptions().Tooltip(
             "Notes you've already collected stay collected and don't respawn when you revisit a level. "
             "Collection is always tracked; this toggle controls whether collected notes are skipped on "
@@ -630,7 +630,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Jinjo Collection Retention", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.JinjoRetention"))
         .RaceDisable(false)
-        .OverrideFor(FORCED_ON_FOR_ANCHOR_CONNECTED)
+        .OverrideFor(FORCED_ON_FOR_ANCHOR_CONNECTED, DISABLE_FOR_RANDO)
         .Options(CheckboxOptions().Tooltip(
             "Jinjos you've already collected stay collected across visits instead of resetting each time "
             "you enter a level, so you no longer need all five in one go. Collection is always tracked; "

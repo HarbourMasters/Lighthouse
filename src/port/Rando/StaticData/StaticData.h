@@ -34,6 +34,12 @@ struct RandoStaticItem {
     int32_t param;
 };
 
+struct RandoStaticSpot {
+    RandoCheckId randoCheckId;
+    map_e mapId;
+    int16_t position[3];
+};
+
 struct RandoStaticOption {
     RandoOptionId randoOptionId;
     const char* name;
@@ -51,6 +57,21 @@ inline bool IsShuffledBy(const int32_t* options, RandoCheckId randoCheckId) {
     return option != RO_MAX && options[option] != RO_GENERIC_OFF;
 }
 
+// Whether a file with these options places a check.
+inline bool IsPlacedBy(const int32_t* options, RandoCheckId randoCheckId) {
+    const RandoStaticCheck& check = Checks[randoCheckId];
+    if (check.randoOptionId == RO_MAX) {
+        return false;
+    }
+    const bool isHunted =
+        check.randoCheckType == RCTYPE_STOP_N_SWOP && options[RO_GAME_MODE] == RO_GAME_MODE_STOP_N_SWOP_HUNT;
+    return IsShuffledBy(options, randoCheckId) || isHunted || check.randoCheckType == RCTYPE_JIGGY ||
+           check.randoCheckType == RCTYPE_EMPTY_HONEYCOMB || check.randoCheckType == RCTYPE_MUMBO_TOKEN;
+}
+
+RandoCheckId GetCheckBySpot(int32_t mapId, int32_t x, int32_t y, int32_t z);
+const RandoStaticSpot* GetSpot(RandoCheckId randoCheckId);
+RandoCheckId GetCheckByDrop(int32_t mapId, int32_t bundleId, int32_t index, int32_t x, int32_t z);
 RandoCheckId GetCheckByFlag(RandoCheckType randoCheckType, int32_t flag);
 RandoCheckId GetCheckByKey(std::string_view key);
 RandoItemId GetItemByKey(std::string_view key);

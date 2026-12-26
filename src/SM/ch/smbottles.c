@@ -96,7 +96,8 @@ bool __chSmBottles_isAnySpiralMountainAbilityLearned(void) {
  * played when the player uses an ability for the first time.
  */
 void __chSmBottles_setHasUsedSpiralMountainAbilities(void) {
-    player_unlockAbility(ABILITY_3_CAMERA_CONTROL);
+//  player_unlockAbility(ABILITY_3_CAMERA_CONTROL);
+    if (EventSystem_Should(VB_SM_BOTTLES_UNLOCK_CAMERA_CONTROL, true)) player_unlockAbility(ABILITY_3_CAMERA_CONTROL);
     ability_setUsed(ABILITY_USED_0_JUMP);
     ability_setUsed(ABILITY_USED_1_FLAP);
     ability_setUsed(ABILITY_USED_2_FLIP);
@@ -310,7 +311,8 @@ void __chSmBottles_textCallback(ActorMarker *marker, enum asset_e text_id, s32 a
 void __chSmBottles_getRefresherDialog(Actor *this, s32 *text_id, s32 *text_flags) {
     // Selects the learn and refresh dialogs.
     // Gives the player the ability if not learned.
-    if (player_isAbilityUnlocked(chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability)) {
+//  if (player_isAbilityUnlocked(chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability)) {
+    if (EventSystem_Should(VB_MOLEHILL_ABILITY_LEARNED, player_isAbilityUnlocked(chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability), this)) {
         if (fileProgressFlag_get(FILEPROG_DB_SKIPPED_TUTORIAL)) {
             *text_id = chSmBottlesDialogIndex + ASSET_E0A_DIALOG_BOTTLES_REFUSE_HELP_1;
             chSmBottlesDialogIndex++;
@@ -331,7 +333,8 @@ void __chSmBottles_getRefresherDialog(Actor *this, s32 *text_id, s32 *text_flags
     }
     else {//L803895C0
         *text_id = chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].teach_text_id;
-        player_unlockAbility(chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability);
+//      player_unlockAbility(chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability);
+        if (EventSystem_Should(VB_TEACH_MOLEHILL_ABILITY, true, this, text_id)) player_unlockAbility(chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability);
     }
 }
 
@@ -395,7 +398,8 @@ void __chSmBottles_talk(Actor *this) {
             break;
 
         case CH_SM_MOLE_ID_4_ATTACK_TUTORIAL://L80389848
-            if (!(player_isAbilityUnlocked(ABILITY_4_CLAW_SWIPE) && player_isAbilityUnlocked(ABILITY_C_ROLL) && player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP))) {//L803898D4
+//          if (!(player_isAbilityUnlocked(ABILITY_4_CLAW_SWIPE) && player_isAbilityUnlocked(ABILITY_C_ROLL) && player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP))) {//L803898D4
+            if (!EventSystem_Should(VB_SM_TUTORIAL_MOVES_LEARNED, player_isAbilityUnlocked(ABILITY_4_CLAW_SWIPE) && player_isAbilityUnlocked(ABILITY_C_ROLL) && player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP), this)) {//L803898D4
                 mapSpecificFlags_set(SM_SPECIFIC_FLAG_4, TRUE);
             }
             else {//L803898E4
@@ -404,7 +408,8 @@ void __chSmBottles_talk(Actor *this) {
             break;
 
         case CH_SM_MOLE_ID_6_JUMP_TUTORIAL://L803898A0
-            if (!(player_isAbilityUnlocked(ABILITY_A_HOLD_A_JUMP_HIGHER) && player_isAbilityUnlocked(ABILITY_7_FEATHERY_FLAP) && player_isAbilityUnlocked(ABILITY_8_FLAP_FLIP))) {//L803898D4
+//          if (!(player_isAbilityUnlocked(ABILITY_A_HOLD_A_JUMP_HIGHER) && player_isAbilityUnlocked(ABILITY_7_FEATHERY_FLAP) && player_isAbilityUnlocked(ABILITY_8_FLAP_FLIP))) {//L803898D4
+            if (!EventSystem_Should(VB_SM_TUTORIAL_MOVES_LEARNED, player_isAbilityUnlocked(ABILITY_A_HOLD_A_JUMP_HIGHER) && player_isAbilityUnlocked(ABILITY_7_FEATHERY_FLAP) && player_isAbilityUnlocked(ABILITY_8_FLAP_FLIP), this)) {//L803898D4
                 mapSpecificFlags_set(SM_SPECIFIC_FLAG_E, TRUE);
             }
             else {//L803898E4
@@ -538,7 +543,8 @@ void chSmBottles_update(Actor *this) {
                     break;
                 }
 
-                sp34 = (chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability + 1) && player_isAbilityUnlocked(chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability);
+//              sp34 = (chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability + 1) && player_isAbilityUnlocked(chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability);
+                sp34 = (chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability + 1) && EventSystem_Should(VB_MOLEHILL_ABILITY_LEARNED, player_isAbilityUnlocked(chSmBottlesDialogTable[this->actorTypeSpecificField - SM_BOTTLES_ID_TO_TABLE_SHIFT].ability), this);
 
                 if (!sp34 && this->actorTypeSpecificField != CH_SM_MOLE_ID_1_INTRO || fileProgressFlag_get(FILEPROG_DB_SKIPPED_TUTORIAL) == FALSE || chSmBottlesDialogIndex < 6) {
                     if (this->actorTypeSpecificField != CH_SM_MOLE_ID_8_BRIDGE || !fileProgressFlag_get(FILEPROG_FC_DEFEAT_GRUNTY)) {

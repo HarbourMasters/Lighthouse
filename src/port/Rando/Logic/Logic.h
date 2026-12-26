@@ -19,13 +19,18 @@ namespace Rando {
 namespace Logic {
 
 struct State {
-    std::bitset<ABILITY_13_1ST_NOTEDOOR + 1> abilities;
+    std::bitset<ABILITY_13_1ST_NOTEDOOR + 1> abilities{ 1ull << ABILITY_A_HOLD_A_JUMP_HIGHER |
+                                                        1ull << ABILITY_13_1ST_NOTEDOOR };
     int16_t jiggies = 0;
     int16_t notes = 0;
     int16_t tokens = 0;
     std::array<int8_t, LEVEL_D_CUTSCENE + 1> jinjos{};
     std::bitset<RA_MAX> events;
     std::bitset<RR_MAX> regions;
+    bool operator==(const State& other) const {
+        return abilities == other.abilities && jiggies == other.jiggies && notes == other.notes &&
+               tokens == other.tokens && jinjos == other.jinjos && events == other.events && regions == other.regions;
+    }
 };
 
 using Rule = bool (*)(const State& state);

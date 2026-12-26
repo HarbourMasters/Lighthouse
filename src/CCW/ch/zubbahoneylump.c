@@ -47,7 +47,10 @@ void chZubbaFight_jiggy(ActorMarker *marker){
     if (local->jiggyMarker != NULL) {
         actor_collisionOn(marker_getActor(local->jiggyMarker));
     }
-    coMusicPlayer_playMusic(COMUSIC_3D_JIGGY_SPAWN, 28000);
+    s32 track = COMUSIC_3D_JIGGY_SPAWN;
+    CALL_EVENT(OnJiggySpawnJingle, JIGGY_4C_CCW_ZUBBAS, &track); // [port]
+//  coMusicPlayer_playMusic(COMUSIC_3D_JIGGY_SPAWN, 28000);
+    coMusicPlayer_playMusic(track, 28000);
 }
 
 void chZubbaFight_startFightDialog(ActorMarker* marker, enum asset_e text_id, s32 arg2) {

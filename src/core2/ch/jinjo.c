@@ -58,7 +58,8 @@ void __chJinjo_collected(ActorMarker *this, ActorMarker *other){
     ActorLocal_Jinjo *localPtr = &actorPtr->jinjo;
 
     if(actorPtr->state < CH_JINJO_STATE_5_UNK){
-        if(!fileProgressFlag_get(FILEPROG_E_JINJO_TEXT)){
+//      if(!fileProgressFlag_get(FILEPROG_E_JINJO_TEXT)){
+        if(EventSystem_Should(VB_JINJO_MEET_DIALOG, !fileProgressFlag_get(FILEPROG_E_JINJO_TEXT), actorPtr)){
             gcdialog_showDialog(__chJinjo_getMeetDialogId(actorPtr->marker->id), 4, 0, 0, 0, 0);
             fileProgressFlag_set(FILEPROG_E_JINJO_TEXT, 1);
         }
@@ -67,8 +68,14 @@ void __chJinjo_collected(ActorMarker *this, ActorMarker *other){
         If multiple Jinjos of a color are collected, it overflows into the next Jinjo.
         Example, two Green Jinjos -> Orange Jinjo collected & no Green Jinjo collected
         */
-        if (item_adjustByDiffWithHud(ITEM_12_JINJOS, 1 << ((this->id + 6) & 0x1F)) == 0x1f) // [port] MIPS SLL uses low 5 bits; mask to avoid UB
+/*
+        if(item_adjustByDiffWithHud(ITEM_12_JINJOS, 1 << (this->id + 6) ) == 0x1f)
             localPtr->unk4 = 1;
+*/
+        if (EventSystem_Should(VB_COUNT_JINJO, true, actorPtr)) {
+            if (item_adjustByDiffWithHud(ITEM_12_JINJOS, 1 << ((this->id + 6) & 0x1F)) == 0x1f) // [port] MIPS SLL uses low 5 bits; mask to avoid UB
+                localPtr->unk4 = 1;
+        }
         CALL_EVENT(OnJinjoCollected, this->id); // [port]
         actor_loopAnimation(actorPtr);
         this->collidable = false;
@@ -196,7 +203,8 @@ void chJinjo_update(Actor * this){
                 if(local->unk4){
                     coMusicPlayer_playMusic(COMUSIC_30_5TH_JINJO_COLLECTED, 28000);
                 }else{
-                    coMusicPlayer_playMusic(COMUSIC_A_JINJO_COLLECTED, 28000);
+//                  coMusicPlayer_playMusic(COMUSIC_A_JINJO_COLLECTED, 28000);
+                    if (EventSystem_Should(VB_PLAY_JINJO_JINGLE, true, this)) coMusicPlayer_playMusic(COMUSIC_A_JINJO_COLLECTED, 28000);
                 }
             }//L802CE114
             break;
@@ -300,7 +308,8 @@ void chJinjo_update(Actor * this){
         actor_playAnimationOnce(this);
     }//L802CE630
 
-    if(!gcdialog_hasCurrentTextId()){
+//  if(!gcdialog_hasCurrentTextId()){
+    if(EventSystem_Should(VB_PLAY_JINJO_ANIMATION_SOUNDS, !gcdialog_hasCurrentTextId(), this)){
         switch(chJinjoAnimations[this->state].index){
             case ASSET_31_ANIM_JINJO_JUMP: 
                 if(actor_animationIsAt(this, 0.6f)){

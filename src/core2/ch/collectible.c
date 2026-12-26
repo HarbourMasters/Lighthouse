@@ -95,13 +95,16 @@ bool chCollectible_collectItem(Actor* actor, enum file_progress_e arg1, enum ass
 s32 chCollectible_collectEgg(ActorProp *arg0){
     Actor *actPtr = NULL;
     if(arg0 != NULL){
-        fxSparkle_blueEgg(&arg0->position_x);
+//      fxSparkle_blueEgg(&arg0->position_x);
+        if (EventSystem_Should(VB_SHOW_COLLECT_SPARKLE, true, (Prop *)arg0, &arg0->position_x)) fxSparkle_blueEgg(&arg0->position_x);
         if(arg0->isActorProp)
             actPtr = marker_getActor(arg0->marker);
     }
     CALL_EVENT(OnConsumableCollected, arg0);
 //  chCollectible_collectItem(actPtr, FILEPROG_5_BLUE_EGG_TEXT, VER_SELECT(0xD9E, 0xA1C, 0, 0), COMUSIC_C_EGG_COLLECTED, 0xD, 2.0f);
-    return chCollectible_collectItem(actPtr, FILEPROG_5_BLUE_EGG_TEXT, VER_SELECT(0xD9E, 0xA1C, 0, 0), COMUSIC_C_EGG_COLLECTED, 0xD, 2.0f);
+//  return chCollectible_collectItem(actPtr, FILEPROG_5_BLUE_EGG_TEXT, VER_SELECT(0xD9E, 0xA1C, 0, 0), COMUSIC_C_EGG_COLLECTED, 0xD, 2.0f);
+    if (EventSystem_Should(VB_GIVE_BLUE_EGG, true, (Prop *)arg0)) return chCollectible_collectItem(actPtr, FILEPROG_5_BLUE_EGG_TEXT, VER_SELECT(0xD9E, 0xA1C, 0, 0), COMUSIC_C_EGG_COLLECTED, 0xD, 2.0f);
+    return true; // [port]
 }
 
 bool chCollectible_collectRedFeather(ActorProp *arg0){

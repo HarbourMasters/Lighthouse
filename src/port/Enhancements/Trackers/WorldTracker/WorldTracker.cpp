@@ -2,6 +2,8 @@
 #include <algorithm>
 #include "port/Enhancements/Retention/Retention.h"
 #include "port/GameStatus.h"
+#include "port/Rando/Rando.h"
+#include "port/Rando/ShuffleBehavior/Spots.h"
 #include "port/Romhack/RomhackConfig.h"
 #include "port/Save/Types.h"
 #include "port/ShipUtils.h"
@@ -257,7 +259,17 @@ void WorldTracker_DrawTracker() {
 }
 
 uint8_t WorldTracker_GetJinjoBits(int32_t levelId) {
-    return collectedBits(levelId);
+    const RandoSaveData* rando = Rando::SaveData();
+    if (rando == nullptr) {
+        return collectedBits(levelId);
+    }
+    if (rando->randoSaveOptions[RO_SHUFFLE_JINJOS]) {
+        return Rando::GetOwnedJinjos(levelId);
+    }
+    if (jiggyscore_isCollected((enum jiggy_e)(10 * levelId - 9))) {
+        return 0x1F;
+    }
+    return levelId == level_get() ? item_getCount(ITEM_12_JINJOS) & 0x1F : 0;
 }
 
 namespace WorldTracker {

@@ -41,6 +41,9 @@ ordered_json ToJSON(const RandoSaveData& rando, bool withProgress) {
                 if (check.skipped) {
                     saved["skipped"] = true;
                 }
+                if (check.eligible) {
+                    saved["eligible"] = true;
+                }
             }
         }
     }
@@ -86,10 +89,12 @@ void FromJSON(const json& j, RandoSaveData* rando) {
             throw std::runtime_error("This build doesn't have " + missing + ".");
         }
         rando->randoSaveChecks[check] = { item, saved.value().value("received", false),
-                                          saved.value().value("skipped", false) };
+                                          saved.value().value("skipped", false),
+                                          saved.value().value("eligible", false) };
     }
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
-        if (StaticData::Checks[id].randoOptionId != RO_MAX && rando->randoSaveChecks[id].randoItemId == RI_UNKNOWN) {
+        if (StaticData::IsPlacedBy(rando->randoSaveOptions, (RandoCheckId)id) &&
+            rando->randoSaveChecks[id].randoItemId == RI_UNKNOWN) {
             throw std::runtime_error(std::string("It leaves out ") + StaticData::Checks[id].key + ".");
         }
     }

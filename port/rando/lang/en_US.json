@@ -1,0 +1,11 @@
+{
+    "language_name": "English (US)",
+    "randomizer": {
+        "shared_lines": {
+            "bottles_lesson": "HI GUYS! HERE'S YOUR {name}!",
+            "bottles_refresher": "I ALREADY GAVE YOU {a}! FIND ANOTHER MOLEHILL!",
+            "flight_pad": "THIS IS A FLYING DISC, BUT YOU'LL HAVE TO FIND {name} BEFORE YOU CAN USE IT!",
+            "shock_jump_pad": "THIS IS KAZOOIE'S SHOCK JUMP DISC, BUT YOU'LL HAVE TO FIND {name} BEFORE YOU CAN USE IT!"
+        }
+    }
+}

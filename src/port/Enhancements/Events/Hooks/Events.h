@@ -429,6 +429,140 @@ typedef enum VBehaviorID {
     // - `s32` (the callback's third argument)
     VB_RUN_BOTTLES_TEXT_CALLBACK,
 
+    // Whether Bottles has taught at this molehill: he gives his refresher, and doesn't come out for it.
+    // #### `result`
+    // ```c
+    // player_isAbilityUnlocked(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability) // mole.c
+    // player_isAbilityUnlocked(chSmBottlesDialogTable[this->actorTypeSpecificField -
+    //     SM_BOTTLES_ID_TO_TABLE_SHIFT].ability) // smbottles.c
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_MOLEHILL_ABILITY_LEARNED,
+
+    // Bottles' lesson unlocking its move. A listener can change the text he shows.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    // - `*s32` (the text id)
+    VB_TEACH_MOLEHILL_ABILITY,
+
+    // The eggs, red feathers or gold feathers Bottles hands over during a lesson.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_GIVE_MOLEHILL_ITEMS,
+
+    // The sound of a pad appearing in Bottles' flight or shock jump lesson.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_PLAY_MOLEHILL_PAD_SOUND,
+
+    // Bottles unlocking Camera Control as he turns off the Spiral Mountain moves' first-use sounds: at the bridge,
+    // when his tutorial is turned down, and for the settings that skip it.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_SM_BOTTLES_UNLOCK_CAMERA_CONTROL,
+
+    // Whether the three moves of Spiral Mountain's attack or jump tutorial are known. Bottles runs the tutorial
+    // until they are.
+    // #### `result`
+    // ```c
+    // player_isAbilityUnlocked(ABILITY_4_CLAW_SWIPE) && player_isAbilityUnlocked(ABILITY_C_ROLL) &&
+    //     player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP) // the attack tutorial
+    // player_isAbilityUnlocked(ABILITY_A_HOLD_A_JUMP_HIGHER) && player_isAbilityUnlocked(ABILITY_7_FEATHERY_FLAP) &&
+    //     player_isAbilityUnlocked(ABILITY_8_FLAP_FLIP) // the jump tutorial
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_SM_TUTORIAL_MOVES_LEARNED,
+
+    // chmole_learnedAllSpiralMountainAbilities' answer, which mends the bridge to the lair.
+    // #### `result`
+    // ```c
+    // player_isAbilityUnlocked(ABILITY_F_DIVE)
+    //     && player_isAbilityUnlocked(ABILITY_4_CLAW_SWIPE)
+    //     && player_isAbilityUnlocked(ABILITY_C_ROLL)
+    //     && player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP)
+    //     && player_isAbilityUnlocked(ABILITY_0_BARGE)
+    //     && player_isAbilityUnlocked(ABILITY_A_HOLD_A_JUMP_HIGHER)
+    //     && player_isAbilityUnlocked(ABILITY_7_FEATHERY_FLAP)
+    //     && player_isAbilityUnlocked(ABILITY_8_FLAP_FLIP)
+    //     && player_isAbilityUnlocked(ABILITY_5_CLIMB)
+    // ```
+    // #### `args`
+    // - None
+    VB_SM_ABILITIES_LEARNED,
+
+    // Bottles' lines by a level's entrance about its moves: how many it has to learn, and that some were left
+    // unlearned.
+    // #### `result`
+    // ```c
+    // lairBottlesDialog_levelOpenedAndNotLearnedAllMoves(this)
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_LAIR_BOTTLES_LEVEL_MOVES,
+
+    // A Jinjo's first-time text when it's collected.
+    // #### `result`
+    // ```c
+    // !fileProgressFlag_get(FILEPROG_E_JINJO_TEXT)
+    // ```
+    // #### `args`
+    // - `*Actor` (the Jinjo)
+    VB_JINJO_MEET_DIALOG,
+
+    // A collected Jinjo's place in the level's count, which spawns the Jinjo jiggy at the fifth.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the Jinjo)
+    VB_COUNT_JINJO,
+
+    // The whistle, call and landing sounds of a Jinjo's animations.
+    // #### `result`
+    // ```c
+    // !gcdialog_hasCurrentTextId()
+    // ```
+    // #### `args`
+    // - `*Actor` (the Jinjo)
+    VB_PLAY_JINJO_ANIMATION_SOUNDS,
+
+    // The jingle of a collected Jinjo that isn't the level's fifth.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the Jinjo)
+    VB_PLAY_JINJO_JINGLE,
+
+    // jiggy_spawn's jingle, with the music turned down under it. A listener that returns false skips both.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (jiggy_e)
+    VB_PLAY_JIGGY_SPAWN_JINGLE,
+
     // A listener that returns false skips the jiggy's spawn.
     // #### `result`
     // ```c
@@ -485,6 +619,103 @@ typedef enum VBehaviorID {
     // #### `args`
     // - `s32` (mumbotoken_e)
     VB_GIVE_MUMBO_TOKEN,
+
+    // A listener that returns false draws something else in an actor's place. actor_draw and actor_drawFullDepth ask
+    // once the model renderer has the actor's callbacks, and the listener has to draw a model or call
+    // modelRender_reset().
+    // fxTouchSparkle_draw asks before it sets up the actor's sprite.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*ActorMarker`
+    // - `**Gfx`
+    // - `**Mtx`
+    // - `**Vtx`
+    VB_DRAW_ACTOR_MODEL,
+
+    // A listener that returns false draws something else in a sprite prop's place.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Prop`
+    // - `**Gfx`
+    // - `**Mtx`
+    // - `**Vtx`
+    VB_DRAW_PROP_SPRITE,
+
+    // A honeycomb or a Mumbo token shining as it waits, and a jiggy shining for a while after it appears. A waiting
+    // jiggy's shine is `VB_JIGGY_SHINE`.
+    // #### `result`
+    // ```c
+    // randf() < 0.03                          // a honeycomb, empty or not
+    // this->marker->unk14_21 && randf() < 0.1 // a Mumbo token
+    // randf() < ((sp1C->unk54 / 3.0) * 2)     // a jiggy that has appeared
+    // ((randf() * 3.0f) / 2) < temp_f26       // a jiggy that has appeared, by its sparkles
+    // ```
+    // #### `args`
+    // - `*Actor` (the one that shines)
+    VB_COLLECTIBLE_SHINE,
+
+    // The sparkles a music note, blue egg, honeycomb, empty honeycomb, extra life or Mumbo token leaves as it's
+    // collected. A listener that returns false skips them. A jiggy leaves none.
+    // #### `result`
+    // ```c
+    // true  // the pickups that leave sparkles
+    // false // a jiggy
+    // ```
+    // #### `args`
+    // - `*Prop` (the pickup: a sprite prop or an actor's prop)
+    // - `*s16` (where the sparkles go)
+    VB_SHOW_COLLECT_SPARKLE,
+
+    // A collected music note's count, jingle and first-time text.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Prop` (the note: a sprite prop or an actor's)
+    VB_GIVE_MUSIC_NOTE,
+
+    // A collected blue egg's count, jingle and first-time text. A listener that returns false has the egg removed.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Prop` (the egg: a sprite prop or an actor's, or NULL for a fired egg the player catches)
+    VB_GIVE_BLUE_EGG,
+
+    // A collected honeycomb's health, jingle and first-time text.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Prop` (the honeycomb's)
+    VB_GIVE_HONEYCOMB,
+
+    // A collected extra life's jingle and first-time text, and then its count: asked twice for a life.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Prop` (the extra life's)
+    VB_GIVE_EXTRA_LIFE,
+
+    // Standing still and pressing B takes the Turbo Talon Trainers off.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_TAKE_OFF_TURBO_TRAINERS,
 
     // A listener that returns false leaves the prop out as its cube loads.
     // #### `result`
@@ -574,6 +805,33 @@ typedef enum VBehaviorID {
     // - `s32` (SNS_MAP_CHECK_PICKUP or SNS_MAP_CHECK_SPAWN)
     // - `*Actor` (the egg)
     VB_RUN_SNS_MAP_CHECK,
+
+    // A Stop 'N' Swop egg's or the ice key's pickup playing the fanfare.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_PLAY_SNS_FANFARE,
+
+    // The ice key's pickup queuing its text.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_ICE_KEY_PICKUP_DIALOG,
+
+    // The sound of a Stop 'N' Swop egg breaking as it's picked up. Its burst is `OnSnsEggBurst`'s.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_PLAY_SNS_EGG_BREAK,
 
     // A listener that returns false keeps a delayed dialog from showing.
     // #### `result`
@@ -2037,7 +2295,7 @@ typedef enum VBehaviorID {
     // true
     // ```
     // #### `args`
-    // - None
+    // - `*Actor` (the key)
     VB_ICE_KEY_PICKUP_COLLECT,
 
     // A Stop 'N' Swop egg's pickup queuing the text for the first or second egg.
