@@ -19,7 +19,8 @@ namespace Rando {
 namespace Logic {
 
 struct State {
-    std::bitset<ABILITY_13_1ST_NOTEDOOR + 1> abilities;
+    std::bitset<ABILITY_13_1ST_NOTEDOOR + 1> abilities{ 1ull << ABILITY_A_HOLD_A_JUMP_HIGHER |
+                                                        1ull << ABILITY_13_1ST_NOTEDOOR };
     int16_t jiggies = 0;
     int16_t notes = 0;
     int16_t tokens = 0;

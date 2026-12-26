@@ -420,7 +420,7 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Furnace Fun Moves", WIDGET_CVAR_COMBOBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.FurnaceFunMoves"))
         .RaceDisable(false)
-        .OverrideFor(DISABLE_FOR_ROMHACK)
+        .OverrideFor(DISABLE_FOR_ROMHACK, DISABLE_FOR_RANDO)
         .Options(ComboboxOptions()
                      .Tooltip("Gives new files the moves of an N64 Furnace Fun Moves (FFM) setup file. Egg Firing, "
                               "Flight, and Wonderwing stay unlearned so Bottles still teaches them with their free "

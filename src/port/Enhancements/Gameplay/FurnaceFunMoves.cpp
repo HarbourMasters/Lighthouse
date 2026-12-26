@@ -2,6 +2,7 @@
 #include "port/UI/cvar_prefixes.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/ShipInit.hpp"
+#include "port/Rando/Rando.h"
 #include "port/Romhack/RomhackConfig.h"
 
 #include "enums.h"
@@ -35,7 +36,10 @@ void RegisterFurnaceFunMoves_Init() {
     sPendingGame = -1;
 
     COND_HOOK(OnNewGame, EVENT_PRIORITY_NORMAL, CVAR != FFM_OFF, [](IEvent* event) {
-        if (RomhackConfig_IsActive()) {
+        if (sPendingGame == gameSelect_getGameNumber()) {
+            sPendingGame = -1;
+        }
+        if (RomhackConfig_IsActive() || IS_RANDO) {
             return;
         }
         if (CVAR == FFM_AT_START) {

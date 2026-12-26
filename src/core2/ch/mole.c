@@ -219,13 +219,16 @@ void chmole_additionalAbilityLearnActions(ActorMarker *marker, enum asset_e arg1
             chmole_setStaticCamera(actor);
             break;
         case MOLE_ABILITY_LEARN_ACTION_5_EGG_FIRING:
-            item_adjustByDiffWithHud(ITEM_D_EGGS, 50);
+//          item_adjustByDiffWithHud(ITEM_D_EGGS, 50);
+            if (EventSystem_Should(VB_GIVE_MOLEHILL_ITEMS, true, actor)) item_adjustByDiffWithHud(ITEM_D_EGGS, 50);
             break;
         case MOLE_ABILITY_LEARN_ACTION_6_FLIGHT:
-            item_adjustByDiffWithHud(ITEM_F_RED_FEATHER, 25);
+//          item_adjustByDiffWithHud(ITEM_F_RED_FEATHER, 25);
+            if (EventSystem_Should(VB_GIVE_MOLEHILL_ITEMS, true, actor)) item_adjustByDiffWithHud(ITEM_F_RED_FEATHER, 25);
             break;
         case MOLE_ABILITY_LEARN_ACTION_7_WONDERWING:
-            item_adjustByDiffWithHud(ITEM_10_GOLD_FEATHER, 5);
+//          item_adjustByDiffWithHud(ITEM_10_GOLD_FEATHER, 5);
+            if (EventSystem_Should(VB_GIVE_MOLEHILL_ITEMS, true, actor)) item_adjustByDiffWithHud(ITEM_10_GOLD_FEATHER, 5);
             break;
         case MOLE_ABILITY_LEARN_ACTION_8_REFILL_HEALTH:
             item_set(ITEM_14_HEALTH, item_getCount(ITEM_15_HEALTH_TOTAL));
@@ -241,7 +244,8 @@ int chmole_learnAbility(Actor *this){
     s32 teach_text_id;
     s32 sp28 = 0xe;
     // Known Ability: Refresher Dialog
-    if(player_isAbilityUnlocked(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability)){
+//  if(player_isAbilityUnlocked(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability)){
+    if(EventSystem_Should(VB_MOLEHILL_ABILITY_LEARNED, player_isAbilityUnlocked(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability), this)){
         sp28 = 0xf;
         teach_text_id = moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].refresher_text_id;
     }//L802D99EC
@@ -250,11 +254,13 @@ int chmole_learnAbility(Actor *this){
         func_80347A14(0);
         this->has_met_before = TRUE;
         teach_text_id = moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].teach_text_id;
-        player_unlockAbility(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability);
+//      player_unlockAbility(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability);
+        if (EventSystem_Should(VB_TEACH_MOLEHILL_ABILITY, true, this, &teach_text_id)) player_unlockAbility(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability);
         switch(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability){
             case ABILITY_9_FLIGHT:
             case ABILITY_D_SHOCK_JUMP:
-                gcsfx_playWithPitch(SFX_113_PAD_APPEARS, 0.9f, 32000);
+//              gcsfx_playWithPitch(SFX_113_PAD_APPEARS, 0.9f, 32000);
+                if (EventSystem_Should(VB_PLAY_MOLEHILL_PAD_SOUND, true, this)) gcsfx_playWithPitch(SFX_113_PAD_APPEARS, 0.9f, 32000);
                 break;
             case ABILITY_13_1ST_NOTEDOOR:
                 func_802FAD64(ITEM_C_NOTE);
@@ -317,7 +323,8 @@ void func_802D9C90(Actor *this){
 void chmole_startingDialog(Actor *this){
     // If the player knows the ability, use refresher function
     // Otherwise, set player's position and spawn mole
-    if(player_isAbilityUnlocked(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability)){
+//  if(player_isAbilityUnlocked(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability)){
+    if(EventSystem_Should(VB_MOLEHILL_ABILITY_LEARNED, player_isAbilityUnlocked(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability), this)){
         chmole_Refresher(this);
     }
     else{
@@ -489,7 +496,8 @@ void chmole_update(Actor *this){
 
 int chmole_learnedAllSpiralMountainAbilities(void){
     // Checks if the player has learned all of the Spiral Mountain abilities.
-    return player_isAbilityUnlocked(ABILITY_F_DIVE)
+//  return player_isAbilityUnlocked(ABILITY_F_DIVE)
+    return EventSystem_Should(VB_SM_ABILITIES_LEARNED, player_isAbilityUnlocked(ABILITY_F_DIVE)
         && player_isAbilityUnlocked(ABILITY_4_CLAW_SWIPE)
         && player_isAbilityUnlocked(ABILITY_C_ROLL)
         && player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP)
@@ -498,5 +506,6 @@ int chmole_learnedAllSpiralMountainAbilities(void){
         && player_isAbilityUnlocked(ABILITY_7_FEATHERY_FLAP)
         && player_isAbilityUnlocked(ABILITY_8_FLAP_FLIP)
         && player_isAbilityUnlocked(ABILITY_5_CLIMB)
-    ;
+//  ;
+    );
 }

@@ -7,6 +7,7 @@
 
 namespace Rando {
 bool CanDrawItem(RandoItemId randoItemId);
+bool LooksTheSame(RandoItemId a, RandoItemId b);
 void DrawItem(RandoItemId randoItemId, Actor* actor, Gfx** gfx, Mtx** mtx);
 } // namespace Rando
 

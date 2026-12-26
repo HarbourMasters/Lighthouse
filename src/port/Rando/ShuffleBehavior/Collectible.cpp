@@ -9,7 +9,6 @@
  */
 
 #include "port/Enhancements/Events/Hooks/Events.h"
-#include "port/Rando/DrawItem/DrawItem.h"
 #include "port/Rando/ItemQueue/ItemQueue.h"
 #include "port/Rando/Rando.h"
 #include "port/Rando/StaticData/StaticData.h"
@@ -17,24 +16,7 @@
 
 #include "functions.h"
 
-extern "C" {
-enum honeycomb_e func_802CA1C4(Actor* self);
-}
-
 namespace Rando {
-static RandoCheckId GetCheckOf(Actor* actor) {
-    switch (actor->marker->id) {
-        case MARKER_52_JIGGY:
-            return StaticData::GetCheckByFlag(RCTYPE_JIGGY, chjiggy_getJiggyId(actor));
-        case MARKER_53_EMPTY_HONEYCOMB:
-            return StaticData::GetCheckByFlag(RCTYPE_EMPTY_HONEYCOMB, func_802CA1C4(actor));
-        case MARKER_39_MUMBO_TOKEN:
-            return StaticData::GetCheckByFlag(RCTYPE_MUMBO_TOKEN, func_802E0CB0(actor));
-        default:
-            return RC_UNKNOWN;
-    }
-}
-
 static int32_t sRaisedLevel;
 
 static void RegisterCollectible_Init() {
@@ -86,21 +68,6 @@ static void RegisterCollectible_Init() {
     COND_VB_SHOULD(VB_GIVE_MUMBO_TOKEN, EVENT_PRIORITY_NORMAL, IS_RANDO, {
         if (IsPlaced(StaticData::GetCheckByFlag(RCTYPE_MUMBO_TOKEN, va_arg(args, s32)))) {
             *should = false;
-        }
-    });
-
-    COND_VB_SHOULD(VB_DRAW_ACTOR_MODEL, EVENT_PRIORITY_NORMAL, IS_RANDO, {
-        Actor* actor = marker_getActor(va_arg(args, ActorMarker*));
-        Gfx** gfx = va_arg(args, Gfx**);
-        Mtx** mtx = va_arg(args, Mtx**);
-        const RandoCheckId check = GetCheckOf(actor);
-        if (IsPlaced(check)) {
-            const RandoItemId item = RANDO_SAVE_CHECKS[check].randoItemId;
-            const RandoItemId own = StaticData::Checks[check].randoItemId;
-            if (StaticData::Items[item].randoItemType != StaticData::Items[own].randoItemType && CanDrawItem(item)) {
-                DrawItem(item, actor, gfx, mtx);
-                *should = false;
-            }
         }
     });
 

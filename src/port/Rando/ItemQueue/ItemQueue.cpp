@@ -18,6 +18,7 @@
 #include <libultraship/bridge/consolevariablebridge.h>
 #include <spdlog/fmt/fmt.h>
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Rando.h"
 #include "port/Rando/StaticData/StaticData.h"
 #include "port/ShipInit.hpp"
@@ -31,11 +32,18 @@ extern "C" {
 
 void __baMarker_8028B848(void);
 void __baMarker_8028B904(s32 x, s32 y, s32 z, s32 jiggyId);
+void gcparade_beginFinalParade(void);
+enum asset_e __chJinjo_getMeetDialogId(enum marker_e marker_id);
 }
 
 namespace Rando {
 namespace ItemQueue {
+constexpr int32_t kStopNSwopItems = 7;
+constexpr int32_t kJinjosALevel = 5;
+constexpr int32_t kQuietFrames = 2;
+constexpr f32 kPadNearby = 1200.0f;
 static std::deque<RandoCheckId> sQueue;
+static int32_t sQuietFrames;
 static int32_t sReceivedCounts[RI_MAX];
 
 int32_t GetReceivedCount(RandoItemType randoItemType, int32_t levelId) {
@@ -48,6 +56,10 @@ int32_t GetReceivedCount(RandoItemType randoItemType, int32_t levelId) {
     return count;
 }
 
+int32_t GetReceivedCount(RandoItemId randoItemId) {
+    return sReceivedCounts[randoItemId];
+}
+
 bool IsEligible(RandoCheckId randoCheckId) {
     const StaticData::RandoStaticCheck& check = StaticData::Checks[randoCheckId];
     switch (check.randoCheckType) {
@@ -58,11 +70,11 @@ bool IsEligible(RandoCheckId randoCheckId) {
         case RCTYPE_MUMBO_TOKEN:
             return mumboscore_get((enum mumbotoken_e)check.flag);
         default:
-            return false;
+            return RANDO_SAVE_CHECKS[randoCheckId].eligible;
     }
 }
 
-static void AddCheck(RandoCheckId randoCheckId) {
+void AddCheck(RandoCheckId randoCheckId) {
     const RandoSaveCheck& check = RANDO_SAVE_CHECKS[randoCheckId];
     if (check.randoItemId == RI_UNKNOWN || check.received ||
         std::find(sQueue.begin(), sQueue.end(), randoCheckId) != sQueue.end()) {
@@ -94,6 +106,71 @@ static uintptr_t PackCoordinate(f32 value) {
     return packed;
 }
 
+static void PlayPadAppears(enum actor_e pad) {
+    f32 position[3];
+    f32 distance;
+    player_getPosition(position);
+    if (actorArray_findClosestActorFromActorId(position, pad, -1, &distance) != nullptr && distance < kPadNearby) {
+        gcsfx_playWithPitch(SFX_113_PAD_APPEARS, 0.9f, 32000);
+    }
+}
+
+static void GiveAbility(enum ability_e ability) {
+    player_unlockAbility(ability);
+    for (const auto& [lesson, other] : Logic::kTaughtWith) {
+        if (lesson == ability) {
+            player_unlockAbility(other);
+        }
+    }
+    switch (ability) {
+        case ABILITY_6_EGGS:
+            item_adjustByDiffWithHud(ITEM_D_EGGS, 50);
+            break;
+        case ABILITY_9_FLIGHT:
+            item_adjustByDiffWithHud(ITEM_F_RED_FEATHER, 25);
+            PlayPadAppears(ACTOR_E4_FLIGHT_PAD);
+            break;
+        case ABILITY_D_SHOCK_JUMP:
+            PlayPadAppears(ACTOR_B_SHOCKSPRING_PAD);
+            break;
+        case ABILITY_12_WONDERWING:
+            item_adjustByDiffWithHud(ITEM_10_GOLD_FEATHER, 5);
+            break;
+        default:
+            break;
+    }
+}
+
+static void GiveJinjo(const StaticData::RandoStaticItem& item) {
+    const bool isFifth = GetReceivedCount(RITYPE_JINJO, item.levelId) == kJinjosALevel;
+    if (!fileProgressFlag_get(FILEPROG_E_JINJO_TEXT)) {
+        gcdialog_showDialog(__chJinjo_getMeetDialogId((enum marker_e)(MARKER_5A_JINJO_BLUE + item.param)), 4, nullptr,
+                            nullptr, nullptr, nullptr);
+        fileProgressFlag_set(FILEPROG_E_JINJO_TEXT, 1);
+    }
+    coMusicPlayer_playMusic(isFifth ? COMUSIC_30_5TH_JINJO_COLLECTED : COMUSIC_A_JINJO_COLLECTED, 28000);
+    if (item.levelId == level_get()) {
+        item_adjustByDiffWithHud(ITEM_12_JINJOS, 1 << item.param);
+    }
+    if (isFifth) {
+        jiggyscore_setCollected(10 * item.levelId - 9, true);
+    }
+}
+
+static void GiveStopNSwopItem(RandoItemType randoItemType) {
+    const int32_t eggs = GetReceivedCount(RITYPE_SNS_EGG, 0);
+    comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
+    if (randoItemType == RITYPE_ICE_KEY) {
+        func_80324DBC(2.5f, ASSET_DB5_DIALOG_ICE_KEY_TEXT, 0x20, 0, 0, 0, 0);
+    } else if (eggs < 3) {
+        func_80324DBC(2.5f, (enum asset_e)(ASSET_DB3_DIALOG_SNS_EGG_1_TEXT + eggs - 1), 0x20, 0, 0, 0, 0);
+    }
+    if (RANDO_SAVE_OPTIONS[RO_GAME_MODE] == RO_GAME_MODE_STOP_N_SWOP_HUNT &&
+        eggs + GetReceivedCount(RITYPE_ICE_KEY, 0) == kStopNSwopItems) {
+        gcparade_beginFinalParade();
+    }
+}
+
 static void GiveItem(RandoCheckId randoCheckId) {
     const StaticData::RandoStaticCheck& check = StaticData::Checks[randoCheckId];
     const StaticData::RandoStaticItem& item = StaticData::Items[RANDO_SAVE_CHECKS[randoCheckId].randoItemId];
@@ -123,6 +200,16 @@ static void GiveItem(RandoCheckId randoCheckId) {
             timedFunc_set_1(0.75f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_4_MUMBO_TOKEN_TEXT);
             item_inc(ITEM_1C_MUMBO_TOKEN);
             break;
+        case RITYPE_ABILITY:
+            GiveAbility((enum ability_e)item.param);
+            break;
+        case RITYPE_JINJO:
+            GiveJinjo(item);
+            break;
+        case RITYPE_SNS_EGG:
+        case RITYPE_ICE_KEY:
+            GiveStopNSwopItem(item.randoItemType);
+            break;
         default:
             break;
     }
@@ -134,7 +221,8 @@ static void GiveItem(RandoCheckId randoCheckId) {
 
 static bool CanGive() {
     return getGameMode() == GAME_MODE_3_NORMAL && func_8028F070() && !gctransition_8030BDC0() && gctransition_done() &&
-           level_get() != 0 && gcpausemenu_80314B00() && !player_isDead();
+           level_get() != 0 && gcpausemenu_80314B00() && !player_isDead() && !gcdialog_hasCurrentTextId() &&
+           !volatileFlag_get(VOLATILE_FLAG_1F_IN_CHARACTER_PARADE);
 }
 
 static bool CanJig() {
@@ -143,7 +231,8 @@ static bool CanJig() {
 }
 
 static void Process() {
-    if (sQueue.empty() || !CanGive()) {
+    sQuietFrames = CanGive() ? std::min(sQuietFrames + 1, kQuietFrames) : 0;
+    if (sQueue.empty() || sQuietFrames < kQuietFrames) {
         return;
     }
     const RandoCheckId randoCheckId = sQueue.front();

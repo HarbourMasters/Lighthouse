@@ -429,6 +429,131 @@ typedef enum VBehaviorID {
     // - `s32` (the callback's third argument)
     VB_RUN_BOTTLES_TEXT_CALLBACK,
 
+    // Whether Bottles has taught at this molehill: he gives his refresher, and doesn't come out for it.
+    // #### `result`
+    // ```c
+    // player_isAbilityUnlocked(moleTable[this->actorTypeSpecificField - MOLE_ID_TO_TABLE_SHIFT].ability) // mole.c
+    // player_isAbilityUnlocked(chSmBottlesDialogTable[this->actorTypeSpecificField -
+    //     SM_BOTTLES_ID_TO_TABLE_SHIFT].ability) // smbottles.c
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_MOLEHILL_ABILITY_LEARNED,
+
+    // Bottles' lesson unlocking its move. A listener can change the text he shows.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    // - `*s32` (the text id)
+    VB_TEACH_MOLEHILL_ABILITY,
+
+    // The eggs, red feathers or gold feathers Bottles hands over during a lesson.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_GIVE_MOLEHILL_ITEMS,
+
+    // The sound of a pad appearing in Bottles' flight or shock jump lesson.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_PLAY_MOLEHILL_PAD_SOUND,
+
+    // Bottles unlocking Camera Control as he turns off the Spiral Mountain moves' first-use sounds: at the bridge,
+    // when his tutorial is turned down, and for the settings that skip it.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_SM_BOTTLES_UNLOCK_CAMERA_CONTROL,
+
+    // Whether the three moves of Spiral Mountain's attack or jump tutorial are known. Bottles runs the tutorial
+    // until they are.
+    // #### `result`
+    // ```c
+    // player_isAbilityUnlocked(ABILITY_4_CLAW_SWIPE) && player_isAbilityUnlocked(ABILITY_C_ROLL) &&
+    //     player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP) // the attack tutorial
+    // player_isAbilityUnlocked(ABILITY_A_HOLD_A_JUMP_HIGHER) && player_isAbilityUnlocked(ABILITY_7_FEATHERY_FLAP) &&
+    //     player_isAbilityUnlocked(ABILITY_8_FLAP_FLIP) // the jump tutorial
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_SM_TUTORIAL_MOVES_LEARNED,
+
+    // chmole_learnedAllSpiralMountainAbilities' answer, which mends the bridge to the lair.
+    // #### `result`
+    // ```c
+    // player_isAbilityUnlocked(ABILITY_F_DIVE)
+    //     && player_isAbilityUnlocked(ABILITY_4_CLAW_SWIPE)
+    //     && player_isAbilityUnlocked(ABILITY_C_ROLL)
+    //     && player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP)
+    //     && player_isAbilityUnlocked(ABILITY_0_BARGE)
+    //     && player_isAbilityUnlocked(ABILITY_A_HOLD_A_JUMP_HIGHER)
+    //     && player_isAbilityUnlocked(ABILITY_7_FEATHERY_FLAP)
+    //     && player_isAbilityUnlocked(ABILITY_8_FLAP_FLIP)
+    //     && player_isAbilityUnlocked(ABILITY_5_CLIMB)
+    // ```
+    // #### `args`
+    // - None
+    VB_SM_ABILITIES_LEARNED,
+
+    // Bottles' lines by a level's entrance about its moves: how many it has to learn, and that some were left
+    // unlearned.
+    // #### `result`
+    // ```c
+    // lairBottlesDialog_levelOpenedAndNotLearnedAllMoves(this)
+    // ```
+    // #### `args`
+    // - `*Actor` (Bottles)
+    VB_LAIR_BOTTLES_LEVEL_MOVES,
+
+    // A Jinjo's first-time text when it's collected.
+    // #### `result`
+    // ```c
+    // !fileProgressFlag_get(FILEPROG_E_JINJO_TEXT)
+    // ```
+    // #### `args`
+    // - `*Actor` (the Jinjo)
+    VB_JINJO_MEET_DIALOG,
+
+    // A collected Jinjo's place in the level's count, which spawns the Jinjo jiggy at the fifth.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the Jinjo)
+    VB_COUNT_JINJO,
+
+    // The whistle, call and landing sounds of a Jinjo's animations.
+    // #### `result`
+    // ```c
+    // !gcdialog_hasCurrentTextId()
+    // ```
+    // #### `args`
+    // - `*Actor` (the Jinjo)
+    VB_PLAY_JINJO_ANIMATION_SOUNDS,
+
+    // The jingle of a collected Jinjo that isn't the level's fifth.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Actor` (the Jinjo)
+    VB_PLAY_JINJO_JINGLE,
+
     // A listener that returns false skips the jiggy's spawn.
     // #### `result`
     // ```c
@@ -589,6 +714,24 @@ typedef enum VBehaviorID {
     // - `s32` (SNS_MAP_CHECK_PICKUP or SNS_MAP_CHECK_SPAWN)
     // - `*Actor` (the egg)
     VB_RUN_SNS_MAP_CHECK,
+
+    // A Stop 'N' Swop egg's or the ice key's pickup playing the fanfare.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_PLAY_SNS_FANFARE,
+
+    // The ice key's pickup queuing its text.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_ICE_KEY_PICKUP_DIALOG,
 
     // A listener that returns false keeps a delayed dialog from showing.
     // #### `result`

@@ -668,7 +668,8 @@ void __baMarker_resolveCollision(Prop *other_prop){
                         break;
                     }
                     }
-                    comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
+//                  comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
+                    if (EventSystem_Should(VB_PLAY_SNS_FANFARE, true)) comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
                     FUNC_8030E624(SFX_114_BRICKWALL_BREAKING, 0.8f, 15000);
                     tmp_v0_2 = 3*(actor->actorTypeSpecificField - 1);
                     
@@ -721,8 +722,10 @@ void __baMarker_resolveCollision(Prop *other_prop){
             case MARKER_168_ICE_KEY: //L8028CC7C
 //              sns_set_item_and_update_payload(SNS_ITEM_ICE_KEY, 0, 1);
                 if (EventSystem_Should(VB_ICE_KEY_PICKUP_COLLECT, true)) sns_set_item_and_update_payload(SNS_ITEM_ICE_KEY, 0, 1);
-                comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
-                func_80324DBC(2.5f, ASSET_DB5_DIALOG_ICE_KEY_TEXT, 0x20, 0, 0, 0, 0);
+//              comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
+                if (EventSystem_Should(VB_PLAY_SNS_FANFARE, true)) comusic_playTrack(COMUSIC_88_BIG_SNS_FANFARE);
+//              func_80324DBC(2.5f, ASSET_DB5_DIALOG_ICE_KEY_TEXT, 0x20, 0, 0, 0, 0);
+                if (EventSystem_Should(VB_ICE_KEY_PICKUP_DIALOG, true)) func_80324DBC(2.5f, ASSET_DB5_DIALOG_ICE_KEY_TEXT, 0x20, 0, 0, 0, 0);
                 marker_despawn(marker);
                 break;
             

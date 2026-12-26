@@ -9,6 +9,11 @@
 namespace LighthouseGui {
 using namespace UIWidgets;
 
+static const std::unordered_map<int32_t, const char*> kGameModeLabels = {
+    { RO_GAME_MODE_STANDARD, "Standard" },
+    { RO_GAME_MODE_STOP_N_SWOP_HUNT, "Stop 'N' Swop Hunt" },
+};
+
 static const std::unordered_map<int32_t, const char*> kLogicLabels = {
     { RO_LOGIC_GLITCHLESS, "Glitchless" },
     { RO_LOGIC_NO_LOGIC, "No Logic" },
@@ -35,6 +40,14 @@ void LighthouseMenu::AddMenuRando() {
                             .PlaceholderText("Random")
                             .Tooltip("Leave empty for a random seed. Up to 31 letters, numbers, spaces, - and _."));
     });
+    AddWidget(path, "Game Mode", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_GAME_MODE].cvar)
+        .Options(ComboboxOptions()
+                     .ComboMap(kGameModeLabels)
+                     .DefaultIndex(RO_GAME_MODE_STANDARD)
+                     .Tooltip("Standard is won by defeating Gruntilda.\n"
+                              "In Stop 'N' Swop Hunt the game ends when all of the SNS items are found."));
     AddWidget(path, "Logic", WIDGET_CVAR_COMBOBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_LOGIC].cvar)
@@ -83,10 +96,24 @@ void LighthouseMenu::AddMenuRando() {
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_JIGGIES].cvar)
         .Options(CheckboxOptions().Tooltip("Shuffles Jiggies into the Pool."));
+    AddWidget(path, "Shuffle Jinjos", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_JINJOS].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Jinjos into the Pool."));
     AddWidget(path, "Shuffle Mumbo Tokens", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_MUMBO_TOKENS].cvar)
         .Options(CheckboxOptions().Tooltip("Shuffles Mumbo Tokens into the Pool."));
+    AddWidget(path, "Shuffle Stop 'N' Swop", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_STOP_N_SWOP].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles the Stop 'N' Swop eggs and the ice key into the Pool."));
+
+    AddWidget(path, "Abilities", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Shuffle Molehills", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles the moves Bottles teaches into the Pool."));
 
     // Check Tracker
     path = { "Rando", "Check Tracker", SECTION_COLUMN_1 };
