@@ -4,17 +4,55 @@
 
 namespace Rando {
 namespace Logic {
+constexpr int32_t kMaxRun = 64;
+
+static const std::bitset<RC_MAX> kEveryCheck = std::bitset<RC_MAX>().set();
+
 static int32_t GetPlaceOrder(RandoItemId randoItemId) {
     switch (StaticData::Items[randoItemId].randoItemType) {
-        case RITYPE_ABILITY:
+        case RITYPE_MUSIC_NOTE:
             return 0;
-        case RITYPE_JIGGY:
+        case RITYPE_ABILITY:
             return 1;
-        case RITYPE_MUMBO_TOKEN:
+        case RITYPE_JIGGY:
             return 2;
-        default:
+        case RITYPE_MUMBO_TOKEN:
             return 3;
+        default:
+            return 4;
     }
+}
+
+static std::array<int32_t, RI_MAX> GetItemKinds(const std::vector<RandoItemId>& itemPool) {
+    std::array<int32_t, RI_MAX> kinds;
+    kinds.fill(-1);
+    std::vector<State> changes = { State() };
+    for (const RandoItemId item : itemPool) {
+        if (kinds[item] >= 0) {
+            continue;
+        }
+        State change;
+        Collect(change, item);
+        const auto known = std::find(changes.begin(), changes.end(), change);
+        kinds[item] = (int32_t)(known - changes.begin());
+        if (known == changes.end()) {
+            changes.push_back(change);
+        }
+    }
+    return kinds;
+}
+
+static std::bitset<RC_MAX> SweepOwning(const std::vector<RandoItemId>& itemPool, const Placement& placement,
+                                       const std::array<int32_t, RI_MAX>& kinds, int32_t kind, int32_t withheld) {
+    State state;
+    for (const RandoItemId item : itemPool) {
+        if (withheld > 0 && kinds[item] == kind) {
+            withheld--;
+        } else {
+            Collect(state, item);
+        }
+    }
+    return Sweep(state, placement, kEveryCheck);
 }
 
 bool ApplyGlitchlessLogic(const std::vector<RandoCheckId>& checkPool, std::vector<RandoItemId> itemPool,
@@ -25,18 +63,48 @@ bool ApplyGlitchlessLogic(const std::vector<RandoCheckId>& checkPool, std::vecto
     Shuffle(itemPool, random);
     std::stable_sort(itemPool.begin(), itemPool.end(),
                      [](RandoItemId a, RandoItemId b) { return GetPlaceOrder(a) > GetPlaceOrder(b); });
-    std::bitset<RC_MAX> everyCheck;
-    everyCheck.set();
+    const std::array<int32_t, RI_MAX> kinds = GetItemKinds(itemPool);
+
+    const std::bitset<RC_MAX> reachedOwningAll = SweepOwning(itemPool, placement, kinds, 0, 0);
+    std::bitset<RC_MAX> reachedInRun;
+    int32_t runKind = 0;
+    int32_t runLeft = 0;
+    std::array<int32_t, RI_MAX> held{};
+    std::array<int32_t, RI_MAX> failed;
+    failed.fill(kMaxRun + 1);
+
     const size_t maxRepairs = itemPool.size() * 4;
     size_t repairs = 0;
     while (!itemPool.empty()) {
         const RandoItemId item = itemPool.back();
         itemPool.pop_back();
-        State state;
-        for (const RandoItemId unplaced : itemPool) {
-            Collect(state, unplaced);
+        const int32_t kind = kinds[item];
+        if (kind != 0 && kind == runKind && runLeft > 0) {
+            runLeft--;
+        } else if (kind != 0) {
+            reachedInRun = SweepOwning(itemPool, placement, kinds, kind, 0);
+            runKind = kind;
+            runLeft = 0;
+            int32_t next = 0;
+            for (auto unplaced = itemPool.rbegin(); unplaced != itemPool.rend() && next < kMaxRun; unplaced++) {
+                if (kinds[*unplaced] == kind) {
+                    next++;
+                } else if (kinds[*unplaced] != 0) {
+                    break;
+                }
+            }
+            const int32_t withheld = std::min(next, (held[kind] + failed[kind]) / 2);
+            if (withheld > 0) {
+                if (SweepOwning(itemPool, placement, kinds, kind, withheld) == reachedInRun) {
+                    runLeft = withheld;
+                    held[kind] = std::max(held[kind], withheld);
+                } else {
+                    failed[kind] = withheld;
+                    held[kind] = std::min(held[kind], withheld / 2);
+                }
+            }
         }
-        const std::bitset<RC_MAX> reached = Sweep(state, placement, everyCheck);
+        const std::bitset<RC_MAX>& reached = kind == 0 ? reachedOwningAll : reachedInRun;
         std::vector<RandoCheckId> open;
         for (const RandoCheckId check : checkPool) {
             if (placement[check] == RI_UNKNOWN && reached[check]) {
@@ -61,13 +129,14 @@ bool ApplyGlitchlessLogic(const std::vector<RandoCheckId>& checkPool, std::vecto
                 placement[check] = RI_UNKNOWN;
                 itemPool.push_back(item);
             }
+            runLeft = 0;
             continue;
         }
         placement[open[random() % open.size()]] = item;
     }
 
     State state;
-    const std::bitset<RC_MAX> reached = Sweep(state, placement, everyCheck);
+    const std::bitset<RC_MAX> reached = Sweep(state, placement, kEveryCheck);
     for (const RandoCheckId check : checkPool) {
         if (!reached[check]) {
             return false;
