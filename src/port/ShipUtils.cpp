@@ -3,6 +3,7 @@
 #include "Save/Types.h"
 #include "Engine.h"
 #include "GameStatus.h"
+#include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/FrameHost.h"
 #include "port/Romhack/RomhackConfig.h"
 #include <chrono>
@@ -99,7 +100,17 @@ void Ship_RefuseGameStart(Actor* actor, s32 gameNumber) {
     if (gameNumber == 0) { // CH_GAME_SELECT_SAVEFILE_0_BED
         func_802C75A0(actor, 1);
     }
-    subaddie_set_state(actor, 1);
+    const bool chair = gameNumber == 1; // CH_GAME_SELECT_SAVEFILE_1_GAMING_CHAIR
+    if (EventSystem_Should(VB_GAMESELECT_FILE_EXTRAS, chair, actor)) {
+        comusic_8025AB44(COMUSIC_73_GAMEBOY, -1, 2000);
+    } else {
+        func_8025A58C(-1, 2000);
+    }
+    levelSpecificFlags_set(gameNumber + 0x35, 0);
+    if (Actor* furniture = actorArray_findActorFromActorId((enum actor_e)(ACTOR_198_BANJOS_BED + gameNumber))) {
+        subaddie_set_state(furniture, 2);
+    }
+    subaddie_set_state(actor, 2);
     actor_loopAnimation(actor);
 }
 
