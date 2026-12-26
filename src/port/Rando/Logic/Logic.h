@@ -18,6 +18,19 @@ extern "C" {
 namespace Rando {
 namespace Logic {
 
+enum NoteDoor {
+    NOTE_DOOR_50,
+    NOTE_DOOR_180,
+    NOTE_DOOR_260,
+    NOTE_DOOR_350,
+    NOTE_DOOR_450,
+    NOTE_DOOR_640,
+    NOTE_DOOR_765,
+    NOTE_DOOR_810,
+};
+
+constexpr std::array<int16_t, RANDO_NOTE_DOORS> kNoteDoors = { 50, 180, 260, 350, 450, 640, 765, 810 };
+
 struct State {
     std::bitset<ABILITY_13_1ST_NOTEDOOR + 1> abilities{ 1ull << ABILITY_A_HOLD_A_JUMP_HIGHER |
                                                         1ull << ABILITY_13_1ST_NOTEDOOR };
@@ -25,11 +38,13 @@ struct State {
     int16_t notes = 0;
     int16_t tokens = 0;
     std::array<int8_t, LEVEL_D_CUTSCENE + 1> jinjos{};
+    std::array<int16_t, RANDO_NOTE_DOORS> noteDoors = kNoteDoors;
     std::bitset<RA_MAX> events;
     std::bitset<RR_MAX> regions;
     bool operator==(const State& other) const {
         return abilities == other.abilities && jiggies == other.jiggies && notes == other.notes &&
-               tokens == other.tokens && jinjos == other.jinjos && events == other.events && regions == other.regions;
+               tokens == other.tokens && jinjos == other.jinjos && noteDoors == other.noteDoors &&
+               events == other.events && regions == other.regions;
     }
 };
 
@@ -105,7 +120,8 @@ int32_t GetTransformationCost(enum transformation_e transId);
 #define CAN_BREAK_OBJECT(objectType) Rando::Logic::CanBreakObject(state, objectType)
 #define CAN_COLLECT_JINJOS(levelId) (state.jinjos[levelId] >= 5)
 #define CAN_KILL_ENEMY(enemyType) Rando::Logic::CanKillEnemy(state, enemyType)
-#define CAN_UNLOCK_NOTE_DOOR(noteCount) (state.notes >= noteCount && CAN_ACCESS(RA_NOTE_DOOR_##noteCount))
+#define CAN_UNLOCK_NOTE_DOOR(noteCount) \
+    (state.notes >= state.noteDoors[Rando::Logic::NOTE_DOOR_##noteCount] && CAN_ACCESS(RA_NOTE_DOOR_##noteCount))
 #define CAN_UNLOCK_WORLD(levelId) Rando::Logic::CanOpenWorld(state, levelId)
 #define CAN_USE_ABILITY(abilityId) (state.abilities[abilityId])
 #define CAN_USE_TRANSFORMATION(transId) Rando::Logic::CanUseTransformation(state, transId)
@@ -122,8 +138,8 @@ void GeneratePools(const RandoSaveData& rando, std::vector<RandoCheckId>& checkP
                    std::vector<RandoItemId>& itemPool);
 void ApplyNoLogic(const std::vector<RandoCheckId>& checkPool, std::vector<RandoItemId> itemPool, Placement& placement,
                   std::mt19937& random);
-bool ApplyGlitchlessLogic(const std::vector<RandoCheckId>& checkPool, std::vector<RandoItemId> itemPool,
-                          Placement& placement, std::mt19937& random);
+bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& checkPool,
+                          std::vector<RandoItemId> itemPool, Placement& placement, std::mt19937& random);
 
 std::vector<std::string> Validate();
 } // namespace Logic

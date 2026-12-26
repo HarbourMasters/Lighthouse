@@ -91,6 +91,7 @@ typedef enum {
     RO_SHUFFLE_MOLEHILLS,
     RO_SHUFFLE_MUMBO_TOKENS,
     RO_SHUFFLE_MUSIC_NOTES,
+    RO_SHUFFLE_NOTE_DOORS,
     RO_SHUFFLE_STOP_N_SWOP,
     RO_TRAPS,
     RO_TRAP_PERCENTAGE,
@@ -119,9 +120,12 @@ typedef struct {
     bool eligible;
 } RandoSaveCheck;
 
+#define RANDO_NOTE_DOORS 8
+
 typedef struct {
     char seed[32];
     int32_t randoSaveOptions[RO_MAX];
+    int16_t noteDoors[RANDO_NOTE_DOORS];
     RandoSaveCheck randoSaveChecks[RC_MAX];
 } RandoSaveData;
 

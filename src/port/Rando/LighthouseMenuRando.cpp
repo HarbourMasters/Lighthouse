@@ -119,6 +119,13 @@ void LighthouseMenu::AddMenuRando() {
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar)
         .Options(CheckboxOptions().Tooltip("Shuffles the moves Bottles teaches into the Pool."));
 
+    AddWidget(path, "Lair", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Shuffle Note Doors", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_NOTE_DOORS].cvar)
+        .Options(
+            CheckboxOptions().Tooltip("Gives each note door a different cost. The last one still needs 810 notes."));
+
     path.column = SECTION_COLUMN_2;
 
     AddWidget(path, "Consumables", WIDGET_SEPARATOR_TEXT);
