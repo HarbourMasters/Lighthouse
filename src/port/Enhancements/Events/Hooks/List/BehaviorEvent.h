@@ -38,6 +38,8 @@ DEFINE_EVENT(OnBossJinjoHitUpdate, Actor* jinjo;)
 DEFINE_EVENT(OnSmMovesCompleted)
 DEFINE_EVENT(OnFpTwinklyMinigameEnd)
 DEFINE_EVENT(OnJigsawPodiumInput, s32 podiumId;)
+DEFINE_EVENT(OnJigsawPlaceAll, Actor* picture; s32 * count;)
+DEFINE_EVENT(OnJigsawCountShown, Actor* picture;)
 DEFINE_EVENT(OnMumboTokenIdResolve, s32* tokenId; s32 * position; s32 mapId;)
 DEFINE_EVENT(OnMoleLearnAction, s32 action;) // mole.c's mole_ability_learn_actions
 DEFINE_EVENT(OnAnimCtrlStart, AnimCtrl* ctrl;)

@@ -6,6 +6,7 @@
 #include <utility>
 
 #include <libultraship/bridge/consolevariablebridge.h>
+#include <spdlog/spdlog.h>
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/FrameHost.h"
 #include "port/Rando/ItemQueue/ItemQueue.h"
@@ -161,5 +162,15 @@ static void RegisterRando_Init() {
 }
 
 static RegisterShipInitFunc initFunc(RegisterRando_Init);
+
+#ifdef _DEBUG
+static RegisterShipInitFunc validateFunc(
+    []() {
+        for (const std::string& problem : Logic::Validate()) {
+            SPDLOG_ERROR("[Rando] {}", problem);
+        }
+    },
+    { "BOOT" });
+#endif
 
 } // namespace Rando

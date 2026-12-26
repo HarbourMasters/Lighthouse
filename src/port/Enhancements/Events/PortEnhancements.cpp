@@ -118,6 +118,8 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnSmMovesCompleted);
     REGISTER_EVENT(OnFpTwinklyMinigameEnd);
     REGISTER_EVENT(OnJigsawPodiumInput);
+    REGISTER_EVENT(OnJigsawPlaceAll);
+    REGISTER_EVENT(OnJigsawCountShown);
     REGISTER_EVENT(OnMumboTokenIdResolve);
     REGISTER_EVENT(OnMoleLearnAction);
     REGISTER_EVENT(OnAnimCtrlStart);

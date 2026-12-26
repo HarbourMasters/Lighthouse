@@ -5,7 +5,9 @@
 #include <stdint.h>
 
 #include "port/Rando/StaticData/CheckTable.h"
+#include "port/Rando/StaticData/EventTable.h"
 #include "port/Rando/StaticData/ItemTable.h"
+#include "port/Rando/StaticData/RegionTable.h"
 
 typedef enum {
     RCTYPE_UNKNOWN,
@@ -58,7 +60,26 @@ typedef enum {
 } RandoItemId;
 // clang-format on
 
+// clang-format off
 typedef enum {
+    RR_UNKNOWN,
+#define RR(id) id,
+    RANDO_REGION_TABLE(RR)
+#undef RR
+    RR_MAX,
+} RandoRegionId;
+
+typedef enum {
+    RA_UNKNOWN,
+#define RA(id) id,
+    RANDO_EVENT_TABLE(RA)
+#undef RA
+    RA_MAX,
+} RandoEventId;
+// clang-format on
+
+typedef enum {
+    RO_LOGIC,
     RO_SHUFFLE_EMPTY_HONEYCOMBS,
     RO_SHUFFLE_JIGGIES,
     RO_SHUFFLE_MUMBO_TOKENS,
@@ -69,6 +90,11 @@ typedef enum {
     RO_GENERIC_OFF,
     RO_GENERIC_ON,
 } RandoOptionGenericOffOn;
+
+typedef enum {
+    RO_LOGIC_GLITCHLESS,
+    RO_LOGIC_NO_LOGIC,
+} RandoOptionLogic;
 
 typedef struct {
     RandoItemId randoItemId;

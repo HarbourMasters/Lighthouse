@@ -517,6 +517,53 @@ typedef enum VBehaviorID {
     // - None
     VB_NAPPER_SET_JIGGY_POSITION,
 
+    // The player has a jiggy to place in a jigsaw picture.
+    // #### `result`
+    // ```c
+    // item_getCount(ITEM_26_JIGGY_TOTAL) > 0
+    // ```
+    // #### `args`
+    // - `*Actor` (the picture)
+    VB_HAVE_JIGSAW_JIGGY,
+
+    // The player holds fewer jiggies than the Door of Grunty's picture costs, which picks Gruntilda's first line at
+    // its podium.
+    // #### `result`
+    // ```c
+    // item_getCount(ITEM_26_JIGGY_TOTAL) < PICTURE_INFO[this->actorTypeSpecificField - 1].cost
+    // ```
+    // #### `args`
+    // - `*Actor` (the picture)
+    VB_LACK_JIGSAW_PICTURE_COST,
+
+    // A listener that returns false keeps a jigsaw picture from taking a jiggy for a piece placed, and from returning
+    // one for a piece taken out.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_SPEND_JIGSAW_JIGGY,
+
+    // A listener that returns false keeps Mumbo from taking his price in tokens.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_SPEND_MUMBO_TOKENS,
+
+    // The player holds the price of Mumbo's pad in tokens, which makes the pad flash and sink under the player.
+    // #### `result`
+    // ```c
+    // item_getCount(ITEM_1C_MUMBO_TOKEN) >= this->actorTypeSpecificField
+    // ```
+    // #### `args`
+    // - `*Actor` (the pad)
+    VB_AFFORD_MUMBO_PAD,
+
     // A listener that returns false skips a Stop 'N' Swop egg's map check, which marks the map's egg collected at
     // pickup and can despawn the egg at spawn.
     // #### `result`
