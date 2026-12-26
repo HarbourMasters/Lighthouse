@@ -5,7 +5,8 @@
  *
  *  The game adds a collected jiggy to the count of the level the player is in.
  *  Here the count and the tenth jiggy's fanfare follow the jiggies owned for
- *  that level, and a jiggy for another level shows the total.
+ *  that level. With jiggies shuffled the counter on screen shows every jiggy
+ *  owned.
  */
 
 #include "port/Enhancements/Events/Hooks/Events.h"
@@ -42,10 +43,18 @@ static void RegisterCollectible_Init() {
                 sRaisedLevel = level_get();
             }
         } else {
-            code_73640_printItemCount(ITEM_26_JIGGY_TOTAL);
+            code_73640_printItemCount(ITEM_E_JIGGY);
         }
         *should = false;
     });
+
+    COND_HOOK(OnItemPrintValue, EVENT_PRIORITY_NORMAL, IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_JIGGIES],
+              [](IEvent* event) {
+                  auto* ev = (OnItemPrintValue*)event;
+                  if (ev->item == ITEM_E_JIGGY) {
+                      *ev->value += item_getCount(ITEM_26_JIGGY_TOTAL) - item_getCount(ITEM_E_JIGGY);
+                  }
+              });
 
     COND_VB_SHOULD(VB_LAST_JIGGY_FANFARE, EVENT_PRIORITY_NORMAL, IS_RANDO, {
         const bool raises = va_arg(args, ActorMarker*) != nullptr

@@ -17,6 +17,8 @@ DEFINE_EVENT(OnGameErase, int32_t gameNum;)
 DEFINE_EVENT(OnGameFlagSet, int32_t flagSpace; int32_t index; int32_t value; int32_t length;)
 // count is the resulting absolute value; diff is the change applied, after clamping.
 DEFINE_EVENT(OnItemCountChanged, int32_t item; int32_t count; int32_t diff;)
+// value = the number an item's counter shows on screen.
+DEFINE_EVENT(OnItemPrintValue, int32_t item; int32_t * value;)
 // kind = AnchorCollectibleSpace.
 DEFINE_EVENT(OnCollectibleCollected, int32_t kind; int32_t id;)
 // kind = AnchorCollectibleSpace, a jiggy, empty honeycomb or Mumbo token; value = 1 set, 0 cleared.

@@ -11,6 +11,7 @@
 
 extern "C" {
 extern f32 gBundle_yaw;
+extern f32 D_8036E58C[3];
 extern f32 itemPrintValues[0x2C];
 extern ActorArray* suBaddieActorArray;
 }
@@ -32,8 +33,14 @@ RandoCheckId GetPickupCheck(Actor* actor) {
     if (tag->magic == kTagMagic) {
         return tag->randoCheckId;
     }
-    return StaticData::GetCheckBySpot(gsworld_getMap(), (s32)actor->position[0], (s32)actor->position[1],
-                                      (s32)actor->position[2]);
+    const f32* position = actor->position;
+    const RandoCheckId check =
+        StaticData::GetCheckBySpot(gsworld_getMap(), (s32)position[0], (s32)position[1], (s32)position[2]);
+    if (check != RC_UNKNOWN || actor->unk104 == nullptr) {
+        return check;
+    }
+    return StaticData::GetCheckBySpot(gsworld_getMap(), (s32)(position[0] + D_8036E58C[0]),
+                                      (s32)(position[1] + D_8036E58C[1]), (s32)(position[2] + D_8036E58C[2]));
 }
 
 static bool IsWaiting(RandoCheckId randoCheckId) {
@@ -199,6 +206,14 @@ static void RegisterPickup_Init() {
                   const s32 owned = itemscore_noteScores_get((enum level_e)((OnLevelReset*)event)->levelId);
                   item_adjustByDiffWithoutHud(ITEM_C_NOTE, owned);
                   itemPrintValues[ITEM_C_NOTE] = (f32)owned;
+              });
+
+    COND_HOOK(OnItemPrintValue, EVENT_PRIORITY_NORMAL, IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MUSIC_NOTES],
+              [](IEvent* event) {
+                  auto* ev = (OnItemPrintValue*)event;
+                  if (ev->item == ITEM_C_NOTE) {
+                      *ev->value += itemscore_noteScores_getTotal() - item_getCount(ITEM_C_NOTE);
+                  }
               });
 
     COND_VB_SHOULD(VB_REFUSE_DIALOG, EVENT_PRIORITY_NORMAL, IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MUSIC_NOTES], {
