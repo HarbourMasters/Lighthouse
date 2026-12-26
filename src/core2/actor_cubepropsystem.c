@@ -462,11 +462,20 @@ void func_8032D510(Cube *cube, Gfx **gfx, Mtx **mtx, Vtx **vtx){
                         iProp->spriteProp.spriteId,
                         ((uint64_t)(u16)iProp->spriteProp.position[0] << 32) | (u16)iProp->spriteProp.position[1],
                         (u16)iProp->spriteProp.position[2]);
+/*
                     propModelList_drawSprite( gfx, mtx, vtx,
                         sp94, (f32)iProp->spriteProp.scale/100.0, iProp->spriteProp.spriteId, cube,
                         iProp->spriteProp.rgb_remove_red, iProp->spriteProp.rgb_remove_green, iProp->spriteProp.rgb_remove_blue,
                         iProp->spriteProp.isMirrored, iProp->spriteProp.frame
                     );
+*/
+                    if (EventSystem_Should(VB_DRAW_PROP_SPRITE, true, iProp, gfx, mtx, vtx)) {
+                        propModelList_drawSprite( gfx, mtx, vtx,
+                            sp94, (f32)iProp->spriteProp.scale/100.0, iProp->spriteProp.spriteId, cube,
+                            iProp->spriteProp.rgb_remove_red, iProp->spriteProp.rgb_remove_green, iProp->spriteProp.rgb_remove_blue,
+                            iProp->spriteProp.isMirrored, iProp->spriteProp.frame
+                        );
+                    }
                     FrameInterpolation_RecordCloseChild();
                 }
             }//L8032D7C4

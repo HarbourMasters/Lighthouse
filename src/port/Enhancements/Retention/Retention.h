@@ -9,6 +9,7 @@
 #include "save.h"
 
 #define CVAR_NOTE_RETENTION CVAR_ENHANCEMENT("Gameplay.NoteRetention")
+#define CVAR_CONSUMABLE_RETENTION CVAR_ENHANCEMENT("Gameplay.ConsumableRetention")
 
 #ifdef __cplusplus
 extern "C" {
@@ -82,6 +83,10 @@ typedef struct {
 } BundleInfo;
 
 void ApplyBundleActorPhysics(Actor* actor, int32_t bundle_id, BundleInfo* bundle_info, f32 bundleYaw);
+
+// Spawns a consumable's bundle drop in place of the game's, unless it's kept collected. False for any other bundle.
+bool ConsumableRetention_SpawnDrop(int32_t bundle_id, BundleInfo* bundle_info, int32_t index, f32* position,
+                                   Actor** actorOut);
 
 std::vector<int32_t> CarrySync_SnapshotCollected();
 void CarrySync_RestoreCollected(const std::vector<int32_t>& flat);

@@ -85,7 +85,7 @@ void LighthouseMenu::AddMenuRando() {
 
     // Shuffle Options
     path = { "Rando", "Shuffle Options", SECTION_COLUMN_1 };
-    AddSidebarEntry("Rando", path.sidebarName, 1);
+    AddSidebarEntry("Rando", path.sidebarName, 2);
 
     AddWidget(path, "Collectibles", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Shuffle Empty Honeycombs", WIDGET_CVAR_CHECKBOX)
@@ -104,6 +104,10 @@ void LighthouseMenu::AddMenuRando() {
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_MUMBO_TOKENS].cvar)
         .Options(CheckboxOptions().Tooltip("Shuffles Mumbo Tokens into the Pool."));
+    AddWidget(path, "Shuffle Music Notes", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_MUSIC_NOTES].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Music Notes into the Pool."));
     AddWidget(path, "Shuffle Stop 'N' Swop", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_STOP_N_SWOP].cvar)
@@ -114,6 +118,22 @@ void LighthouseMenu::AddMenuRando() {
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar)
         .Options(CheckboxOptions().Tooltip("Shuffles the moves Bottles teaches into the Pool."));
+
+    path.column = SECTION_COLUMN_2;
+
+    AddWidget(path, "Consumables", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Shuffle Beehive Honeycombs", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_BEEHIVE_HONEYCOMBS].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Beehive Honeycombs into the Pool."));
+    AddWidget(path, "Shuffle Blue Eggs", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_BLUE_EGGS].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Blue Eggs into the Pool."));
+    AddWidget(path, "Shuffle Extra Lives", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_EXTRA_LIVES].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Extra Lives into the Pool."));
 
     // Check Tracker
     path = { "Rando", "Check Tracker", SECTION_COLUMN_1 };

@@ -352,7 +352,7 @@ void RegisterNoteRetention_Init() {
         // on. In vanilla it stays: it's an aide for new players.
         if (textId == 0xF74 && RomhackConfig_IsActive()) {
             *should = true;
-        } else if (applyEnabled()) {
+        } else if (systemActive() && applyEnabled()) {
             switch (textId) {
                 case 0xD9C: // Bottles' first-note text: "you can't take notes with you"
                 case 0xF76: // "you just beat your high score"

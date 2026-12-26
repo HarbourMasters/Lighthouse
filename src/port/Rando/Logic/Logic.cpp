@@ -240,8 +240,8 @@ void Generate(RandoSaveData* rando) {
         }
     }
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
-        rando->randoSaveChecks[id].randoItemId =
-            StaticData::Checks[id].randoOptionId != RO_MAX ? placement[id] : RI_UNKNOWN;
+        const bool isPlaced = StaticData::IsPlacedBy(rando->randoSaveOptions, (RandoCheckId)id);
+        rando->randoSaveChecks[id].randoItemId = isPlaced ? placement[id] : RI_UNKNOWN;
     }
 }
 

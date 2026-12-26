@@ -253,10 +253,18 @@ void jiggy_spawn(enum jiggy_e jiggy_id, f32 pos[3]) {
             jiggyscore_setSpawned(jiggy_id, true);
             CALL_EVENT(OnJiggySpawned, jiggy_id, pos[0], pos[1], pos[2]);
             if (!jiggyscore_isCollected(jiggy_id) && (jiggy_id != JIGGY_3E_GV_GRABBA) && (jiggy_id != JIGGY_0B_TTC_JINJO)) {
+/*
                 midichannel_incOrDecCounter(false);
                 func_8025A55C(0, 4000, 5);
                 coMusicPlayer_playMusic(COMUSIC_3D_JIGGY_SPAWN, 0x7FFF);
                 timedFunc_set_0(3.5f, func_80332BB0);
+*/
+                if (EventSystem_Should(VB_PLAY_JIGGY_SPAWN_JINGLE, true, jiggy_id)) {
+                    midichannel_incOrDecCounter(false);
+                    func_8025A55C(0, 4000, 5);
+                    coMusicPlayer_playMusic(COMUSIC_3D_JIGGY_SPAWN, 0x7FFF);
+                    timedFunc_set_0(3.5f, func_80332BB0);
+                }
             }
         }
     }

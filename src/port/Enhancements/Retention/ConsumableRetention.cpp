@@ -7,6 +7,8 @@
 #include "port/Enhancements/Events/PortEnhancements.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Enhancements/Retention/Retention.h"
+#include "port/Rando/Rando.h"
+#include "port/Rando/StaticData/StaticData.h"
 #include "port/Save/SaveManager.h"
 
 #include <algorithm>
@@ -20,7 +22,6 @@ extern "C" {
 extern f32 gBundle_yaw;
 }
 
-#define CVAR_CONSUMABLE_RETENTION CVAR_ENHANCEMENT("Gameplay.ConsumableRetention")
 #define CVAR_VALUE CVarGetInteger(CVAR_CONSUMABLE_RETENTION, 0)
 
 using retention::systemActive;
@@ -33,6 +34,16 @@ struct DropLocal {
     uint32_t magic;
     ConsumablePickup pickup;
 };
+
+// Unlike systemActive, true in a rando file. There a placed check's pickup is the randomizer's
+// (Rando/ShuffleBehavior/Pickup.cpp), and the rest are kept here.
+static bool isActive() {
+    return SaveManager_GetActiveShipData() != nullptr && !func_802E4A08();
+}
+
+static bool isRandoCheck(int32_t x, int32_t y, int32_t z) {
+    return IS_RANDO && Rando::IsPlaced(Rando::StaticData::GetCheckBySpot(gsworld_getMap(), x, y, z));
+}
 
 static ConsumableRetentionSaveData* store() {
     ShipSaveData* data = SaveManager_GetActiveShipData();
@@ -80,16 +91,41 @@ static bool isConsumableActor(s32 actorId) {
 
 static bool sSpawningDrop = false;
 
+bool ConsumableRetention_SpawnDrop(int32_t bundle_id, BundleInfo* bundle_info, int32_t index, f32* position,
+                                   Actor** actorOut) {
+    if (!isActive() || !isConsumableActor(bundle_info->actor_id)) {
+        return false;
+    }
+    const bool hutDrop = bundle_id == BUNDLE_1_MM_HUT_BLUE_EGG || bundle_id == BUNDLE_6_MM_HUT_EXTRA_LIFE;
+    const ConsumablePickup pickup = pickupAt(position[0], position[1], position[2], index + 1);
+    if (hutDrop && CVAR_VALUE && isCollected(pickup)) {
+        return true;
+    }
+    sSpawningDrop = true;
+    Actor* actor = actor_spawnWithYaw_f32((actor_e)bundle_info->actor_id, position, 0);
+    sSpawningDrop = false;
+    if (actor == nullptr) {
+        return true;
+    }
+    ApplyBundleActorPhysics(actor, bundle_id, bundle_info, gBundle_yaw);
+    DropLocal* local = reinterpret_cast<DropLocal*>(actor->local);
+    local->magic = hutDrop ? kDropLocalMagic : 0;
+    local->pickup = pickup;
+    *actorOut = actor;
+    return true;
+}
+
 static void RegisterConsumableRetention_Init() {
     // Marked as taken, not removed, since a map's savestate is laid out by its prop count
     COND_HOOK(OnCubePropsRead, EVENT_PRIORITY_NORMAL, CVAR_VALUE, [](IEvent* event) {
-        if (!systemActive()) {
+        if (!isActive()) {
             return;
         }
         Cube* cube = ((OnCubePropsRead*)event)->cube;
         for (Prop* prop = cube->prop2Ptr; prop < cube->prop2Ptr + cube->prop2Cnt; prop++) {
             if (!prop->isActorProp && !prop->isModelProp &&
                 isConsumableSprite(prop->spriteProp.spriteId + SPRITE_ASSET_OFFSET) &&
+                !isRandoCheck(prop->position_x, prop->position_y, prop->position_z) &&
                 isCollected(pickupAt(prop->position_x, prop->position_y, prop->position_z))) {
                 prop->isNotFeatherEggOrNote = false;
             }
@@ -98,8 +134,8 @@ static void RegisterConsumableRetention_Init() {
 
     COND_HOOK(OnActorSpawn, EVENT_PRIORITY_NORMAL, CVAR_VALUE, [](IEvent* event) {
         OnActorSpawn* ev = (OnActorSpawn*)event;
-        if (sSpawningDrop || !systemActive() || !isConsumableActor(ev->actorId) ||
-            !isCollected(pickupAt(ev->posX, ev->posY, ev->posZ))) {
+        if (sSpawningDrop || !isActive() || !isConsumableActor(ev->actorId) ||
+            isRandoCheck(ev->posX, ev->posY, ev->posZ) || !isCollected(pickupAt(ev->posX, ev->posY, ev->posZ))) {
             return;
         }
         ev->result = nullptr;
@@ -114,27 +150,9 @@ static void RegisterConsumableRetention_Init() {
         f32* position = va_arg(args, f32*);
         Actor** actorOut = va_arg(args, Actor**);
 
-        if (!systemActive() || !isConsumableActor(bundleInfo->actor_id)) {
-            return;
+        if (systemActive() && ConsumableRetention_SpawnDrop(bundleId, bundleInfo, index, position, actorOut)) {
+            *should = false;
         }
-        *should = false;
-
-        const bool hutDrop = bundleId == BUNDLE_1_MM_HUT_BLUE_EGG || bundleId == BUNDLE_6_MM_HUT_EXTRA_LIFE;
-        const ConsumablePickup pickup = pickupAt(position[0], position[1], position[2], index + 1);
-        if (hutDrop && CVAR_VALUE && isCollected(pickup)) {
-            return;
-        }
-        sSpawningDrop = true;
-        Actor* actor = actor_spawnWithYaw_f32((actor_e)bundleInfo->actor_id, position, 0);
-        sSpawningDrop = false;
-        if (actor == nullptr) {
-            return;
-        }
-        ApplyBundleActorPhysics(actor, (int32_t)bundleId, bundleInfo, gBundle_yaw);
-        DropLocal* local = reinterpret_cast<DropLocal*>(actor->local);
-        local->magic = hutDrop ? kDropLocalMagic : 0;
-        local->pickup = pickup;
-        *actorOut = actor;
     });
 }
 
@@ -144,7 +162,7 @@ static void RegisterConsumableRecording_Init() {
     // Always on: pickups count with the setting off, so turning it on later skips what's collected.
     REGISTER_LISTENER(OnConsumableCollected, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
         Prop* prop = (Prop*)((OnConsumableCollected*)event)->prop;
-        if (!systemActive() || prop == nullptr) {
+        if (!isActive() || prop == nullptr) {
             return;
         }
         if (prop->isActorProp) {
@@ -158,7 +176,9 @@ static void RegisterConsumableRecording_Init() {
                 return;
             }
         }
-        setCollected(pickupAt(prop->position_x, prop->position_y, prop->position_z));
+        if (!isRandoCheck(prop->position_x, prop->position_y, prop->position_z)) {
+            setCollected(pickupAt(prop->position_x, prop->position_y, prop->position_z));
+        }
     });
 }
 

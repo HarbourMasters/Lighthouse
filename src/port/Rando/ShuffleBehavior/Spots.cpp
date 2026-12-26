@@ -2,6 +2,7 @@
 
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Rando/DrawItem/DrawItem.h"
+#include "port/Rando/ItemQueue/ItemQueue.h"
 #include "port/Rando/Rando.h"
 #include "port/Rando/StaticData/StaticData.h"
 #include "port/ShipInit.hpp"
@@ -47,10 +48,94 @@ RandoCheckId GetCheckOf(Actor* actor) {
         case MARKER_5C_JINJO_ORANGE:
         case MARKER_5D_JINJO_PINK:
         case MARKER_5E_JINJO_YELLOW:
-            return GetJinjoCheck(level_get(), actor->marker->id - MARKER_5A_JINJO_BLUE);
+            return IsFlyingOff(actor) ? RC_UNKNOWN
+                                      : GetJinjoCheck(level_get(), actor->marker->id - MARKER_5A_JINJO_BLUE);
+        case MARKER_5F_MUSIC_NOTE:
+        case MARKER_60_BLUE_EGG_COLLECTIBLE:
+        case MARKER_61_EXTRA_LIFE:
+        case MARKER_55_HONEYCOMB:
+            return GetPickupCheck(actor);
         default:
             return RC_UNKNOWN;
     }
+}
+
+RandoCheckId GetCheckOf(const Prop* prop) {
+    if (prop == nullptr) {
+        return RC_UNKNOWN;
+    }
+    if (prop->isActorProp) {
+        return GetCheckOf(marker_getActor(prop->actorProp.marker));
+    }
+    if (prop->isModelProp) {
+        return RC_UNKNOWN;
+    }
+    return StaticData::GetCheckBySpot(gsworld_getMap(), prop->spriteProp.position_x, prop->spriteProp.position_y,
+                                      prop->spriteProp.position_z);
+}
+
+bool ShowsAnotherItem(RandoCheckId randoCheckId) {
+    if (!IsPlaced(randoCheckId)) {
+        return false;
+    }
+    const RandoItemId shown = RANDO_SAVE_CHECKS[randoCheckId].randoItemId;
+    return !LooksTheSame(shown, StaticData::Checks[randoCheckId].randoItemId) && CanDrawItem(shown);
+}
+
+bool PlayShownItemCollected(RandoCheckId randoCheckId, const f32 position[3]) {
+    if (!ShowsAnotherItem(randoCheckId)) {
+        return false;
+    }
+    const StaticData::RandoStaticItem& shown = StaticData::Items[RANDO_SAVE_CHECKS[randoCheckId].randoItemId];
+    s16 at[3] = { (s16)position[0], (s16)position[1], (s16)position[2] };
+    switch (shown.randoItemType) {
+        case RITYPE_JINJO:
+            FlyJinjoOff(shown.randoItemId, position);
+            break;
+        case RITYPE_MUSIC_NOTE:
+            fxSparkle_musicNote(at);
+            break;
+        case RITYPE_BLUE_EGG:
+            fxSparkle_blueEgg(at);
+            break;
+        case RITYPE_EMPTY_HONEYCOMB:
+            fxSparkle_emptyHoneycomb(at);
+            break;
+        case RITYPE_HONEYCOMB:
+            fxSparkle_honeycomb(at);
+            break;
+        case RITYPE_EXTRA_LIFE:
+            fxSparkle_extraLife(at);
+            break;
+        case RITYPE_MUMBO_TOKEN:
+            fxSparkle_mumboToken(at);
+            break;
+        default:
+            break;
+    }
+    return true;
+}
+
+static bool AppearsAsJiggy(RandoCheckId randoCheckId) {
+    if (!IsPlaced(randoCheckId)) {
+        return false;
+    }
+    const RandoItemId shown = ShowsAnotherItem(randoCheckId) ? RANDO_SAVE_CHECKS[randoCheckId].randoItemId
+                                                             : StaticData::Checks[randoCheckId].randoItemId;
+    return StaticData::Items[shown].randoItemType == RITYPE_JIGGY;
+}
+
+static bool GetsDing(s32 jiggyId) {
+    const RandoCheckId check = StaticData::GetCheckByFlag(RCTYPE_JIGGY, jiggyId);
+    return IsPlaced(check) && !AppearsAsJiggy(check);
+}
+
+static void PlayJiggyJingle() {
+    coMusicPlayer_playMusic(COMUSIC_3D_JIGGY_SPAWN, 28000);
+}
+
+static bool IsDrawnAsAnotherItem(RandoCheckId randoCheckId) {
+    return ShowsAnotherItem(randoCheckId) && !ItemQueue::IsEligible(randoCheckId);
 }
 
 static void RegisterSpots_Init() {
@@ -59,12 +144,58 @@ static void RegisterSpots_Init() {
         Gfx** gfx = va_arg(args, Gfx**);
         Mtx** mtx = va_arg(args, Mtx**);
         const RandoCheckId check = GetCheckOf(actor);
-        if (IsPlaced(check)) {
-            const RandoItemId item = RANDO_SAVE_CHECKS[check].randoItemId;
-            if (!LooksTheSame(item, StaticData::Checks[check].randoItemId) && CanDrawItem(item)) {
-                DrawItem(item, actor, gfx, mtx);
-                *should = false;
-            }
+        if (IsDrawnAsAnotherItem(check)) {
+            DrawItem(RANDO_SAVE_CHECKS[check].randoItemId, actor, gfx, mtx);
+            *should = false;
+        }
+    });
+
+    COND_VB_SHOULD(VB_JIGGY_SHINE, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        if (*should && IsDrawnAsAnotherItem(GetCheckOf(va_arg(args, Actor*)))) {
+            *should = false;
+        }
+    });
+
+    COND_VB_SHOULD(VB_COLLECTIBLE_SHINE, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        if (*should && IsDrawnAsAnotherItem(GetCheckOf(va_arg(args, Actor*)))) {
+            *should = false;
+        }
+    });
+
+    COND_VB_SHOULD(VB_PLAY_JIGGY_SPAWN_JINGLE, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        if (GetsDing(va_arg(args, s32))) {
+            coMusicPlayer_playMusic(COMUSIC_2B_DING_B, 28000);
+            *should = false;
+        }
+    });
+
+    COND_HOOK(OnJiggySpawnJingle, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
+        auto* ev = (OnJiggySpawnJingle*)event;
+        if (GetsDing(ev->jiggyId)) {
+            *ev->jingle = COMUSIC_2B_DING_B;
+        }
+    });
+
+    COND_VB_SHOULD(VB_SWITCH_HONEYCOMB_DING, EVENT_PRIORITY_HIGH, IS_RANDO, {
+        if (*should && AppearsAsJiggy(StaticData::GetCheckByFlag(RCTYPE_EMPTY_HONEYCOMB, va_arg(args, s32)))) {
+            PlayJiggyJingle();
+            *should = false;
+        }
+    });
+
+    COND_HOOK(OnHoneycombDropSpawn, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
+        if (AppearsAsJiggy(
+                StaticData::GetCheckByFlag(RCTYPE_EMPTY_HONEYCOMB, ((OnHoneycombDropSpawn*)event)->honeycombId))) {
+            PlayJiggyJingle();
+        }
+    });
+
+    COND_VB_SHOULD(VB_SHOW_COLLECT_SPARKLE, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        const RandoCheckId check = GetCheckOf(va_arg(args, Prop*));
+        const s16* at = va_arg(args, s16*);
+        const f32 position[3] = { (f32)at[0], (f32)at[1], (f32)at[2] };
+        if (IsPlaced(check) && !RANDO_SAVE_CHECKS[check].received && PlayShownItemCollected(check, position)) {
+            *should = false;
         }
     });
 }

@@ -1,6 +1,9 @@
 #include "StaticData.h"
 
+#include <cstdlib>
 #include <unordered_map>
+
+#include "SpotTable.h"
 
 namespace Rando {
 namespace StaticData {
@@ -19,6 +22,54 @@ const RandoStaticItem Items[RI_MAX] = {
 #undef RI
 };
 // clang-format on
+
+static const RandoStaticSpot kSpots[] = {
+#define RS(check, map, x, y, z) { check, map, { x, y, z } },
+    RANDO_SPOT_TABLE(RS)
+#undef RS
+};
+
+struct RandoStaticDrop {
+    RandoCheckId randoCheckId;
+    map_e mapId;
+    bundle_e bundleId;
+    int32_t index;
+    int16_t x, z;
+};
+
+static const RandoStaticDrop kDrops[] = {
+#define RD(check, map, bundle, index, x, z) { check, map, bundle, index, x, z },
+    RANDO_DROP_TABLE(RD)
+#undef RD
+};
+
+static uint64_t MakeSpotKey(int32_t mapId, int32_t x, int32_t y, int32_t z) {
+    return (uint64_t)(uint16_t)mapId << 48 | (uint64_t)(uint16_t)x << 32 | (uint64_t)(uint16_t)y << 16 | (uint16_t)z;
+}
+
+RandoCheckId GetCheckBySpot(int32_t mapId, int32_t x, int32_t y, int32_t z) {
+    static const std::unordered_map<uint64_t, RandoCheckId> checks = [] {
+        std::unordered_map<uint64_t, RandoCheckId> map;
+        for (const RandoStaticSpot& spot : kSpots) {
+            map[MakeSpotKey(spot.mapId, spot.position[0], spot.position[1], spot.position[2])] = spot.randoCheckId;
+        }
+        return map;
+    }();
+    auto it = checks.find(MakeSpotKey(mapId, x, y, z));
+    return it != checks.end() ? it->second : RC_UNKNOWN;
+}
+
+RandoCheckId GetCheckByDrop(int32_t mapId, int32_t bundleId, int32_t index, int32_t x, int32_t z) {
+    constexpr int32_t kNear = 2;
+    for (const RandoStaticDrop& drop : kDrops) {
+        if (drop.mapId == mapId && drop.bundleId == bundleId && drop.index == index &&
+            (drop.bundleId != BUNDLE_18__HONEYCOMB ||
+             (std::abs(drop.x - x) <= kNear && std::abs(drop.z - z) <= kNear))) {
+            return drop.randoCheckId;
+        }
+    }
+    return RC_UNKNOWN;
+}
 
 RandoCheckId GetCheckByFlag(RandoCheckType randoCheckType, int32_t flag) {
     static const std::unordered_map<int32_t, RandoCheckId> checks = [] {

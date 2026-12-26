@@ -554,6 +554,15 @@ typedef enum VBehaviorID {
     // - `*Actor` (the Jinjo)
     VB_PLAY_JINJO_JINGLE,
 
+    // jiggy_spawn's jingle, with the music turned down under it. A listener that returns false skips both.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `s32` (jiggy_e)
+    VB_PLAY_JIGGY_SPAWN_JINGLE,
+
     // A listener that returns false skips the jiggy's spawn.
     // #### `result`
     // ```c
@@ -625,6 +634,79 @@ typedef enum VBehaviorID {
     // - `**Mtx`
     // - `**Vtx`
     VB_DRAW_ACTOR_MODEL,
+
+    // A listener that returns false draws something else in a sprite prop's place.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Prop`
+    // - `**Gfx`
+    // - `**Mtx`
+    // - `**Vtx`
+    VB_DRAW_PROP_SPRITE,
+
+    // A honeycomb or a Mumbo token shining as it waits, and a jiggy shining for a while after it appears. A waiting
+    // jiggy's shine is `VB_JIGGY_SHINE`.
+    // #### `result`
+    // ```c
+    // randf() < 0.03                          // a honeycomb, empty or not
+    // this->marker->unk14_21 && randf() < 0.1 // a Mumbo token
+    // randf() < ((sp1C->unk54 / 3.0) * 2)     // a jiggy that has appeared
+    // ((randf() * 3.0f) / 2) < temp_f26       // a jiggy that has appeared, by its sparkles
+    // ```
+    // #### `args`
+    // - `*Actor` (the one that shines)
+    VB_COLLECTIBLE_SHINE,
+
+    // The sparkles a music note, blue egg, honeycomb, empty honeycomb, extra life or Mumbo token leaves as it's
+    // collected. A listener that returns false skips them. A jiggy leaves none.
+    // #### `result`
+    // ```c
+    // true  // the pickups that leave sparkles
+    // false // a jiggy
+    // ```
+    // #### `args`
+    // - `*Prop` (the pickup: a sprite prop or an actor's prop)
+    // - `*s16` (where the sparkles go)
+    VB_SHOW_COLLECT_SPARKLE,
+
+    // A collected music note's count, jingle and first-time text.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Prop` (the note: a sprite prop or an actor's)
+    VB_GIVE_MUSIC_NOTE,
+
+    // A collected blue egg's count, jingle and first-time text. A listener that returns false has the egg removed.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Prop` (the egg: a sprite prop or an actor's, or NULL for a fired egg the player catches)
+    VB_GIVE_BLUE_EGG,
+
+    // A collected honeycomb's health, jingle and first-time text.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Prop` (the honeycomb's)
+    VB_GIVE_HONEYCOMB,
+
+    // A collected extra life's jingle and first-time text, and then its count: asked twice for a life.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `*Prop` (the extra life's)
+    VB_GIVE_EXTRA_LIFE,
 
     // A listener that returns false leaves the prop out as its cube loads.
     // #### `result`
@@ -732,6 +814,15 @@ typedef enum VBehaviorID {
     // #### `args`
     // - None
     VB_ICE_KEY_PICKUP_DIALOG,
+
+    // The sound of a Stop 'N' Swop egg breaking as it's picked up. Its burst is `OnSnsEggBurst`'s.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_PLAY_SNS_EGG_BREAK,
 
     // A listener that returns false keeps a delayed dialog from showing.
     // #### `result`
@@ -2195,7 +2286,7 @@ typedef enum VBehaviorID {
     // true
     // ```
     // #### `args`
-    // - None
+    // - `*Actor` (the key)
     VB_ICE_KEY_PICKUP_COLLECT,
 
     // A Stop 'N' Swop egg's pickup queuing the text for the first or second egg.

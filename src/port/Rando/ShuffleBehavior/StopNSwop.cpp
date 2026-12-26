@@ -33,6 +33,8 @@ static void Collect(RandoCheckId randoCheckId) {
     ItemQueue::AddCheck(randoCheckId);
 }
 
+static bool sShowedAnotherItem;
+
 static void RegisterStopNSwop_Init() {
     const bool isPlaced = IS_RANDO && (RANDO_SAVE_OPTIONS[RO_SHUFFLE_STOP_N_SWOP] ||
                                        RANDO_SAVE_OPTIONS[RO_GAME_MODE] == RO_GAME_MODE_STOP_N_SWOP_HUNT);
@@ -54,10 +56,23 @@ static void RegisterStopNSwop_Init() {
         }
         if (mapCheck == SNS_MAP_CHECK_PICKUP) {
             Collect(check);
+            sShowedAnotherItem = PlayShownItemCollected(check, egg->position);
         } else if (RANDO_SAVE_CHECKS[check].eligible) {
             marker_despawn(egg->marker);
         }
         *should = false;
+    });
+
+    COND_VB_SHOULD(VB_PLAY_SNS_EGG_BREAK, EVENT_PRIORITY_NORMAL, isPlaced, {
+        if (sShowedAnotherItem) {
+            *should = false;
+        }
+    });
+
+    COND_HOOK(OnSnsEggBurst, EVENT_PRIORITY_NORMAL, isPlaced, [](IEvent* event) {
+        if (sShowedAnotherItem) {
+            *((OnSnsEggBurst*)event)->passes = 0;
+        }
     });
 
     COND_VB_SHOULD(VB_SNS_EGG_PICKUP_DIALOG, EVENT_PRIORITY_NORMAL, isPlaced, { *should = false; });
@@ -69,6 +84,7 @@ static void RegisterStopNSwop_Init() {
 
     COND_VB_SHOULD(VB_ICE_KEY_PICKUP_COLLECT, EVENT_PRIORITY_NORMAL, isPlaced, {
         Collect(RC_FP_SNS_ICE_KEY);
+        PlayShownItemCollected(RC_FP_SNS_ICE_KEY, va_arg(args, Actor*)->position);
         *should = false;
     });
 

@@ -34,7 +34,8 @@ void chMumboToken_collect(ActorMarker *marker, ActorMarker *other_marker){
         func_8030E760(0x401, 1.0f, 0x7fff);
         timedFunc_set_1(0.75f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_4_MUMBO_TOKEN_TEXT);
     }
-    fxSparkle_mumboToken(&marker->propPtr->position_x);
+//  fxSparkle_mumboToken(&marker->propPtr->position_x);
+    if (EventSystem_Should(VB_SHOW_COLLECT_SPARKLE, true, (Prop *)marker->propPtr, &marker->propPtr->position_x)) fxSparkle_mumboToken(&marker->propPtr->position_x);
 //  item_inc(ITEM_1C_MUMBO_TOKEN);
     if (EventSystem_Should(VB_GIVE_MUMBO_TOKEN, true, func_802E0CB0(this))) item_inc(ITEM_1C_MUMBO_TOKEN);
     marker_despawn(marker);
@@ -93,7 +94,8 @@ void chMumboToken_update(Actor *this){
         marker_setCollisionScripts(this->marker, chMumboToken_collect, NULL, NULL);
     }
 
-    if(this->marker->unk14_21 && randf() < 0.1){
+//  if(this->marker->unk14_21 && randf() < 0.1){
+    if (EventSystem_Should(VB_COLLECTIBLE_SHINE, this->marker->unk14_21 && randf() < 0.1, this)) {
         sp28[0] = this->position[0] + randf2(-30.0f, 30.0f);
         sp28[1] = this->position[1] + randf2(25.0f, 55.0f);
         sp28[2] = this->position[2] + randf2(-30.0f, 30.0f);

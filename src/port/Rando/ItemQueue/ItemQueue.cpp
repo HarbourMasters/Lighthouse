@@ -6,7 +6,8 @@
  *  A jiggy's, an empty honeycomb's or a Mumbo token's check is collected by
  *  the game's flag for it. Leaving the file empties the queue.
  *
- *  Each give repeats what the game's pickup does (ba/marker.c, ch/mumbotoken.c).
+ *  Each give repeats what the game's pickup does (ba/marker.c, ch/mumbotoken.c,
+ *  ch/collectible.c).
  */
 
 #include "ItemQueue.h"
@@ -18,6 +19,7 @@
 #include <libultraship/bridge/consolevariablebridge.h>
 #include <spdlog/fmt/fmt.h>
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Rando/DrawItem/DrawItem.h"
 #include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Rando.h"
 #include "port/Rando/StaticData/StaticData.h"
@@ -32,7 +34,10 @@ extern "C" {
 
 void __baMarker_8028B848(void);
 void __baMarker_8028B904(s32 x, s32 y, s32 z, s32 jiggyId);
+extern u8 sItemscoreNoteScores[0xE];
+
 void gcparade_beginFinalParade(void);
+void progressDialog_showDialogMaskFour(s32 progressFlag);
 enum asset_e __chJinjo_getMeetDialogId(enum marker_e marker_id);
 }
 
@@ -40,9 +45,11 @@ namespace Rando {
 namespace ItemQueue {
 constexpr int32_t kStopNSwopItems = 7;
 constexpr int32_t kJinjosALevel = 5;
+constexpr int32_t kNotesALevel = 100;
 constexpr int32_t kQuietFrames = 2;
 constexpr f32 kPadNearby = 1200.0f;
 static std::deque<RandoCheckId> sQueue;
+static std::deque<s32> sPendingJigs;
 static int32_t sQuietFrames;
 static int32_t sReceivedCounts[RI_MAX];
 
@@ -85,6 +92,7 @@ void AddCheck(RandoCheckId randoCheckId) {
 
 void RequeueMissedItems() {
     sQueue.clear();
+    sPendingJigs.clear();
     std::fill(std::begin(sReceivedCounts), std::end(sReceivedCounts), 0);
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
         const RandoSaveCheck& check = RANDO_SAVE_CHECKS[id];
@@ -141,6 +149,19 @@ static void GiveAbility(enum ability_e ability) {
     }
 }
 
+static void GiveNote(const StaticData::RandoStaticItem& item) {
+    if (item.levelId == level_get()) {
+        item_inc(ITEM_C_NOTE);
+    } else if (++sItemscoreNoteScores[item.levelId] == kNotesALevel) {
+        coMusicPlayer_playMusic(COMUSIC_36_100TH_NOTE_COLLECTED, 20000);
+        item_inc(ITEM_16_LIFE);
+        return;
+    }
+    if (sItemscoreNoteScores[item.levelId] < kNotesALevel) {
+        coMusicPlayer_playMusic(COMUSIC_9_NOTE_COLLECTED, 16000);
+    }
+}
+
 static void GiveJinjo(const StaticData::RandoStaticItem& item) {
     const bool isFifth = GetReceivedCount(RITYPE_JINJO, item.levelId) == kJinjosALevel;
     if (!fileProgressFlag_get(FILEPROG_E_JINJO_TEXT)) {
@@ -176,17 +197,10 @@ static void GiveItem(RandoCheckId randoCheckId) {
     const StaticData::RandoStaticItem& item = StaticData::Items[RANDO_SAVE_CHECKS[randoCheckId].randoItemId];
     sReceivedCounts[item.randoItemId]++;
     switch (item.randoItemType) {
-        case RITYPE_JIGGY: {
-            f32 position[3];
-            player_getPosition(position);
+        case RITYPE_JIGGY:
             item_adjustByDiffWithoutHud(ITEM_26_JIGGY_TOTAL, 1);
-            if (jiggyscore_total() < 3) {
-                __baMarker_8028B848();
-            }
-            SPAWNQUEUE_ADD_4(__baMarker_8028B904, PackCoordinate(position[0]), PackCoordinate(position[1]),
-                             PackCoordinate(position[2]), check.randoCheckType == RCTYPE_JIGGY ? check.flag : 0);
+            sPendingJigs.push_back(check.randoCheckType == RCTYPE_JIGGY ? check.flag : 0);
             break;
-        }
         case RITYPE_EMPTY_HONEYCOMB:
             coMusicPlayer_playMusic(COMUSIC_17_EMPTY_HONEYCOMB_COLLECTED, 28000);
             timedFunc_set_1(2.0f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_B_EMPTY_HONEYCOMB_TEXT);
@@ -206,6 +220,24 @@ static void GiveItem(RandoCheckId randoCheckId) {
         case RITYPE_JINJO:
             GiveJinjo(item);
             break;
+        case RITYPE_MUSIC_NOTE:
+            GiveNote(item);
+            break;
+        case RITYPE_BLUE_EGG:
+            coMusicPlayer_playMusic(COMUSIC_C_EGG_COLLECTED, 32000);
+            timedFunc_set_1(0.75f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_5_BLUE_EGG_TEXT);
+            item_inc(ITEM_D_EGGS);
+            break;
+        case RITYPE_HONEYCOMB:
+            coMusicPlayer_playMusic(COMUSIC_16_HONEYCOMB_COLLECTED, 28000);
+            timedFunc_set_1(0.75f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_A_HONEYCOMB_TEXT);
+            item_inc(ITEM_14_HEALTH);
+            break;
+        case RITYPE_EXTRA_LIFE:
+            coMusicPlayer_playMusic(COMUSIC_15_EXTRA_LIFE_COLLECTED, 0x7FFF);
+            timedFunc_set_1(1.5f, (GenFunction_1)progressDialog_showDialogMaskFour, FILEPROG_C_EXTRA_LIFE_TEXT);
+            item_inc(ITEM_16_LIFE);
+            break;
         case RITYPE_SNS_EGG:
         case RITYPE_ICE_KEY:
             GiveStopNSwopItem(item.randoItemType);
@@ -213,6 +245,7 @@ static void GiveItem(RandoCheckId randoCheckId) {
         default:
             break;
     }
+    PlayItemVoice(item.randoItemId);
     if (IsShuffled(randoCheckId) && CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
         Notification::Emit({ .message = "You collected",
                              .suffix = fmt::format("{}{}{}", item.article, *item.article ? " " : "", item.name) });
@@ -220,29 +253,54 @@ static void GiveItem(RandoCheckId randoCheckId) {
 }
 
 static bool CanGive() {
-    return getGameMode() == GAME_MODE_3_NORMAL && func_8028F070() && !gctransition_8030BDC0() && gctransition_done() &&
-           level_get() != 0 && gcpausemenu_80314B00() && !player_isDead() && !gcdialog_hasCurrentTextId() &&
-           !volatileFlag_get(VOLATILE_FLAG_1F_IN_CHARACTER_PARADE);
+    return getGameMode() == GAME_MODE_3_NORMAL && func_8028F070() && !gctransition_8030BDC0() && level_get() != 0 &&
+           gcpausemenu_80314B00() && !player_isDead() && !volatileFlag_get(VOLATILE_FLAG_1F_IN_CHARACTER_PARADE);
 }
 
 static bool CanJig() {
-    return bs_getState() != BS_44_JIG_JIGGY && bs_getState() != BS_34_JIG_NOTEDOOR &&
+    return sQuietFrames == kQuietFrames && bs_getState() != BS_44_JIG_JIGGY && bs_getState() != BS_34_JIG_NOTEDOOR &&
            !baflag_isTrue(BA_FLAG_7_TOUCHING_JIGGY);
 }
 
-static void Process() {
-    sQuietFrames = CanGive() ? std::min(sQuietFrames + 1, kQuietFrames) : 0;
-    if (sQueue.empty() || sQuietFrames < kQuietFrames) {
-        return;
+static void StartJig(s32 jiggyId) {
+    f32 position[3];
+    player_getPosition(position);
+    if (jiggyscore_total() < 3) {
+        __baMarker_8028B848();
     }
+    SPAWNQUEUE_ADD_4(__baMarker_8028B904, PackCoordinate(position[0]), PackCoordinate(position[1]),
+                     PackCoordinate(position[2]), jiggyId);
+}
+
+static void GiveNext() {
     const RandoCheckId randoCheckId = sQueue.front();
     const RandoItemId randoItemId = RANDO_SAVE_CHECKS[randoCheckId].randoItemId;
-    if (StaticData::Items[randoItemId].randoItemType == RITYPE_JIGGY && !CanJig()) {
+    const RandoItemType randoItemType = StaticData::Items[randoItemId].randoItemType;
+    const RandoCheckType randoCheckType = StaticData::Checks[randoCheckId].randoCheckType;
+    const bool waitsForTalk =
+        randoItemType == RITYPE_SNS_EGG || randoItemType == RITYPE_ICE_KEY || randoCheckType == RCTYPE_MOLEHILL;
+    if (waitsForTalk && sQuietFrames < kQuietFrames) {
+        std::rotate(sQueue.begin(), sQueue.begin() + 1, sQueue.end());
         return;
     }
     sQueue.pop_front();
     RANDO_SAVE_CHECKS[randoCheckId].received = true;
     GiveItem(randoCheckId);
+}
+
+static void Process() {
+    if (!CanGive()) {
+        sQuietFrames = 0;
+        return;
+    }
+    sQuietFrames = gcdialog_hasCurrentTextId() ? 0 : std::min(sQuietFrames + 1, kQuietFrames);
+    if (!sQueue.empty()) {
+        GiveNext();
+    }
+    if (!sPendingJigs.empty() && CanJig()) {
+        StartJig(sPendingJigs.front());
+        sPendingJigs.pop_front();
+    }
 }
 
 static RandoCheckType GetCheckType(int32_t kind) {
