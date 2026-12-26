@@ -59,6 +59,15 @@ RandoCheckId GetCheckBySpot(int32_t mapId, int32_t x, int32_t y, int32_t z) {
     return it != checks.end() ? it->second : RC_UNKNOWN;
 }
 
+const RandoStaticSpot* GetSpot(RandoCheckId randoCheckId) {
+    for (const RandoStaticSpot& spot : kSpots) {
+        if (spot.randoCheckId == randoCheckId) {
+            return &spot;
+        }
+    }
+    return nullptr;
+}
+
 RandoCheckId GetCheckByDrop(int32_t mapId, int32_t bundleId, int32_t index, int32_t x, int32_t z) {
     constexpr int32_t kNear = 2;
     for (const RandoStaticDrop& drop : kDrops) {

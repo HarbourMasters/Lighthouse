@@ -92,7 +92,7 @@ static s32 GetDropIndex(s32 bundleId, s32 index) {
     return sVileLives++;
 }
 
-static bool IsPickupSprite(s32 sprite) {
+bool IsPickupSprite(s32 sprite) {
     return sprite == ASSET_6D6_SPRITE_MUSIC_NOTE || sprite == ASSET_6D7_SPRITE_BLUE_EGGS;
 }
 

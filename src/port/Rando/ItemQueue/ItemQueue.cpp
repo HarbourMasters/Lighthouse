@@ -69,7 +69,7 @@ int32_t GetReceivedCount(RandoItemId randoItemId) {
     return sReceivedCounts[randoItemId];
 }
 
-bool IsEligible(RandoCheckId randoCheckId) {
+bool IsEligible(const RandoSaveData& rando, RandoCheckId randoCheckId) {
     const StaticData::RandoStaticCheck& check = StaticData::Checks[randoCheckId];
     switch (check.randoCheckType) {
         case RCTYPE_JIGGY:
@@ -79,8 +79,12 @@ bool IsEligible(RandoCheckId randoCheckId) {
         case RCTYPE_MUMBO_TOKEN:
             return mumboscore_get((enum mumbotoken_e)check.flag);
         default:
-            return RANDO_SAVE_CHECKS[randoCheckId].eligible;
+            return rando.randoSaveChecks[randoCheckId].eligible;
     }
+}
+
+bool IsEligible(RandoCheckId randoCheckId) {
+    return IsEligible(*SaveData(), randoCheckId);
 }
 
 void AddCheck(RandoCheckId randoCheckId) {
@@ -111,6 +115,34 @@ void RequeueMissedItems() {
         } else if (IsEligible((RandoCheckId)id)) {
             sQueue.push_back((RandoCheckId)id);
         }
+    }
+}
+
+static void SetSpotCollected(RandoCheckId randoCheckId, bool collected) {
+    const StaticData::RandoStaticCheck& check = StaticData::Checks[randoCheckId];
+    switch (check.randoCheckType) {
+        case RCTYPE_JIGGY:
+            jiggyscore_setCollected(check.flag, collected);
+            break;
+        case RCTYPE_EMPTY_HONEYCOMB:
+            honeycombscore_set((enum honeycomb_e)check.flag, collected);
+            break;
+        case RCTYPE_MUMBO_TOKEN:
+            mumboscore_set((enum mumbotoken_e)check.flag, collected);
+            break;
+        default:
+            RANDO_SAVE_CHECKS[randoCheckId].eligible = collected;
+            break;
+    }
+}
+
+void SetCollected(RandoCheckId randoCheckId, bool collected) {
+    if (!IsPlaced(randoCheckId)) {
+        return;
+    }
+    SetSpotCollected(randoCheckId, collected);
+    if (collected) {
+        AddCheck(randoCheckId);
     }
 }
 

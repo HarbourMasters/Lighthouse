@@ -70,6 +70,7 @@ inline bool IsPlacedBy(const int32_t* options, RandoCheckId randoCheckId) {
 }
 
 RandoCheckId GetCheckBySpot(int32_t mapId, int32_t x, int32_t y, int32_t z);
+const RandoStaticSpot* GetSpot(RandoCheckId randoCheckId);
 RandoCheckId GetCheckByDrop(int32_t mapId, int32_t bundleId, int32_t index, int32_t x, int32_t z);
 RandoCheckId GetCheckByFlag(RandoCheckType randoCheckType, int32_t flag);
 RandoCheckId GetCheckByKey(std::string_view key);
