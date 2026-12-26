@@ -56,8 +56,14 @@ static std::bitset<RC_MAX> SweepOwning(const State& start, const std::vector<Ran
     return Sweep(state, placement, kEveryCheck);
 }
 
+static bool FitsCheck(RandoCheckId randoCheckId, RandoItemId randoItemId, bool movesAtMolehills) {
+    return !movesAtMolehills || (StaticData::Checks[randoCheckId].randoCheckType == RCTYPE_MOLEHILL) ==
+                                    (StaticData::Items[randoItemId].randoItemType == RITYPE_ABILITY);
+}
+
 bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& checkPool,
-                          std::vector<RandoItemId> itemPool, Placement& placement, std::mt19937& random) {
+                          std::vector<RandoItemId> itemPool, Placement& placement, std::mt19937& random,
+                          bool movesAtMolehills) {
     for (const RandoCheckId check : checkPool) {
         placement[check] = RI_UNKNOWN;
     }
@@ -108,14 +114,15 @@ bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& c
         const std::bitset<RC_MAX>& reached = kind == 0 ? reachedOwningAll : reachedInRun;
         std::vector<RandoCheckId> open;
         for (const RandoCheckId check : checkPool) {
-            if (placement[check] == RI_UNKNOWN && reached[check]) {
+            if (placement[check] == RI_UNKNOWN && reached[check] && FitsCheck(check, item, movesAtMolehills)) {
                 open.push_back(check);
             }
         }
         if (open.empty()) {
             std::vector<RandoCheckId> filled;
             for (const RandoCheckId check : checkPool) {
-                if (placement[check] != RI_UNKNOWN && placement[check] != item) {
+                if (placement[check] != RI_UNKNOWN && placement[check] != item &&
+                    FitsCheck(check, item, movesAtMolehills)) {
                     filled.push_back(check);
                 }
             }

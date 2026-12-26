@@ -136,10 +136,11 @@ void Generate(RandoSaveData* rando);
 
 void GeneratePools(const RandoSaveData& rando, std::vector<RandoCheckId>& checkPool,
                    std::vector<RandoItemId>& itemPool);
-void ApplyNoLogic(const std::vector<RandoCheckId>& checkPool, std::vector<RandoItemId> itemPool, Placement& placement,
-                  std::mt19937& random);
+void ApplyNoLogic(std::vector<RandoCheckId> checkPool, std::vector<RandoItemId> itemPool, Placement& placement,
+                  std::mt19937& random, bool movesAtMolehills);
 bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& checkPool,
-                          std::vector<RandoItemId> itemPool, Placement& placement, std::mt19937& random);
+                          std::vector<RandoItemId> itemPool, Placement& placement, std::mt19937& random,
+                          bool movesAtMolehills);
 
 std::vector<std::string> Validate();
 } // namespace Logic

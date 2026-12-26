@@ -113,6 +113,12 @@ typedef enum {
     RO_LOGIC_NO_LOGIC,
 } RandoOptionLogic;
 
+typedef enum {
+    RO_MOLEHILLS_OFF,
+    RO_MOLEHILLS_ANYWHERE,
+    RO_MOLEHILLS_BETWEEN_MOLEHILLS,
+} RandoOptionMolehills;
+
 typedef struct {
     RandoItemId randoItemId;
     bool received;

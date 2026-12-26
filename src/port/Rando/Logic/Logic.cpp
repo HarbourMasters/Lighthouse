@@ -245,6 +245,7 @@ void Generate(RandoSaveData* rando) {
     std::vector<RandoCheckId> checkPool;
     std::vector<RandoItemId> itemPool;
     GeneratePools(*rando, checkPool, itemPool);
+    const bool movesAtMolehills = rando->randoSaveOptions[RO_SHUFFLE_MOLEHILLS] == RO_MOLEHILLS_BETWEEN_MOLEHILLS;
 
     Placement vanilla{};
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
@@ -254,7 +255,7 @@ void Generate(RandoSaveData* rando) {
     if (rando->randoSaveOptions[RO_LOGIC] == RO_LOGIC_NO_LOGIC) {
         std::mt19937 random(Hash(rando->seed));
         PlaceNoteDoors(rando, 0);
-        ApplyNoLogic(checkPool, itemPool, placement, random);
+        ApplyNoLogic(checkPool, itemPool, placement, random, movesAtMolehills);
     } else {
         bool placed = false;
         for (uint32_t attempt = 0; attempt < kFillAttempts && !placed; attempt++) {
@@ -263,7 +264,7 @@ void Generate(RandoSaveData* rando) {
             State start;
             std::copy(std::begin(rando->noteDoors), std::end(rando->noteDoors), start.noteDoors.begin());
             placement = vanilla;
-            placed = ApplyGlitchlessLogic(start, checkPool, itemPool, placement, random);
+            placed = ApplyGlitchlessLogic(start, checkPool, itemPool, placement, random, movesAtMolehills);
         }
         if (!placed) {
             throw std::runtime_error("The items couldn't be placed. Try another seed.");
