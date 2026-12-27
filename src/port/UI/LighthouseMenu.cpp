@@ -7,6 +7,7 @@
 #include "port/Patches/Patches.h"
 #include "port/Network/Anchor/Anchor.h"
 #include "port/Rando/Rando.h"
+#include "port/Save/SaveManager.h"
 #include "port/RetroAchievements/Port/Lock.h"
 #include <ship/window/gui/GuiMenuBar.h>
 #include <ship/window/gui/GuiElement.h>
@@ -178,7 +179,8 @@ void LighthouseMenu::InitElement() {
           { [](disabledInfo& info) -> bool { return RomhackConfig_IsActive(); }, "Not available with romhacks" } },
         { DISABLE_FOR_RANDO,
           { [](disabledInfo& info) -> bool {
-               return IS_RANDO || (CVarGetInteger(CVAR_RANDOMIZER_SETTING("Enable"), 0) && !RomhackConfig_IsActive());
+               return IS_RANDO || (SaveManager_GetActiveShipData() == nullptr &&
+                                   CVarGetInteger(CVAR_RANDOMIZER_SETTING("Enable"), 0) && !RomhackConfig_IsActive());
            },
             "Not available with the randomizer" } },
         { FORCED_ON_FOR_ANCHOR_CONNECTED,

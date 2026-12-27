@@ -1,7 +1,8 @@
 #ifndef WORLD_TRACKER_H
 #define WORLD_TRACKER_H
 
-#include "port/Rando/Rando.h"
+#include <libultraship/libultra/types.h>
+#include "enums.h"
 #include <ship/window/gui/GuiWindow.h>
 
 typedef struct {

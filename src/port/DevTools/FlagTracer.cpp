@@ -58,8 +58,6 @@ const char* SpaceName(int32_t flagSpace) {
             return "Level";
         case ANCHOR_FLAGSPACE_MAP_SPECIFIC:
             return "Map";
-        case ANCHOR_FLAGSPACE_RANDO_INF:
-            return "Rando";
         default:
             return "Unknown";
     }

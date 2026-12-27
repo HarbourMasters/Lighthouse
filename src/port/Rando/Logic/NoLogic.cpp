@@ -1,21 +1,24 @@
 #include "Logic.h"
 
-namespace Rando {
+#include <algorithm>
 
+namespace Rando {
 namespace Logic {
 
-void GenerateNoLogicPool(std::vector<std::tuple<actor_e, int32_t, RandoCheckId>>& itemPool,
-                         std::vector<std::tuple<actor_e, int32_t, RandoCheckId>>& abilityItemPool) {
-
-    if (!itemPool.empty()) {
-        Rando::Logic::ShuffleRandoItems("", itemPool);
+void ApplyNoLogic(std::vector<RandoCheckId> checkPool, std::vector<RandoItemId> itemPool, Placement& placement,
+                  std::mt19937& random, bool movesAtMolehills) {
+    Shuffle(itemPool, random);
+    if (movesAtMolehills) {
+        std::stable_partition(checkPool.begin(), checkPool.end(), [](RandoCheckId check) {
+            return StaticData::Checks[check].randoCheckType == RCTYPE_MOLEHILL;
+        });
+        std::stable_partition(itemPool.begin(), itemPool.end(),
+                              [](RandoItemId item) { return StaticData::Items[item].randoItemType == RITYPE_ABILITY; });
     }
-
-    if (!abilityItemPool.empty()) {
-        Rando::Logic::ShuffleRandoItems("", abilityItemPool);
+    for (size_t i = 0; i < checkPool.size(); i++) {
+        placement[checkPool[i]] = itemPool[i];
     }
 }
 
 } // namespace Logic
-
 } // namespace Rando

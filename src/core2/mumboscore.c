@@ -23,9 +23,7 @@ u8* func_80321538(void){
 bool mumboscore_get(enum mumbotoken_e indx){
     if( indx <= 0 || indx >= MUMBO_TOKEN_COUNT)
         return 0;
-    CALL_CANCELLABLE_RETURN_EVENT(OnIsMumboTokenScoreCollected, indx) {
-        return (sMumboTokenScore[(indx - 1) / 8] & (1 << (indx & 7))) != 0;
-    }
+    return (sMumboTokenScore[(indx - 1) / 8] & (1 << (indx & 7))) != 0;
 }
 
 void mumboscore_debug(void){}
@@ -43,6 +41,7 @@ void mumboscore_set(enum mumbotoken_e indx,  bool val){
             sMumboTokenScore[(indx - 1) / 8] |= (1 << (indx & 7));
         else
             sMumboTokenScore[(indx - 1) / 8] &= ~(1 << (indx & 7));
+        CALL_EVENT(OnCollectibleScoreSet, ANCHOR_COLLECTIBLE_MUMBO, indx, val); // [port]
     }
 }
 

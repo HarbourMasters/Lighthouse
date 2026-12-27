@@ -1,68 +1,123 @@
 #include "port/UI/LighthouseMenu.h"
-#include "port/Engine.h"
-#include "port/UI/Notification.h"
-#include "port/UI/LighthouseModals.h"
-#include "port/ResourceHelpers.h"
-#include "port/UI/UIWidgets.hpp"
 
-#include "port/Rando/CustomObject/CustomObject.h"
-#include "port/Rando/Logic/Logic.h"
-#include "port/Rando/Spoiler/Spoiler.h"
+#include <algorithm>
+#include <string>
+#include <unordered_map>
+#include <utility>
 
 #include <spdlog/fmt/fmt.h>
+#include "port/Rando/Spoiler/Spoiler.h"
+#include "port/Rando/StaticData/StaticData.h"
 
-#include "variables.h"
-
-const char* logicModes[2] = {
-    "Glitchless",
-    "No Logic",
-};
+extern "C" {
+#include "core2/abilityprogress.h"
+}
 
 namespace LighthouseGui {
-
-extern std::shared_ptr<LighthouseMenu> mLighthouseMenu;
-extern std::shared_ptr<LighthouseModalWindow> mModalWindow;
 using namespace UIWidgets;
 
+static const std::unordered_map<int32_t, const char*> kGameModeLabels = {
+    { RO_GAME_MODE_STANDARD, "Standard" },
+    { RO_GAME_MODE_STOP_N_SWOP_HUNT, "Stop 'N' Swop Hunt" },
+};
+
+static const std::unordered_map<int32_t, const char*> kLogicLabels = {
+    { RO_LOGIC_GLITCHLESS, "Glitchless" },
+    { RO_LOGIC_NO_LOGIC, "No Logic" },
+};
+
+static const std::unordered_map<int32_t, const char*> kMolehillLabels = {
+    { RO_MOLEHILLS_OFF, "Off" },
+    { RO_MOLEHILLS_ANYWHERE, "Anywhere" },
+    { RO_MOLEHILLS_BETWEEN_MOLEHILLS, "Between Molehills" },
+};
+
+static const std::pair<enum ability_e, const char*> kStartingAbilities[] = {
+    { ABILITY_0_BARGE, "Beak Barge" },
+    { ABILITY_1_BEAK_BOMB, "Beak Bomb" },
+    { ABILITY_2_BEAK_BUSTER, "Beak Buster" },
+    { ABILITY_3_CAMERA_CONTROL, "Camera Control" },
+    { ABILITY_4_CLAW_SWIPE, "Claw Swipe" },
+    { ABILITY_5_CLIMB, "Climb" },
+    { ABILITY_6_EGGS, "Eggs" },
+    { ABILITY_7_FEATHERY_FLAP, "Feathery Flap" },
+    { ABILITY_8_FLAP_FLIP, "Flap Flip" },
+    { ABILITY_9_FLIGHT, "Flight" },
+    { ABILITY_B_RATATAT_RAP, "Rat-a-tat Rap" },
+    { ABILITY_C_ROLL, "Roll" },
+    { ABILITY_D_SHOCK_JUMP, "Shock Jump" },
+    { ABILITY_E_WADING_BOOTS, "Wading Boots" },
+    { ABILITY_F_DIVE, "Dive" },
+    { ABILITY_10_TALON_TROT, "Talon Trot" },
+    { ABILITY_11_TURBO_TALON, "Turbo Talon" },
+    { ABILITY_12_WONDERWING, "Wonderwing" },
+};
+
+static const char* const kStartingConsumables[] = { "Blue Eggs", "Red Feathers", "Gold Feathers" };
+
+static void SetMask(const char* cvar, int32_t mask) {
+    CVarSetInteger(cvar, mask);
+    Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+}
+
+static void DrawBit(const char* label, const char* cvar, int32_t bit, const std::string& tooltip) {
+    const int32_t mask = CVarGetInteger(cvar, 0);
+    bool isOn = mask >> bit & 1;
+    if (Checkbox(label, &isOn, CheckboxOptions().Color(WIDGET_COLOR).Tooltip(tooltip.c_str()))) {
+        SetMask(cvar, isOn ? mask | 1 << bit : mask & ~(1 << bit));
+    }
+}
+
+static void DrawAllButtons(const char* cvar, int32_t all) {
+    ImGui::PushID(cvar);
+    if (Button("Enable All",
+               ButtonOptions().Color(Colors::Green).Size(ImVec2(ImGui::GetContentRegionAvail().x * 0.5f, 0)))) {
+        SetMask(cvar, all);
+    }
+    ImGui::SameLine();
+    if (Button("Disable All", ButtonOptions().Color(Colors::Red))) {
+        SetMask(cvar, 0);
+    }
+    ImGui::PopID();
+}
+
 void LighthouseMenu::AddMenuRando() {
+    Rando::Spoiler::RefreshFiles();
 
     // Add Rando Menu
     AddMenuEntry("Rando", CVAR_SETTING("Menu.RandoSidebarSection"));
 
-    // Rando - General
-    AddSidebarEntry("Rando", "General", 1);
+    // General
     WidgetPath path = { "Rando", "General", SECTION_COLUMN_1 };
-
-    AddWidget(path, "Settings", WIDGET_SEPARATOR_TEXT);
+    AddSidebarEntry("Rando", path.sidebarName, 1);
 
     AddWidget(path, "Enable Rando", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_RANDOMIZER_SETTING("Enable"))
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
         .Options(CheckboxOptions().Tooltip("Enables Randomizer on the next new save file."));
-    AddWidget(path, "Logic Mode", WIDGET_CUSTOM)
+    AddWidget(path, "Seed", WIDGET_CUSTOM).OverrideFor(SAFE_FOR_RETROACHIEVEMENTS).CustomFunction([](WidgetInfo& info) {
+        CVarInputString("Seed", CVAR_RANDOMIZER_SETTING("InputSeed"),
+                        InputOptions()
+                            .Color(WIDGET_COLOR)
+                            .PlaceholderText("Random")
+                            .Tooltip("Leave empty for a random seed. Up to 31 letters, numbers, spaces, - and _."));
+    });
+    AddWidget(path, "Game Mode", WIDGET_CVAR_COMBOBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
-        .CustomFunction([](WidgetInfo& info) {
-            int32_t currentIndex = CVarGetInteger(Rando::StaticData::Options[RO_LOGIC].cvar, 0);
-            const char* widgetLabel = logicModes[currentIndex];
-
-            ImGui::SetNextItemWidth(ImGui::GetContentRegionMax().x * 0.5f);
-            UIWidgets::PushStyleCombobox(WIDGET_COLOR);
-            if (ImGui::BeginCombo("##randoLogicMode", widgetLabel)) {
-                for (int i = 0; i < IM_ARRAYSIZE(logicModes); i++) {
-                    const bool isSelected = (currentIndex == i);
-
-                    if (ImGui::Selectable(logicModes[i], isSelected)) {
-                        CVarSetInteger(Rando::StaticData::Options[RO_LOGIC].cvar, i);
-                    }
-
-                    if (isSelected) {
-                        ImGui::SetItemDefaultFocus();
-                    }
-                }
-                ImGui::EndCombo();
-            }
-            UIWidgets::PopStyleCombobox();
-        });
+        .CVar(Rando::StaticData::Options[RO_GAME_MODE].cvar)
+        .Options(ComboboxOptions()
+                     .ComboMap(kGameModeLabels)
+                     .DefaultIndex(RO_GAME_MODE_STANDARD)
+                     .Tooltip("Standard is won by defeating Gruntilda.\n"
+                              "In Stop 'N' Swop Hunt the game ends when all of the SNS items are found."));
+    AddWidget(path, "Logic", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_LOGIC].cvar)
+        .Options(ComboboxOptions()
+                     .ComboMap(kLogicLabels)
+                     .DefaultIndex(RO_LOGIC_GLITCHLESS)
+                     .Tooltip("Glitchless places items so that every seed can be finished without glitches.\n"
+                              "No Logic places items anywhere, so a seed may be impossible to finish."));
     AddWidget(path, "Load Existing Spoiler Log", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_RANDOMIZER_SETTING("UseExistingLog"))
@@ -71,82 +126,32 @@ void LighthouseMenu::AddMenuRando() {
     AddWidget(path, "Available Spoiler Logs", WIDGET_CUSTOM)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CustomFunction([](WidgetInfo& info) {
-            std::vector<const char*> spoilerLogPtrs;
-            spoilerLogPtrs.reserve(Rando::Spoiler::spoilerLogs.size());
-            for (const auto& log : Rando::Spoiler::spoilerLogs) {
-                spoilerLogPtrs.push_back(log.c_str());
-            }
-
+            const std::vector<std::string>& files = Rando::Spoiler::GetFiles();
+            const std::string picked = CVarGetString(CVAR_RANDOMIZER_SETTING("SpoilerFile"), "");
+            int32_t index = (int32_t)(std::find(files.begin(), files.end(), picked) - files.begin());
             ImGui::BeginDisabled(!CVarGetInteger(CVAR_RANDOMIZER_SETTING("UseExistingLog"), 0));
-            if (UIWidgets::CVarCombobox("Seed", CVAR_RANDOMIZER_SETTING("SpoilerFileIndex"), spoilerLogPtrs,
-                                        { .labelPosition = UIWidgets::LabelPositions::None, .color = WIDGET_COLOR })) {
-                if (CVarGetInteger(CVAR_RANDOMIZER_SETTING("SpoilerFileIndex"), 0) == 0) {
-                    CVarSetString(CVAR_RANDOMIZER_SETTING("SpoilerFile"), "");
-                } else {
-                    std::string spoilerName =
-                        Rando::Spoiler::spoilerLogs[CVarGetInteger(CVAR_RANDOMIZER_SETTING("SpoilerFileIndex"), 0)];
-                    CVarSetString(CVAR_RANDOMIZER_SETTING("SpoilerFile"), spoilerName.c_str());
-                }
+            if (Combobox("Spoiler Log", &index, files, ComboboxOptions().Color(WIDGET_COLOR)) &&
+                index < (int32_t)files.size()) {
+                CVarSetString(CVAR_RANDOMIZER_SETTING("SpoilerFile"), files[index].c_str());
+                Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
             }
-            ImGui::SameLine();
-            if (UIWidgets::Button(ICON_FA_REFRESH, UIWidgets::ButtonOptions()
-                                                       .Color(WIDGET_COLOR)
-                                                       .Size(ImVec2(32.0f, 32.0f))
-                                                       .Tooltip("Refreshes the list of Spoiler Logs."))) {
-                Rando::Spoiler::RefreshSpoilerLogs();
+            if (Button("Refresh", ButtonOptions().Color(WIDGET_COLOR).Tooltip("Refreshes the list of Spoiler Logs."))) {
+                Rando::Spoiler::RefreshFiles();
             }
             ImGui::EndDisabled();
         });
-
     AddWidget(path, "Send Collection Notifications", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_RANDOMIZER_SETTING("RandoNotifications"))
-        .Options(CheckboxOptions().Tooltip("Sends notifications when you collect a Rando Item."));
+        .Options(CheckboxOptions()
+                     .Tooltip("Sends notifications when you or a teammate collects a Rando Item.")
+                     .DefaultValue(true));
 
-    AddWidget(path, "Manual Seed Options", WIDGET_SEPARATOR_TEXT);
-
-    AddWidget(path, "Manual Seed ID", WIDGET_CUSTOM)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
-        .CustomFunction([](WidgetInfo& info) {
-            // TODO: Seeded Glitchless Generation
-            ImGui::BeginDisabled(true);
-            UIWidgets::CVarCheckbox("Use Manual Seed Input", CVAR_RANDOMIZER_SETTING("ManualInput"),
-                                    UIWidgets::CheckboxOptions().Color(WIDGET_COLOR));
-
-            UIWidgets::PushStyleSlider();
-            static char seed[256];
-            std::string stringSeed = CVarGetString(CVAR_RANDOMIZER_SETTING("InputSeed"), "");
-            strcpy(seed, stringSeed.c_str());
-
-            // ImGui::BeginDisabled(!CVarGetInteger(CVAR_RANDOMIZER_SETTING("ManualInput"), 0));
-            ImGui::InputText("##Seed", seed, sizeof(seed), ImGuiInputTextFlags_CallbackAlways,
-                             [](ImGuiInputTextCallbackData* data) {
-                                 CVarSetString(CVAR_RANDOMIZER_SETTING("InputSeed"), data->Buf);
-                                 return 0;
-                             });
-            if (stringSeed.length() < 1) {
-                ImGui::SameLine(17.0f);
-                ImGui::TextColored(ImVec4(1.0f, 1.0f, 1.0f, 0.4f), "Leave blank for random seed");
-            }
-            // ImGui::EndDisabled();
-            ImGui::EndDisabled();
-
-            UIWidgets::PopStyleSlider();
-        });
-
-    AddWidget(path, "Seed Metrics", WIDGET_SEPARATOR_TEXT);
-
-    AddWidget(path, "Metrics", WIDGET_CUSTOM)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
-        .CustomFunction([](WidgetInfo& info) { DrawSeedMetrics(); })
-        .HideInSearch(true);
-
-    // Rando - Shuffle Options
-    AddSidebarEntry("Rando", "Shuffle Options", 2);
+    // Shuffle Options
     path = { "Rando", "Shuffle Options", SECTION_COLUMN_1 };
+    AddSidebarEntry("Rando", path.sidebarName, 2);
 
-    AddWidget(path, "Shuffle Collectables", WIDGET_SEPARATOR_TEXT);
-
+    AddWidget(path, "Collectibles", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Shuffle Empty Honeycombs", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_EMPTY_HONEYCOMBS].cvar)
@@ -159,10 +164,6 @@ void LighthouseMenu::AddMenuRando() {
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_JINJOS].cvar)
         .Options(CheckboxOptions().Tooltip("Shuffles Jinjos into the Pool."));
-    AddWidget(path, "Shuffle Molehills", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
-        .CVar(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar)
-        .Options(CheckboxOptions().Tooltip("Shuffles which abilities each Molehill unlocks."));
     AddWidget(path, "Shuffle Mumbo Tokens", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_MUMBO_TOKENS].cvar)
@@ -171,152 +172,117 @@ void LighthouseMenu::AddMenuRando() {
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_MUSIC_NOTES].cvar)
         .Options(CheckboxOptions().Tooltip("Shuffles Music Notes into the Pool."));
+    AddWidget(path, "Shuffle Stop 'N' Swop", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_STOP_N_SWOP].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles the Stop 'N' Swop eggs and the ice key into the Pool."));
+
+    AddWidget(path, "Abilities", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Shuffle Cheato's Rewards", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_CHEATO_REWARDS].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Cheato's three codes into the Pool. Each Cheato gives what his "
+                                           "spot holds, and a code works at the sandcastle once you own it."));
+    AddWidget(path, "Shuffle Transformations", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_TRANSFORMATIONS].cvar)
+        .Options(
+            CheckboxOptions().Tooltip("Shuffles Mumbo's five transformations into the Pool. Mumbo accepts tokens for "
+                                      "a reward, and then will transform you if you own the transformation."));
+    AddWidget(path, "Shuffle Molehills", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar)
+        .Options(ComboboxOptions()
+                     .ComboMap(kMolehillLabels)
+                     .DefaultIndex(RO_MOLEHILLS_OFF)
+                     .Tooltip("Anywhere shuffles the moves Bottles teaches into the Pool.\n"
+                              "Between Molehills shuffles them among his molehills."));
+
+    AddWidget(path, "Lair", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Shuffle Note Doors", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_NOTE_DOORS].cvar)
+        .Options(
+            CheckboxOptions().Tooltip("Gives each note door a different cost. The last one still needs 810 notes."));
 
     path.column = SECTION_COLUMN_2;
 
-    AddWidget(path, "Win Conditions", WIDGET_SEPARATOR_TEXT);
-    AddWidget(path, "Stop n Swop Hunt", WIDGET_CVAR_CHECKBOX)
+    AddWidget(path, "Consumables", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Shuffle Beehive Honeycombs", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
-        .CVar(Rando::StaticData::Options[RO_SHUFFLE_STOP_N_SWOP].cvar)
-        .Options(CheckboxOptions().Tooltip("Shuffles Stop n Swop items into the Pool, collect all of them to win."));
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_BEEHIVE_HONEYCOMBS].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Beehive Honeycombs into the Pool."));
+    AddWidget(path, "Shuffle Blue Eggs", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_BLUE_EGGS].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Blue Eggs into the Pool."));
+    AddWidget(path, "Shuffle Extra Lives", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_EXTRA_LIVES].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Extra Lives into the Pool."));
 
-    // Rando - Starting Loadout
-    AddSidebarEntry("Rando", "Starting Loadout", 1);
+    AddWidget(path, "Traps", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Enable Traps", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_TRAPS].cvar)
+        .Options(CheckboxOptions().Tooltip("Replaces some shuffled Beehive Honeycombs, Blue Eggs and Extra Lives with "
+                                           "traps. Needs at least one of those shuffles enabled."));
+    AddWidget(path, "Trap Percentage", WIDGET_CVAR_SLIDER_INT)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_TRAP_PERCENTAGE].cvar)
+        .PreFunc([](WidgetInfo& info) {
+            info.isHidden = CVarGetInteger(Rando::StaticData::Options[RO_TRAPS].cvar, RO_GENERIC_OFF) == RO_GENERIC_OFF;
+        })
+        .Options(IntSliderOptions()
+                     .Min(0)
+                     .Max(100)
+                     .DefaultValue(Rando::StaticData::Options[RO_TRAP_PERCENTAGE].defaultValue)
+                     .ShowButtons(true)
+                     .Format("%d%%")
+                     .Tooltip("Share of shuffled Beehive Honeycombs, Blue Eggs and Extra Lives that become traps."));
+
+    // Starting Loadout
     path = { "Rando", "Starting Loadout", SECTION_COLUMN_1 };
+    AddSidebarEntry("Rando", path.sidebarName, 1);
 
     AddWidget(path, "Starting Abilities", WIDGET_SEPARATOR_TEXT);
-
     AddWidget(path, "Abilities", WIDGET_CUSTOM)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CustomFunction([](WidgetInfo& info) {
-            std::string abilityToolTip;
-            bool defaultValue = false;
-
-            ImGui::PushID(SECTION_COLUMN_1);
-            if (UIWidgets::Button("Enable All", UIWidgets::ButtonOptions()
-                                                    .Color(UIWidgets::Colors::Green)
-                                                    .Size(ImVec2(ImGui::GetContentRegionAvail().x * 0.5f, 0)))) {
-                for (auto& [abilityId, abilityInfo] : abilityLoadoutMap) {
-                    if (abilityId == ABILITY_A_HOLD_A_JUMP_HIGHER || abilityId == ABILITY_13_1ST_NOTEDOOR) {
-                        continue;
-                    }
-                    CVarSetInteger(abilityInfo.second, true);
-                }
-                Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+            const char* cvar = Rando::StaticData::Options[RO_STARTING_ABILITIES].cvar;
+            int32_t all = 0;
+            for (const auto& [ability, name] : kStartingAbilities) {
+                all |= 1 << ability;
             }
-            ImGui::SameLine();
-            if (UIWidgets::Button("Disable All", UIWidgets::ButtonOptions().Color(UIWidgets::Colors::Red))) {
-                for (auto& [abilityId, abilityInfo] : abilityLoadoutMap) {
-                    if (abilityId == ABILITY_A_HOLD_A_JUMP_HIGHER || abilityId == ABILITY_13_1ST_NOTEDOOR) {
-                        continue;
-                    }
-                    CVarSetInteger(abilityInfo.second, false);
-                }
-                Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
-            }
-            ImGui::PopID();
-
+            DrawAllButtons(cvar, all);
             if (ImGui::BeginTable("Abilities Table", 3, ImGuiTableFlags_SizingStretchSame)) {
-                ImGui::TableNextColumn();
-
-                for (auto& [abilityId, abilityInfo] : abilityLoadoutMap) {
-                    abilityToolTip = fmt::format("Start with {} unlocked.", abilityInfo.first);
-                    defaultValue = abilityId == ABILITY_A_HOLD_A_JUMP_HIGHER || abilityId == ABILITY_13_1ST_NOTEDOOR
-                                       ? true
-                                       : false;
-
-                    ImGui::BeginDisabled(abilityId == ABILITY_A_HOLD_A_JUMP_HIGHER ||
-                                         abilityId == ABILITY_13_1ST_NOTEDOOR);
-                    UIWidgets::CVarCheckbox(abilityInfo.first, abilityInfo.second,
-                                            UIWidgets::CheckboxOptions()
-                                                .Color(WIDGET_COLOR)
-                                                .Tooltip(abilityToolTip.c_str())
-                                                .DefaultValue(defaultValue));
-                    ImGui::EndDisabled();
+                for (const auto& [ability, name] : kStartingAbilities) {
                     ImGui::TableNextColumn();
+                    DrawBit(name, cvar, ability, fmt::format("Starts the file with {} unlocked.", name));
                 }
                 ImGui::EndTable();
             }
         });
 
     AddWidget(path, "Starting Consumables", WIDGET_SEPARATOR_TEXT);
-
     AddWidget(path, "Consumables", WIDGET_CUSTOM)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CustomFunction([](WidgetInfo& info) {
-            std::string itemToolTip;
-            bool defaultValue = false;
-
-            ImGui::PushID(SECTION_COLUMN_2);
-            if (UIWidgets::Button("Enable All", UIWidgets::ButtonOptions()
-                                                    .Color(UIWidgets::Colors::Green)
-                                                    .Size(ImVec2(ImGui::GetContentRegionAvail().x * 0.5f, 0)))) {
-                for (auto& [itemId, itemInfo] : itemLoadoutMap) {
-                    CVarSetInteger(itemInfo.second, true);
-                }
-                Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
-            }
-            ImGui::SameLine();
-            if (UIWidgets::Button("Disable All", UIWidgets::ButtonOptions().Color(UIWidgets::Colors::Red))) {
-                for (auto& [itemId, itemInfo] : itemLoadoutMap) {
-                    CVarSetInteger(itemInfo.second, false);
-                }
-                Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
-            }
-            ImGui::PopID();
-
+            const char* cvar = Rando::StaticData::Options[RO_STARTING_CONSUMABLES].cvar;
+            const int32_t count = (int32_t)std::size(kStartingConsumables);
+            DrawAllButtons(cvar, (1 << count) - 1);
             if (ImGui::BeginTable("Items Table", 3, ImGuiTableFlags_SizingStretchSame)) {
-                ImGui::TableNextColumn();
-
-                for (auto& [itemId, itemInfo] : itemLoadoutMap) {
-                    itemToolTip = fmt::format("Start with max {}.", itemInfo.first);
-
-                    UIWidgets::CVarCheckbox(
-                        itemInfo.first, itemInfo.second,
-                        UIWidgets::CheckboxOptions().Color(WIDGET_COLOR).Tooltip(itemToolTip.c_str()));
+                for (int32_t i = 0; i < count; i++) {
                     ImGui::TableNextColumn();
+                    DrawBit(kStartingConsumables[i], cvar, i,
+                            fmt::format("Starts the file with max {}.", kStartingConsumables[i]));
                 }
                 ImGui::EndTable();
             }
         });
 
-    // Rando - Junk Options
-    AddSidebarEntry("Rando", "Junk Options", 1);
-    path = { "Rando", "Junk Options", SECTION_COLUMN_1 };
-
-    AddWidget(path, "Enable Junk", WIDGET_SEPARATOR_TEXT);
-
-    AddWidget(path, "Spawn Junk For Obtained Checks", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
-        .CVar(Rando::StaticData::Options[RO_SPAWN_JUNK].cvar)
-        .Options(CheckboxOptions().Tooltip("Spawns a junk item in place of an object that has already been collected."))
-        .Callback([](WidgetInfo& info) { UpdateJunkList(); });
-
-    AddWidget(path, "Junk Selection", WIDGET_SEPARATOR_TEXT);
-
-    AddWidget(path, "Honeycomb Refills", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
-        .CVar(CVAR_RANDOMIZER_SETTING("Junk.HealthRefill"))
-        .Options(CheckboxOptions().Tooltip("Adds Health Refills to the Junk List."))
-        .Callback([](WidgetInfo& info) { UpdateJunkList(); });
-    AddWidget(path, "Blue Eggs", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
-        .CVar(CVAR_RANDOMIZER_SETTING("Junk.BlueEggs"))
-        .Options(CheckboxOptions().Tooltip("Adds Blue Eggs to the Junk List."))
-        .Callback([](WidgetInfo& info) { UpdateJunkList(); });
-    AddWidget(path, "Red Feathers", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
-        .CVar(CVAR_RANDOMIZER_SETTING("Junk.RedFeathers"))
-        .Options(CheckboxOptions().Tooltip("Adds Red Feathers to the Junk List."))
-        .Callback([](WidgetInfo& info) { UpdateJunkList(); });
-    AddWidget(path, "Gold Feathers", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
-        .CVar(CVAR_RANDOMIZER_SETTING("Junk.GoldFeathers"))
-        .Options(CheckboxOptions().Tooltip("Adds Gold Feathers to the Junk List."))
-        .Callback([](WidgetInfo& info) { UpdateJunkList(); });
-
-    // Rando - Check Tracker
-    path.sidebarName = "Check Tracker";
+    // Check Tracker
+    path = { "Rando", "Check Tracker", SECTION_COLUMN_1 };
     AddSidebarEntry("Rando", path.sidebarName, 1);
     AddWidget(path, "Popout Settings", WIDGET_WINDOW_BUTTON)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
@@ -324,5 +290,4 @@ void LighthouseMenu::AddMenuRando() {
         .WindowName("Check Tracker Settings")
         .HideInSearch(true);
 }
-
 } // namespace LighthouseGui

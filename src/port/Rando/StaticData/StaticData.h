@@ -1,73 +1,45 @@
 #ifndef RANDO_STATIC_DATA_H
 #define RANDO_STATIC_DATA_H
 
-#include <map>
-#include <array>
 #include <string>
+#include <string_view>
+
 #include "port/Rando/Types.h"
 
+extern "C" {
 #include "enums.h"
+}
 
 namespace Rando {
 
 namespace StaticData {
-void SendCollisionNotification(RandoCheckId randoCheckId);
-void SendRemoteCheckNotification(RandoCheckId randoCheckId, const std::string& collectorName);
-
-struct RandoLogicData {
-    const char* name;
-    bool canAccess;
-    bool isFilled;
-    bool isShuffled;
-};
 
 struct RandoStaticCheck {
     RandoCheckId randoCheckId;
+    const char* key;
     const char* name;
     RandoCheckType randoCheckType;
-    int32_t worldId;
-    int32_t actorId;
-    int32_t collectionId;
-    int32_t posX;
-    int32_t posY;
-    int32_t posZ;
+    int32_t flag;
+    level_e levelId;
+    RandoItemId randoItemId;
+    RandoOptionId randoOptionId;
 };
-
-RandoCheckId GetCheckByPosition(int32_t posX, int32_t posY, int32_t posZ);
-RandoCheckId GetCheckByMumboTokenId(mumbotoken_e tokenId);
-RandoCheckId GetCheckByHoneycombId(honeycomb_e honeycombId);
-RandoCheckId GetCheckByJiggyId(int32_t jiggyId);
-RandoCheckId GetJinjoJiggyCheckByLevelId(int16_t levelId);
-RandoCheckId GetCheckByAbilityId(int32_t abilityId);
-
-extern std::map<RandoCheckId, RandoStaticCheck> Checks;
-extern std::map<RandoCheckId, std::tuple<int32_t, int32_t, int32_t>> multiSpawnCheckMap;
 
 struct RandoStaticItem {
     RandoItemId randoItemId;
-    const char* spoilerName;
+    const char* key;
     const char* article;
     const char* name;
     RandoItemType randoItemType;
-    int16_t actorId;
+    level_e levelId;
+    int32_t param;
 };
 
-RandoItemId GetRandoItemByActorId(actor_e actorId);
-
-extern std::map<RandoItemId, RandoStaticItem> Items;
-
-// struct RandoStaticEntrance {
-//     RandoEntranceId randoEntranceId;
-//     const char* name;
-//     int16_t destinationId;
-//     RandoEntranceType randoEntranceType;
-//     WarpNodes deathWarpId;
-//     int16_t deathArea;
-// };
-
-// extern std::map<RandoEntranceId, RandoStaticEntrance> Entrances;
-
-// RandoEntranceId GetEntranceIdFromDestination(int16_t destinationId);
+struct RandoStaticSpot {
+    RandoCheckId randoCheckId;
+    map_e mapId;
+    int16_t position[3];
+};
 
 struct RandoStaticOption {
     RandoOptionId randoOptionId;
@@ -76,17 +48,36 @@ struct RandoStaticOption {
     int32_t defaultValue;
 };
 
-extern std::map<RandoOptionId, RandoStaticOption> Options;
+extern const RandoStaticCheck Checks[RC_MAX];
+extern const RandoStaticItem Items[RI_MAX];
+extern const RandoStaticOption Options[RO_MAX];
 
-struct RandoStaticFlag {
-    RandoInf randoFlagId;
-    const char* name;
-    int32_t defaultValue;
-};
+// Whether a file with these options shuffles a check.
+inline bool IsShuffledBy(const int32_t* options, RandoCheckId randoCheckId) {
+    const RandoOptionId option = Checks[randoCheckId].randoOptionId;
+    return option != RO_MAX && options[option] != RO_GENERIC_OFF;
+}
 
-extern std::map<RandoInf, RandoStaticFlag> Flags;
+// Whether a file with these options places a check.
+inline bool IsPlacedBy(const int32_t* options, RandoCheckId randoCheckId) {
+    const RandoStaticCheck& check = Checks[randoCheckId];
+    if (check.randoOptionId == RO_MAX) {
+        return false;
+    }
+    const bool isHunted =
+        check.randoCheckType == RCTYPE_STOP_N_SWOP && options[RO_GAME_MODE] == RO_GAME_MODE_STOP_N_SWOP_HUNT;
+    return IsShuffledBy(options, randoCheckId) || isHunted || check.randoCheckType == RCTYPE_JIGGY ||
+           check.randoCheckType == RCTYPE_EMPTY_HONEYCOMB || check.randoCheckType == RCTYPE_MUMBO_TOKEN;
+}
 
-void ModifyRandoInfFlagState(RandoCheckId randoCheckId);
+RandoCheckId GetCheckBySpot(int32_t mapId, int32_t x, int32_t y, int32_t z);
+const RandoStaticSpot* GetSpot(RandoCheckId randoCheckId);
+RandoCheckId GetCheckByDrop(int32_t mapId, int32_t bundleId, int32_t index, int32_t x, int32_t z);
+RandoCheckId GetCheckByFlag(RandoCheckType randoCheckType, int32_t flag);
+RandoCheckId GetCheckByKey(std::string_view key);
+RandoItemId GetItemByKey(std::string_view key);
+std::string GetNameWithArticle(RandoItemId randoItemId);
+RandoOptionId GetOptionByName(std::string_view name);
 
 } // namespace StaticData
 

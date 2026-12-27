@@ -166,7 +166,8 @@ static void __chMumbo_textCallback(ActorMarker *caller, enum asset_e text_id, s3
             this->has_met_before = FALSE;
             if(this->unk38_31 != 0){
                 coMusicPlayer_playMusic(COMUSIC_2B_DING_B, 28000);
-                item_adjustByDiffWithHud(ITEM_1C_MUMBO_TOKEN, -this->unk38_31);
+//              item_adjustByDiffWithHud(ITEM_1C_MUMBO_TOKEN, -this->unk38_31);
+                if (EventSystem_Should(VB_SPEND_MUMBO_TOKENS, true)) item_adjustByDiffWithHud(ITEM_1C_MUMBO_TOKEN, -this->unk38_31);
                 this->unk38_31 = 0;
             }
             subaddie_set_state_with_direction(this, 5, 0.0f, 1);
@@ -179,7 +180,8 @@ static void __chMumbo_textCallback(ActorMarker *caller, enum asset_e text_id, s3
             this->unk10_12 = 1;
             if(this->unk38_31){
                 coMusicPlayer_playMusic(COMUSIC_2B_DING_B, 28000);
-                item_adjustByDiffWithHud(ITEM_1C_MUMBO_TOKEN, -this->unk38_31);
+//              item_adjustByDiffWithHud(ITEM_1C_MUMBO_TOKEN, -this->unk38_31);
+                if (EventSystem_Should(VB_SPEND_MUMBO_TOKENS, true)) item_adjustByDiffWithHud(ITEM_1C_MUMBO_TOKEN, -this->unk38_31);
             }
             
         case VER_SELECT(ASSET_DAE_DIALOG_MUMBO_TREX_START, 0xA2C, 0, 0): //L802D1B48
@@ -365,7 +367,8 @@ void chMumbo_update(Actor *this) {
                         } else {
                             if (this->unk38_31) {
                                 coMusicPlayer_playMusic((enum comusic_e)SFX_2B_BULL_MOO_1, 28000);
-                                item_adjustByDiffWithHud(ITEM_1C_MUMBO_TOKEN, -this->unk38_31);
+//                              item_adjustByDiffWithHud(ITEM_1C_MUMBO_TOKEN, -this->unk38_31);
+                                if (EventSystem_Should(VB_SPEND_MUMBO_TOKENS, true)) item_adjustByDiffWithHud(ITEM_1C_MUMBO_TOKEN, -this->unk38_31);
                             }
                             subaddie_set_state(this, 5);
                         }
@@ -408,9 +411,9 @@ void chMumbo_update(Actor *this) {
                         && (player_getTransformation() != wishwashy))
                 ) {
 //                  player_transform(TRANSFORM_1_BANJO);
-                    if (EventSystem_Should(VB_MUMBO_CAST, true, TRANSFORM_1_BANJO)) player_transform(TRANSFORM_1_BANJO);
+                    if (EventSystem_Should(VB_MUMBO_CAST, true, TRANSFORM_1_BANJO, this)) player_transform(TRANSFORM_1_BANJO);
 //              } else if (player_transform(D_8037DDF0)) {
-                } else if (EventSystem_Should(VB_MUMBO_CAST, true, D_8037DDF0) ? player_transform(D_8037DDF0) : true) {
+                } else if (EventSystem_Should(VB_MUMBO_CAST, true, D_8037DDF0, this) ? player_transform(D_8037DDF0) : true) {
 //                  if (D_8037DDF0 != TRANSFORM_7_WISHWASHY) {
                     if (D_8037DDF0 != wishwashy) {
                         if (fileProgressFlag_getAndSet(__bkProgId_from_transformationId(D_8037DDF0), true)) {

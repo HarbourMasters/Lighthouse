@@ -8,7 +8,9 @@
 #include "port/UI/LighthouseModals.h"
 #include "port/Enhancements/Retention/Retention.h"
 #include "port/Romhack/RomhackCompat.h"
+#include "port/Rando/ItemQueue/ItemQueue.h"
 #include "port/Rando/Rando.h"
+#include "port/Save/SaveManager.h"
 #include <algorithm>
 #include <string>
 #include <vector>
@@ -30,6 +32,12 @@ static std::string TeamStateSignature() {
         sig += " (rando:" + std::to_string((int32_t)RANDO_SEED) + ")";
     }
     return sig;
+}
+
+// In a randomizer file a shuffled count comes from the items the file received, not from the team's save.
+// ItemQueue::SetTeamChecks gives the file what the team collected.
+static bool IsRandoOwned(RandoOptionId shuffle) {
+    return IS_RANDO && RANDO_SAVE_OPTIONS[shuffle];
 }
 
 // Snapshot a decomp byte-array score/flag section into a JSON byte array.
@@ -59,6 +67,10 @@ void Anchor::SendPacket_UpdateTeamState() {
     // Don't overwrite the team's stored save with progress from a different game than the room is
     // running. This covers answering a teammate's request as well as our own saves.
     if (!IsSaveLoaded() || !roomState.syncItemsAndFlags || !LocalGameMatchesRoom()) {
+        return;
+    }
+    // Nor during a character parade. It plays in an emptied game (gcparade_8031ABF8).
+    if (volatileFlag_get(VOLATILE_FLAG_1F_IN_CHARACTER_PARADE)) {
         return;
     }
     // Nor with our file before the team's catch-up has applied to it.
@@ -96,20 +108,8 @@ void Anchor::SendPacket_UpdateTeamState() {
     payload["state"]["puzzlePos"] = PuzzleStep_SnapshotPositions();
     payload["state"]["spawnedJiggies"] = SpawnJiggy_Snapshot();
     payload["state"]["huts"] = HutSmash_Snapshot();
-
-    // Randomizer progress lives outside the vanilla score sections: obtained checks + RANDO_INF flags.
     if (IS_RANDO) {
-        std::vector<u8> checks(RC_MAX, 0);
-        for (s32 rc = RC_UNKNOWN + 1; rc < RC_MAX; rc++) {
-            checks[rc] = RANDO_SAVE_CHECKS[rc].obtained ? 1 : 0;
-        }
-        payload["state"]["randoChecks"] = checks;
-
-        std::vector<int32_t> randoFlags(RANDO_INF_MAX, 0);
-        for (s32 i = RANDO_INF_UNKNOWN + 1; i < RANDO_INF_MAX; i++) {
-            randoFlags[i] = RANDO_SAVE_FLAGS[i].flagState;
-        }
-        payload["state"]["randoFlags"] = randoFlags;
+        payload["state"]["randoChecks"] = Rando::ItemQueue::GetTeamChecks();
     }
 
     SendJsonToRemote(payload);
@@ -159,7 +159,8 @@ static bool TeamStateDropsProgress(nlohmann::json& state) {
         { "abilities", ability_getSizeAndPtr, 4 }, // learned only; the used half isn't progress
     };
     for (const auto& section : bitSections) {
-        if (!state.contains(section.key)) {
+        if (!state.contains(section.key) ||
+            (section.getSizeAndPtr == ability_getSizeAndPtr && IsRandoOwned(RO_SHUFFLE_MOLEHILLS))) {
             continue;
         }
         std::vector<u8> local = ScoreBytes(section.getSizeAndPtr);
@@ -171,7 +172,7 @@ static bool TeamStateDropsProgress(nlohmann::json& state) {
         }
     }
     // Notes are a count per level, not bits.
-    if (state.contains("noteScores")) {
+    if (state.contains("noteScores") && !IsRandoOwned(RO_SHUFFLE_MUSIC_NOTES)) {
         std::vector<u8> local = ScoreBytes(itemscore_noteScores_getSizeAndPtr);
         for (size_t i = 0; i < local.size() && i < state["noteScores"].size(); i++) {
             if (local[i] > state["noteScores"][i].get<u8>()) {
@@ -179,11 +180,12 @@ static bool TeamStateDropsProgress(nlohmann::json& state) {
             }
         }
     }
-    // Obtained checks merge in, but RANDO_INF flags are overwritten.
-    if (IS_RANDO && state.contains("randoFlags")) {
-        auto& flags = state["randoFlags"];
-        for (s32 i = RANDO_INF_UNKNOWN + 1; i < RANDO_INF_MAX && i < (s32)flags.size(); i++) {
-            if (RANDO_SAVE_FLAGS[i].flagState && !flags[i].get<int32_t>()) {
+    // Randomizer checks the game doesn't keep a flag for.
+    if (IS_RANDO && state.contains("randoChecks")) {
+        const std::vector<u8> local = Rando::ItemQueue::GetTeamChecks();
+        auto& team = state["randoChecks"];
+        for (size_t i = 0; i < local.size() && i < team.size(); i++) {
+            if (local[i] & ~team[i].get<u8>()) {
                 return true;
             }
         }
@@ -329,7 +331,7 @@ void Anchor::HandlePacket_UpdateTeamState(nlohmann::json& payload) {
         if (state.contains("mumboTokens")) {
             ApplyTeamBytes(state["mumboTokens"], mumboscore_getSizeAndPtr);
         }
-        if (state.contains("noteScores")) {
+        if (state.contains("noteScores") && !IsRandoOwned(RO_SHUFFLE_MUSIC_NOTES)) {
             ApplyTeamBytes(state["noteScores"], itemscore_noteScores_getSizeAndPtr);
         }
         // Per-level retention sets. The live ITEM_C_NOTE / ITEM_12_JINJOS counters are derived from
@@ -342,7 +344,7 @@ void Anchor::HandlePacket_UpdateTeamState(nlohmann::json& payload) {
             ApplyTeamBytes(state["jinjoRetention"], JinjoRetention_GetSizeAndPtr);
             JinjoRetention_RequestReseed();
         }
-        if (state.contains("abilities")) {
+        if (state.contains("abilities") && !IsRandoOwned(RO_SHUFFLE_MOLEHILLS)) {
             ApplyTeamBytes(state["abilities"], ability_getSizeAndPtr);
         }
         // In-memory session sets; takes effect on next map load.
@@ -369,6 +371,10 @@ void Anchor::HandlePacket_UpdateTeamState(nlohmann::json& payload) {
         }
         if (state.contains("huts")) {
             HutSmash_Restore(state["huts"].get<std::vector<int32_t>>());
+        }
+        // After the flags above: a check with a game flag is collected when its flag is set.
+        if (IS_RANDO && state.contains("randoChecks")) {
+            Rando::ItemQueue::SetTeamChecks(state["randoChecks"].get<std::vector<u8>>());
         }
 
         // The reply to our file-load request lands while the map is still the file select. Finish once the
@@ -451,9 +457,13 @@ void Anchor::ApplyLoadedTeamState(nlohmann::json& state) {
             buf[i] = (i < size) ? addr[i] : 0;
         }
         if (incoming.size() >= 5) {
-            buf[0] = incoming[0].get<u8>();
-            buf[4] = incoming[4].get<u8>();
-            if (roomState.shareConsumables) {
+            // A randomizer file counts its jiggies and tokens from the items it received.
+            if (!IS_RANDO) {
+                buf[0] = incoming[0].get<u8>();
+                buf[4] = incoming[4].get<u8>();
+            }
+            // Nor its eggs and feathers: the queue gives this file what the team's checks held.
+            if (roomState.shareConsumables && !IS_RANDO) {
                 buf[1] = incoming[1].get<u8>();
                 buf[2] = incoming[2].get<u8>();
                 buf[3] = incoming[3].get<u8>();
@@ -471,26 +481,5 @@ void Anchor::ApplyLoadedTeamState(nlohmann::json& state) {
             ((u8*)ts)[i] = incoming[i];
         }
         itemscore_timeScores_fromSaveData(ts);
-    }
-
-    // Randomizer catch-up: reconcile check records (obtain without re-granting, see
-    // AdoptRemoteCheck) and take RANDO_INF flags authoritatively.
-    if (IS_RANDO) {
-        if (state.contains("randoChecks")) {
-            auto checks = state["randoChecks"].get<std::vector<u8>>();
-            s32 n = std::min((s32)checks.size(), (s32)RC_MAX);
-            for (s32 rc = RC_UNKNOWN + 1; rc < n; rc++) {
-                if (checks[rc]) {
-                    AdoptRemoteCheck(rc);
-                }
-            }
-        }
-        if (state.contains("randoFlags")) {
-            auto flags = state["randoFlags"].get<std::vector<int32_t>>();
-            s32 n = std::min((s32)flags.size(), (s32)RANDO_INF_MAX);
-            for (s32 i = RANDO_INF_UNKNOWN + 1; i < n; i++) {
-                RANDO_SAVE_FLAGS[i].flagState = flags[i];
-            }
-        }
     }
 }

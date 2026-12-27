@@ -1,13 +1,14 @@
-#include "src/port/ShipInit.hpp"
-#include "src/port/Rando/Logic/Logic.h"
+#include "port/Rando/Logic/Logic.h"
+#include "port/ShipInit.hpp"
 
 using namespace Rando::Logic;
 
 // clang-format off
 static RegisterShipInitFunc initFunc([]() {
-    Regions[RR_MAD_MONSTER_MANSION_CHURCH_CLOCK_TOWER] = RandoRegion{ .regionName = "Church Clock Tower", .mapId = MAP_1B_MMM_MAD_MONSTER_MANSION,
+    Regions[RR_MAD_MONSTER_MANSION_CHURCH_CLOCK_TOWER] = Region{ .name = "Church Clock Tower",
         .checks = {
             CHECK(RC_MMM_JIGGY_CLOCKTOWER_TOP,      CAN_USE_ABILITY(ABILITY_5_CLIMB) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
+            //
             CHECK(RC_MMM_NOTE_CLOCKTOWER_ROOF_1,    true),
             CHECK(RC_MMM_NOTE_CLOCKTOWER_ROOF_2,    true),
             CHECK(RC_MMM_NOTE_CLOCKTOWER_ROOF_3,    true),
@@ -18,12 +19,15 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_CHURCH_EXTERIOR] = RandoRegion{ .regionName = "Church Exterior", .mapId = MAP_1B_MMM_MAD_MONSTER_MANSION,
+    Regions[RR_MAD_MONSTER_MANSION_CHURCH_EXTERIOR] = Region{ .name = "Church Exterior",
         .checks = {
             CHECK(RC_MMM_JIGGY_CEMETARY_POTS,               CAN_USE_ABILITY(ABILITY_6_EGGS)),
+            //
             CHECK(RC_MMM_MUMBO_TOKEN_BEHIND_CHURCH,         true),
             CHECK(RC_MMM_MUMBO_TOKEN_ALCOVE_CLOCK_TOWER,    CAN_USE_ABILITY(ABILITY_10_TALON_TROT)),
+            //
             CHECK(RC_MMM_NOTE_CHURCH_ABOVE_THE_ENTRANCE,    CAN_USE_ABILITY(ABILITY_10_TALON_TROT)),
+            //
             CHECK(RC_MMM_NOTE_CHURCH_ROOFTOP_1,             CAN_USE_ABILITY(ABILITY_10_TALON_TROT)),
             CHECK(RC_MMM_NOTE_CHURCH_ROOFTOP_2,             CAN_USE_ABILITY(ABILITY_10_TALON_TROT)),
             CHECK(RC_MMM_NOTE_CHURCH_ROOFTOP_3,             CAN_USE_ABILITY(ABILITY_10_TALON_TROT)),
@@ -42,14 +46,38 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_CHURCH_INTERIOR] = RandoRegion{ .regionName = "Church Interior", .mapId = MAP_1C_MMM_CHURCH,
+    Regions[RR_MAD_MONSTER_MANSION_CHURCH_INTERIOR] = Region{ .name = "Church Interior",
         .checks = {
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_PEW_NORTHEAST_1,           CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_PEW_NORTHEAST_2,           CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_PEW_NORTHWEST_1,           CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_PEW_NORTHWEST_2,           CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_PEW_SOUTHEAST_1,           CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_PEW_SOUTHEAST_2,           CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_PEW_SOUTHWEST_1,           CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_PEW_SOUTHWEST_2,           CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_CHURCH_ORGAN_LEFT_1,     CAN_ATTACK),
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_CHURCH_ORGAN_LEFT_2,     CAN_ATTACK),
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_CHURCH_ORGAN_LEFT_3,     CAN_ATTACK),
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_CHURCH_ORGAN_RIGHT_1,    CAN_ATTACK),
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_CHURCH_ORGAN_RIGHT_2,    CAN_ATTACK),
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_CHURCH_ORGAN_RIGHT_3,    CAN_ATTACK),
+            //
             CHECK(RC_MMM_MUMBO_TOKEN_TOP_OF_STOOL_INSIDE_CHURCH,    CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
             CHECK(RC_MMM_NOTE_ORGAN_PEDALS_1,                       true),
             CHECK(RC_MMM_NOTE_ORGAN_PEDALS_2,                       true),
+            //
             CHECK(RC_MMM_NOTE_CHURCH_PEW_NORTHEAST,                 CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
             CHECK(RC_MMM_NOTE_CHURCH_PEW_NORTHWEST,                 CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
             CHECK(RC_MMM_NOTE_CHURCH_PEW_SOUTHEAST,                 CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
             CHECK(RC_MMM_NOTE_CHURCH_PEW_SOUTHWEST,                 CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
         },
         .connections = {
@@ -58,13 +86,16 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_CHURCH_INTERIOR_UPPER_ORGAN] = RandoRegion{ .regionName = "Church Organ", .mapId = MAP_1C_MMM_CHURCH,
+    Regions[RR_MAD_MONSTER_MANSION_CHURCH_INTERIOR_UPPER_ORGAN] = Region{ .name = "Church Organ",
         .checks = {
-            CHECK(RC_MMM_JIGGY_MOTZAND,         CAN_USE_ABILITY(ABILITY_2_BEAK_BUSTER)),
-            CHECK(RC_MMM_NOTE_ORGAN_PIPES_1,    true),
-            CHECK(RC_MMM_NOTE_ORGAN_PIPES_2,    true),
-            CHECK(RC_MMM_NOTE_ORGAN_PIPES_3,    true),
-            CHECK(RC_MMM_NOTE_ORGAN_PIPES_4,    true),
+            CHECK(RC_MMM_EXTRA_LIFE_CHURCH_PIPES,   true),
+            //
+            CHECK(RC_MMM_JIGGY_MOTZAND,             CAN_USE_ABILITY(ABILITY_2_BEAK_BUSTER)),
+            //
+            CHECK(RC_MMM_NOTE_ORGAN_PIPES_1,        true),
+            CHECK(RC_MMM_NOTE_ORGAN_PIPES_2,        true),
+            CHECK(RC_MMM_NOTE_ORGAN_PIPES_3,        true),
+            CHECK(RC_MMM_NOTE_ORGAN_PIPES_4,        true),
         },
         .connections = {
             CONNECTION(RR_MAD_MONSTER_MANSION_CHURCH_INTERIOR,          true),
@@ -72,66 +103,148 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_CHURCH_INTERIOR_RAFTERS] = RandoRegion{ .regionName = "Church Rafters", .mapId = MAP_1C_MMM_CHURCH,
+    Regions[RR_MAD_MONSTER_MANSION_CHURCH_INTERIOR_RAFTERS] = Region{ .name = "Church Rafters",
         .checks = {
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_1,                 true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_2,                 true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_3,                 true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_4,                 true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_5,                 true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_6,                 true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_7,                 true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_8,                 true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_9,                 true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_10,                true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_11,                true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_RAFTERS_12,                true),
+            //
             CHECK(RC_MMM_EMPTY_HONEYCOMB_CHURCH_RAFTERS,            true),
+            //
             CHECK(RC_MMM_MUMBO_TOKEN_TOP_OF_RAFTER_INSIDE_CHURCH,   true),
         },
         .connections = {
             CONNECTION(RR_MAD_MONSTER_MANSION_CHURCH_INTERIOR,              true),
             CONNECTION(RR_MAD_MONSTER_MANSION_CHURCH_INTERIOR_UPPER_ORGAN,  true),
         },
+        .events = {
+            EVENT(RA_WITCH_SWITCH_MAD_MONSTER_MANSION, CAN_USE_ABILITY(ABILITY_2_BEAK_BUSTER)),
+        }
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_CHURCH_INTERIOR_WINDOW] = RandoRegion{ .regionName = "Church Banjo Kazooie Window", .mapId = MAP_2B_MMM_SECRET_CHURCH_ROOM,
+    Regions[RR_MAD_MONSTER_MANSION_CHURCH_INTERIOR_WINDOW] = Region{ .name = "Church Banjo Kazooie Window",
         .checks = {
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_1,  true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_2,  true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_3,  true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_4,  true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_5,  true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_6,  true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_7,  true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_8,  true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_9,  true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_10, true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_11, true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_12, true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_13, true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_14, true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_15, true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_16, true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_17, true),
+            CHECK(RC_MMM_BLUE_EGG_CHURCH_WINDOW_18, true),
+            //
+            CHECK(RC_MMM_EXTRA_LIFE_CHURCH_WINDOW,  true),
         },
         .connections = {
             CONNECTION(RR_MAD_MONSTER_MANSION_CHURCH_EXTERIOR, true),
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_ENTRANCE] = RandoRegion{ .regionName = "Mad Monster Mansion", .mapId = MAP_1B_MMM_MAD_MONSTER_MANSION,
+    Regions[RR_MAD_MONSTER_MANSION_ENTRANCE] = Region{ .name = "Mad Monster Mansion",
         .checks = {
+            CHECK(RC_MMM_BLUE_EGG_MANSION_AWNING_1,                     CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            CHECK(RC_MMM_BLUE_EGG_MANSION_AWNING_2,                     CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            CHECK(RC_MMM_BLUE_EGG_MANSION_AWNING_3,                     CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            CHECK(RC_MMM_BLUE_EGG_MANSION_AWNING_4,                     CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            //
+            CHECK(RC_MMM_BLUE_EGG_MAZE_1,                               true),
+            CHECK(RC_MMM_BLUE_EGG_MAZE_2,                               true),
+            CHECK(RC_MMM_BLUE_EGG_MAZE_3,                               true),
+            //
+            CHECK(RC_MMM_BLUE_EGG_NEAR_FOUNTAIN_1,                      true),
+            CHECK(RC_MMM_BLUE_EGG_NEAR_FOUNTAIN_2,                      true),
+            CHECK(RC_MMM_BLUE_EGG_NEAR_FOUNTAIN_3,                      true),
+            CHECK(RC_MMM_BLUE_EGG_NEAR_FOUNTAIN_4,                      true),
+            //
+            CHECK(RC_MMM_BLUE_EGG_NEAR_WELL_1,                          CAN_USE_ABILITY(ABILITY_7_FEATHERY_FLAP)),
+            CHECK(RC_MMM_BLUE_EGG_NEAR_WELL_2,                          CAN_USE_ABILITY(ABILITY_7_FEATHERY_FLAP)),
+            CHECK(RC_MMM_BLUE_EGG_NEAR_WELL_3,                          CAN_USE_ABILITY(ABILITY_7_FEATHERY_FLAP)),
+            CHECK(RC_MMM_BLUE_EGG_NEAR_WELL_4,                          CAN_USE_ABILITY(ABILITY_7_FEATHERY_FLAP)),
+            //
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_IN_THE_MAZE_1,               CAN_ATTACK),
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_IN_THE_MAZE_2,               CAN_ATTACK),
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_IN_THE_MAZE_3,               CAN_ATTACK),
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_IN_THE_TALL_GRASS_1,         CAN_ATTACK),
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_IN_THE_TALL_GRASS_2,         CAN_ATTACK),
+            CHECK(RC_MMM_HONEYCOMB_BEEHIVE_IN_THE_TALL_GRASS_3,         CAN_ATTACK),
+            //
             CHECK(RC_MMM_JIGGY_JINJO,                           	    CAN_COLLECT_JINJOS(LEVEL_A_MAD_MONSTER_MANSION)),
+            //
             CHECK(RC_MMM_JINJO_BLUE,                                  	CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
             CHECK(RC_MMM_JINJO_GREEN,                                 	CAN_USE_ABILITY(ABILITY_5_CLIMB) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
             CHECK(RC_MMM_JINJO_ORANGE,                                	true),
+            //
             CHECK(RC_MMM_MUMBO_TOKEN_HIDDEN_NEAR_FOUNTAIN,            	true),
             CHECK(RC_MMM_MUMBO_TOKEN_IN_THE_MAZE,                     	true),
             CHECK(RC_MMM_MUMBO_TOKEN_INSIDE_WHIPCRACK_IN_FOUNTAIN,    	CAN_USE_ABILITY(ABILITY_6_EGGS)),
             CHECK(RC_MMM_MUMBO_TOKEN_NEAR_FRONT_TUMBLARS_SHED,        	true),
             CHECK(RC_MMM_MUMBO_TOKEN_NEXT_TO_MAZE_HEDGE_RAMP,         	CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            // TODO can we get this with shock jump by itself?
             CHECK(RC_MMM_MUMBO_TOKEN_TOP_OF_TUMBLARS_SHED,            	CAN_USE_ABILITY(ABILITY_10_TALON_TROT) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
+            //
             CHECK(RC_MMM_NOTE_AROUND_THE_WELL_EAST_1,	              	CAN_USE_ABILITY(ABILITY_7_FEATHERY_FLAP)),
             CHECK(RC_MMM_NOTE_AROUND_THE_WELL_EAST_2,                 	CAN_USE_ABILITY(ABILITY_7_FEATHERY_FLAP)),
+            //
             CHECK(RC_MMM_NOTE_AROUND_THE_WELL_WEST_1,                 	CAN_USE_ABILITY(ABILITY_7_FEATHERY_FLAP)),
             CHECK(RC_MMM_NOTE_AROUND_THE_WELL_WEST_2,                 	CAN_USE_ABILITY(ABILITY_7_FEATHERY_FLAP)),
+            //
             CHECK(RC_MMM_NOTE_GRASS_BEHIND_THE_MANSION_1,             	true),
             CHECK(RC_MMM_NOTE_GRASS_BEHIND_THE_MANSION_2,             	true),
             CHECK(RC_MMM_NOTE_GRASS_BEHIND_THE_MANSION_3,             	true),
+            //
             CHECK(RC_MMM_NOTE_MAIN_ENTRANCE_1,                        	true),
             CHECK(RC_MMM_NOTE_MAIN_ENTRANCE_2,                        	true),
             CHECK(RC_MMM_NOTE_MAIN_ENTRANCE_3,                        	true),
             CHECK(RC_MMM_NOTE_MAIN_ENTRANCE_4,                        	true),
-            CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_LOWER_NORTHEAST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
-            CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_LOWER_NORTHWEST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
-            CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_LOWER_SOUTHEAST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
-            CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_LOWER_SOUTHWEST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            //
+            CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_LOWER_NORTHEAST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_ABILITY(ABILITY_10_TALON_TROT) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            //
+            CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_LOWER_NORTHWEST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_ABILITY(ABILITY_10_TALON_TROT) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            //
+            CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_LOWER_SOUTHEAST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_ABILITY(ABILITY_10_TALON_TROT) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            //
+            CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_LOWER_SOUTHWEST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_ABILITY(ABILITY_10_TALON_TROT) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            //
             CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_UPPER_NORTHEAST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB)),
+            //
             CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_UPPER_NORTHWEST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB)),
+            //
             CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_UPPER_SOUTHEAST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB)),
+            //
             CHECK(RC_MMM_NOTE_MANSION_EXTERIOR_UPPER_SOUTHWEST_CORNER,	CAN_USE_ABILITY(ABILITY_5_CLIMB)),
+            //
             CHECK(RC_MMM_NOTE_MAZE_1,                                 	true),
             CHECK(RC_MMM_NOTE_MAZE_2,                                 	true),
             CHECK(RC_MMM_NOTE_MAZE_3,                                 	true),
             CHECK(RC_MMM_NOTE_MAZE_4,                                 	true),
             CHECK(RC_MMM_NOTE_MAZE_5,                                 	true),
             CHECK(RC_MMM_NOTE_MAZE_6,                                 	true),
+            //
+            // TODO can we get this with just shock jump?
             CHECK(RC_MMM_NOTE_SHED_ROOF_1,                            	CAN_USE_ABILITY(ABILITY_10_TALON_TROT) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
             CHECK(RC_MMM_NOTE_SHED_ROOF_2,                            	CAN_USE_ABILITY(ABILITY_10_TALON_TROT) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
             CHECK(RC_MMM_NOTE_SHED_ROOF_3,                            	CAN_USE_ABILITY(ABILITY_10_TALON_TROT) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
             CHECK(RC_MMM_NOTE_SHED_ROOF_4,                            	CAN_USE_ABILITY(ABILITY_10_TALON_TROT) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
+            //
             CHECK(RC_MMM_NOTE_STAGNANT_FOUNTAIN_1,                    	true),
             CHECK(RC_MMM_NOTE_STAGNANT_FOUNTAIN_2,                    	true),
             CHECK(RC_MMM_NOTE_STAGNANT_FOUNTAIN_3,                    	true),
@@ -140,7 +253,7 @@ static RegisterShipInitFunc initFunc([]() {
         .connections = {
             CONNECTION(RR_GRUNTILDAS_LAIR_NEAR_ENTRANCE_MAD_MONSTER_MANSION,    true),
             CONNECTION(RR_MAD_MONSTER_MANSION_INTERIOR_BARREL,                  CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
-            CONNECTION(RR_MAD_MONSTER_MANSION_INTERIOR_BATHROOM,                CAN_BREAK_OBJECT(RA_BREAK_OBJECT_WINDOWS) && (CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN))),
+            CONNECTION(RR_MAD_MONSTER_MANSION_INTERIOR_BATHROOM,                CAN_BREAK_OBJECT(RA_BREAK_OBJECT_WINDOWS) && CAN_USE_ABILITY(ABILITY_5_CLIMB)),
             CONNECTION(RR_MAD_MONSTER_MANSION_INTERIOR_BEDROOM,                 CAN_BREAK_OBJECT(RA_BREAK_OBJECT_WINDOWS) && CAN_USE_ABILITY(ABILITY_5_CLIMB) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
             CONNECTION(RR_MAD_MONSTER_MANSION_INTERIOR_CELLAR,                  CAN_BREAK_OBJECT(RA_BREAK_OBJECT_WOODEN_DOOR)),
             CONNECTION(RR_MAD_MONSTER_MANSION_CHURCH_EXTERIOR,                  CAN_BREAK_OBJECT(RA_BREAK_OBJECT_IRON_GATE)),
@@ -150,14 +263,15 @@ static RegisterShipInitFunc initFunc([]() {
             CONNECTION(RR_MAD_MONSTER_MANSION_INTERIOR_WELL,                    true),
             CONNECTION(RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_BOTTOM_NORTH,     CAN_BREAK_OBJECT(RA_BREAK_OBJECT_WINDOWS)),
             CONNECTION(RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_BOTTOM_SOUTH,     CAN_BREAK_OBJECT(RA_BREAK_OBJECT_WINDOWS)),
-            CONNECTION(RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_MIDDLE_WEST,      CAN_BREAK_OBJECT(RA_BREAK_OBJECT_WINDOWS) && (CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN))),
+            CONNECTION(RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_MIDDLE_WEST,      CAN_BREAK_OBJECT(RA_BREAK_OBJECT_WINDOWS) && CAN_USE_ABILITY(ABILITY_5_CLIMB)),
             CONNECTION(RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_TOP_ATTIC,        CAN_BREAK_OBJECT(RA_BREAK_OBJECT_WINDOWS) && CAN_USE_ABILITY(ABILITY_5_CLIMB) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_BARREL] = RandoRegion{ .regionName = "Barrel at the House Front", .mapId = MAP_2F_MMM_WATERDRAIN_BARREL,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_BARREL] = Region{ .name = "Barrel at the House Front",
         .checks = {
             CHECK(RC_MMM_JIGGY_BARREL_INTERIOR,     true),
+            //
             CHECK(RC_MMM_NOTE_BARREL_INTERIOR_1,    true),
             CHECK(RC_MMM_NOTE_BARREL_INTERIOR_2,    true),
             CHECK(RC_MMM_NOTE_BARREL_INTERIOR_3,    true),
@@ -169,9 +283,10 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_BATHROOM] = RandoRegion{ .regionName = "Bathroom", .mapId = MAP_2C_MMM_BATHROOM,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_BATHROOM] = Region{ .name = "Bathroom",
         .checks = {
             CHECK(RC_MMM_MUMBO_TOKEN_IN_LOGGOS_ROOM, true),
+            //
             CHECK(RC_MMM_SNS_GREEN_EGG,              true),
         },
         .connections = {
@@ -180,10 +295,16 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_BEDROOM] = RandoRegion{ .regionName = "Bedroom", .mapId = MAP_2D_MMM_BEDROOM,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_BEDROOM] = Region{ .name = "Bedroom",
         .checks = {
+            CHECK(RC_MMM_BLUE_EGG_BEDROOM_1, true),
+            CHECK(RC_MMM_BLUE_EGG_BEDROOM_2, true),
+            CHECK(RC_MMM_BLUE_EGG_BEDROOM_3, true),
+            //
             CHECK(RC_MMM_JINJO_YELLOW,                  CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
+            //
             CHECK(RC_MMM_MUMBO_TOKEN_INSIDE_BEDROOM,    true),
+            //
             CHECK(RC_MMM_NOTE_BEDROOM_1,                true),
             CHECK(RC_MMM_NOTE_BEDROOM_2,                true),
             CHECK(RC_MMM_NOTE_BEDROOM_3,                true),
@@ -194,15 +315,23 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_CELLAR] = RandoRegion{ .regionName = "Cellar", .mapId = MAP_1D_MMM_CELLAR,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_CELLAR] = Region{ .name = "Cellar",
         .checks = {
+            CHECK(RC_MMM_BLUE_EGG_CELLAR_1,                     CAN_BREAK_OBJECT(RA_BREAK_OBJECT_CELLAR_CASK)),
+            CHECK(RC_MMM_BLUE_EGG_CELLAR_2,                     CAN_BREAK_OBJECT(RA_BREAK_OBJECT_CELLAR_CASK)),
+            CHECK(RC_MMM_BLUE_EGG_CELLAR_3,                     CAN_BREAK_OBJECT(RA_BREAK_OBJECT_CELLAR_CASK)),
+            //
             CHECK(RC_MMM_JIGGY_CELLAR,                          CAN_BREAK_OBJECT(RA_BREAK_OBJECT_CELLAR_CASK)),
+            //
             CHECK(RC_MMM_JINJO_PINK,                            CAN_BREAK_OBJECT(RA_BREAK_OBJECT_CELLAR_CASK)),
+            //
             CHECK(RC_MMM_MUMBO_TOKEN_INSIDE_BARREL_IN_CELLAR,   CAN_BREAK_OBJECT(RA_BREAK_OBJECT_CELLAR_CASK)),
+            //
             CHECK(RC_MMM_NOTE_BASEMENT_1,                       CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
             CHECK(RC_MMM_NOTE_BASEMENT_2,                       CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
             CHECK(RC_MMM_NOTE_BASEMENT_3,                       CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
             CHECK(RC_MMM_NOTE_BASEMENT_4,                       CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
             CHECK(RC_MMM_SNS_CYAN_EGG,                          true),
         },
         .connections = {
@@ -210,27 +339,40 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_DINING_ROOM] = RandoRegion{ .regionName = "Dining Room", .mapId = MAP_26_MMM_NAPPERS_ROOM,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_DINING_ROOM] = Region{ .name = "Dining Room",
         .checks = {
+            CHECK(RC_MMM_BLUE_EGG_DINING_ROOM_MANTLE_1,             CAN_USE_ABILITY(ABILITY_9_FLIGHT) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP) && CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_BLUE_EGG_DINING_ROOM_MANTLE_2,             CAN_USE_ABILITY(ABILITY_9_FLIGHT) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP) && CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_BLUE_EGG_DINING_ROOM_MANTLE_3,             CAN_USE_ABILITY(ABILITY_9_FLIGHT) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP) && CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_BLUE_EGG_DINING_ROOM_MANTLE_4,             CAN_USE_ABILITY(ABILITY_9_FLIGHT) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP) && CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_BLUE_EGG_DINING_ROOM_MANTLE_5,             CAN_USE_ABILITY(ABILITY_9_FLIGHT) && CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP) && CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
+            CHECK(RC_MMM_EXTRA_LIFE_DINING_ROOM_CHANDELIER,         CAN_USE_ABILITY(ABILITY_9_FLIGHT) && CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
             CHECK(RC_MMM_JIGGY_MANSION_TABLE,                       CAN_USE_ABILITY(ABILITY_D_SHOCK_JUMP)),
+            //
             CHECK(RC_MMM_MUMBO_TOKEN_IN_CHIMNEY_INSIDE_DINING_ROOM, CAN_USE_ABILITY(ABILITY_12_WONDERWING)),
-            CHECK(RC_MMM_NOTE_CHAIR_WEST_SIDE_1,                    true),
-            CHECK(RC_MMM_NOTE_CHAIR_WEST_SIDE_2,                    true),
-            CHECK(RC_MMM_NOTE_CHAIR_WEST_SIDE_3,                    true),
-            CHECK(RC_MMM_NOTE_CHAIR_NORTH_SIDE_1,                   true),
-            CHECK(RC_MMM_NOTE_CHAIR_NORTH_SIDE_2,                   true),
-            CHECK(RC_MMM_NOTE_CHAIR_EAST_SIDE_1,                    true),
-            CHECK(RC_MMM_NOTE_CHAIR_EAST_SIDE_2,                    true),
-            CHECK(RC_MMM_NOTE_CHAIR_EAST_SIDE_3,                    true),
+            //
+            CHECK(RC_MMM_NOTE_CHAIR_WEST_SIDE_1,                    CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_NOTE_CHAIR_WEST_SIDE_2,                    CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_NOTE_CHAIR_WEST_SIDE_3,                    CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
+            CHECK(RC_MMM_NOTE_CHAIR_NORTH_SIDE_1,                   CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_NOTE_CHAIR_NORTH_SIDE_2,                   CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            //
+            CHECK(RC_MMM_NOTE_CHAIR_EAST_SIDE_1,                    CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_NOTE_CHAIR_EAST_SIDE_2,                    CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            CHECK(RC_MMM_NOTE_CHAIR_EAST_SIDE_3,                    CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
         },
         .connections = {
             CONNECTION(RR_MAD_MONSTER_MANSION_ENTRANCE, true),
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_INSIDE_LOGGO] = RandoRegion{ .regionName = "Inside Loggo", .mapId = MAP_8D_MMM_INSIDE_LOGGO,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_INSIDE_LOGGO] = Region{ .name = "Inside Loggo",
         .checks = {
             CHECK(RC_MMM_JIGGY_INSIDE_LOGGO,        true),
+            //
             CHECK(RC_MMM_MUMBO_TOKEN_INSIDE_LOGGO,  true),
         },
         .connections = {
@@ -238,8 +380,9 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_MUMBOS_SKULL] = RandoRegion{ .regionName = "Inside Mumbos Skull", .mapId = MAP_30_MMM_MUMBOS_SKULL,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_MUMBOS_SKULL] = Region{ .name = "Inside Mumbos Skull",
         .checks = {
+            CHECK(RC_MMM_MUMBOS_SKULL_PAYMENT, CAN_PAY_MUMBO(TRANSFORM_3_PUMPKIN)),
             CHECK(RC_MMM_NOTE_MUMBOS_SKULL_INTERIOR_1, true),
             CHECK(RC_MMM_NOTE_MUMBOS_SKULL_INTERIOR_2, true),
         },
@@ -248,9 +391,10 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_TUMBLARS_SHED] = RandoRegion{ .regionName = "Inside Tumblar's Shed", .mapId = MAP_24_MMM_TUMBLARS_SHED,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_TUMBLARS_SHED] = Region{ .name = "Inside Tumblar's Shed",
         .checks = {
             CHECK(RC_MMM_JIGGY_TUMBLARS_PUZZLE, true),
+            //
             CHECK(RC_MMM_NOTE_SHED_INTERIOR_1,  true),
             CHECK(RC_MMM_NOTE_SHED_INTERIOR_2,  true),
             CHECK(RC_MMM_NOTE_SHED_INTERIOR_3,  true),
@@ -261,10 +405,12 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_WELL] = RandoRegion{ .regionName = "Inside the Well", .mapId = MAP_25_MMM_WELL,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_WELL] = Region{ .name = "Inside the Well",
         .checks = {
             CHECK(RC_MMM_JIGGY_INSIDE_THE_WELLS_BUCKET, CAN_USE_ABILITY(ABILITY_F_DIVE) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            //
             CHECK(RC_MMM_MUMBO_TOKEN_INSIDE_WELL,       CAN_USE_ABILITY(ABILITY_F_DIVE) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            //
             CHECK(RC_MMM_NOTE_WELL_INTERIOR_1,          CAN_USE_ABILITY(ABILITY_F_DIVE) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
             CHECK(RC_MMM_NOTE_WELL_INTERIOR_2,          CAN_USE_ABILITY(ABILITY_F_DIVE) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
             CHECK(RC_MMM_NOTE_WELL_INTERIOR_3,          CAN_USE_ABILITY(ABILITY_F_DIVE) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
@@ -274,11 +420,11 @@ static RegisterShipInitFunc initFunc([]() {
             CHECK(RC_MMM_NOTE_WELL_INTERIOR_7,          CAN_USE_ABILITY(ABILITY_F_DIVE) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
         },
         .connections = {
-            CONNECTION(RR_MAD_MONSTER_MANSION_ENTRANCE, CAN_USE_ABILITY(ABILITY_5_CLIMB) || GET_CURRENT_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            CONNECTION(RR_MAD_MONSTER_MANSION_ENTRANCE, CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_BOTTOM_NORTH] = RandoRegion{ .regionName = "Bottom North Window", .mapId = MAP_2A_MMM_FEATHER_ROOM,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_BOTTOM_NORTH] = Region{ .name = "Bottom North Window",
         .checks = {
         },
         .connections = {
@@ -286,24 +432,38 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_BOTTOM_SOUTH] = RandoRegion{ .regionName = "Bottom South Window", .mapId = MAP_28_MMM_EGG_ROOM,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_BOTTOM_SOUTH] = Region{ .name = "Bottom South Window",
         .checks = {
+            CHECK(RC_MMM_BLUE_EGG_EGG_ROOM_1, true),
+            CHECK(RC_MMM_BLUE_EGG_EGG_ROOM_2, true),
+            CHECK(RC_MMM_BLUE_EGG_EGG_ROOM_3, true),
+            CHECK(RC_MMM_BLUE_EGG_EGG_ROOM_4, true),
+            CHECK(RC_MMM_BLUE_EGG_EGG_ROOM_5, true),
+            CHECK(RC_MMM_BLUE_EGG_EGG_ROOM_6, true),
+            CHECK(RC_MMM_BLUE_EGG_EGG_ROOM_7, true),
+            CHECK(RC_MMM_BLUE_EGG_EGG_ROOM_8, true),
         },
         .connections = {
             CONNECTION(RR_MAD_MONSTER_MANSION_ENTRANCE, true),
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_MIDDLE_WEST] = RandoRegion{ .regionName = "Middle West Window", .mapId = MAP_2E_MMM_HONEYCOMB_ROOM,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_MIDDLE_WEST] = Region{ .name = "Middle West Window",
         .checks = {
-            CHECK(RC_MMM_EMPTY_HONEYCOMB_BENEATH_THE_FLOORBOARDS, CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            CHECK(RC_MMM_BLUE_EGG_HONEYCOMB_ROOM_1,                 CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            CHECK(RC_MMM_BLUE_EGG_HONEYCOMB_ROOM_2,                 CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            CHECK(RC_MMM_BLUE_EGG_HONEYCOMB_ROOM_3,                 CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            CHECK(RC_MMM_BLUE_EGG_HONEYCOMB_ROOM_4,                 CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            CHECK(RC_MMM_BLUE_EGG_HONEYCOMB_ROOM_5,                 CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
+            //
+            CHECK(RC_MMM_EMPTY_HONEYCOMB_BENEATH_THE_FLOORBOARDS,   CAN_USE_TRANSFORMATION(TRANSFORM_3_PUMPKIN)),
         },
         .connections = {
             CONNECTION(RR_MAD_MONSTER_MANSION_ENTRANCE, true),
         },
     };
 
-    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_TOP_ATTIC] = RandoRegion{ .regionName = "Attic", .mapId = MAP_29_MMM_NOTE_ROOM,
+    Regions[RR_MAD_MONSTER_MANSION_INTERIOR_WINDOW_TOP_ATTIC] = Region{ .name = "Attic",
         .checks = {
             CHECK(RC_MMM_NOTE_FRONT_WINDOW_ATTIC_1, true),
             CHECK(RC_MMM_NOTE_FRONT_WINDOW_ATTIC_2, true),
@@ -320,5 +480,5 @@ static RegisterShipInitFunc initFunc([]() {
         },
     };
 
-}, {});
+});
 // clang-format on

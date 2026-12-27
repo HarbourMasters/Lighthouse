@@ -234,7 +234,10 @@ bool func_802FADD4(enum item_e item_id){
 }
 
 s32 itemPrint_getValue(s32 item_id){
-    return itemPrintValues[item_id] + 0.01;
+    s32 value = itemPrintValues[item_id] + 0.01; // [port]
+    CALL_EVENT(OnItemPrintValue, item_id, &value); // [port]
+//  return itemPrintValues[item_id] + 0.01;
+    return value;
 }
 
 void itemPrint_init(void){

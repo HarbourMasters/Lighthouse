@@ -1,27 +1,24 @@
 #ifndef RANDO_SPOILER_H
 #define RANDO_SPOILER_H
 
-#include <vector>
 #include <string>
-#include "port/Rando/Logic/Logic.h"
+#include <vector>
+
 #include <nlohmann/json.hpp>
-#include <filesystem>
+
+#include "port/Rando/Types.h"
 
 namespace Rando {
-
 namespace Spoiler {
-extern std::vector<std::string> spoilerLogs;
+nlohmann::ordered_json ToJSON(const RandoSaveData& rando, bool withProgress);
+void FromJSON(const nlohmann::json& j, RandoSaveData* rando);
 
-nlohmann::ordered_json GenerateFromPoolGeneration();
-
-bool GenerateFromSpoiler(nlohmann::json spoiler);
-void SaveToFile(const std::string& fileName, nlohmann::ordered_json spoiler);
-nlohmann::json LoadFromFile(const std::string& filePath);
-
-void RefreshSpoilerLogs();
-
+std::string GetLog(const RandoSaveData& rando);
+bool WriteFile(const std::string& seed, const std::string& log);
+void LoadFile(const std::string& fileName, RandoSaveData* rando);
+const std::vector<std::string>& GetFiles();
+void RefreshFiles();
 } // namespace Spoiler
-
 } // namespace Rando
 
-#endif
+#endif // RANDO_SPOILER_H

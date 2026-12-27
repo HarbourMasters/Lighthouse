@@ -354,11 +354,10 @@ void RiversideRuins_EnableActorChanges() {
     });
 
     // The FP advent hatch door
-    REGISTER_VB_SHOULD(VB_JIGGY_SPAWN_JINGLE, EVENT_PRIORITY_NORMAL, {
-        const s32 jiggy = va_arg(args, s32);
-        s32* track = va_arg(args, s32*);
-        if (jiggy == JIGGY_38_LAIR_FP_WITCH_SWITCH) {
-            *track = COMUSIC_2D_PUZZLE_SOLVED_FANFARE;
+    REGISTER_LISTENER(OnJiggySpawnJingle, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
+        auto* ev = (OnJiggySpawnJingle*)event;
+        if (ev->jiggyId == JIGGY_38_LAIR_FP_WITCH_SWITCH) {
+            *ev->jingle = COMUSIC_2D_PUZZLE_SOLVED_FANFARE;
         }
     });
 

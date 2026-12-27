@@ -78,10 +78,8 @@ void func_80347DF0(Struct81s *arg0){
     if (actor == NULL) {
         return;
     }
-    if (!EventSystem_Should(VB_BUNDLE_SPAWN_SET_ACTOR_DATA, false, actor)) {
-        actor->unk54 = 3.0f;
-        func_803333DC(arg0, actor);
-    }
+    actor->unk54 = 3.0f;
+    func_803333DC(arg0, actor);
 }
 
 void func_80347E34(Struct81s *arg0){
@@ -105,7 +103,8 @@ void func_80347E60(Struct81s *arg0) {
         }
         temp_f26 = gu_sqrtf(var_f12);
         for(var_s0 = 0; var_s0 != 2; var_s0++){
-            if (((randf() * 3.0f) / 2) < temp_f26) {
+//          if (((randf() * 3.0f) / 2) < temp_f26) {
+            if (EventSystem_Should(VB_COLLECTIBLE_SHINE, ((randf() * 3.0f) / 2) < temp_f26, actor)) {
                 func_80355C60(actor->position, 1.0f);
             }
         }

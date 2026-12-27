@@ -2,6 +2,7 @@
 #define SAVE_CONVERTER_H
 
 #include <functional>
+#include <span>
 #include <string>
 
 namespace SaveConverter {
@@ -13,6 +14,14 @@ struct Result {
     int filesImported = 0;
     std::string message;
 };
+
+struct NoteMapDef {
+    int mapId;
+    int levelId;
+    int noteCount;
+};
+
+std::span<const NoteMapDef> NoteMaps();
 
 Result ImportFromRawEeprom(const std::string& srcPath, int slot = kSlotAll);
 Result ExportToRecompBin(const std::string& dstPath, int slot = kSlotAll);

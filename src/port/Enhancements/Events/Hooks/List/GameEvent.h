@@ -17,8 +17,16 @@ DEFINE_EVENT(OnGameErase, int32_t gameNum;)
 DEFINE_EVENT(OnGameFlagSet, int32_t flagSpace; int32_t index; int32_t value; int32_t length;)
 // count is the resulting absolute value; diff is the change applied, after clamping.
 DEFINE_EVENT(OnItemCountChanged, int32_t item; int32_t count; int32_t diff;)
+// value = the number an item's counter shows on screen.
+DEFINE_EVENT(OnItemPrintValue, int32_t item; int32_t * value;)
 // kind = AnchorCollectibleSpace.
 DEFINE_EVENT(OnCollectibleCollected, int32_t kind; int32_t id;)
+// kind = AnchorCollectibleSpace, a jiggy, empty honeycomb or Mumbo token; value = 1 set, 0 cleared.
+DEFINE_EVENT(OnCollectibleScoreSet, int32_t kind; int32_t id; int32_t value;)
+// randoCheckId = RandoCheckId, collected by this player in a randomizer file.
+DEFINE_EVENT(OnRandoCheckCollected, int32_t randoCheckId;)
+// A randomizer file's goal is reached.
+DEFINE_EVENT(OnRandoGoalReached)
 // prop = Prop*, an egg, feather or extra life picked up.
 DEFINE_EVENT(OnConsumableCollected, void* prop;)
 DEFINE_EVENT(OnNoteCollected, ActorMarker* marker;)
@@ -31,6 +39,8 @@ DEFINE_EVENT(OnCarryThrow, int32_t markerId; float* start; float* target;)
 // move = ability_e; value = 1 learned, 0 cleared.
 DEFINE_EVENT(OnAbilityLearned, int32_t move; int32_t value;)
 DEFINE_EVENT(OnJiggySpawned, int32_t jiggyId; float x; float y; float z;)
+// jingle = COMUSIC_3D_JIGGY_SPAWN, as a witch switch jiggy appears in the lair.
+DEFINE_EVENT(OnJiggySpawnJingle, int32_t jiggyId; int32_t * jingle;)
 DEFINE_EVENT(OnHoneycombDropSpawn, int32_t honeycombId; int32_t bundleId; float x; float y; float z;)
 DEFINE_EVENT(OnTimedJiggyExpired, int32_t jiggyId;)
 // A timed challenge started or reset its hourglass.
@@ -64,6 +74,7 @@ DEFINE_EVENT(OnHoneycombScoreLevelTotal, int32_t level; int32_t result;)
 DEFINE_EVENT(OnMumboTokenLevelTotal, int32_t level; int32_t * count; int32_t * max;)
 DEFINE_EVENT(OnTransformationCost, int32_t transformation; int32_t result;)
 DEFINE_EVENT(OnMumboWishwashyId, int32_t* id;)
+DEFINE_EVENT(OnCheatoCode, int32_t cheato; int32_t result;)
 // Before actor_new builds the actor, while its info and flags can still change.
 DEFINE_EVENT(OnActorNew, ActorInfo* info; uint32_t * flags;)
 DEFINE_EVENT(OnCubePropsRead, Cube* cube;)
@@ -109,4 +120,20 @@ DEFINE_EVENT(OnLevelLoad, int32_t levelId;)
 DEFINE_EVENT(OnTimeScoreGet, int32_t level; int32_t result;)
 DEFINE_EVENT(OnTimeScoreTotal, int32_t* total;)
 
-DEFINE_EVENT(OnCheckSpiralMountainAbilities, int32_t result;)
+DEFINE_EVENT(OnLoadFileSelect)
+
+DEFINE_EVENT(OnSaveLoad, void* saveData;)
+
+DEFINE_EVENT(OnSaveClear, void* result;)
+
+DEFINE_EVENT(OnActorSpawn, int32_t actorId; int32_t posX; int32_t posY; int32_t posZ; int32_t rot; Actor * result;)
+
+DEFINE_EVENT(OnLoadActorSaveState, Actor* actor; int32_t posX; int32_t posY; int32_t posZ;)
+
+DEFINE_EVENT(OnActorCollision, Prop* propId;)
+
+DEFINE_EVENT(OnSetJiggyList, int32_t levelId;)
+
+DEFINE_EVENT(OnIsJiggyScoreSpawned, int32_t jiggyId; int32_t result;)
+
+DEFINE_EVENT(OnSnSItemState, int32_t snsItem; int32_t set; int32_t result;)

@@ -9,13 +9,6 @@ typedef enum {
     FILE_TYPE_PRESET,
 } FileType;
 
-typedef struct {
-    int32_t seedId;
-    RandoSaveFlag randoSaveFlag[RANDO_INF_MAX];
-    RandoSaveCheck randoSaveCheck[RC_MAX];
-    RandoSaveOption randoSaveOption[RO_MAX];
-} RandoSaveData;
-
 // Note collection retention: per-map bitfield of collected music notes, keyed by
 // (mapId, spawn-order noteIndex). Independent of rando check data so it works for
 // vanilla and romhacks. Level attribution is derived dynamically via map_getLevel.

@@ -6,6 +6,7 @@
 #include <cstring>
 #include "port/UI/cvar_prefixes.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Rando/Rando.h"
 #include "port/Romhack/RomhackConfig.h"
 #include "port/ShipInit.hpp"
 
@@ -64,9 +65,10 @@ void RegisterGruntyDefeatedFlag_Init() {
 }
 
 // Move this token to the floor when jiggy is collected so it is no longer missable
+// In a randomizer file the token is a check
 void RegisterMumboTokenGV_Init() {
-    COND_ID_HOOK(ShouldActorUpdate, ACTOR_2D_MUMBO_TOKEN, EVENT_PRIORITY_NORMAL, CVarGetInteger(CVAR_TOKEN_GV, 0),
-                 [](IEvent* event) {
+    COND_ID_HOOK(ShouldActorUpdate, ACTOR_2D_MUMBO_TOKEN, EVENT_PRIORITY_NORMAL,
+                 CVarGetInteger(CVAR_TOKEN_GV, 0) || IS_RANDO, [](IEvent* event) {
                      auto* ev = reinterpret_cast<ShouldActorUpdate*>(event);
                      if (gsworld_getMap() == MAP_15_GV_WATER_PYRAMID &&
                          jiggyscore_isCollected(JIGGY_42_GV_WATER_PYRAMID)) {
@@ -261,18 +263,21 @@ void RegisterChimpySoftlock_Init() {
 }
 
 // Mumbo token duplicate-id fix: rewrite the resolved id for the two tokens that share an id.
+// In a randomizer file each token is a check
 void RegisterMumboTokenIdResolve_Init() {
     COND_HOOK(OnMumboTokenIdResolve, EVENT_PRIORITY_NORMAL,
-              CVarGetInteger(CVAR_TOKEN_MMM, 0) || CVarGetInteger(CVAR_TOKEN_CCW, 0), [](IEvent* event) {
+              CVarGetInteger(CVAR_TOKEN_MMM, 0) || CVarGetInteger(CVAR_TOKEN_CCW, 0) || IS_RANDO, [](IEvent* event) {
                   auto* ev = reinterpret_cast<OnMumboTokenIdResolve*>(event);
+                  const bool mmm = CVarGetInteger(CVAR_TOKEN_MMM, 0) || IS_RANDO;
+                  const bool ccw = CVarGetInteger(CVAR_TOKEN_CCW, 0) || IS_RANDO;
                   // MMM Inside Loggo token shares id 0x3D with another token.
-                  if (CVarGetInteger(CVAR_TOKEN_MMM, 0) && *ev->tokenId == 0x3D && ev->position[0] == 424 &&
-                      ev->position[1] == 170 && ev->position[2] == 304 && ev->mapId == MAP_8D_MMM_INSIDE_LOGGO) {
+                  if (mmm && *ev->tokenId == 0x3D && ev->position[0] == 424 && ev->position[1] == 170 &&
+                      ev->position[2] == 304 && ev->mapId == MAP_8D_MMM_INSIDE_LOGGO) {
                       *ev->tokenId = 0x74;
                   }
                   // CCW Spring token shares id 0x5E with another token.
-                  if (CVarGetInteger(CVAR_TOKEN_CCW, 0) && *ev->tokenId == 0x5E && ev->position[0] == -2649 &&
-                      ev->position[1] == 0 && ev->position[2] == -395 && ev->mapId == MAP_43_CCW_SPRING) {
+                  if (ccw && *ev->tokenId == 0x5E && ev->position[0] == -2649 && ev->position[1] == 0 &&
+                      ev->position[2] == -395 && ev->mapId == MAP_43_CCW_SPRING) {
                       *ev->tokenId = 0x5D;
                   }
               });
@@ -299,7 +304,7 @@ static RegisterShipInitFunc initMapSavestatePlaybackFunc(RegisterMapSavestatePla
 static RegisterShipInitFunc initVoidOutFunc(RegisterVoidOutGameOver_Init, { CVAR_VOID_OUT });
 static RegisterShipInitFunc initFurnaceFunDialogFunc(RegisterFurnaceFunDialog_Init, { CVAR_FF_DIALOG });
 static RegisterShipInitFunc initGruntyDefeatedFlagFunc(RegisterGruntyDefeatedFlag_Init, { CVAR_GRUNTY_FLAG });
-static RegisterShipInitFunc initMumboTokenGVFunc(RegisterMumboTokenGV_Init, { CVAR_TOKEN_GV });
+static RegisterShipInitFunc initMumboTokenGVFunc(RegisterMumboTokenGV_Init, { CVAR_TOKEN_GV, "IS_RANDO" });
 static RegisterShipInitFunc initGnawtySpringRockFunc(RegisterGnawtySpringRock_Init, { CVAR_GNAWTY_ROCK });
 static RegisterShipInitFunc initCCWFlowerReplantFunc(RegisterCCWFlowerReplant_Init, { CVAR_FLOWER_REPLANT });
 static RegisterShipInitFunc initTermiteMoundSlopesFunc(RegisterTermiteMoundSlopes_Init, { CVAR_TERMITE_SLOPES });
@@ -314,4 +319,4 @@ static RegisterShipInitFunc initChimpyStumpRumbleFunc(RegisterChimpyStumpRumble_
 static RegisterShipInitFunc initChimpyStumpRaisedFunc(RegisterChimpyStumpRaised_Init);
 static RegisterShipInitFunc initChimpySoftlockFunc(RegisterChimpySoftlock_Init);
 static RegisterShipInitFunc initMumboTokenIdResolveFunc(RegisterMumboTokenIdResolve_Init,
-                                                        { CVAR_TOKEN_MMM, CVAR_TOKEN_CCW });
+                                                        { CVAR_TOKEN_MMM, CVAR_TOKEN_CCW, "IS_RANDO" });

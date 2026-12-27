@@ -2,27 +2,22 @@
 #include <nlohmann/json.hpp>
 #include <libultraship/libultraship.h>
 
-#include "port/UI/cvar_prefixes.h"
+#include "port/Rando/ItemQueue/ItemQueue.h"
 #include "port/Rando/Rando.h"
-#include "port/Rando/CustomObject/CustomObject.h"
+#include "port/Rando/ShuffleBehavior/Spots.h"
 #include "port/Rando/StaticData/StaticData.h"
-
-#include "functions.h"
-extern "C" {
-void marker_despawn(ActorMarker* marker);
-}
-
-Actor* FindActorByRandoCheckId(RandoCheckId randoCheckId);
+#include "port/UI/Notification.h"
+#include "port/UI/cvar_prefixes.h"
 
 /**
  * SET_CHECK_STATUS
  *
- * Fired when a shuffled rando check is first obtained; teammates mark it obtained and
- * despawn their copy if in the same map.
+ * Sent when this player collects a randomizer check. A teammate marks it collected, takes its pickup out of the map
+ * they're in and gets what it holds, except a trap.
  */
 
-void Anchor::SendPacket_SetCheckStatus(s32 rc, s32 map) {
-    if (!IS_RANDO || !IsSaveLoaded() || !roomState.syncItemsAndFlags) {
+void Anchor::SendPacket_SetCheckStatus(s32 randoCheckId) {
+    if (!IsSaveLoaded() || !roomState.syncItemsAndFlags) {
         return;
     }
 
@@ -30,53 +25,38 @@ void Anchor::SendPacket_SetCheckStatus(s32 rc, s32 map) {
     payload["type"] = SET_CHECK_STATUS;
     payload["targetTeamId"] = CVarGetString(CVAR_REMOTE_ANCHOR("TeamId"), "default");
     payload["addToQueue"] = true;
-    payload["rc"] = rc;
-    payload["map"] = map;
+    // By name. A check's number can change between builds.
+    payload["check"] = Rando::StaticData::Checks[randoCheckId].key;
 
     SendJsonToRemote(payload);
 }
 
-// Adopt a check a teammate obtained: despawn our copy, mark obtained silently (no item grant,
-// notification, or re-broadcast).
-void Anchor::AdoptRemoteCheck(s32 rcRaw) {
-    RandoCheckId rc = (RandoCheckId)rcRaw;
-    if (rc <= RC_UNKNOWN || rc >= RC_MAX || RANDO_SAVE_CHECKS[rc].obtained) {
+// A jiggy, empty honeycomb or Mumbo token spot also arrives as a COLLECT_ITEM, sent when it's touched. The first of
+// the two to arrive says who collected it.
+void Anchor::AdoptRemoteCheck(s32 randoCheckId, uint32_t clientId) {
+    const RandoCheckId check = (RandoCheckId)randoCheckId;
+    if (!IS_RANDO || check <= RC_UNKNOWN || check >= RC_MAX || !Rando::IsPlaced(check)) {
         return;
     }
-    if (CustomObject::CheckSpawnedIdList(rc)) {
-        Actor* actor = FindActorByRandoCheckId(rc);
-        if (actor != NULL && actor->marker != NULL) {
-            marker_despawn(actor->marker);
-        }
+    const bool wasCollected = Rando::ItemQueue::IsEligible(check);
+    ApplyRemote([&] { Rando::ItemQueue::AdoptCheck(check); });
+    Rando::RemoveSpot(check);
+
+    if (!wasCollected && Rando::IsShuffled(check) && ShouldShowNotifications() &&
+        CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
+        Notification::Emit({
+            .prefix = GetClientName(clientId),
+            .message = "collected",
+            .suffix = Rando::StaticData::GetNameWithArticle(RANDO_SAVE_CHECKS[check].randoItemId),
+        });
     }
-    CustomObject::CheckObtainedEX(rc, true);
 }
 
 void Anchor::HandlePacket_SetCheckStatus(nlohmann::json& payload) {
-    if (!IS_RANDO || !IsSaveLoaded() || !roomState.syncItemsAndFlags) {
+    if (!IsSaveLoaded() || !roomState.syncItemsAndFlags) {
         return;
     }
 
-    RandoCheckId rc = (RandoCheckId)payload.at("rc").get<s32>();
-    s32 map = payload.at("map").get<s32>();
-
-    if (rc <= RC_UNKNOWN || rc >= RC_MAX) {
-        return;
-    }
-    if (RANDO_SAVE_CHECKS[rc].obtained) {
-        return;
-    }
-
-    // BGS timed-switch checks cleanup
-    if ((s32)gsworld_getMap() == map &&
-        ((rc == RC_BGS_JIGGY_ELEVATED_WALKWAY && ChallengeTimer_IsOurs(JIGGY_20_BGS_ELEVATED_WALKWAY)) ||
-         (rc == RC_BGS_JIGGY_MAZE && ChallengeTimer_IsOurs(JIGGY_25_BGS_MAZE)))) {
-        func_802D6924();
-    }
-
-    AdoptRemoteCheck(rc);
-
-    if (CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 0) && ShouldShowNotifications()) {
-        Rando::StaticData::SendRemoteCheckNotification(rc, GetClientName(payload.value("clientId", 0u)));
-    }
+    AdoptRemoteCheck(Rando::StaticData::GetCheckByKey(payload.at("check").get<std::string>()),
+                     payload.value("clientId", 0u));
 }

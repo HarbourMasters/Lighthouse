@@ -19,6 +19,7 @@ struct Options {
     float remainingTime = 0.0f; // Seconds
     bool mute = false;
     bool stacked = false;
+    uint32_t count = 1;
 };
 
 class Window : public Ship::GuiWindow {

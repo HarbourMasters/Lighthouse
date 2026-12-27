@@ -1,369 +1,112 @@
 #ifndef RANDO_LOGIC_H
 #define RANDO_LOGIC_H
 
-#include "port/Rando/Rando.h"
-#include "port/ShipUtils.h"
+#include <array>
+#include <bitset>
+#include <random>
+#include <string>
+#include <utility>
+#include <vector>
 
-#include <unordered_set>
+#include "port/Rando/StaticData/StaticData.h"
+#include "port/Rando/Types.h"
 
-#include "functions.h"
 extern "C" {
-#include "lair/jigsawpicture.h"
-// Decomp functions that functions.h does not declare (defined in smbottles.c and
-// mumbo.c respectively).
-void __chSmBottles_skipIntroTutorial(void);
-s32 __transformation_getCost(enum transformation_e trans_id);
+#include "core2/abilityprogress.h"
 }
-
-extern int32_t randoFinalSeed;
-
-extern std::map<ability_e, std::pair<const char*, const char*>> abilityLoadoutMap;
-extern std::map<item_e, std::pair<const char*, const char*>> itemLoadoutMap;
-extern std::vector<file_progress_e> progressLoadout;
-extern std::vector<RandoCheckId> smRandoCheckIdList;
-
-extern Rando::StaticData::RandoLogicData reachableRegions[RR_MAX];
-extern Rando::StaticData::RandoLogicData reachableEvents[RA_MAX];
-extern Rando::StaticData::RandoLogicData reachableChecks[RC_MAX];
-
-void DrawSeedMetrics();
-void RefreshMetrics(std::string text);
 
 namespace Rando {
-
 namespace Logic {
-extern std::vector<RandoCheckId> checkPool;
-extern std::vector<std::tuple<actor_e, int32_t, RandoCheckId>> itemPool;
 
-extern std::vector<RandoCheckId> abilityCheckPool;
-extern std::vector<std::tuple<actor_e, int32_t, RandoCheckId>> abilityItemPool;
-
-extern std::vector<RandoSaveCheck> shuffledPool;
-
-void SeedGlitchlessPlacement(int32_t seed);
-bool GenerateGlitchlessLogicPool(std::vector<RandoCheckId>& checkPool,
-                                 std::vector<std::tuple<actor_e, int32_t, RandoCheckId>>& itemPool,
-                                 std::vector<RandoCheckId>& abilityCheckPool,
-                                 std::vector<std::tuple<actor_e, int32_t, RandoCheckId>>& abilityItemPool,
-                                 SaveData* saveData);
-
-void GenerateNoLogicPool(std::vector<std::tuple<actor_e, int32_t, RandoCheckId>>& itemPool,
-                         std::vector<std::tuple<actor_e, int32_t, RandoCheckId>>& abilityItemPool);
-
-void ShuffleRandoItems(const std::string& input, std::vector<std::tuple<actor_e, int32_t, RandoCheckId>>& pool);
-
-bool GenerateShufflePool(SaveData* saveData);
-void GeneratePoolFromSaveData(SaveData* saveData);
-void InitializeSaveData(SaveData* saveData);
-void GenerateSaveData(SaveData* saveData);
-void GrantStartingLoadout();
-void GrantFileProgressFlags();
-void GrantSpiralMountainChecks();
-
-void RefreshReachableRegions();
-
-inline bool IsCheckShuffled(RandoCheckId randoCheckId) {
-    bool isShuffled = false;
-
-    for (auto& object : shuffledPool) {
-        if (object.randoCheckId == randoCheckId) {
-            isShuffled = object.isShuffled;
-            break;
-        }
-    }
-
-    return isShuffled;
-}
-
-inline RandoSaveCheck GetShuffledObject(RandoCheckId randoCheckId) {
-    RandoSaveCheck shuffledObject;
-    shuffledObject.randoCheckId = RC_UNKNOWN;
-
-    if (!IsCheckShuffled(randoCheckId)) {
-        return shuffledObject;
-    }
-
-    for (auto& object : shuffledPool) {
-        if (object.randoCheckId == randoCheckId) {
-            shuffledObject = object;
-            break;
-        }
-    }
-
-    return shuffledObject;
-}
-
-inline bool IsCheckObtained(RandoCheckId randoCheckId) {
-    bool isObtained = false;
-
-    for (auto& object : shuffledPool) {
-        if (object.randoCheckId == randoCheckId) {
-            isObtained = object.obtained;
-            break;
-        }
-    }
-
-    return isObtained;
-}
-
-inline bool ShouldSpawnJinjoJiggy(int16_t levelId) {
-    bool shouldSpawn = false;
-    int16_t jinjoCount = 0;
-
-    for (auto& pool : Rando::Logic::shuffledPool) {
-        if (!pool.obtained) {
-            continue;
-        }
-
-        if (Rando::StaticData::Checks[pool.shuffledCheckId].worldId != levelId) {
-            continue;
-        }
-
-        if (pool.randoItemId >= RI_JINJO_BLUE && pool.randoItemId <= RI_JINJO_YELLOW) {
-            jinjoCount++;
-        }
-    }
-
-    if (jinjoCount == 5) {
-        shouldSpawn = true;
-    }
-
-    return shouldSpawn;
-}
-
-inline int32_t GetTotalSnsItemsCollected() {
-    int32_t snsCount = 0;
-
-    for (auto& pool : Rando::Logic::shuffledPool) {
-        if (!pool.obtained) {
-            continue;
-        }
-
-        if (pool.randoItemId == RI_STOP_N_SWOP_EGG || pool.randoItemId == RI_STOP_N_SWOP_KEY) {
-            snsCount++;
-        }
-    }
-
-    return snsCount;
-}
-
-// Regions
-inline std::string LogicString(std::string condition) {
-    if (condition == "true")
-        return "";
-
-    return condition;
-}
-
-struct RandoRegion {
-    const char* regionName;
-    int16_t mapId;
-    std::map<RandoCheckId, std::pair<std::function<bool()>, std::string>> checks;
-    std::map<RandoRegionId, std::pair<std::function<bool()>, std::string>> connections;
-    std::vector<std::pair<RandoAccessId, std::function<bool()>>> events;
+enum NoteDoor {
+    NOTE_DOOR_50,
+    NOTE_DOOR_180,
+    NOTE_DOOR_260,
+    NOTE_DOOR_350,
+    NOTE_DOOR_450,
+    NOTE_DOOR_640,
+    NOTE_DOOR_765,
+    NOTE_DOOR_810,
 };
 
-extern std::map<RandoRegionId, RandoRegion> Regions;
+constexpr std::array<int16_t, RANDO_NOTE_DOORS> kNoteDoors = { 50, 180, 260, 350, 450, 640, 765, 810 };
 
-#define CHECK(check, condition)                               \
-    {                                                         \
-        check, {                                              \
-            [] { return condition; }, LogicString(#condition) \
-        }                                                     \
+struct State {
+    std::bitset<ABILITY_13_1ST_NOTEDOOR + 1> abilities;
+    int16_t jiggies = 0;
+    int16_t notes = 0;
+    int16_t tokens = 0;
+    std::array<int8_t, LEVEL_D_CUTSCENE + 1> jinjos{};
+    std::bitset<TRANSFORM_7_WISHWASHY + 1> transformations;
+    std::array<int16_t, RANDO_NOTE_DOORS> noteDoors = kNoteDoors;
+    std::bitset<RA_MAX> events;
+    std::bitset<RR_MAX> regions;
+    bool operator==(const State& other) const {
+        return abilities == other.abilities && jiggies == other.jiggies && notes == other.notes &&
+               tokens == other.tokens && jinjos == other.jinjos && transformations == other.transformations &&
+               noteDoors == other.noteDoors && events == other.events && regions == other.regions;
     }
+};
 
-#define CONNECTION(region, condition)                         \
-    {                                                         \
-        region, {                                             \
-            [] { return condition; }, LogicString(#condition) \
-        }                                                     \
-    }
+using Rule = bool (*)(const State& state);
 
-#define EVENT(randoEvent, condition)         \
-    {                                        \
-        randoEvent, [] { return condition; } \
-    }
+struct CheckRule {
+    RandoCheckId randoCheckId;
+    Rule rule;
+    const char* text;
+};
 
-// Check Logic
-inline bool CanAccessRegion(RandoRegionId randoRegionId) {
-    return reachableRegions[randoRegionId].canAccess;
-}
+struct ConnectionRule {
+    RandoRegionId randoRegionId;
+    Rule rule;
+    const char* text;
+};
 
-inline bool CanAccessEvent(RandoAccessId randoAccessId) {
-    return reachableEvents[randoAccessId].canAccess;
-}
+struct EventRule {
+    RandoEventId randoEventId;
+    Rule rule;
+    const char* text;
+};
 
-inline bool CanAccessCheck(RandoCheckId randoCheckId) {
-    return reachableChecks[randoCheckId].canAccess;
-}
+struct Region {
+    const char* name = "";
+    std::vector<CheckRule> checks;
+    std::vector<ConnectionRule> connections;
+    std::vector<EventRule> events;
+};
 
-inline bool CanCollectWorldJinjos(level_e levelId) {
-    int32_t accessibleJinjos = 0;
+using Placement = std::array<RandoItemId, RC_MAX>;
 
-    for (auto& entry : Rando::Logic::shuffledPool) {
-        if (Rando::StaticData::Checks[entry.shuffledCheckId].worldId != levelId) {
-            continue;
-        }
+constexpr RandoRegionId kStartRegion = RR_SPIRAL_MOUNTAIN_ENTRANCE;
+constexpr RandoEventId kGoalEvent = RA_GAME_COMPLETE;
 
-        if (entry.randoItemId >= RI_JINJO_BLUE && entry.randoItemId <= RI_JINJO_YELLOW) {
-            if (CanAccessCheck(entry.shuffledCheckId)) {
-                accessibleJinjos++;
-            }
-        }
-    }
+// A lesson's other moves, learned with the one it's named for.
+constexpr std::pair<enum ability_e, enum ability_e> kTaughtWith[] = {
+    { ABILITY_4_CLAW_SWIPE, ABILITY_C_ROLL },
+    { ABILITY_4_CLAW_SWIPE, ABILITY_B_RATATAT_RAP },
+    { ABILITY_8_FLAP_FLIP, ABILITY_A_HOLD_A_JUMP_HIGHER },
+    { ABILITY_8_FLAP_FLIP, ABILITY_7_FEATHERY_FLAP },
+};
 
-    return accessibleJinjos == 5 ? true : false;
-}
+extern Region Regions[RR_MAX];
+extern const char* const EventNames[RA_MAX];
 
-inline bool CanUseTransformation(transformation_e transId) {
-    file_progress_e progressId = (file_progress_e)((transId - TRANSFORM_2_TERMITE) + FILEPROG_90_PAID_TERMITE_COST);
+// clang-format off
+#define CHECK(check, condition) { check, [](const State& state) -> bool { return condition; }, #condition }
+#define CONNECTION(region, condition) { region, [](const State& state) -> bool { return condition; }, #condition }
+#define EVENT(event, condition) { event, [](const State& state) -> bool { return condition; }, #condition }
+// clang-format on
 
-    if (fileProgressFlag_get(progressId)) {
-        return true;
-    } else {
-        if (__transformation_getCost(transId) <= item_getCount(ITEM_1C_MUMBO_TOKEN)) {
-            return true;
-        }
-    }
-    return false;
-}
+bool CanBreakObject(const State& state, RandoEventId objectType);
+bool CanKillEnemy(const State& state, enum actor_e enemyType);
+bool CanOpenWorld(const State& state, enum level_e levelId);
+bool CanUseTransformation(const State& state, enum transformation_e transId);
+int32_t GetTokenTotal(int32_t price);
+int32_t GetTransformationCost(enum transformation_e transId);
 
-inline bool CanOpenWorld(level_e levelId) {
-    int32_t levelNum = levelId;
+#define CAN_ACCESS(accessId) (state.events[accessId])
 
-    if (levelNum > LEVEL_6_LAIR) {
-        levelNum = levelId - 1;
-    }
-
-    if (fileProgressFlag_get(worldOpenFlags[levelNum - 1])) {
-        return true;
-    }
-
-    // [port] index 9 is the Door of Grunty picture; 25 is only its vanilla cost, and a
-    // romhack can change it like any other.
-    int32_t puzzleCost = levelId == LEVEL_6_LAIR ? PICTURE_INFO[9].cost : PICTURE_INFO[levelNum - 1].cost;
-    int32_t jiggyCount = item_getCount(ITEM_E_JIGGY);
-
-    if (jiggyCount >= puzzleCost) {
-        RandoAccessId puzzleBoardAccessID = RA_MAX;
-        switch (levelId) {
-            case LEVEL_1_MUMBOS_MOUNTAIN:
-                puzzleBoardAccessID = RA_PUZZLE_BOARD_MUMBOS_MOUNTAIN;
-                break;
-            case LEVEL_2_TREASURE_TROVE_COVE:
-                puzzleBoardAccessID = RA_PUZZLE_BOARD_TREASURE_TROVE_COVE;
-                break;
-            case LEVEL_3_CLANKERS_CAVERN:
-                puzzleBoardAccessID = RA_PUZZLE_BOARD_CLANKERS_CAVERN;
-                break;
-            case LEVEL_4_BUBBLEGLOOP_SWAMP:
-                puzzleBoardAccessID = RA_PUZZLE_BOARD_BUBBLEGLOOP_SWAMP;
-                break;
-            case LEVEL_5_FREEZEEZY_PEAK:
-                puzzleBoardAccessID = RA_PUZZLE_BOARD_FREEZEEZY_PEAK;
-                break;
-            case LEVEL_6_LAIR:
-                puzzleBoardAccessID = RA_PUZZLE_BOARD_GRUNTILDA;
-                break;
-            case LEVEL_7_GOBIS_VALLEY:
-                puzzleBoardAccessID = RA_PUZZLE_BOARD_GOBIS_VALLEY;
-                break;
-            case LEVEL_8_CLICK_CLOCK_WOOD:
-                puzzleBoardAccessID = RA_PUZZLE_BOARD_CLICK_CLOCK_WOOD;
-                break;
-            case LEVEL_9_RUSTY_BUCKET_BAY:
-                puzzleBoardAccessID = RA_PUZZLE_BOARD_RUSTY_BUCKET_BAY;
-                break;
-            case LEVEL_A_MAD_MONSTER_MANSION:
-                puzzleBoardAccessID = RA_PUZZLE_BOARD_MAD_MONSTER_MANSION;
-                break;
-            default:
-                break;
-        }
-        if (puzzleBoardAccessID != RA_MAX) {
-            return CanAccessEvent(puzzleBoardAccessID);
-        }
-    }
-
-    return false;
-}
-
-inline bool CanBreakObject(RandoAccessId objectType) {
-    bool canBreakObject = false;
-
-    switch (objectType) {
-        case RA_BREAK_OBJECT_BOULDER:
-            if (player_isAbilityUnlocked(ABILITY_0_BARGE) || player_isAbilityUnlocked(ABILITY_6_EGGS) ||
-                player_isAbilityUnlocked(ABILITY_2_BEAK_BUSTER) || player_isAbilityUnlocked(ABILITY_12_WONDERWING)) {
-                canBreakObject = true;
-            }
-            break;
-        case RA_BREAK_OBJECT_BRICK_WALL:
-        case RA_BREAK_OBJECT_CELLAR_CASK:
-        case RA_BREAK_OBJECT_WOODEN_DOOR:
-            if (player_isAbilityUnlocked(ABILITY_0_BARGE) || player_isAbilityUnlocked(ABILITY_12_WONDERWING) ||
-                player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP) || player_isAbilityUnlocked(ABILITY_6_EGGS)) {
-                canBreakObject = true;
-            }
-            break;
-        case RA_BREAK_OBJECT_GNAWTYS_BOULDER:
-            if (player_isAbilityUnlocked(ABILITY_0_BARGE) || player_isAbilityUnlocked(ABILITY_2_BEAK_BUSTER) ||
-                player_isAbilityUnlocked(ABILITY_6_EGGS) || player_isAbilityUnlocked(ABILITY_12_WONDERWING)) {
-                canBreakObject = true;
-            }
-            break;
-        case RA_BREAK_OBJECT_GRATE:
-            if (player_isAbilityUnlocked(ABILITY_6_EGGS) || player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP)) {
-                canBreakObject = true;
-            }
-            break;
-        case RA_BREAK_OBJECT_IRON_GATE:
-            if (player_isAbilityUnlocked(ABILITY_0_BARGE) || player_isAbilityUnlocked(ABILITY_12_WONDERWING) ||
-                player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP)) {
-                canBreakObject = true;
-            }
-            break;
-        case RA_BREAK_OBJECT_WEB:
-            canBreakObject = player_isAbilityUnlocked(ABILITY_6_EGGS);
-            break;
-        case RA_BREAK_OBJECT_WINDOWS:
-            if (player_isAbilityUnlocked(ABILITY_6_EGGS) || player_isAbilityUnlocked(ABILITY_12_WONDERWING) ||
-                player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP)) {
-                canBreakObject = true;
-            }
-            break;
-        default:
-            break;
-    }
-
-    return canBreakObject;
-}
-
-inline bool CanKillEnemy(actor_e enemyType) {
-    bool canKillEnemy = false;
-
-    switch (enemyType) {
-        case ACTOR_124_SIR_SLUSH:
-            if (player_isAbilityUnlocked(ABILITY_1_BEAK_BOMB) && player_isAbilityUnlocked(ABILITY_9_FLIGHT)) {
-                canKillEnemy = true;
-            }
-            break;
-        case ACTOR_29B_ZUBBA:
-            if (player_isAbilityUnlocked(ABILITY_0_BARGE) || player_isAbilityUnlocked(ABILITY_12_WONDERWING) ||
-                player_isAbilityUnlocked(ABILITY_B_RATATAT_RAP)) {
-                canKillEnemy = true;
-            }
-            break;
-        default:
-            break;
-    }
-
-    return canKillEnemy;
-}
-
-#define CAN_ACCESS(accessId) CanAccessEvent(accessId)
-
-#define CAN_ACCESS_REGION(randoRegionId) CanAccessRegion(randoRegionId)
+#define CAN_ACCESS_REGION(randoRegionId) (state.regions[randoRegionId])
 
 #define CAN_ATTACK                                                                                                   \
     (CAN_USE_ABILITY(ABILITY_B_RATATAT_RAP) || CAN_USE_ABILITY(ABILITY_4_CLAW_SWIPE) ||                              \
@@ -374,17 +117,36 @@ inline bool CanKillEnemy(actor_e enemyType) {
     (CAN_USE_ABILITY(ABILITY_7_FEATHERY_FLAP) || CAN_USE_ABILITY(ABILITY_B_RATATAT_RAP) || \
      CAN_USE_ABILITY(ABILITY_10_TALON_TROT))
 
-#define CAN_BREAK_OBJECT(objectType) CanBreakObject(objectType)
-#define CAN_COLLECT_JINJOS(levelId) CanCollectWorldJinjos(levelId)
-#define CAN_KILL_ENEMY(enemyType) CanKillEnemy(enemyType)
-#define CAN_UNLOCK_NOTE_DOOR(noteCount) item_getCount(ITEM_C_NOTE) >= noteCount&& CAN_ACCESS(RA_NOTE_DOOR_##noteCount)
-#define CAN_UNLOCK_WORLD(levelId) CanOpenWorld(levelId)
-#define CAN_USE_ABILITY(abilityId) player_isAbilityUnlocked(abilityId)
-#define CAN_USE_TRANSFORMATION(transId) CanUseTransformation(transId)
-#define GET_CURRENT_TRANSFORMATION(transId) player_getTransformation() == transId
+#define CAN_BREAK_OBJECT(objectType) Rando::Logic::CanBreakObject(state, objectType)
+#define CAN_COLLECT_JINJOS(levelId) (state.jinjos[levelId] >= 5)
+#define CAN_KILL_ENEMY(enemyType) Rando::Logic::CanKillEnemy(state, enemyType)
+#define CAN_PAY_MUMBO(transId) (state.tokens >= Rando::Logic::GetTransformationCost(transId))
+#define CAN_UNLOCK_NOTE_DOOR(noteCount) \
+    (state.notes >= state.noteDoors[Rando::Logic::NOTE_DOOR_##noteCount] && CAN_ACCESS(RA_NOTE_DOOR_##noteCount))
+#define CAN_UNLOCK_WORLD(levelId) Rando::Logic::CanOpenWorld(state, levelId)
+#define CAN_USE_ABILITY(abilityId) (state.abilities[abilityId])
+#define CAN_USE_TRANSFORMATION(transId) Rando::Logic::CanUseTransformation(state, transId)
 
+void Shuffle(std::vector<RandoItemId>& items, std::mt19937& random);
+State GetStartState(const RandoSaveData& rando);
+void Collect(State& state, RandoItemId randoItemId);
+std::bitset<RC_MAX> Sweep(State& state, const Placement& placement, const std::bitset<RC_MAX>& counted);
+std::bitset<RC_MAX> GetStartChecks(const RandoSaveData& rando, enum level_e levelId);
+// What the file's received items add up to, on top of what it started with.
+State GetReceivedState(const RandoSaveData& rando);
+std::bitset<RC_MAX> GetChecksInLogic(const RandoSaveData& rando);
+void Generate(RandoSaveData* rando);
+
+void GeneratePools(const RandoSaveData& rando, std::vector<RandoCheckId>& checkPool,
+                   std::vector<RandoItemId>& itemPool);
+void ApplyNoLogic(std::vector<RandoCheckId> checkPool, std::vector<RandoItemId> itemPool, Placement& placement,
+                  std::mt19937& random, bool movesAtMolehills);
+bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& checkPool,
+                          std::vector<RandoItemId> itemPool, Placement& placement, std::mt19937& random,
+                          bool movesAtMolehills);
+
+std::vector<std::string> Validate();
 } // namespace Logic
-
 } // namespace Rando
 
 #endif // RANDO_LOGIC_H

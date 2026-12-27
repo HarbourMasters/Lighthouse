@@ -3,16 +3,16 @@
 #include <nlohmann/json.hpp>
 #include <libultraship/libultraship.h>
 #include "port/Enhancements/Retention/Retention.h"
+#include "port/Rando/ItemQueue/ItemQueue.h"
 #include "port/Rando/Rando.h"
 #include "port/UI/Notification.h"
 
 #include "functions.h"
-#include "port/ShipUtils.h"
 #include "port/GameStatus.h"
 
 void Anchor_DespawnCollectedCollectibles() {
     for (s32 id = 1; id < 0x65; id++) {
-        if (Ship_IsJiggyCollectedRaw((enum jiggy_e)id)) {
+        if (jiggyscore_isCollected((enum jiggy_e)id)) {
             ActorMarker* m = func_8032B16C((enum jiggy_e)id);
             if (m != nullptr) {
                 marker_despawn(m);
@@ -20,7 +20,7 @@ void Anchor_DespawnCollectedCollectibles() {
         }
     }
     for (s32 id = 1; id < 0x19; id++) { // HONEYCOMB_COUNT
-        if (Ship_GetHoneycombScoreRaw((enum honeycomb_e)id)) {
+        if (honeycombscore_get((enum honeycomb_e)id)) {
             ActorMarker* m = Anchor_FindHoneycombMarker((enum honeycomb_e)id);
             if (m != nullptr) {
                 marker_despawn(m);
@@ -70,9 +70,14 @@ void Anchor::HandlePacket_CollectItem(nlohmann::json& payload) {
     s32 map = payload.at("map").get<s32>();
     bool sameMap = (s32)gsworld_getMap() == map;
 
+    // A randomizer file's spot holds any item. The queue marks it and gives that item (SetCheckStatus.cpp).
+    if (IS_RANDO) {
+        AdoptRemoteCheck(Rando::ItemQueue::GetCheckByCollectible(kind, id), payload.value("clientId", 0u));
+    }
+
     switch (kind) {
         case ANCHOR_COLLECTIBLE_JIGGY:
-            if (!Ship_IsJiggyCollectedRaw((enum jiggy_e)id)) {
+            if (!jiggyscore_isCollected((enum jiggy_e)id)) {
                 jiggyscore_setCollected(id, true);
                 func_8034798C(); // recompute the current-level jiggy HUD count
                 if ((s32)map_getLevel((enum map_e)map) == (s32)level_get()) {
@@ -103,7 +108,7 @@ void Anchor::HandlePacket_CollectItem(nlohmann::json& payload) {
             }
             break;
         case ANCHOR_COLLECTIBLE_HONEYCOMB:
-            if (!Ship_GetHoneycombScoreRaw((enum honeycomb_e)id)) {
+            if (!honeycombscore_get((enum honeycomb_e)id)) {
                 honeycombscore_set((enum honeycomb_e)id, 1);
                 item_inc(ITEM_13_EMPTY_HONEYCOMB);
                 if (!(item_getCount(ITEM_13_EMPTY_HONEYCOMB) < 6)) {

@@ -11,10 +11,10 @@
 #include "port/UI/MenuTypes.h"
 #include "port/UI/LighthouseMenu.h"
 #include "port/UI/LighthouseGui.hpp"
-#include "port/Rando/CheckTracker/CheckTracker.h"
 //#include "soh/Enhancements/randomizer/randomizer_entrance_tracker.h"
 //#include "soh/Enhancements/randomizer/randomizer_item_tracker.h"
-#include "port/Rando/Rando.h"
+#include "port/Rando/CheckTracker/CheckTracker.h"
+#include "save.h"
 
 namespace fs = std::filesystem;
 

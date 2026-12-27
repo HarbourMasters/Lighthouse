@@ -84,7 +84,10 @@ void chSarcophagus_update(Actor *this){
                 && actor_animationIsAt(this, 0.1f)
                 && !jiggyscore_isCollected(JIGGY_41_GV_MAZE)
             ){
-                coMusicPlayer_playMusic(COMUSIC_3D_JIGGY_SPAWN, 0x7fff);
+                s32 track = COMUSIC_3D_JIGGY_SPAWN;
+                CALL_EVENT(OnJiggySpawnJingle, JIGGY_41_GV_MAZE, &track); // [port]
+//              coMusicPlayer_playMusic(COMUSIC_3D_JIGGY_SPAWN, 0x7fff);
+                coMusicPlayer_playMusic(track, 0x7fff);
                 this->unk38_31 = 1;
             }
             if(actor_animationIsAt(this, 0.5f)){

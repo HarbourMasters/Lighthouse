@@ -239,7 +239,8 @@ Actor *actor_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx) {
     this = marker_getActorAndRotation(marker, sp3C);
     modelRender_setPreDrawCallback((model_render_pre_draw_callback_f)actor_predrawMethod, (void *)this);
     modelRender_setPostDrawCallback((model_render_post_draw_callback_f)actor_postdrawMethod, (void *)marker);
-    modelRender_draw(gfx, mtx, this->position, sp3C, this->scale, (this->unk104 != NULL) ? D_8036E580 : NULL, func_803257B4(marker));
+//  modelRender_draw(gfx, mtx, this->position, sp3C, this->scale, (this->unk104 != NULL) ? D_8036E580 : NULL, func_803257B4(marker));
+    if (EventSystem_Should(VB_DRAW_ACTOR_MODEL, true, marker, gfx, mtx, vtx)) modelRender_draw(gfx, mtx, this->position, sp3C, this->scale, (this->unk104 != NULL) ? D_8036E580 : NULL, func_803257B4(marker));
     return this;
 }
 
@@ -262,6 +263,7 @@ Actor *fxTouchSparkle_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx)
         this->position[1] -= D_8036E58C[1];
         this->position[2] -= D_8036E58C[2];
     }
+/*
     codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
     if (this->unk124_11 != 0) {
         func_803382FC(this->alpha_124_19);
@@ -275,6 +277,22 @@ Actor *fxTouchSparkle_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx)
     codeAEDA0_drawSprite(gfx);
     func_80344138(sp3C, marker->propPtr->frame, marker->propPtr->isMirrored, this->position, scale, gfx, mtx);
     codeAEDA0_postDrawSprite(gfx);
+*/
+    if (EventSystem_Should(VB_DRAW_ACTOR_MODEL, true, marker, gfx, mtx, vtx)) {
+        codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
+        if (this->unk124_11 != 0) {
+            func_803382FC(this->alpha_124_19);
+            codeAEDA0_setSpriteDrawMode(0xC);
+        } else if (codeBD100_getSpriteType(sp3C) & 0xB00) {
+            codeAEDA0_setSpriteDrawMode(0xB);
+        } else {
+            codeAEDA0_setSpriteDrawMode(0xE);
+        }
+        func_80344C38(&func_803257A4, marker);
+        codeAEDA0_drawSprite(gfx);
+        func_80344138(sp3C, marker->propPtr->frame, marker->propPtr->isMirrored, this->position, scale, gfx, mtx);
+        codeAEDA0_postDrawSprite(gfx);
+    }
     if (this->unk104 != NULL) {
         this->position[0] = this->position[0] + D_8036E58C[0];
         this->position[1] = this->position[1] + D_8036E58C[1];
@@ -367,7 +385,8 @@ Actor *actor_drawFullDepth(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx)
     modelRender_setDepthMode(MODEL_RENDER_DEPTH_FULL);
     modelRender_setPreDrawCallback((model_render_pre_draw_callback_f)actor_predrawMethod, (void *)this);
     modelRender_setPostDrawCallback((model_render_post_draw_callback_f)actor_postdrawMethod, (void *)marker);
-    modelRender_draw(gfx, mtx, this->position, rotation, this->scale, (this->unk104 != NULL) ?  D_8036E580 : NULL, func_803257B4(marker));
+//  modelRender_draw(gfx, mtx, this->position, rotation, this->scale, (this->unk104 != NULL) ?  D_8036E580 : NULL, func_803257B4(marker));
+    if (EventSystem_Should(VB_DRAW_ACTOR_MODEL, true, marker, gfx, mtx, vtx)) modelRender_draw(gfx, mtx, this->position, rotation, this->scale, (this->unk104 != NULL) ?  D_8036E580 : NULL, func_803257B4(marker));
     return this;
 }
 
@@ -679,55 +698,52 @@ Actor *actorArray_findActorFromMarkerId(enum marker_e marker_id) {
  * returns Actor* and distance (last arg)
  */
 Actor *actorArray_findClosestActorFromActorId(f32 position[3], enum actor_e actor_id, s32 exclude_state, f32 *min_distance_ptr) {
-    CALL_CANCELLABLE_RETURN_EVENT(OnFindClosestActorFromActorId, actor_id) {
-        Actor* begin;
-        Actor* i_actor;
-        f32 i_dist;
-        f32 min_dist;
-        Actor* closest_actor;
+    Actor *begin;
+    Actor *i_actor;
+    f32 i_dist;
+    f32 min_dist;
+//  s32 *closest_actor;
+    Actor *closest_actor;
 
-        if (suBaddieActorArray != NULL) {
-            begin = suBaddieActorArray->data;
-            closest_actor = NULL;
-            min_dist = 1e+10f;
-            for (i_actor = begin; (i_actor - begin) < suBaddieActorArray->cnt; i_actor++) {
-                if (((actor_id == i_actor->modelCacheIndex) || (actor_id < 0))
-                    && (exclude_state != i_actor->state)
-                    && (i_actor->modelCacheIndex != ACTOR_17_PLAYER_SHADOW)
-                    && (i_actor->modelCacheIndex != 0x108)
-                    && !i_actor->despawn_flag
-                    ) {
-                    i_dist = ml_vec3f_length(position, i_actor->position);
-                    if (i_dist < min_dist) {
-                        min_dist = i_dist;
-                        closest_actor = i_actor;
-                    }
+    if (suBaddieActorArray != NULL) {
+        begin = suBaddieActorArray->data;
+        closest_actor = NULL;
+        min_dist = 1e+10f;
+        for(i_actor = begin; (i_actor - begin) < suBaddieActorArray->cnt; i_actor++){
+            if ( ((actor_id == i_actor->modelCacheIndex) || (actor_id < 0)) 
+                 && (exclude_state != i_actor->state) 
+                 && (i_actor->modelCacheIndex != ACTOR_17_PLAYER_SHADOW) 
+                 && (i_actor->modelCacheIndex != 0x108) 
+                 && !i_actor->despawn_flag
+            ) {
+                i_dist = ml_vec3f_length(position, i_actor->position);
+                if (i_dist < min_dist) {
+                    min_dist = i_dist;
+                    closest_actor = i_actor;
                 }
             }
-            if (min_distance_ptr != NULL) {
-                *min_distance_ptr = min_dist;
-            }
-            return closest_actor;
         }
-        return NULL;
+        if (min_distance_ptr != NULL) {
+            *min_distance_ptr = min_dist;
+        }
+        return closest_actor;
     }
+    return NULL;
 }
 
 Actor *actorArray_findActorFromActorId(enum actor_e actor_id) {
-    CALL_CANCELLABLE_RETURN_EVENT(OnFindActorFromActorId, actor_id) {
-        Actor* begin;
-        Actor* end;
-        Actor* i_actor;
+    Actor *begin;
+    Actor *end;
+    Actor *i_actor;
 
-        begin = suBaddieActorArray->data;
-        end = begin + suBaddieActorArray->cnt;
-        for (i_actor = begin; i_actor < end; i_actor++) {
-            if ((actor_id == i_actor->modelCacheIndex) && !i_actor->despawn_flag) {
-                return i_actor;
-            }
+    begin = suBaddieActorArray->data;
+    end = begin + suBaddieActorArray->cnt;
+    for(i_actor = begin; i_actor < end; i_actor++){
+        if ((actor_id == i_actor->modelCacheIndex) && !i_actor->despawn_flag) {
+            return i_actor;
         }
-        return NULL;
     }
+    return NULL;
 }
 
 s32 actorArray_actorCount(enum actor_e actor_id) {
@@ -1803,7 +1819,6 @@ void *actors_appendToSavestate(void *savestate_begin_ptr, void *savestate_end_pt
         for (actor_ptr = suBaddieActorArray->data; actor_ptr < &suBaddieActorArray->data[(u32) suBaddieActorArray->cnt]; actor_ptr++) {
             if (actor_ptr->marker && (actor_ptr->unk10_1 == 1) && (!actor_ptr->despawn_flag) && (actor_ptr->unk40 == 0)) {
                 bk_memcpy(actor_savestate_ptr, actor_ptr, sizeof(Actor));
-                CALL_EVENT(OnSaveActorSaveState, actor_ptr);
                 actor_savestate_ptr->unk40 = 0;
                 actor_savestate_ptr->unk138_28 = 1;
                 actor_savestate_ptr->unk14C[0] = actor_savestate_ptr->unk14C[1] = NULL;
@@ -2237,20 +2252,19 @@ void actorArray_defrag(void) {
 }
 
 ActorMarker *func_8032B16C(enum jiggy_e jiggy_id) {
-    CALL_CANCELLABLE_RETURN_EVENT(OnFindActorMarkerFromJiggyId, jiggy_id) {
-        Actor* temp_s3;
-        Actor* var_s0;
+    Actor *temp_s3;
+    Actor *var_s0;
 
-        if (suBaddieActorArray != NULL) {
-            temp_s3 = &suBaddieActorArray->data[0];
-            for (var_s0 = temp_s3; (var_s0 - temp_s3) < suBaddieActorArray->cnt; var_s0++) {
-                if ((var_s0->marker->id == MARKER_52_JIGGY) && (chjiggy_getJiggyId(var_s0) == jiggy_id)) {
-                    return var_s0->marker;
-                }
+    if (suBaddieActorArray != NULL) {
+        temp_s3 = &suBaddieActorArray->data[0];
+        for(var_s0 = temp_s3; (var_s0 - temp_s3) < suBaddieActorArray->cnt; var_s0++){
+//          if ((var_s0->marker->id == MARKER_52_JIGGY) && (chjiggy_getJiggyId(&(var_s0->marker)) == jiggy_id)) {
+            if ((var_s0->marker->id == MARKER_52_JIGGY) && (chjiggy_getJiggyId(var_s0) == jiggy_id)) {
+                return var_s0->marker;
             }
         }
-        return NULL;
     }
+    return NULL;
 }
 
 void func_8032B258(Actor *this, enum collision_e arg1) {

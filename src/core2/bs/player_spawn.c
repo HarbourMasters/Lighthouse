@@ -951,7 +951,8 @@ void func_8029CCC4(void){
     }
     baflag_clear(BA_FLAG_7_TOUCHING_JIGGY);
     func_802B0CD8();
-    item_inc(ITEM_E_JIGGY);
+//  item_inc(ITEM_E_JIGGY);
+    if (EventSystem_Should(VB_COUNT_LEVEL_JIGGY, true)) item_inc(ITEM_E_JIGGY);
     if(jiggyscore_total() == 100 && fileProgressFlag_get(FILEPROG_FC_DEFEAT_GRUNTY)){
         func_8028F918(2);
     }
@@ -963,7 +964,8 @@ void func_8029CCC4(void){
 }
 
 void func_8029CDA0(void){
-    item_inc(ITEM_E_JIGGY);
+//  item_inc(ITEM_E_JIGGY);
+    if (EventSystem_Should(VB_COUNT_LEVEL_JIGGY, true)) item_inc(ITEM_E_JIGGY);
 }
 
 void func_8029CDC0(void) {

@@ -629,7 +629,8 @@ bool func_802D42F8(Actor *this) {
 
 void chMumboSwitch_update(Actor *this){
     func_802D3CE8(this);
-    this->unk38_0 = BOOL(gsworld_getMap() == MAP_7A_GL_CRYPT || item_getCount(ITEM_1C_MUMBO_TOKEN) >= this->actorTypeSpecificField || func_802D42F8(this));
+//  this->unk38_0 = BOOL(gsworld_getMap() == MAP_7A_GL_CRYPT || item_getCount(ITEM_1C_MUMBO_TOKEN) >= this->actorTypeSpecificField || func_802D42F8(this));
+    this->unk38_0 = BOOL(gsworld_getMap() == MAP_7A_GL_CRYPT || EventSystem_Should(VB_AFFORD_MUMBO_PAD, item_getCount(ITEM_1C_MUMBO_TOKEN) >= this->actorTypeSpecificField, this) || func_802D42F8(this));
     mapSpecificFlags_set(0x1F, (player_isStableWithExtraSteps() && func_8028FB48(0x78000000)) || player_movementGroup() == BSGROUP_D_TRANSFORMING);
     switch(this->state){
         case 0x12: //L802D4468
@@ -842,7 +843,7 @@ void func_802D4D3C(enum actor_e arg0, enum actor_e arg1) {
     if (nodeProp_findPositionFromActorId(arg1, sp5C)) {
         codeABC00_spawnJiggyAtLocation((enum jiggy_e)arg0, sp5C);
         s32 track = COMUSIC_3D_JIGGY_SPAWN;
-        EventSystem_Should(VB_JIGGY_SPAWN_JINGLE, true, arg0, &track);
+        CALL_EVENT(OnJiggySpawnJingle, arg0, &track); // [port]
 //      coMusicPlayer_playMusic(COMUSIC_3D_JIGGY_SPAWN, 0x7FFF);
         coMusicPlayer_playMusic(track, 0x7FFF);
         if (arg0 == 0x36) {

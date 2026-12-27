@@ -7,6 +7,7 @@
 
 #include "port/Patches/Patches.h"
 #include "port/Rando/Rando.h"
+#include "port/Rando/StaticData/StaticData.h"
 #include "port/GameStatus.h"
 #include "port/UI/Notification.h"
 
@@ -116,12 +117,7 @@ void Anchor::HandlePacket_SetFlag(nlohmann::json& payload) {
         return;
     }
 
-    if (flagSpace == ANCHOR_FLAGSPACE_RANDO_INF) {
-        // Non-derived rando flag; set directly.
-        if (IS_RANDO && flag > RANDO_INF_UNKNOWN && flag < RANDO_INF_MAX) {
-            RANDO_SAVE_FLAGS[flag].flagState = 1;
-        }
-    } else if (flagSpace == ANCHOR_FLAGSPACE_VOLATILE) {
+    if (flagSpace == ANCHOR_FLAGSPACE_VOLATILE) {
         bool wasSet = volatileFlag_get((enum volatile_flags_e)flag) != 0;
         ApplyRemote([&] { volatileFlag_set((enum volatile_flags_e)flag, 1); });
         if (!wasSet && ShouldShowNotifications()) {
@@ -134,12 +130,15 @@ void Anchor::HandlePacket_SetFlag(nlohmann::json& payload) {
         }
     } else {
         bool wasSet = fileProgressFlag_get((enum file_progress_e)flag) != 0;
+        // A randomizer file's payment to Mumbo and its first talk with a Cheato are checks (SetCheckStatus.cpp).
+        for (const RandoCheckType type : { RCTYPE_MUMBO_PAYMENT, RCTYPE_CHEATO_REWARD }) {
+            AdoptRemoteCheck(Rando::StaticData::GetCheckByFlag(type, flag), payload.value("clientId", 0u));
+        }
         ApplyRemote([&] { fileProgressFlag_set((enum file_progress_e)flag, 1); });
         // A duplicate (two players breaking the same cobweb) would replay the cue over the one already playing.
         if (!wasSet) {
             AnchorPuzzles_ReplayLairFlag(flag);
         }
-        // Vanilla only; rando reports world access via SET_CHECK_STATUS instead.
         if (!wasSet && !IS_RANDO && ShouldShowNotifications()) {
             if (const char* opened = LevelOpenSeenFlagName(flag)) {
                 Notification::Emit({

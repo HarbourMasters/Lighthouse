@@ -31,8 +31,14 @@ extern "C" {
 extern s16 D_8039347C[12];
 }
 
-// The hack's cost for a door (0 to 11), or vanilla's.
+static int sCosts[12];
+static int sCostCount = 0;
+
+// A door's cost (0 to 11)
 extern "C" int NoteDoorNumbers_GetCost(int doorIdx) {
+    if (doorIdx < sCostCount) {
+        return sCosts[doorIdx];
+    }
     const int cost = RomhackConfig_GetNoteDoor(doorIdx);
     return cost >= 0 ? cost : D_8039347C[doorIdx];
 }
@@ -294,23 +300,25 @@ void DrawComposedNoteDoor(IEvent* event) {
 
 void ApplyNoteDoorNumbers() {
     // Doors open at the hack's costs
-    COND_VB_SHOULD(VB_NOTEDOOR_ENOUGH_NOTES, EVENT_PRIORITY_NORMAL, RomhackConfig_IsActive(), {
+    COND_VB_SHOULD(VB_NOTEDOOR_ENOUGH_NOTES, EVENT_PRIORITY_NORMAL, RomhackConfig_IsActive() || sCostCount > 0, {
         Actor* door = va_arg(args, Actor*);
         *should = itemscore_noteScores_getTotal() >= NoteDoorNumbers_GetCost(door->actorTypeSpecificField - 1);
     });
 
     // Hide the baked number mesh on doors the hack retunes, unless the composer replaced it
-    COND_VB_SHOULD(VB_NOTEDOOR_DRAW_NUMBER, EVENT_PRIORITY_NORMAL, RomhackConfig_IsActive(), {
+    COND_VB_SHOULD(VB_NOTEDOOR_DRAW_NUMBER, EVENT_PRIORITY_NORMAL, RomhackConfig_IsActive() || sCostCount > 0, {
         Actor* door = va_arg(args, Actor*);
         if (!sNoteDoorsComposed && door->actorTypeSpecificField >= 1 &&
-            RomhackConfig_GetNoteDoor(door->actorTypeSpecificField - 1) >= 0) {
+            (door->actorTypeSpecificField - 1 < sCostCount ||
+             RomhackConfig_GetNoteDoor(door->actorTypeSpecificField - 1) >= 0)) {
             *should = false;
         }
     });
 
     // Draw the substitute mesh, cleared after a skipped draw so it can't reach the next model
-    COND_ID_HOOK(OnActorDrawBegin, ACTOR_203_NOTE_DOOR, EVENT_PRIORITY_NORMAL, sComposeNoteDoors, DrawComposedNoteDoor);
-    COND_ID_HOOK(OnActorDrawEnd, ACTOR_203_NOTE_DOOR, EVENT_PRIORITY_NORMAL, sComposeNoteDoors,
+    COND_ID_HOOK(OnActorDrawBegin, ACTOR_203_NOTE_DOOR, EVENT_PRIORITY_NORMAL, sComposeNoteDoors || sCostCount > 0,
+                 DrawComposedNoteDoor);
+    COND_ID_HOOK(OnActorDrawEnd, ACTOR_203_NOTE_DOOR, EVENT_PRIORITY_NORMAL, sComposeNoteDoors || sCostCount > 0,
                  [](IEvent*) { modelRender_setDisplayList(nullptr); });
 }
 
@@ -320,5 +328,12 @@ RegisterShipInitFunc noteDoorNumberInit(ApplyNoteDoorNumbers, { "BOOT" });
 
 extern "C" void NoteDoorNumbers_EnableComposer(void) {
     sComposeNoteDoors = true;
+    ApplyNoteDoorNumbers();
+}
+
+extern "C" void NoteDoorNumbers_SetCosts(const int16_t* costs, int count) {
+    sCostCount = std::clamp(count, 0, kNoteDoorCount);
+    std::copy(costs, costs + sCostCount, sCosts);
+    sNoteDoorsComposed = false;
     ApplyNoteDoorNumbers();
 }
