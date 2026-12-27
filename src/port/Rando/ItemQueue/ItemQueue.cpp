@@ -26,9 +26,8 @@
  *  ch/collectible.c). A rando file starts past the pickups' first-time texts
  *  (MiscBehavior/NewFile.cpp).
  *
- *  A cheat code found away from Cheato plays his ding and shows his reminder
- *  of the code (ShuffleBehavior/Cheato.cpp). At a Cheato, he has just done
- *  both.
+ *  A cheat code found away from Cheato shows his reminder of the code
+ *  (ShuffleBehavior/Cheato.cpp). At a Cheato, he has just said it.
  */
 
 #include "ItemQueue.h"
@@ -474,11 +473,8 @@ static void GiveItem(RandoCheckId randoCheckId, RandoItemId randoItemId) {
             GiveStopNSwopItem(item.randoItemType);
             break;
         case RITYPE_CHEAT:
-            if (check.randoCheckType != RCTYPE_CHEATO_REWARD) {
-                coMusicPlayer_playMusic(COMUSIC_2B_DING_B, 28000);
-                if (!sIsQuiet) {
-                    ShowCheatReminder(item.randoItemId);
-                }
+            if (check.randoCheckType != RCTYPE_CHEATO_REWARD && !sIsQuiet) {
+                ShowCheatReminder(item.randoItemId);
             }
             break;
         case RITYPE_AP_ITEM:
