@@ -119,8 +119,7 @@ static void RegisterMolehill_Init() {
         } else if (*textId == -1) {
             *textId = molehill->refresher;
         }
-        RANDO_SAVE_CHECKS[molehill->randoCheckId].eligible = true;
-        ItemQueue::AddCheck(molehill->randoCheckId);
+        ItemQueue::SetCollected(molehill->randoCheckId, true);
         *should = false;
     });
 
