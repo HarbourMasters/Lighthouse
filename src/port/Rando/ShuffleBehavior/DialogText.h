@@ -12,6 +12,7 @@ namespace Rando {
 constexpr char kBottlesSpeaks = (char)0x83;
 constexpr char kCheatoSpeaks = (char)0xCF;
 constexpr char kMumboSpeaks = (char)0x84;
+constexpr char kCloseBox = 0x04;
 constexpr char kCodeWord = 0x08;
 
 struct DialogLine {
@@ -26,7 +27,6 @@ inline bool IsSpoken(const DialogLine& line) {
 using DialogLines = std::array<std::vector<DialogLine>, 2>;
 DialogLines ParseDialog(const char* dialog);
 std::string MakeDialog(const DialogLines& lines);
-std::string MakeSpokenDialog(char speaker, const std::string& line);
 void UseDialog(OnDialogLoaded* event, const std::string& dialog);
 } // namespace Rando
 

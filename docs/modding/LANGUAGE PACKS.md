@@ -205,6 +205,36 @@ With those in place, the line comes out as `PARTIDA 1: TIEMPO 0:12:34,` / `5 PIE
 
 One limit comes with this approach: **word order is fixed by the engine.** The number always precedes its noun and the prefix always precedes the game number, so a language that needs the count *after* the noun can't reorder it here. The numbers and the clock are rendered by the engine and aren't translatable - only the words around them are. And the rebuild only happens for a pack that actually supplies these `strings:`; a base US/PAL game keeps its own built-in line.
 
+### Randomizer lines
+
+The randomizer adds a few lines of its own, such as Bottles handing over what his molehill holds, and rewords some reward lines when a character's reward is another kind of item. They go through the same `strings:` map: the key is the English line and the value is your translation.
+
+[`rando-strings.yml`](rando-strings.yml) lists every key. Copy it under your `strings:` and fill in what you want to translate. A line you leave empty stays in English.
+
+For our Spanish pack:
+
+```yaml
+strings:
+  # Lines
+  "HI GUYS! HERE'S YOUR {name}!": "HOLA, CHICOS. TOMAD {a}!"
+  "GRABBA'S GOT {a}, NER...NER...NER...NER!": "GRABBA TIENE {a}, NER...NER...NER...NER!"
+  # Item names
+  "JIGGY": "PIEZA"
+  "A JIGGY": "UNA PIEZA"
+  "EXTRA LIFE": "VIDA EXTRA"
+  "AN EXTRA LIFE": "UNA VIDA EXTRA"
+  # An item that belongs to a world
+  "{item} FOR {world}": "{item} PARA {world}"
+```
+
+With those in place, Bottles says `HOLA, CHICOS. TOMAD UNA PIEZA PARA MM!` at a molehill that holds a Mumbo's Mountain jiggy.
+
+- **`{name}` and `{a}`** stand for the item: `{name}` is its name and `{a}` is its name with an article. Keep one in your line, move it where your grammar wants it, and use whichever of the two reads right. Each item has both keys so the article can follow the noun's gender (`UNA PIEZA`, `UN HUEVO`).
+- **An item that belongs to a world** is put together from the item's name and the world's short name through the `"{item} FOR {world}"` key, so `JIGGY` is translated once and not once per world. To word one of them differently, add its whole form as a key, such as `"A JIGGY FOR MM"`.
+- **The worlds' short names** (`MM`, `TTC`, ...) are keys too and can be changed if you wish.
+
+The reworded reward lines replace one line of a dialog, found by its place in the English asset. If your translation of that dialog has a different number of boxes, the randomizer leaves your dialog as it is. The dialogs it rewords are the ones under `dialogs` in `port/rando/lang/en_US.json`.
+
 ### Pack mode
 
 The `dialog_pack: true` flag was already set back in [step 1](#1-export-the-text-to-editable-yaml) - the export needs it too. At import time it's what trims the build down to just the translated assets, prefixes them under `lang/<region>/`, and builds the `langinfo` manifest.

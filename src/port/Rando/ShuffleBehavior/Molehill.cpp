@@ -167,7 +167,7 @@ static void RegisterMolehill_Init() {
         auto* ev = (OnDialogLoaded*)event;
         const std::string line = GetReplacedLine(ev->textId);
         if (!line.empty()) {
-            UseDialog(ev, MakeSpokenDialog(kBottlesSpeaks, line));
+            UseDialog(ev, Dialogs::MakeSpokenDialog(kBottlesSpeaks, line));
         }
     });
 }

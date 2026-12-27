@@ -49,7 +49,7 @@ static std::string GetReplacedDialog(s32 textId, const char* dialog) {
             return "";
         }
         const std::string line = Dialogs::GetSharedLine("cheato_refresher", GetShownItem(sAsked));
-        return line.empty() ? "" : MakeSpokenDialog(kCheatoSpeaks, line);
+        return line.empty() ? "" : Dialogs::MakeSpokenDialog(kCheatoSpeaks, line);
     }
     return "";
 }

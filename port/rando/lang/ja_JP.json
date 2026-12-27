@@ -1,0 +1,710 @@
+{
+    "language_name": "Japanese",
+    "glyphs": {
+        "ァ": 69,
+        "ィ": 70,
+        "ゥ": 71,
+        "ェ": 72,
+        "ォ": 73,
+        "ッ": 74,
+        "ャ": 75,
+        "ュ": 76,
+        "ョ": 77,
+        "ヲ": 78,
+        "ン": 79,
+        "ア": 80,
+        "イ": 81,
+        "ウ": 82,
+        "エ": 83,
+        "オ": 84,
+        "カ": 85,
+        "キ": 86,
+        "ク": 87,
+        "ケ": 88,
+        "コ": 89,
+        "サ": 90,
+        "シ": 91,
+        "ス": 92,
+        "セ": 93,
+        "ソ": 94,
+        "タ": 95,
+        "チ": 96,
+        "ツ": 97,
+        "テ": 98,
+        "ト": 99,
+        "ナ": 100,
+        "ニ": 101,
+        "ヌ": 102,
+        "ネ": 103,
+        "ノ": 104,
+        "ハ": 105,
+        "ヒ": 106,
+        "フ": 107,
+        "ヘ": 108,
+        "ホ": 109,
+        "マ": 110,
+        "ミ": 111,
+        "ム": 112,
+        "メ": 113,
+        "モ": 114,
+        "ヤ": 115,
+        "ユ": 116,
+        "ヨ": 117,
+        "ラ": 118,
+        "リ": 119,
+        "ル": 120,
+        "レ": 121,
+        "ロ": 122,
+        "ワ": 123,
+        "ガ": 124,
+        "ギ": 125,
+        "グ": 126,
+        "ゲ": 127,
+        "ゴ": 128,
+        "ザ": 129,
+        "ジ": 130,
+        "ズ": 131,
+        "ゼ": 132,
+        "ゾ": 133,
+        "ダ": 134,
+        "ヂ": 135,
+        "ヅ": 136,
+        "デ": 137,
+        "ド": 138,
+        "バ": 139,
+        "ビ": 140,
+        "ブ": 141,
+        "ベ": 142,
+        "ボ": 143,
+        "パ": 144,
+        "ピ": 145,
+        "プ": 146,
+        "ペ": 147,
+        "ポ": 148,
+        "ぁ": 175,
+        "ぃ": 176,
+        "ぅ": 177,
+        "ぇ": 178,
+        "ぉ": 179,
+        "っ": 180,
+        "ゃ": 181,
+        "ゅ": 182,
+        "ょ": 183,
+        "を": 184,
+        "ん": 185,
+        "あ": 186,
+        "い": 187,
+        "う": 188,
+        "え": 189,
+        "お": 190,
+        "か": 191,
+        "き": 192,
+        "く": 193,
+        "け": 194,
+        "こ": 195,
+        "さ": 196,
+        "し": 197,
+        "す": 198,
+        "せ": 199,
+        "そ": 200,
+        "た": 201,
+        "ち": 202,
+        "つ": 203,
+        "て": 204,
+        "と": 205,
+        "な": 206,
+        "に": 207,
+        "ぬ": 208,
+        "ね": 209,
+        "の": 210,
+        "は": 211,
+        "ひ": 212,
+        "ふ": 213,
+        "へ": 214,
+        "ほ": 215,
+        "ま": 216,
+        "み": 217,
+        "む": 218,
+        "め": 219,
+        "も": 220,
+        "や": 221,
+        "ゆ": 222,
+        "よ": 223,
+        "ら": 224,
+        "り": 225,
+        "る": 226,
+        "れ": 227,
+        "ろ": 228,
+        "わ": 229,
+        "が": 230,
+        "ぎ": 231,
+        "ぐ": 232,
+        "げ": 233,
+        "ご": 234,
+        "ざ": 235,
+        "じ": 236,
+        "ず": 237,
+        "ぜ": 238,
+        "ぞ": 239,
+        "だ": 240,
+        "ぢ": 241,
+        "づ": 242,
+        "で": 243,
+        "ど": 244,
+        "ば": 245,
+        "び": 246,
+        "ぶ": 247,
+        "べ": 248,
+        "ぼ": 249,
+        "ぱ": 250,
+        "ぴ": 251,
+        "ぷ": 252,
+        "ぺ": 54,
+        "0": 16,
+        "1": 17,
+        "2": 18,
+        "3": 19,
+        "4": 20,
+        "5": 21,
+        "6": 22,
+        "7": 23,
+        "8": 24,
+        "9": 25,
+        "A": 26,
+        "B": 27,
+        "C": 28,
+        "D": 29,
+        "E": 30,
+        "F": 31,
+        "G": 32,
+        "H": 33,
+        "I": 34,
+        "J": 35,
+        "K": 36,
+        "L": 37,
+        "M": 38,
+        "N": 39,
+        "O": 40,
+        "P": 41,
+        "Q": 42,
+        "R": 43,
+        "S": 44,
+        "T": 45,
+        "U": 46,
+        "V": 47,
+        "W": 48,
+        "X": 49,
+        "Y": 50,
+        "Z": 51,
+        "、": 1,
+        "・": 5,
+        "「": 7,
+        "」": 8,
+        "…": 14,
+        " ": 15,
+        "！": 52,
+        "ー": 59,
+        "？": 64,
+        "。": 66
+    },
+    "line_start": [
+        253,
+        106
+    ],
+    "randomizer": {
+        "shared_lines": {
+            "bottles_lesson": "やあ、きみたち！\n{name}\nを どうぞ！",
+            "bottles_refresher": "{name}\nは もう あげましたよ！\nべつの モグラヅカを\nさがして ください。",
+            "cheato_refresher": "{name}\nは もう わたしてある。\nここには もうなにもない！",
+            "flight_pad": "これは、そらをとぶための\nジャンプだいです。\n{name}\nを みつけないと、\nまだ、つかうことはできません。",
+            "mumbo_unowned": "じゅもん ダメ。\n{name}\nひつよう。\nバンジョー さがしてこい。",
+            "shock_jump_pad": "これは「ショック・ジャンプ」\nのための ジャンプだいです。\n{name}\nを みつけないと、\nまだ、つかうことはできません。"
+        },
+        "dialogs": {
+            "A78_GRABBA_MEET": {
+                "0.1": "{name}"
+            },
+            "AD5_MOTZAND_COMPLETE": {
+                "0.1": "このごほうびをやろう！"
+            },
+            "BFF_BOGGY_MEET": {
+                "0.1": "{name}"
+            },
+            "FA5_CHEATO_FIRST_SPELL": {
+                "0.11": "ここには、マホウは ないのだ。",
+                "0.12": "かわりに、きみたちには",
+                "0.13": "{name}",
+                "0.14": "を あげよう。",
+                "0.15": "きっと やくにたつはずだ。",
+                "0.16": "さあ、うけとってくれ。",
+                "0.17": null,
+                "0.18": null,
+                "0.19": null,
+                "0.20": "では、がんばれよ！"
+            },
+            "FA6_CHEATO_SECOND_SPELL": {
+                "0.8": "だが、ここにマホウはない。",
+                "0.9": "かわりに、きみたちには",
+                "0.10": "{name}",
+                "0.11": "を あげよう！",
+                "0.12": null,
+                "0.13": null,
+                "0.14": null
+            },
+            "FA7_CHEATO_THIRD_SPELL": {
+                "0.10": "ここにマホウはないが、",
+                "0.11": "{name}",
+                "0.12": "を あげよう！",
+                "0.13": null,
+                "0.14": null,
+                "0.15": null
+            }
+        },
+        "items": {
+            "RI_BLUE_EGG": {
+                "name": "タマゴ",
+                "a": "タマゴ"
+            },
+            "RI_CHEAT_BLUE_EGGS": {
+                "name": "タマゴのマホウ",
+                "a": "タマゴのマホウ"
+            },
+            "RI_CHEAT_GOLD_FEATHERS": {
+                "name": "きんのハネのマホウ",
+                "a": "きんのハネのマホウ"
+            },
+            "RI_CHEAT_RED_FEATHERS": {
+                "name": "あかいハネのマホウ",
+                "a": "あかいハネのマホウ"
+            },
+            "RI_EMPTY_HONEYCOMB_BUBBLEGLOOP_SWAMP": {
+                "name": "BGSの ハニカム",
+                "a": "BGSの ハニカム"
+            },
+            "RI_EMPTY_HONEYCOMB_CLANKERS_CAVERN": {
+                "name": "CCの ハニカム",
+                "a": "CCの ハニカム"
+            },
+            "RI_EMPTY_HONEYCOMB_CLICK_CLOCK_WOOD": {
+                "name": "CCWの ハニカム",
+                "a": "CCWの ハニカム"
+            },
+            "RI_EMPTY_HONEYCOMB_FREEZEEZY_PEAK": {
+                "name": "FPの ハニカム",
+                "a": "FPの ハニカム"
+            },
+            "RI_EMPTY_HONEYCOMB_GOBIS_VALLEY": {
+                "name": "GVの ハニカム",
+                "a": "GVの ハニカム"
+            },
+            "RI_EMPTY_HONEYCOMB_MAD_MONSTER_MANSION": {
+                "name": "MMMの ハニカム",
+                "a": "MMMの ハニカム"
+            },
+            "RI_EMPTY_HONEYCOMB_MUMBOS_MOUNTAIN": {
+                "name": "MMの ハニカム",
+                "a": "MMの ハニカム"
+            },
+            "RI_EMPTY_HONEYCOMB_RUSTY_BUCKET_BAY": {
+                "name": "RBBの ハニカム",
+                "a": "RBBの ハニカム"
+            },
+            "RI_EMPTY_HONEYCOMB_SPIRAL_MOUNTAIN": {
+                "name": "SMの ハニカム",
+                "a": "SMの ハニカム"
+            },
+            "RI_EMPTY_HONEYCOMB_TREASURE_TROVE_COVE": {
+                "name": "TTCの ハニカム",
+                "a": "TTCの ハニカム"
+            },
+            "RI_EXTRA_LIFE": {
+                "name": "1UP",
+                "a": "1UP"
+            },
+            "RI_HONEYCOMB": {
+                "name": "はちみつ",
+                "a": "はちみつ"
+            },
+            "RI_JIGGY_BUBBLEGLOOP_SWAMP": {
+                "name": "BGSの ジグソー",
+                "a": "BGSの ジグソー"
+            },
+            "RI_JIGGY_CLANKERS_CAVERN": {
+                "name": "CCの ジグソー",
+                "a": "CCの ジグソー"
+            },
+            "RI_JIGGY_CLICK_CLOCK_WOOD": {
+                "name": "CCWの ジグソー",
+                "a": "CCWの ジグソー"
+            },
+            "RI_JIGGY_FREEZEEZY_PEAK": {
+                "name": "FPの ジグソー",
+                "a": "FPの ジグソー"
+            },
+            "RI_JIGGY_GOBIS_VALLEY": {
+                "name": "GVの ジグソー",
+                "a": "GVの ジグソー"
+            },
+            "RI_JIGGY_GRUNTILDAS_LAIR": {
+                "name": "GLの ジグソー",
+                "a": "GLの ジグソー"
+            },
+            "RI_JIGGY_MAD_MONSTER_MANSION": {
+                "name": "MMMの ジグソー",
+                "a": "MMMの ジグソー"
+            },
+            "RI_JIGGY_MUMBOS_MOUNTAIN": {
+                "name": "MMの ジグソー",
+                "a": "MMの ジグソー"
+            },
+            "RI_JIGGY_RUSTY_BUCKET_BAY": {
+                "name": "RBBの ジグソー",
+                "a": "RBBの ジグソー"
+            },
+            "RI_JIGGY_TREASURE_TROVE_COVE": {
+                "name": "TTCの ジグソー",
+                "a": "TTCの ジグソー"
+            },
+            "RI_JINJO_BLUE_BUBBLEGLOOP_SWAMP": {
+                "name": "BGSの あおいジンジョー",
+                "a": "BGSの あおいジンジョー"
+            },
+            "RI_JINJO_BLUE_CLANKERS_CAVERN": {
+                "name": "CCの あおいジンジョー",
+                "a": "CCの あおいジンジョー"
+            },
+            "RI_JINJO_BLUE_CLICK_CLOCK_WOOD": {
+                "name": "CCWの あおいジンジョー",
+                "a": "CCWの あおいジンジョー"
+            },
+            "RI_JINJO_BLUE_FREEZEEZY_PEAK": {
+                "name": "FPの あおいジンジョー",
+                "a": "FPの あおいジンジョー"
+            },
+            "RI_JINJO_BLUE_GOBIS_VALLEY": {
+                "name": "GVの あおいジンジョー",
+                "a": "GVの あおいジンジョー"
+            },
+            "RI_JINJO_BLUE_MAD_MONSTER_MANSION": {
+                "name": "MMMの あおいジンジョー",
+                "a": "MMMの あおいジンジョー"
+            },
+            "RI_JINJO_BLUE_MUMBOS_MOUNTAIN": {
+                "name": "MMの あおいジンジョー",
+                "a": "MMの あおいジンジョー"
+            },
+            "RI_JINJO_BLUE_RUSTY_BUCKET_BAY": {
+                "name": "RBBの あおいジンジョー",
+                "a": "RBBの あおいジンジョー"
+            },
+            "RI_JINJO_BLUE_TREASURE_TROVE_COVE": {
+                "name": "TTCの あおいジンジョー",
+                "a": "TTCの あおいジンジョー"
+            },
+            "RI_JINJO_GREEN_BUBBLEGLOOP_SWAMP": {
+                "name": "BGSの みどりのジンジョー",
+                "a": "BGSの みどりのジンジョー"
+            },
+            "RI_JINJO_GREEN_CLANKERS_CAVERN": {
+                "name": "CCの みどりのジンジョー",
+                "a": "CCの みどりのジンジョー"
+            },
+            "RI_JINJO_GREEN_CLICK_CLOCK_WOOD": {
+                "name": "CCWの みどりのジンジョー",
+                "a": "CCWの みどりのジンジョー"
+            },
+            "RI_JINJO_GREEN_FREEZEEZY_PEAK": {
+                "name": "FPの みどりのジンジョー",
+                "a": "FPの みどりのジンジョー"
+            },
+            "RI_JINJO_GREEN_GOBIS_VALLEY": {
+                "name": "GVの みどりのジンジョー",
+                "a": "GVの みどりのジンジョー"
+            },
+            "RI_JINJO_GREEN_MAD_MONSTER_MANSION": {
+                "name": "MMMの みどりのジンジョー",
+                "a": "MMMの みどりのジンジョー"
+            },
+            "RI_JINJO_GREEN_MUMBOS_MOUNTAIN": {
+                "name": "MMの みどりのジンジョー",
+                "a": "MMの みどりのジンジョー"
+            },
+            "RI_JINJO_GREEN_RUSTY_BUCKET_BAY": {
+                "name": "RBBの みどりのジンジョー",
+                "a": "RBBの みどりのジンジョー"
+            },
+            "RI_JINJO_GREEN_TREASURE_TROVE_COVE": {
+                "name": "TTCの みどりのジンジョー",
+                "a": "TTCの みどりのジンジョー"
+            },
+            "RI_JINJO_ORANGE_BUBBLEGLOOP_SWAMP": {
+                "name": "BGSの オレンジのジンジョー",
+                "a": "BGSの オレンジのジンジョー"
+            },
+            "RI_JINJO_ORANGE_CLANKERS_CAVERN": {
+                "name": "CCの オレンジのジンジョー",
+                "a": "CCの オレンジのジンジョー"
+            },
+            "RI_JINJO_ORANGE_CLICK_CLOCK_WOOD": {
+                "name": "CCWの オレンジのジンジョー",
+                "a": "CCWの オレンジのジンジョー"
+            },
+            "RI_JINJO_ORANGE_FREEZEEZY_PEAK": {
+                "name": "FPの オレンジのジンジョー",
+                "a": "FPの オレンジのジンジョー"
+            },
+            "RI_JINJO_ORANGE_GOBIS_VALLEY": {
+                "name": "GVの オレンジのジンジョー",
+                "a": "GVの オレンジのジンジョー"
+            },
+            "RI_JINJO_ORANGE_MAD_MONSTER_MANSION": {
+                "name": "MMMの オレンジのジンジョー",
+                "a": "MMMの オレンジのジンジョー"
+            },
+            "RI_JINJO_ORANGE_MUMBOS_MOUNTAIN": {
+                "name": "MMの オレンジのジンジョー",
+                "a": "MMの オレンジのジンジョー"
+            },
+            "RI_JINJO_ORANGE_RUSTY_BUCKET_BAY": {
+                "name": "RBBの オレンジのジンジョー",
+                "a": "RBBの オレンジのジンジョー"
+            },
+            "RI_JINJO_ORANGE_TREASURE_TROVE_COVE": {
+                "name": "TTCの オレンジのジンジョー",
+                "a": "TTCの オレンジのジンジョー"
+            },
+            "RI_JINJO_PINK_BUBBLEGLOOP_SWAMP": {
+                "name": "BGSの ピンクのジンジョー",
+                "a": "BGSの ピンクのジンジョー"
+            },
+            "RI_JINJO_PINK_CLANKERS_CAVERN": {
+                "name": "CCの ピンクのジンジョー",
+                "a": "CCの ピンクのジンジョー"
+            },
+            "RI_JINJO_PINK_CLICK_CLOCK_WOOD": {
+                "name": "CCWの ピンクのジンジョー",
+                "a": "CCWの ピンクのジンジョー"
+            },
+            "RI_JINJO_PINK_FREEZEEZY_PEAK": {
+                "name": "FPの ピンクのジンジョー",
+                "a": "FPの ピンクのジンジョー"
+            },
+            "RI_JINJO_PINK_GOBIS_VALLEY": {
+                "name": "GVの ピンクのジンジョー",
+                "a": "GVの ピンクのジンジョー"
+            },
+            "RI_JINJO_PINK_MAD_MONSTER_MANSION": {
+                "name": "MMMの ピンクのジンジョー",
+                "a": "MMMの ピンクのジンジョー"
+            },
+            "RI_JINJO_PINK_MUMBOS_MOUNTAIN": {
+                "name": "MMの ピンクのジンジョー",
+                "a": "MMの ピンクのジンジョー"
+            },
+            "RI_JINJO_PINK_RUSTY_BUCKET_BAY": {
+                "name": "RBBの ピンクのジンジョー",
+                "a": "RBBの ピンクのジンジョー"
+            },
+            "RI_JINJO_PINK_TREASURE_TROVE_COVE": {
+                "name": "TTCの ピンクのジンジョー",
+                "a": "TTCの ピンクのジンジョー"
+            },
+            "RI_JINJO_YELLOW_BUBBLEGLOOP_SWAMP": {
+                "name": "BGSの きいろいジンジョー",
+                "a": "BGSの きいろいジンジョー"
+            },
+            "RI_JINJO_YELLOW_CLANKERS_CAVERN": {
+                "name": "CCの きいろいジンジョー",
+                "a": "CCの きいろいジンジョー"
+            },
+            "RI_JINJO_YELLOW_CLICK_CLOCK_WOOD": {
+                "name": "CCWの きいろいジンジョー",
+                "a": "CCWの きいろいジンジョー"
+            },
+            "RI_JINJO_YELLOW_FREEZEEZY_PEAK": {
+                "name": "FPの きいろいジンジョー",
+                "a": "FPの きいろいジンジョー"
+            },
+            "RI_JINJO_YELLOW_GOBIS_VALLEY": {
+                "name": "GVの きいろいジンジョー",
+                "a": "GVの きいろいジンジョー"
+            },
+            "RI_JINJO_YELLOW_MAD_MONSTER_MANSION": {
+                "name": "MMMの きいろいジンジョー",
+                "a": "MMMの きいろいジンジョー"
+            },
+            "RI_JINJO_YELLOW_MUMBOS_MOUNTAIN": {
+                "name": "MMの きいろいジンジョー",
+                "a": "MMの きいろいジンジョー"
+            },
+            "RI_JINJO_YELLOW_RUSTY_BUCKET_BAY": {
+                "name": "RBBの きいろいジンジョー",
+                "a": "RBBの きいろいジンジョー"
+            },
+            "RI_JINJO_YELLOW_TREASURE_TROVE_COVE": {
+                "name": "TTCの きいろいジンジョー",
+                "a": "TTCの きいろいジンジョー"
+            },
+            "RI_MOLEHILL_BARGE": {
+                "name": "くちばしアタック",
+                "a": "くちばしアタック"
+            },
+            "RI_MOLEHILL_BEAK_BOMB": {
+                "name": "くちばしミサイル",
+                "a": "くちばしミサイル"
+            },
+            "RI_MOLEHILL_BEAK_BUSTER": {
+                "name": "くちばしバスター",
+                "a": "くちばしバスター"
+            },
+            "RI_MOLEHILL_CAMERA_CONTROL": {
+                "name": "カメラのつかいかた",
+                "a": "カメラのつかいかた"
+            },
+            "RI_MOLEHILL_CLAW_SWIPE": {
+                "name": "ツメツメパンチ",
+                "a": "ツメツメパンチ"
+            },
+            "RI_MOLEHILL_CLIMB": {
+                "name": "きのぼり",
+                "a": "きのぼり"
+            },
+            "RI_MOLEHILL_DIVE": {
+                "name": "みずにもぐるほうほう",
+                "a": "みずにもぐるほうほう"
+            },
+            "RI_MOLEHILL_EGGS": {
+                "name": "タマゴのつかいかた",
+                "a": "タマゴのつかいかた"
+            },
+            "RI_MOLEHILL_FLAP_FLIP": {
+                "name": "とんぼがえりジャンプ",
+                "a": "とんぼがえりジャンプ"
+            },
+            "RI_MOLEHILL_FLIGHT": {
+                "name": "そらをとぶほうほう",
+                "a": "そらをとぶほうほう"
+            },
+            "RI_MOLEHILL_SHOCK_JUMP": {
+                "name": "ショックジャンプ",
+                "a": "ショックジャンプ"
+            },
+            "RI_MOLEHILL_TALON_TROT": {
+                "name": "カズーイダッシュ",
+                "a": "カズーイダッシュ"
+            },
+            "RI_MOLEHILL_TURBO_TALON": {
+                "name": "ターボシューズ",
+                "a": "ターボシューズ"
+            },
+            "RI_MOLEHILL_WADING_BOOTS": {
+                "name": "あしながぐつ",
+                "a": "あしながぐつ"
+            },
+            "RI_MOLEHILL_WONDERWING": {
+                "name": "ワンダーウイング",
+                "a": "ワンダーウイング"
+            },
+            "RI_MUMBO_TOKEN": {
+                "name": "マジックドクロ",
+                "a": "マジックドクロ"
+            },
+            "RI_MUSIC_NOTE_BUBBLEGLOOP_SWAMP": {
+                "name": "オンプ",
+                "a": "オンプ"
+            },
+            "RI_MUSIC_NOTE_CLANKERS_CAVERN": {
+                "name": "オンプ",
+                "a": "オンプ"
+            },
+            "RI_MUSIC_NOTE_CLICK_CLOCK_WOOD": {
+                "name": "オンプ",
+                "a": "オンプ"
+            },
+            "RI_MUSIC_NOTE_FREEZEEZY_PEAK": {
+                "name": "オンプ",
+                "a": "オンプ"
+            },
+            "RI_MUSIC_NOTE_GOBIS_VALLEY": {
+                "name": "オンプ",
+                "a": "オンプ"
+            },
+            "RI_MUSIC_NOTE_MAD_MONSTER_MANSION": {
+                "name": "オンプ",
+                "a": "オンプ"
+            },
+            "RI_MUSIC_NOTE_MUMBOS_MOUNTAIN": {
+                "name": "オンプ",
+                "a": "オンプ"
+            },
+            "RI_MUSIC_NOTE_RUSTY_BUCKET_BAY": {
+                "name": "オンプ",
+                "a": "オンプ"
+            },
+            "RI_MUSIC_NOTE_TREASURE_TROVE_COVE": {
+                "name": "オンプ",
+                "a": "オンプ"
+            },
+            "RI_STOP_N_SWOP_EGG_BLUE": {
+                "name": "スペシャルな あおいタマゴ",
+                "a": "スペシャルな あおいタマゴ"
+            },
+            "RI_STOP_N_SWOP_EGG_CYAN": {
+                "name": "スペシャルな みずいろのタマゴ",
+                "a": "スペシャルな みずいろのタマゴ"
+            },
+            "RI_STOP_N_SWOP_EGG_GREEN": {
+                "name": "スペシャルな みどりのタマゴ",
+                "a": "スペシャルな みどりのタマゴ"
+            },
+            "RI_STOP_N_SWOP_EGG_PINK": {
+                "name": "スペシャルな ピンクのタマゴ",
+                "a": "スペシャルな ピンクのタマゴ"
+            },
+            "RI_STOP_N_SWOP_EGG_RED": {
+                "name": "スペシャルな あかいタマゴ",
+                "a": "スペシャルな あかいタマゴ"
+            },
+            "RI_STOP_N_SWOP_EGG_YELLOW": {
+                "name": "スペシャルな きいろいタマゴ",
+                "a": "スペシャルな きいろいタマゴ"
+            },
+            "RI_STOP_N_SWOP_ICE_KEY": {
+                "name": "こおりのカギ",
+                "a": "こおりのカギ"
+            },
+            "RI_TRANSFORMATION_BEE": {
+                "name": "ハチマジック",
+                "a": "ハチマジック"
+            },
+            "RI_TRANSFORMATION_CROC": {
+                "name": "ワニマジック",
+                "a": "ワニマジック"
+            },
+            "RI_TRANSFORMATION_PUMPKIN": {
+                "name": "カボチャマジック",
+                "a": "カボチャマジック"
+            },
+            "RI_TRANSFORMATION_TERMITE": {
+                "name": "シロアリマジック",
+                "a": "シロアリマジック"
+            },
+            "RI_TRANSFORMATION_WALRUS": {
+                "name": "セイウチマジック",
+                "a": "セイウチマジック"
+            },
+            "RI_TRAP_DAMAGE": {
+                "name": "ダメージのワナ",
+                "a": "ダメージのワナ"
+            },
+            "RI_TRAP_SLIDE": {
+                "name": "すべるワナ",
+                "a": "すべるワナ"
+            },
+            "RI_TRAP_STUN": {
+                "name": "しびれるワナ",
+                "a": "しびれるワナ"
+            }
+        }
+    }
+}
