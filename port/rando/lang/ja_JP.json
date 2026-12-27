@@ -218,6 +218,7 @@
             "cheato_refresher": "{name}\nは もう わたしてある。\nここには もうなにもない！",
             "flight_pad": "これは、そらをとぶための\nジャンプだいです。\n{name}\nを みつけないと、\nまだ、つかうことはできません。",
             "mumbo_unowned": "じゅもん ダメ。\n{name}\nひつよう。\nバンジョー さがしてこい。",
+            "note_bundle": "オンプ{count}こ",
             "player_item": "{player}の {item}",
             "shock_jump_pad": "これは「ショック・ジャンプ」\nのための ジャンプだいです。\n{name}\nを みつけないと、\nまだ、つかうことはできません。"
         },

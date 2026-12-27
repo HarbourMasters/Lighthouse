@@ -10,6 +10,7 @@ namespace StaticData {
 const RandoStaticOption Options[RO_MAX] = {
     RO(RO_GAME_MODE,                  RO_GAME_MODE_STANDARD)
     RO(RO_LOGIC,                      RO_LOGIC_GLITCHLESS)
+    RO(RO_NOTE_BUNDLE_SIZE,           1)
     RO(RO_SHUFFLE_BEEHIVE_HONEYCOMBS, RO_GENERIC_OFF)
     RO(RO_SHUFFLE_BLUE_EGGS,          RO_GENERIC_OFF)
     RO(RO_SHUFFLE_CHEATO_REWARDS,     RO_GENERIC_OFF)

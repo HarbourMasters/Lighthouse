@@ -6,6 +6,8 @@
 #include <vector>
 
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Interpolation/FrameInterpolation.h"
+#include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Rando.h"
 #include "port/Rando/StaticData/StaticData.h"
 #include "port/ShipInit.hpp"
@@ -30,6 +32,7 @@ extern gczoomboxPortraitInfo D_8036C6C0[];
 
 void actor_postdrawMethod(ActorMarker* marker);
 void func_803257A4(ActorMarker* marker);
+void viewport_getRotation_vec3f(f32 dst[3]);
 Actor* chCollectible_draw(ActorMarker* marker, Gfx** gfx, Mtx** mtx, Vtx** vtx);
 
 extern f32 D_80383708;
@@ -61,6 +64,7 @@ constexpr f32 kIceKeySpin = 60.0f;
 constexpr f32 kIceKeyScale = 0.5f;
 constexpr f32 kIceKeyRise = -50.0f;
 constexpr f32 kNoteScale = 0.42857143f;
+constexpr f32 kBundleSpread = 20.0f;
 constexpr f32 kExtraLifeScale = 0.8f;
 constexpr f32 kPropDrawDistance = 3700.0f;
 constexpr f32 kBottlesScale = 0.8f;
@@ -108,6 +112,11 @@ static constexpr enum asset_e kJinjoModels[] = {
     ASSET_3C0_MODEL_JINJO_BLUE, ASSET_3C2_MODEL_JINJO_GREEN,  ASSET_3BC_MODEL_JINJO_ORANGE,
     ASSET_3C1_MODEL_JINJO_PINK, ASSET_3BB_MODEL_JINJO_YELLOW,
 };
+
+static bool IsNoteBundle(RandoItemId randoItemId) {
+    return StaticData::Items[randoItemId].randoItemType == RITYPE_MUSIC_NOTE &&
+           Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS) > 1;
+}
 
 static Look GetLook(RandoItemId randoItemId) {
     const StaticData::RandoStaticItem& item = StaticData::Items[randoItemId];
@@ -200,6 +209,9 @@ void PlayItemVoice(RandoItemId randoItemId) {
 }
 
 bool LooksTheSame(RandoItemId a, RandoItemId b) {
+    if (IsNoteBundle(a) || IsNoteBundle(b)) {
+        return false;
+    }
     const StaticData::RandoStaticItem& first = StaticData::Items[a];
     const StaticData::RandoStaticItem& second = StaticData::Items[b];
     const bool isColored = first.randoItemType == RITYPE_JINJO || first.randoItemType == RITYPE_SNS_EGG;
@@ -358,6 +370,25 @@ struct Place {
     enum model_render_depth_mode_e depthMode;
 };
 
+static void DrawSprite(const Look& look, const Loaded& loaded, const Place& place, f32* position, Gfx** gfx,
+                       Mtx** mtx) {
+    modelRender_reset();
+    if (loaded.sprite == nullptr || loaded.display == nullptr) {
+        return;
+    }
+    f32 scale[3] = { look.scale, look.scale, look.scale };
+    codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
+    codeAEDA0_setSpriteDrawMode((codeBD100_getSpriteType(loaded.display) & 0xB00) ? 0xB : 0xE);
+    if (place.marker != nullptr) {
+        func_80344C38(&func_803257A4, place.marker);
+    }
+    codeAEDA0_drawSprite(gfx);
+    bool isMirrored;
+    const s32 frame = GetSpriteFrame(loaded.sprite, place.prop, &isMirrored);
+    func_80344138(loaded.display, frame, isMirrored, position, scale, gfx, mtx);
+    codeAEDA0_postDrawSprite(gfx);
+}
+
 static void Draw(RandoItemId randoItemId, const Place& place, Gfx** gfx, Mtx** mtx) {
     const Look look = GetLook(randoItemId);
     Loaded& loaded = Load(randoItemId, look);
@@ -372,21 +403,24 @@ static void Draw(RandoItemId randoItemId, const Place& place, Gfx** gfx, Mtx** m
         }
     }
     if (look.isSprite) {
-        modelRender_reset();
-        if (loaded.sprite == nullptr || loaded.display == nullptr) {
+        if (!IsNoteBundle(randoItemId)) {
+            DrawSprite(look, loaded, place, position, gfx, mtx);
             return;
         }
-        f32 scale[3] = { look.scale, look.scale, look.scale };
-        codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
-        codeAEDA0_setSpriteDrawMode((codeBD100_getSpriteType(loaded.display) & 0xB00) ? 0xB : 0xE);
-        if (place.marker != nullptr) {
-            func_80344C38(&func_803257A4, place.marker);
+        // Three notes, spread across the camera's view from any angle.
+        static constexpr f32 kCluster[3][2] = { { -1.0f, -0.4f }, { 1.0f, -0.4f }, { 0.0f, 0.7f } };
+        f32 camera[3];
+        viewport_getRotation_vec3f(camera);
+        const f32 yaw = camera[1] * (f32)(M_PI / 180.0);
+        for (s32 i = 0; i < 3; i++) {
+            f32 at[3] = { position[0] + kCluster[i][0] * kBundleSpread * std::cos(yaw),
+                          position[1] + kCluster[i][1] * kBundleSpread,
+                          position[2] - kCluster[i][0] * kBundleSpread * std::sin(yaw) };
+            // Each sprite needs its own interpolation id, or they swap between frames.
+            FrameInterpolation_RecordOpenChild("note_bundle", (uintptr_t)i);
+            DrawSprite(look, loaded, place, at, gfx, mtx);
+            FrameInterpolation_RecordCloseChild();
         }
-        codeAEDA0_drawSprite(gfx);
-        bool isMirrored;
-        const s32 frame = GetSpriteFrame(loaded.sprite, place.prop, &isMirrored);
-        func_80344138(loaded.display, frame, isMirrored, position, scale, gfx, mtx);
-        codeAEDA0_postDrawSprite(gfx);
         return;
     }
     if (loaded.model == nullptr) {

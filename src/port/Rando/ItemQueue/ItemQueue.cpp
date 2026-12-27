@@ -65,7 +65,6 @@ namespace Rando {
 namespace ItemQueue {
 constexpr int32_t kStopNSwopItems = 7;
 constexpr int32_t kJinjosALevel = 5;
-constexpr int32_t kNotesALevel = 100;
 constexpr int32_t kQuietFrames = 2;
 constexpr f32 kPadNearby = 1200.0f;
 
@@ -285,7 +284,8 @@ static void TakeItems(const Logic::State& taken) {
     }
     if (taken.notes != 0) {
         for (size_t id = 0; id < std::size(sItemscoreNoteScores); id++) {
-            sItemscoreNoteScores[id] = (u8)GetReceivedCount(RITYPE_MUSIC_NOTE, (int32_t)id);
+            sItemscoreNoteScores[id] =
+                (u8)(GetReceivedCount(RITYPE_MUSIC_NOTE, (int32_t)id) * Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS));
         }
         item_adjustByDiffWithoutHud(ITEM_C_NOTE, sItemscoreNoteScores[level] - item_getCount(ITEM_C_NOTE));
     }
@@ -369,17 +369,19 @@ static void GiveAbility(enum ability_e ability) {
 }
 
 static void GiveNote(const StaticData::RandoStaticItem& item) {
+    const int32_t count = Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS);
     if (item.levelId == level_get()) {
-        item_inc(ITEM_C_NOTE);
+        item_adjustByDiffWithHud(ITEM_C_NOTE, count);
     } else {
         code_73640_printItemCount(ITEM_C_NOTE);
-        if (++sItemscoreNoteScores[item.levelId] == kNotesALevel) {
+        sItemscoreNoteScores[item.levelId] += count;
+        if (sItemscoreNoteScores[item.levelId] == Logic::kNotesALevel) {
             coMusicPlayer_playMusic(COMUSIC_36_100TH_NOTE_COLLECTED, 20000);
             item_inc(ITEM_16_LIFE);
             return;
         }
     }
-    if (sItemscoreNoteScores[item.levelId] < kNotesALevel) {
+    if (sItemscoreNoteScores[item.levelId] < Logic::kNotesALevel) {
         coMusicPlayer_playMusic(COMUSIC_9_NOTE_COLLECTED, 16000);
     }
 }
@@ -487,7 +489,11 @@ static void GiveItem(RandoCheckId randoCheckId, RandoItemId randoItemId) {
     const bool isOutside = randoCheckId == RC_UNKNOWN;
     if (!sIsQuiet && (isOutside || IsShuffled(randoCheckId)) &&
         CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
-        const std::string label = GetLabelText(randoCheckId);
+        std::string label = GetLabelText(randoCheckId);
+        const int32_t notes = Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS);
+        if (label.empty() && item.randoItemType == RITYPE_MUSIC_NOTE && notes > 1) {
+            label = std::to_string(notes) + " Notes";
+        }
         Notification::Emit({ .message = isOutside ? "You received" : "You collected",
                              .suffix = label.empty() ? StaticData::GetNameWithArticle(item.randoItemId) : label });
     }

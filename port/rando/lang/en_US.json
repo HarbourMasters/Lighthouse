@@ -7,6 +7,7 @@
             "cheato_refresher": "ALREADY GAVE YOU {a} CHEATO DID. NO MORE HERE THERE IS!",
             "flight_pad": "THIS IS A FLYING DISC, BUT YOU'LL HAVE TO FIND {name} BEFORE YOU CAN USE IT!",
             "mumbo_unowned": "BEAR NOT GOT {name}. FIND IT, THEN COME BACK!",
+            "note_bundle": "{count} NOTES",
             "player_item": "{item} FOR {player}",
             "shock_jump_pad": "THIS IS KAZOOIE'S SHOCK JUMP DISC, BUT YOU'LL HAVE TO FIND {name} BEFORE YOU CAN USE IT!"
         },

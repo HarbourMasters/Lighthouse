@@ -31,10 +31,19 @@ enum NoteDoor {
 
 constexpr std::array<int16_t, RANDO_NOTE_DOORS> kNoteDoors = { 50, 180, 260, 350, 450, 640, 765, 810 };
 
+constexpr int32_t kNotesALevel = 100;
+
+// How many notes one note item is worth. Only shuffled notes are bundled.
+inline int32_t GetNotesPerItem(const int32_t* options) {
+    const int32_t size = options[RO_NOTE_BUNDLE_SIZE];
+    return options[RO_SHUFFLE_MUSIC_NOTES] && size > 1 && kNotesALevel % size == 0 ? size : 1;
+}
+
 struct State {
     std::bitset<ABILITY_13_1ST_NOTEDOOR + 1> abilities;
     int16_t jiggies = 0;
     int16_t notes = 0;
+    int16_t notesPerItem = 1;
     int16_t tokens = 0;
     std::array<int8_t, LEVEL_D_CUTSCENE + 1> jinjos{};
     std::bitset<TRANSFORM_7_WISHWASHY + 1> transformations;

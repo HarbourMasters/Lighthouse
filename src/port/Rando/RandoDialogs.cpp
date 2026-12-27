@@ -4,6 +4,8 @@
  *  {name}: the item (JIGGY)
  *  {a}:    the item with an article in front (A JIGGY)
  *
+ *  A bundle of notes is named by its count, for both.
+ *
  *  Another player's item is named by its label (HOOKSHOT FOR ALICE), left to
  *  the characters the dialog font draws.
  *
@@ -31,6 +33,7 @@
 #include <spdlog/fmt/fmt.h>
 #include <spdlog/spdlog.h>
 #include "port/Localization/Language.h"
+#include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Rando.h"
 #include "port/Rando/ShuffleBehavior/DialogText.h"
 #include "port/Rando/ShuffleBehavior/Spots.h"
@@ -151,6 +154,13 @@ static void Fill(std::string& text, const char* placeholder, const std::string& 
 
 static std::string GetItemForm(const Language& language, RandoItemId randoItemId, const std::string& form) {
     const StaticData::RandoStaticItem& item = StaticData::Items[randoItemId];
+    const int32_t notes = Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS);
+    const auto bundle = language.sharedLines.find("note_bundle");
+    if (item.randoItemType == RITYPE_MUSIC_NOTE && notes > 1 && bundle != language.sharedLines.end()) {
+        std::string counted = ResourceMgr_GetLangString(bundle->second.c_str());
+        Fill(counted, "{count}", std::to_string(notes));
+        return counted;
+    }
     const auto forms = language.items.find(item.key);
     if (forms != language.items.end() && forms->second.contains(form)) {
         return forms->second.at(form);
