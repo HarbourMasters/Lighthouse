@@ -89,6 +89,18 @@
             }
         },
         "items": {
+            "RI_AP_ITEM_FILLER": {
+                "name": "OBJET AP DE REMPLISSAGE",
+                "a": "UN OBJET AP DE REMPLISSAGE"
+            },
+            "RI_AP_ITEM_PROGRESSION": {
+                "name": "OBJET AP DE PROGRESSION",
+                "a": "UN OBJET AP DE PROGRESSION"
+            },
+            "RI_AP_ITEM_USEFUL": {
+                "name": "OBJET AP UTILE",
+                "a": "UN OBJET AP UTILE"
+            },
             "RI_BLUE_EGG": {
                 "name": "OEUF",
                 "a": "UN OEUF"
@@ -525,9 +537,17 @@
                 "name": "PIÈGE À DÉGÂTS",
                 "a": "UN PIÈGE À DÉGÂTS"
             },
+            "RI_TRAP_EXPLOSION": {
+                "name": "PIÈGE EXPLOSIF",
+                "a": "UN PIÈGE EXPLOSIF"
+            },
             "RI_TRAP_SLIDE": {
                 "name": "PIÈGE GLISSANT",
                 "a": "UN PIÈGE GLISSANT"
+            },
+            "RI_TRAP_SLOW": {
+                "name": "PIÈGE RALENTISSANT",
+                "a": "UN PIÈGE RALENTISSANT"
             },
             "RI_TRAP_STUN": {
                 "name": "PIÈGE ASSOMMANT",
