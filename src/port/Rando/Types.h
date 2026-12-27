@@ -141,6 +141,8 @@ typedef struct {
     int32_t randoSaveOptions[RO_MAX];
     int16_t noteDoors[RANDO_NOTE_DOORS];
     RandoSaveCheck randoSaveChecks[RC_MAX];
+    uint16_t outsideItems[RI_MAX];
+    int32_t nextOutsideIndex;
 } RandoSaveData;
 
 #endif // RANDO_TYPES_H
