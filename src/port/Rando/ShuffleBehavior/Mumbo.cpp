@@ -162,7 +162,7 @@ static void RegisterMumbo_Init() {
         }
         const std::string line = Dialogs::GetSharedLine("mumbo_unowned", sMissing);
         if (!line.empty()) {
-            UseDialog(ev, MakeSpokenDialog(kMumboSpeaks, line));
+            UseDialog(ev, Dialogs::MakeSpokenDialog(kMumboSpeaks, line));
         }
     });
 

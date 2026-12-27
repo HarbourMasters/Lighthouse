@@ -1,0 +1,537 @@
+{
+    "language_name": "French",
+    "glyphs": {
+        "À": "_",
+        "Â": "`",
+        "Ç": "a",
+        "É": "b",
+        "È": "c",
+        "Ê": "d",
+        "Î": "f",
+        "Ï": "g",
+        "Ô": "h",
+        "Û": "i",
+        "Ù": "k"
+    },
+    "randomizer": {
+        "shared_lines": {
+            "bottles_lesson": "SALUT BANJO! VOICI {a}!",
+            "bottles_refresher": "JE T'AI DÉJÀ DONNÉ {a}! TROUVE UNE AUTRE TAUPINIÈRE!",
+            "cheato_refresher": "DÉJÀ DONNÉ {a} CHEATO A. PLUS RIEN ICI IL N'Y A!",
+            "flight_pad": "CECI EST UN TREMPLIN DE VOL. TROUVE {a} ET TU POURRAS L'UTILISER!",
+            "mumbo_unowned": "BANJO PAS AVOIR {a}. TOI TROUVER ET REVENIR!",
+            "shock_jump_pad": "CECI EST UN DISQUE DE SUPER SAUT. TROUVE {a} ET TU POURRAS L'UTILISER!"
+        },
+        "dialogs": {
+            "A18_TREASUREHUNT_FOLLOW_CLUES": {
+                "0.0": "SUIS LES FLÈCHES SI TU CHERCHES {a}!"
+            },
+            "A78_GRABBA_MEET": {
+                "0.0": "GRABBA A {a}, HÉ...HÉ...HÉ!"
+            },
+            "AD5_MOTZAND_COMPLETE": {
+                "0.1": "CE PRIX, TU L'AS BIEN MÉRITÉ!"
+            },
+            "AD9_NAPPER_COMPLETE": {
+                "0.0": "LE PRIX DE GRUNTY TU AS DÉROBÉ!"
+            },
+            "B3B_CONGA_ORANGE_PAD_JIGGY": {
+                "0.0": "GRR... OURS MALIN TROUVÉ TRÉSOR DE CONGA: {name}!"
+            },
+            "B9E_BOSS_BOOM_BOX_MEET": {
+                "0.2": "J'AI CACHÉ {a}... A TABLE!"
+            },
+            "BFF_BOGGY_MEET": {
+                "0.0": "BEUUU... J'AI MAL AU VENTRE! JE N'AURAIS PAS DÛ AVALER {a}. QUELQU'UN PEUT-IL AIDER LE PAUVRE BOGGY?"
+            },
+            "C07_BOGGY_SLED_WALRUS_COMPLETE": {
+                "0.1": "VOICI {a} POUR VOUS. JE FERAIS MIEUX DE DÉFIER QUELQU'UN DE MA TAILLE!"
+            },
+            "C0D_BOGGY_SLED_BEAR_COMPLETE": {
+                "0.0": "NOOOON... J'AI ENCORE PERDU! PRENDS {a}. JE PARS CHERCHER LES CADEAUX DE MES ENFANTS!"
+            },
+            "C81_YELLOW_FLIBBITS_MEET": {
+                "0.0": "GNNN... UN INTRUS PAS BEAU! IL VEUT NOTRE TRÉSOR: {name}! A L'ATTAQUE!"
+            },
+            "C82_YELLOW_FLIBBITS_COMPLETE": {
+                "0.0": "BLUB... TU ES TROP FORT! PRENDS {a}!"
+            },
+            "C84_YELLOW_FLIBBITS_MEET_AS_CROCODILE": {
+                "0.0": "BEUUU... UN INTRUS TOUT LAID! IL VEUT NOTRE TRÉSOR: {name}! A L'ATTAQUE!"
+            },
+            "C8B_GRUNTY_LONG_SWITCH_MISS": {
+                "0.1": "MON PRIX JAMAIS TU N'AURAS!"
+            },
+            "CE1_ZUBBA_MEET_SPRING": {
+                "0.0": "BZZZ... BONJOUR GROSSE ABEILLE! NOUS LES ZUBBAS GARDONS LE TRÉSOR DE GRUNTY: {name}. FAIS BIEN ATTENTION: UN OURS RÔDE DANS LES PARAGES!"
+            },
+            "CE2_ZUBBA_MEET_SUMMER": {
+                "0.0": "BZZZ... L'OURS EST ICI! IL VEUT VOLER LE TRÉSOR DE GRUNTY: {name}! ZUBBAS À L'ATTAQUE!"
+            },
+            "FA5_CHEATO_FIRST_SPELL": {
+                "0.5": "PAS DE SORT ICI CHEATO A. {a} À LA PLACE VOUS RECEVEZ. VOUS AIDER CELA VA!",
+                "0.6": null,
+                "0.7": null,
+                "0.8": null
+            },
+            "FA6_CHEATO_SECOND_SPELL": {
+                "0.3": "SORCIÈRE EST MAUVAISE, MAIS PAS DE SORT ICI CHEATO A. {a} À LA PLACE VOUS RECEVEZ!",
+                "0.4": null,
+                "0.5": null,
+                "0.6": null
+            },
+            "FA7_CHEATO_THIRD_SPELL": {
+                "0.3": "SORCIÈRE NE TROUVERA JAMAIS CHEATO! PAS DE SORT ICI, MAIS {a} VOUS AUREZ!",
+                "0.4": null,
+                "0.5": null,
+                "0.6": null
+            }
+        },
+        "items": {
+            "RI_BLUE_EGG": {
+                "name": "OEUF",
+                "a": "UN OEUF"
+            },
+            "RI_CHEAT_BLUE_EGGS": {
+                "name": "CODE DES OEUFS",
+                "a": "LE CODE DES OEUFS"
+            },
+            "RI_CHEAT_GOLD_FEATHERS": {
+                "name": "CODE DES PLUMES D'OR",
+                "a": "LE CODE DES PLUMES D'OR"
+            },
+            "RI_CHEAT_RED_FEATHERS": {
+                "name": "CODE DES PLUMES ROUGES",
+                "a": "LE CODE DES PLUMES ROUGES"
+            },
+            "RI_EMPTY_HONEYCOMB_BUBBLEGLOOP_SWAMP": {
+                "name": "ALVÉOLE SUPPLÉMENTAIRE POUR BGS",
+                "a": "UNE ALVÉOLE SUPPLÉMENTAIRE POUR BGS"
+            },
+            "RI_EMPTY_HONEYCOMB_CLANKERS_CAVERN": {
+                "name": "ALVÉOLE SUPPLÉMENTAIRE POUR CC",
+                "a": "UNE ALVÉOLE SUPPLÉMENTAIRE POUR CC"
+            },
+            "RI_EMPTY_HONEYCOMB_CLICK_CLOCK_WOOD": {
+                "name": "ALVÉOLE SUPPLÉMENTAIRE POUR CCW",
+                "a": "UNE ALVÉOLE SUPPLÉMENTAIRE POUR CCW"
+            },
+            "RI_EMPTY_HONEYCOMB_FREEZEEZY_PEAK": {
+                "name": "ALVÉOLE SUPPLÉMENTAIRE POUR FP",
+                "a": "UNE ALVÉOLE SUPPLÉMENTAIRE POUR FP"
+            },
+            "RI_EMPTY_HONEYCOMB_GOBIS_VALLEY": {
+                "name": "ALVÉOLE SUPPLÉMENTAIRE POUR GV",
+                "a": "UNE ALVÉOLE SUPPLÉMENTAIRE POUR GV"
+            },
+            "RI_EMPTY_HONEYCOMB_MAD_MONSTER_MANSION": {
+                "name": "ALVÉOLE SUPPLÉMENTAIRE POUR MMM",
+                "a": "UNE ALVÉOLE SUPPLÉMENTAIRE POUR MMM"
+            },
+            "RI_EMPTY_HONEYCOMB_MUMBOS_MOUNTAIN": {
+                "name": "ALVÉOLE SUPPLÉMENTAIRE POUR MM",
+                "a": "UNE ALVÉOLE SUPPLÉMENTAIRE POUR MM"
+            },
+            "RI_EMPTY_HONEYCOMB_RUSTY_BUCKET_BAY": {
+                "name": "ALVÉOLE SUPPLÉMENTAIRE POUR RBB",
+                "a": "UNE ALVÉOLE SUPPLÉMENTAIRE POUR RBB"
+            },
+            "RI_EMPTY_HONEYCOMB_SPIRAL_MOUNTAIN": {
+                "name": "ALVÉOLE SUPPLÉMENTAIRE POUR SM",
+                "a": "UNE ALVÉOLE SUPPLÉMENTAIRE POUR SM"
+            },
+            "RI_EMPTY_HONEYCOMB_TREASURE_TROVE_COVE": {
+                "name": "ALVÉOLE SUPPLÉMENTAIRE POUR TTC",
+                "a": "UNE ALVÉOLE SUPPLÉMENTAIRE POUR TTC"
+            },
+            "RI_EXTRA_LIFE": {
+                "name": "VIE SUPPLÉMENTAIRE",
+                "a": "UNE VIE SUPPLÉMENTAIRE"
+            },
+            "RI_HONEYCOMB": {
+                "name": "MIEL",
+                "a": "DU MIEL"
+            },
+            "RI_JIGGY_BUBBLEGLOOP_SWAMP": {
+                "name": "PIÈCE DE PUZZLE POUR BGS",
+                "a": "UNE PIÈCE DE PUZZLE POUR BGS"
+            },
+            "RI_JIGGY_CLANKERS_CAVERN": {
+                "name": "PIÈCE DE PUZZLE POUR CC",
+                "a": "UNE PIÈCE DE PUZZLE POUR CC"
+            },
+            "RI_JIGGY_CLICK_CLOCK_WOOD": {
+                "name": "PIÈCE DE PUZZLE POUR CCW",
+                "a": "UNE PIÈCE DE PUZZLE POUR CCW"
+            },
+            "RI_JIGGY_FREEZEEZY_PEAK": {
+                "name": "PIÈCE DE PUZZLE POUR FP",
+                "a": "UNE PIÈCE DE PUZZLE POUR FP"
+            },
+            "RI_JIGGY_GOBIS_VALLEY": {
+                "name": "PIÈCE DE PUZZLE POUR GV",
+                "a": "UNE PIÈCE DE PUZZLE POUR GV"
+            },
+            "RI_JIGGY_GRUNTILDAS_LAIR": {
+                "name": "PIÈCE DE PUZZLE POUR GL",
+                "a": "UNE PIÈCE DE PUZZLE POUR GL"
+            },
+            "RI_JIGGY_MAD_MONSTER_MANSION": {
+                "name": "PIÈCE DE PUZZLE POUR MMM",
+                "a": "UNE PIÈCE DE PUZZLE POUR MMM"
+            },
+            "RI_JIGGY_MUMBOS_MOUNTAIN": {
+                "name": "PIÈCE DE PUZZLE POUR MM",
+                "a": "UNE PIÈCE DE PUZZLE POUR MM"
+            },
+            "RI_JIGGY_RUSTY_BUCKET_BAY": {
+                "name": "PIÈCE DE PUZZLE POUR RBB",
+                "a": "UNE PIÈCE DE PUZZLE POUR RBB"
+            },
+            "RI_JIGGY_TREASURE_TROVE_COVE": {
+                "name": "PIÈCE DE PUZZLE POUR TTC",
+                "a": "UNE PIÈCE DE PUZZLE POUR TTC"
+            },
+            "RI_JINJO_BLUE_BUBBLEGLOOP_SWAMP": {
+                "name": "JINJO BLEU POUR BGS",
+                "a": "UN JINJO BLEU POUR BGS"
+            },
+            "RI_JINJO_BLUE_CLANKERS_CAVERN": {
+                "name": "JINJO BLEU POUR CC",
+                "a": "UN JINJO BLEU POUR CC"
+            },
+            "RI_JINJO_BLUE_CLICK_CLOCK_WOOD": {
+                "name": "JINJO BLEU POUR CCW",
+                "a": "UN JINJO BLEU POUR CCW"
+            },
+            "RI_JINJO_BLUE_FREEZEEZY_PEAK": {
+                "name": "JINJO BLEU POUR FP",
+                "a": "UN JINJO BLEU POUR FP"
+            },
+            "RI_JINJO_BLUE_GOBIS_VALLEY": {
+                "name": "JINJO BLEU POUR GV",
+                "a": "UN JINJO BLEU POUR GV"
+            },
+            "RI_JINJO_BLUE_MAD_MONSTER_MANSION": {
+                "name": "JINJO BLEU POUR MMM",
+                "a": "UN JINJO BLEU POUR MMM"
+            },
+            "RI_JINJO_BLUE_MUMBOS_MOUNTAIN": {
+                "name": "JINJO BLEU POUR MM",
+                "a": "UN JINJO BLEU POUR MM"
+            },
+            "RI_JINJO_BLUE_RUSTY_BUCKET_BAY": {
+                "name": "JINJO BLEU POUR RBB",
+                "a": "UN JINJO BLEU POUR RBB"
+            },
+            "RI_JINJO_BLUE_TREASURE_TROVE_COVE": {
+                "name": "JINJO BLEU POUR TTC",
+                "a": "UN JINJO BLEU POUR TTC"
+            },
+            "RI_JINJO_GREEN_BUBBLEGLOOP_SWAMP": {
+                "name": "JINJO VERT POUR BGS",
+                "a": "UN JINJO VERT POUR BGS"
+            },
+            "RI_JINJO_GREEN_CLANKERS_CAVERN": {
+                "name": "JINJO VERT POUR CC",
+                "a": "UN JINJO VERT POUR CC"
+            },
+            "RI_JINJO_GREEN_CLICK_CLOCK_WOOD": {
+                "name": "JINJO VERT POUR CCW",
+                "a": "UN JINJO VERT POUR CCW"
+            },
+            "RI_JINJO_GREEN_FREEZEEZY_PEAK": {
+                "name": "JINJO VERT POUR FP",
+                "a": "UN JINJO VERT POUR FP"
+            },
+            "RI_JINJO_GREEN_GOBIS_VALLEY": {
+                "name": "JINJO VERT POUR GV",
+                "a": "UN JINJO VERT POUR GV"
+            },
+            "RI_JINJO_GREEN_MAD_MONSTER_MANSION": {
+                "name": "JINJO VERT POUR MMM",
+                "a": "UN JINJO VERT POUR MMM"
+            },
+            "RI_JINJO_GREEN_MUMBOS_MOUNTAIN": {
+                "name": "JINJO VERT POUR MM",
+                "a": "UN JINJO VERT POUR MM"
+            },
+            "RI_JINJO_GREEN_RUSTY_BUCKET_BAY": {
+                "name": "JINJO VERT POUR RBB",
+                "a": "UN JINJO VERT POUR RBB"
+            },
+            "RI_JINJO_GREEN_TREASURE_TROVE_COVE": {
+                "name": "JINJO VERT POUR TTC",
+                "a": "UN JINJO VERT POUR TTC"
+            },
+            "RI_JINJO_ORANGE_BUBBLEGLOOP_SWAMP": {
+                "name": "JINJO ORANGE POUR BGS",
+                "a": "UN JINJO ORANGE POUR BGS"
+            },
+            "RI_JINJO_ORANGE_CLANKERS_CAVERN": {
+                "name": "JINJO ORANGE POUR CC",
+                "a": "UN JINJO ORANGE POUR CC"
+            },
+            "RI_JINJO_ORANGE_CLICK_CLOCK_WOOD": {
+                "name": "JINJO ORANGE POUR CCW",
+                "a": "UN JINJO ORANGE POUR CCW"
+            },
+            "RI_JINJO_ORANGE_FREEZEEZY_PEAK": {
+                "name": "JINJO ORANGE POUR FP",
+                "a": "UN JINJO ORANGE POUR FP"
+            },
+            "RI_JINJO_ORANGE_GOBIS_VALLEY": {
+                "name": "JINJO ORANGE POUR GV",
+                "a": "UN JINJO ORANGE POUR GV"
+            },
+            "RI_JINJO_ORANGE_MAD_MONSTER_MANSION": {
+                "name": "JINJO ORANGE POUR MMM",
+                "a": "UN JINJO ORANGE POUR MMM"
+            },
+            "RI_JINJO_ORANGE_MUMBOS_MOUNTAIN": {
+                "name": "JINJO ORANGE POUR MM",
+                "a": "UN JINJO ORANGE POUR MM"
+            },
+            "RI_JINJO_ORANGE_RUSTY_BUCKET_BAY": {
+                "name": "JINJO ORANGE POUR RBB",
+                "a": "UN JINJO ORANGE POUR RBB"
+            },
+            "RI_JINJO_ORANGE_TREASURE_TROVE_COVE": {
+                "name": "JINJO ORANGE POUR TTC",
+                "a": "UN JINJO ORANGE POUR TTC"
+            },
+            "RI_JINJO_PINK_BUBBLEGLOOP_SWAMP": {
+                "name": "JINJO ROSE POUR BGS",
+                "a": "UN JINJO ROSE POUR BGS"
+            },
+            "RI_JINJO_PINK_CLANKERS_CAVERN": {
+                "name": "JINJO ROSE POUR CC",
+                "a": "UN JINJO ROSE POUR CC"
+            },
+            "RI_JINJO_PINK_CLICK_CLOCK_WOOD": {
+                "name": "JINJO ROSE POUR CCW",
+                "a": "UN JINJO ROSE POUR CCW"
+            },
+            "RI_JINJO_PINK_FREEZEEZY_PEAK": {
+                "name": "JINJO ROSE POUR FP",
+                "a": "UN JINJO ROSE POUR FP"
+            },
+            "RI_JINJO_PINK_GOBIS_VALLEY": {
+                "name": "JINJO ROSE POUR GV",
+                "a": "UN JINJO ROSE POUR GV"
+            },
+            "RI_JINJO_PINK_MAD_MONSTER_MANSION": {
+                "name": "JINJO ROSE POUR MMM",
+                "a": "UN JINJO ROSE POUR MMM"
+            },
+            "RI_JINJO_PINK_MUMBOS_MOUNTAIN": {
+                "name": "JINJO ROSE POUR MM",
+                "a": "UN JINJO ROSE POUR MM"
+            },
+            "RI_JINJO_PINK_RUSTY_BUCKET_BAY": {
+                "name": "JINJO ROSE POUR RBB",
+                "a": "UN JINJO ROSE POUR RBB"
+            },
+            "RI_JINJO_PINK_TREASURE_TROVE_COVE": {
+                "name": "JINJO ROSE POUR TTC",
+                "a": "UN JINJO ROSE POUR TTC"
+            },
+            "RI_JINJO_YELLOW_BUBBLEGLOOP_SWAMP": {
+                "name": "JINJO JAUNE POUR BGS",
+                "a": "UN JINJO JAUNE POUR BGS"
+            },
+            "RI_JINJO_YELLOW_CLANKERS_CAVERN": {
+                "name": "JINJO JAUNE POUR CC",
+                "a": "UN JINJO JAUNE POUR CC"
+            },
+            "RI_JINJO_YELLOW_CLICK_CLOCK_WOOD": {
+                "name": "JINJO JAUNE POUR CCW",
+                "a": "UN JINJO JAUNE POUR CCW"
+            },
+            "RI_JINJO_YELLOW_FREEZEEZY_PEAK": {
+                "name": "JINJO JAUNE POUR FP",
+                "a": "UN JINJO JAUNE POUR FP"
+            },
+            "RI_JINJO_YELLOW_GOBIS_VALLEY": {
+                "name": "JINJO JAUNE POUR GV",
+                "a": "UN JINJO JAUNE POUR GV"
+            },
+            "RI_JINJO_YELLOW_MAD_MONSTER_MANSION": {
+                "name": "JINJO JAUNE POUR MMM",
+                "a": "UN JINJO JAUNE POUR MMM"
+            },
+            "RI_JINJO_YELLOW_MUMBOS_MOUNTAIN": {
+                "name": "JINJO JAUNE POUR MM",
+                "a": "UN JINJO JAUNE POUR MM"
+            },
+            "RI_JINJO_YELLOW_RUSTY_BUCKET_BAY": {
+                "name": "JINJO JAUNE POUR RBB",
+                "a": "UN JINJO JAUNE POUR RBB"
+            },
+            "RI_JINJO_YELLOW_TREASURE_TROVE_COVE": {
+                "name": "JINJO JAUNE POUR TTC",
+                "a": "UN JINJO JAUNE POUR TTC"
+            },
+            "RI_MOLEHILL_BARGE": {
+                "name": "ATTAQUE BOUSCUL'BEC",
+                "a": "L'ATTAQUE BOUSCUL'BEC"
+            },
+            "RI_MOLEHILL_BEAK_BOMB": {
+                "name": "ATTAQUE BOMB'BEC",
+                "a": "L'ATTAQUE BOMB'BEC"
+            },
+            "RI_MOLEHILL_BEAK_BUSTER": {
+                "name": "BEC'ASSAUT",
+                "a": "LE BEC'ASSAUT"
+            },
+            "RI_MOLEHILL_CAMERA_CONTROL": {
+                "name": "CAMÉRA",
+                "a": "LA CAMÉRA"
+            },
+            "RI_MOLEHILL_CLAW_SWIPE": {
+                "name": "ART DE FRAPPER",
+                "a": "L'ART DE FRAPPER"
+            },
+            "RI_MOLEHILL_CLIMB": {
+                "name": "ART DE GRIMPER",
+                "a": "L'ART DE GRIMPER"
+            },
+            "RI_MOLEHILL_DIVE": {
+                "name": "ART DE PLONGER",
+                "a": "L'ART DE PLONGER"
+            },
+            "RI_MOLEHILL_EGGS": {
+                "name": "LANCER D'OEUFS",
+                "a": "LE LANCER D'OEUFS"
+            },
+            "RI_MOLEHILL_FLAP_FLIP": {
+                "name": "FLIP FLAP",
+                "a": "LE FLIP FLAP"
+            },
+            "RI_MOLEHILL_FLIGHT": {
+                "name": "VOL",
+                "a": "LE VOL"
+            },
+            "RI_MOLEHILL_SHOCK_JUMP": {
+                "name": "SUPER SAUT",
+                "a": "LE SUPER SAUT"
+            },
+            "RI_MOLEHILL_TALON_TROT": {
+                "name": "TURBO SPRINT",
+                "a": "LE TURBO SPRINT"
+            },
+            "RI_MOLEHILL_TURBO_TALON": {
+                "name": "SUPER CHAUSSURES",
+                "a": "LES SUPER CHAUSSURES"
+            },
+            "RI_MOLEHILL_WADING_BOOTS": {
+                "name": "SUPER BOTTES",
+                "a": "LES SUPER BOTTES"
+            },
+            "RI_MOLEHILL_WONDERWING": {
+                "name": "BOUCLIER MIRACLE",
+                "a": "LE BOUCLIER MIRACLE"
+            },
+            "RI_MUMBO_TOKEN": {
+                "name": "GRI-GRI DE MUMBO",
+                "a": "UN GRI-GRI DE MUMBO"
+            },
+            "RI_MUSIC_NOTE_BUBBLEGLOOP_SWAMP": {
+                "name": "NOTE",
+                "a": "UNE NOTE"
+            },
+            "RI_MUSIC_NOTE_CLANKERS_CAVERN": {
+                "name": "NOTE",
+                "a": "UNE NOTE"
+            },
+            "RI_MUSIC_NOTE_CLICK_CLOCK_WOOD": {
+                "name": "NOTE",
+                "a": "UNE NOTE"
+            },
+            "RI_MUSIC_NOTE_FREEZEEZY_PEAK": {
+                "name": "NOTE",
+                "a": "UNE NOTE"
+            },
+            "RI_MUSIC_NOTE_GOBIS_VALLEY": {
+                "name": "NOTE",
+                "a": "UNE NOTE"
+            },
+            "RI_MUSIC_NOTE_MAD_MONSTER_MANSION": {
+                "name": "NOTE",
+                "a": "UNE NOTE"
+            },
+            "RI_MUSIC_NOTE_MUMBOS_MOUNTAIN": {
+                "name": "NOTE",
+                "a": "UNE NOTE"
+            },
+            "RI_MUSIC_NOTE_RUSTY_BUCKET_BAY": {
+                "name": "NOTE",
+                "a": "UNE NOTE"
+            },
+            "RI_MUSIC_NOTE_TREASURE_TROVE_COVE": {
+                "name": "NOTE",
+                "a": "UNE NOTE"
+            },
+            "RI_STOP_N_SWOP_EGG_BLUE": {
+                "name": "OEUF SPÉCIAL BLEU",
+                "a": "UN OEUF SPÉCIAL BLEU"
+            },
+            "RI_STOP_N_SWOP_EGG_CYAN": {
+                "name": "OEUF SPÉCIAL TURQUOISE",
+                "a": "UN OEUF SPÉCIAL TURQUOISE"
+            },
+            "RI_STOP_N_SWOP_EGG_GREEN": {
+                "name": "OEUF SPÉCIAL VERT",
+                "a": "UN OEUF SPÉCIAL VERT"
+            },
+            "RI_STOP_N_SWOP_EGG_PINK": {
+                "name": "OEUF SPÉCIAL ROSE",
+                "a": "UN OEUF SPÉCIAL ROSE"
+            },
+            "RI_STOP_N_SWOP_EGG_RED": {
+                "name": "OEUF SPÉCIAL ROUGE",
+                "a": "UN OEUF SPÉCIAL ROUGE"
+            },
+            "RI_STOP_N_SWOP_EGG_YELLOW": {
+                "name": "OEUF SPÉCIAL JAUNE",
+                "a": "UN OEUF SPÉCIAL JAUNE"
+            },
+            "RI_STOP_N_SWOP_ICE_KEY": {
+                "name": "CLÉ DE GLACE",
+                "a": "UNE CLÉ DE GLACE"
+            },
+            "RI_TRANSFORMATION_BEE": {
+                "name": "SORT D'ABEILLE",
+                "a": "LE SORT D'ABEILLE"
+            },
+            "RI_TRANSFORMATION_CROC": {
+                "name": "SORT CROCODILE",
+                "a": "LE SORT CROCODILE"
+            },
+            "RI_TRANSFORMATION_PUMPKIN": {
+                "name": "SORT CITROUILLE",
+                "a": "LE SORT CITROUILLE"
+            },
+            "RI_TRANSFORMATION_TERMITE": {
+                "name": "SORT TERMITE",
+                "a": "LE SORT TERMITE"
+            },
+            "RI_TRANSFORMATION_WALRUS": {
+                "name": "SORT MORSE",
+                "a": "LE SORT MORSE"
+            },
+            "RI_TRAP_DAMAGE": {
+                "name": "PIÈGE À DÉGÂTS",
+                "a": "UN PIÈGE À DÉGÂTS"
+            },
+            "RI_TRAP_SLIDE": {
+                "name": "PIÈGE GLISSANT",
+                "a": "UN PIÈGE GLISSANT"
+            },
+            "RI_TRAP_STUN": {
+                "name": "PIÈGE ASSOMMANT",
+                "a": "UN PIÈGE ASSOMMANT"
+            }
+        }
+    }
+}
