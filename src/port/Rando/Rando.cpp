@@ -222,6 +222,12 @@ static void RegisterRando_Init() {
     COND_HOOK(OnGameErase, EVENT_PRIORITY_HIGH, true,
               [](IEvent* event) { SetSaveData(SaveManager_GetActiveShipData()); });
 
+    COND_HOOK(OnGruntyJinjonatorComplete, EVENT_PRIORITY_NORMAL, true, [](IEvent* event) {
+        if (IS_RANDO && RANDO_SAVE_OPTIONS[RO_GAME_MODE] == RO_GAME_MODE_STANDARD) {
+            CALL_EVENT(OnRandoGoalReached);
+        }
+    });
+
     COND_HOOK(OnReset, EVENT_PRIORITY_NORMAL, true,
               [](IEvent* event) { Lighthouse::RunOnGameThread([] { SetSaveData(nullptr); }); });
 }

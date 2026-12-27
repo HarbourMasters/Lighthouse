@@ -414,6 +414,7 @@ static void GiveStopNSwopItem(RandoItemType randoItemType) {
     if (RANDO_SAVE_OPTIONS[RO_GAME_MODE] == RO_GAME_MODE_STOP_N_SWOP_HUNT &&
         eggs + GetReceivedCount(RITYPE_ICE_KEY, 0) == kStopNSwopItems) {
         gcparade_beginFinalParade();
+        CALL_EVENT(OnRandoGoalReached);
     }
 }
 
