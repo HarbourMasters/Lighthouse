@@ -5,6 +5,9 @@
 // RI(id, article, name, type, level, param)
 #define RANDO_ITEM_TABLE(RI) \
     RI(RI_BLUE_EGG, "a", "Blue Egg", RITYPE_BLUE_EGG, 0, 0x0) \
+    RI(RI_CHEAT_BLUE_EGGS, "the", "Blue Eggs Cheat", RITYPE_CHEAT, 0, 0x0) \
+    RI(RI_CHEAT_GOLD_FEATHERS, "the", "Gold Feathers Cheat", RITYPE_CHEAT, 0, 0x2) \
+    RI(RI_CHEAT_RED_FEATHERS, "the", "Red Feathers Cheat", RITYPE_CHEAT, 0, 0x1) \
     RI(RI_EMPTY_HONEYCOMB_BUBBLEGLOOP_SWAMP, "an", "Empty Honeycomb (BGS)", RITYPE_EMPTY_HONEYCOMB, LEVEL_4_BUBBLEGLOOP_SWAMP, 0x0) \
     RI(RI_EMPTY_HONEYCOMB_CLANKERS_CAVERN, "an", "Empty Honeycomb (CC)", RITYPE_EMPTY_HONEYCOMB, LEVEL_3_CLANKERS_CAVERN, 0x0) \
     RI(RI_EMPTY_HONEYCOMB_CLICK_CLOCK_WOOD, "an", "Empty Honeycomb (CCW)", RITYPE_EMPTY_HONEYCOMB, LEVEL_8_CLICK_CLOCK_WOOD, 0x0) \

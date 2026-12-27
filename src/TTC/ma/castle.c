@@ -322,7 +322,8 @@ static void __maCastle_setsecretCheatCodeRelatedValue(void)
 
 static u32 __maCastle_cheatoCodeUnlocked(s32 cheato_code_index)
 {
-    if (fileProgressFlag_get(FILEPROG_AD_CHEATO_BLUEEGGS_UNLOCKED + cheato_code_index - 1))
+//  if (fileProgressFlag_get(FILEPROG_AD_CHEATO_BLUEEGGS_UNLOCKED + cheato_code_index - 1))
+    if (EventSystem_Should(VB_CHEATO_CODE_UNLOCKED, fileProgressFlag_get(FILEPROG_AD_CHEATO_BLUEEGGS_UNLOCKED + cheato_code_index - 1), cheato_code_index - 1))
     {
         return 1 << cheato_code_index;
     }

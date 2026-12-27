@@ -178,6 +178,11 @@ void LighthouseMenu::AddMenuRando() {
         .Options(CheckboxOptions().Tooltip("Shuffles the Stop 'N' Swop eggs and the ice key into the Pool."));
 
     AddWidget(path, "Abilities", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Shuffle Cheato's Rewards", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_CHEATO_REWARDS].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Cheato's three codes into the Pool. Each Cheato gives what his "
+                                           "spot holds, and a code works at the sandcastle once you own it."));
     AddWidget(path, "Shuffle Transformations", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_TRANSFORMATIONS].cvar)

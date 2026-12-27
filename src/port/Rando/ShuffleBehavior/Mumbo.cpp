@@ -176,7 +176,7 @@ static void RegisterMumbo_Init() {
         }
         const RandoItemId own = StaticData::Checks[check].randoItemId;
         const bool isPaying = !ItemQueue::IsEligible(check);
-        const bool isPayingForIt = isPaying && RANDO_SAVE_CHECKS[check].randoItemId == own;
+        const bool isPayingForIt = isPaying && GetHeldItem(check) == own;
         if (isPaying && !isPayingForIt) {
             sReward = check;
             const f32 scale = anctrl_getDuration(mumbo->anctrl) / kCastSeconds;

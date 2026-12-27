@@ -7,6 +7,7 @@
 
 namespace Rando {
 namespace Dialogs {
+std::string ReplaceLines(const char* dialog, int32_t asset, RandoItemId randoItemId);
 std::string GetSharedLine(const char* key, RandoItemId randoItemId);
 } // namespace Dialogs
 } // namespace Rando

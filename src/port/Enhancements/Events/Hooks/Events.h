@@ -795,6 +795,15 @@ typedef enum VBehaviorID {
     // - `*Actor` (the pad)
     VB_AFFORD_MUMBO_PAD,
 
+    // One of Cheato's three codes counting as taught, which lets the sandcastle's floor take it.
+    // #### `result`
+    // ```c
+    // fileProgressFlag_get(FILEPROG_AD_CHEATO_BLUEEGGS_UNLOCKED + cheato_code_index - 1)
+    // ```
+    // #### `args`
+    // - `s32` (the code: 0 BLUEEGGS, 1 REDFEATHERS, 2 GOLDFEATHERS)
+    VB_CHEATO_CODE_UNLOCKED,
+
     // A listener that returns false skips a Stop 'N' Swop egg's map check, which marks the map's egg collected at
     // pickup and can despawn the egg at spawn.
     // #### `result`

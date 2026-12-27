@@ -21,6 +21,10 @@
  *  Each give repeats what the game's pickup does (ba/marker.c, ch/mumbotoken.c,
  *  ch/collectible.c). A rando file starts past the pickups' first-time texts
  *  (MiscBehavior/NewFile.cpp).
+ *
+ *  A cheat code found away from Cheato plays his ding and shows his reminder
+ *  of the code (ShuffleBehavior/Cheato.cpp). At a Cheato, he has just done
+ *  both.
  */
 
 #include "ItemQueue.h"
@@ -100,6 +104,7 @@ bool IsEligible(const RandoSaveData& rando, RandoCheckId randoCheckId) {
         case RCTYPE_MUMBO_TOKEN:
             return mumboscore_get((enum mumbotoken_e)check.flag);
         case RCTYPE_MUMBO_PAYMENT:
+        case RCTYPE_CHEATO_REWARD:
             return fileProgressFlag_get((enum file_progress_e)check.flag);
         default:
             return rando.randoSaveChecks[randoCheckId].eligible;
@@ -165,7 +170,8 @@ static void SkipTrap(RandoCheckId randoCheckId) {
 
 static bool HasGameFlag(RandoCheckType randoCheckType) {
     return randoCheckType == RCTYPE_JIGGY || randoCheckType == RCTYPE_EMPTY_HONEYCOMB ||
-           randoCheckType == RCTYPE_MUMBO_TOKEN || randoCheckType == RCTYPE_MUMBO_PAYMENT;
+           randoCheckType == RCTYPE_MUMBO_TOKEN || randoCheckType == RCTYPE_MUMBO_PAYMENT ||
+           randoCheckType == RCTYPE_CHEATO_REWARD;
 }
 
 static void SetSpotCollected(RandoCheckId randoCheckId, bool collected) {
@@ -181,6 +187,7 @@ static void SetSpotCollected(RandoCheckId randoCheckId, bool collected) {
             mumboscore_set((enum mumbotoken_e)check.flag, collected);
             break;
         case RCTYPE_MUMBO_PAYMENT:
+        case RCTYPE_CHEATO_REWARD:
             fileProgressFlag_set((enum file_progress_e)check.flag, collected);
             break;
         default:
@@ -434,6 +441,14 @@ static void GiveItem(RandoCheckId randoCheckId) {
         case RITYPE_ICE_KEY:
             GiveStopNSwopItem(item.randoItemType);
             break;
+        case RITYPE_CHEAT:
+            if (check.randoCheckType != RCTYPE_CHEATO_REWARD) {
+                coMusicPlayer_playMusic(COMUSIC_2B_DING_B, 28000);
+                if (!sIsQuiet) {
+                    ShowCheatReminder(item.randoItemId);
+                }
+            }
+            break;
         default:
             break;
     }
@@ -470,7 +485,8 @@ static void GiveNext() {
     const RandoCheckType randoCheckType = StaticData::Checks[randoCheckId].randoCheckType;
     sIsQuiet = sQueue.front().isQuiet;
     const bool waitsForTalk = randoItemType == RITYPE_TRAP || randoItemType == RITYPE_SNS_EGG ||
-                              randoItemType == RITYPE_ICE_KEY || randoCheckType == RCTYPE_MOLEHILL;
+                              randoItemType == RITYPE_ICE_KEY || randoCheckType == RCTYPE_MOLEHILL ||
+                              randoCheckType == RCTYPE_CHEATO_REWARD;
     if ((waitsForTalk && sQuietFrames < kQuietFrames) ||
         (randoItemType == RITYPE_TRAP && !Traps::Spring(randoItemId))) {
         std::rotate(sQueue.begin(), sQueue.begin() + 1, sQueue.end());

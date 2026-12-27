@@ -16,8 +16,12 @@ namespace Rando {
 RandoSaveData* SaveData();
 std::string NormalizeSeed(std::string_view text);
 
+inline RandoItemId GetHeldItem(RandoCheckId randoCheckId) {
+    return SaveData()->randoSaveChecks[randoCheckId].randoItemId;
+}
+
 inline bool IsPlaced(RandoCheckId randoCheckId) {
-    return SaveData()->randoSaveChecks[randoCheckId].randoItemId != RI_UNKNOWN;
+    return GetHeldItem(randoCheckId) != RI_UNKNOWN;
 }
 
 bool IsShuffled(RandoCheckId randoCheckId);

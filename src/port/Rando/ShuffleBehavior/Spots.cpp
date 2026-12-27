@@ -68,7 +68,7 @@ RandoCheckId GetCheckOf(Actor* actor) {
 }
 
 RandoItemId GetShownItem(RandoCheckId randoCheckId) {
-    const RandoItemId held = RANDO_SAVE_CHECKS[randoCheckId].randoItemId;
+    const RandoItemId held = GetHeldItem(randoCheckId);
     if (StaticData::Items[held].randoItemType != RITYPE_TRAP) {
         return held;
     }

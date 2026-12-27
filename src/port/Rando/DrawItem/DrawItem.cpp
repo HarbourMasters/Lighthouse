@@ -71,6 +71,8 @@ constexpr f32 kJinjoCallDuration = 1.5f;
 constexpr f32 kJinjoCallChance = 0.015f;
 constexpr f32 kJinjoCallSoundAt = 0.2f;
 constexpr f32 kJinjoVision = 55.0f;
+constexpr f32 kCheatoScale = 0.3f;
+constexpr f32 kCheatoIdleDuration = 0.8f;
 constexpr enum asset_e kConcertMumboModel = (enum asset_e)0x3B1;
 constexpr f32 kConcertMumboScale = 0.2f;
 constexpr f32 kConcertSeconds = 20.0f;
@@ -121,6 +123,8 @@ static Look GetLook(RandoItemId randoItemId) {
         case RITYPE_ABILITY:
             return { ASSET_387_MODEL_BOTTLES, false,       kBottlesScale, 0.0f, ASSET_13B_ANIM_BOTTLES_IDLE,
                      kBottlesIdleDuration,    kBottlesRise };
+        case RITYPE_CHEAT:
+            return { ASSET_54F_MODEL_CHEATO, false, kCheatoScale, 0.0f, ASSET_272_ANIM_unk, kCheatoIdleDuration };
         case RITYPE_TRANSFORMATION: {
             const Instrument& instrument = GetInstrument(item);
             return { kConcertMumboModel, false,           kConcertMumboScale, 0.0f,          ASSET_79_ANIM_unk,
@@ -173,6 +177,9 @@ void PlayItemVoice(RandoItemId randoItemId) {
     switch (StaticData::Items[randoItemId].randoItemType) {
         case RITYPE_ABILITY:
             speaker = ZOOMBOX_SPRITE_F_BOTTLES;
+            break;
+        case RITYPE_CHEAT:
+            speaker = ZOOMBOX_SPRITE_5B_CHEATO;
             break;
         case RITYPE_TRANSFORMATION:
             speaker = ZOOMBOX_SPRITE_10_MUMBO;
@@ -429,6 +436,9 @@ static void Draw(RandoItemId randoItemId, const Place& place, Gfx** gfx, Mtx** m
     } else if (item.randoItemType == RITYPE_ABILITY) {
         modelRender_setAppendageVisibility(3, 0);
         modelRender_setAppendageVisibility(4, 0);
+    } else if (item.randoItemType == RITYPE_CHEAT) {
+        modelRender_setAppendageVisibility(3, 1);
+        modelRender_setAppendageVisibility(4, 1);
     } else if (item.randoItemType == RITYPE_TRANSFORMATION) {
         const Instrument& instrument = GetInstrument(item);
         modelRender_setAppendageVisibility(kConcertMumboEyes, instrument.eyes);

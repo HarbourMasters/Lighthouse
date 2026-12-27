@@ -4,9 +4,78 @@
         "shared_lines": {
             "bottles_lesson": "HI GUYS! HERE'S YOUR {name}!",
             "bottles_refresher": "I ALREADY GAVE YOU {a}! FIND ANOTHER MOLEHILL!",
+            "cheato_refresher": "ALREADY GAVE YOU {a} CHEATO DID. NO MORE HERE THERE IS!",
             "flight_pad": "THIS IS A FLYING DISC, BUT YOU'LL HAVE TO FIND {name} BEFORE YOU CAN USE IT!",
             "mumbo_unowned": "BEAR NOT GOT {name}. FIND IT, THEN COME BACK!",
             "shock_jump_pad": "THIS IS KAZOOIE'S SHOCK JUMP DISC, BUT YOU'LL HAVE TO FIND {name} BEFORE YOU CAN USE IT!"
+        },
+        "dialogs": {
+            "A18_TREASUREHUNT_FOLLOW_CLUES": {
+                "0.0": "FOLLOW THE CLUES IF YOU'RE LOOKING FOR {a}!"
+            },
+            "A78_GRABBA_MEET": {
+                "0.0": "GRABBA'S GOT {a}, NER...NER...NER...NER!"
+            },
+            "AD5_MOTZAND_COMPLETE": {
+                "0.1": "SO TAKE THIS SPECIAL PRIZE OF MINE!"
+            },
+            "AD8_NAPPER_HIT": {
+                "0.0": "MY PRECIOUS PRIZE YOU MAY NOT TAKE,"
+            },
+            "AD9_NAPPER_COMPLETE": {
+                "0.0": "GRUNTY'S PRIZE MY EYE WAS ON,"
+            },
+            "B3B_CONGA_ORANGE_PAD_JIGGY": {
+                "0.0": "GRRR...CLEVER BEAR FIND CONGA'S {name}!"
+            },
+            "B9E_BOSS_BOOM_BOX_MEET": {
+                "0.2": "I'VE HIDDEN MY {name}, YOU'LL NEVER GET IT!"
+            },
+            "BFF_BOGGY_MEET": {
+                "0.0": "GROAN...MY STOMACH ACHES, I SHOULDN'T HAVE EATEN {a}. SOMEONE HELP POOR BOGGY..."
+            },
+            "C07_BOGGY_SLED_WALRUS_COMPLETE": {
+                "0.1": "HERE'S YOUR {name}, I RECKON I NEED TO RACE SOMEONE MY OWN SIZE!"
+            },
+            "C0D_BOGGY_SLED_BEAR_COMPLETE": {
+                "0.0": "DOH...I'VE LOST AGAIN! TAKE MY {name}, I'M OFF TO LOOK FOR MY KIDS' PRESENTS!"
+            },
+            "C81_YELLOW_FLIBBITS_MEET": {
+                "0.0": "URRR...AN UGLY HAIRY TRESPASSER! HE'S AFTER OUR {name}, BUT HE'LL NEVER BEAT US ALL!"
+            },
+            "C82_YELLOW_FLIBBITS_COMPLETE": {
+                "0.0": "BLUB...YOU'RE TOO TOUGH FOR US FLIBBITS, TAKE OUR {name}!"
+            },
+            "C84_YELLOW_FLIBBITS_MEET_AS_CROCODILE": {
+                "0.0": "URRR...AN UGLY SCALY TRESPASSER! HE'S AFTER OUR {name}, BUT HE'LL NEVER BEAT US ALL!"
+            },
+            "C8B_GRUNTY_LONG_SWITCH_MISS": {
+                "0.1": "BEFORE MY PRIZE IS YOURS TO HOLD!"
+            },
+            "CE1_ZUBBA_MEET_SPRING": {
+                "0.0": "BZZZ...HELLO FAT LITTLE BEE! WE ZUBBAS ARE GUARDING GRUNTY'S {name}, WE'VE BEEN TOLD THERE'S A HONEY BEAR OUT THERE!"
+            },
+            "CE2_ZUBBA_MEET_SUMMER": {
+                "0.0": "BZZZ...THE HONEY BEAR! HE'S AFTER GRUNTY'S {name}, STING HIM ZUBBAS!"
+            },
+            "FA5_CHEATO_FIRST_SPELL": {
+                "0.5": "NO SPELL HERE CHEATO HAS. {a} YOU GET INSTEAD, HELP YOU IT WILL!",
+                "0.6": null,
+                "0.7": null,
+                "0.8": null
+            },
+            "FA6_CHEATO_SECOND_SPELL": {
+                "0.3": "NASTY WITCH IS, BUT NO SPELL HERE CHEATO HAS. {a} YOU GET INSTEAD!",
+                "0.4": null,
+                "0.5": null,
+                "0.6": null
+            },
+            "FA7_CHEATO_THIRD_SPELL": {
+                "0.3": "FIND CHEATO WITCH WON'T! NO SPELL HERE, BUT {a} YOU SHALL HAVE!",
+                "0.4": null,
+                "0.5": null,
+                "0.6": null
+            }
         }
     }
 }

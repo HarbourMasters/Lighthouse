@@ -192,6 +192,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnHoneycombScoreLevelTotal);
     REGISTER_EVENT(OnMumboTokenLevelTotal);
     REGISTER_EVENT(OnTransformationCost);
+    REGISTER_EVENT(OnCheatoCode);
     REGISTER_EVENT(OnMumboWishwashyId);
     REGISTER_EVENT(OnActorNew);
     REGISTER_EVENT(OnCubePropsRead);
