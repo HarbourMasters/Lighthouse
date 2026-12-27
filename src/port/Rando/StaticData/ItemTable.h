@@ -104,6 +104,11 @@
     RI(RI_STOP_N_SWOP_EGG_RED, "a", "Mystery Red Egg", RITYPE_SNS_EGG, 0, 0x2) \
     RI(RI_STOP_N_SWOP_EGG_YELLOW, "a", "Mystery Yellow Egg", RITYPE_SNS_EGG, 0, 0x1) \
     RI(RI_STOP_N_SWOP_ICE_KEY, "a", "Mystery Ice Key", RITYPE_ICE_KEY, 0, 0x7) \
+    RI(RI_TRANSFORMATION_BEE, "the", "Bee Transformation", RITYPE_TRANSFORMATION, 0, 0x6) \
+    RI(RI_TRANSFORMATION_CROC, "the", "Crocodile Transformation", RITYPE_TRANSFORMATION, 0, 0x5) \
+    RI(RI_TRANSFORMATION_PUMPKIN, "the", "Pumpkin Transformation", RITYPE_TRANSFORMATION, 0, 0x3) \
+    RI(RI_TRANSFORMATION_TERMITE, "the", "Termite Transformation", RITYPE_TRANSFORMATION, 0, 0x2) \
+    RI(RI_TRANSFORMATION_WALRUS, "the", "Walrus Transformation", RITYPE_TRANSFORMATION, 0, 0x4) \
     RI(RI_TRAP_DAMAGE, "a", "Damage Trap", RITYPE_TRAP, 0, 0x0) \
     RI(RI_TRAP_EXPLOSION, "an", "Explosion Trap", RITYPE_TRAP, 0, 0x0) \
     RI(RI_TRAP_SLIDE, "a", "Slide Trap", RITYPE_TRAP, 0, 0x0) \

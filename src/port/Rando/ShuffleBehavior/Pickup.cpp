@@ -10,6 +10,7 @@
 #include "port/ShipInit.hpp"
 
 extern "C" {
+extern BundleInfo gBundle_array[];
 extern f32 gBundle_yaw;
 extern f32 D_8036E58C[3];
 extern f32 itemPrintValues[0x2C];
@@ -43,6 +44,19 @@ RandoCheckId GetPickupCheck(Actor* actor) {
                                       (s32)(position[1] + D_8036E58C[1]), (s32)(position[2] + D_8036E58C[2]));
 }
 
+Actor* SpawnFallingSpot(RandoCheckId randoCheckId, f32 position[3]) {
+    Actor* actor = actor_spawnWithYaw_f32(ACTOR_49_EXTRA_LIFE, position, 0);
+    if (actor == nullptr) {
+        return nullptr;
+    }
+    BundleInfo fall = gBundle_array[BUNDLE_6_MM_HUT_EXTRA_LIFE];
+    fall.velocity_x = fall.velocity_y = fall.velocity_z = 0.0f;
+    fall.randomVelocity_x = fall.randomVelocity_y = fall.randomVelocity_z = 0.0f;
+    ApplyBundleActorPhysics(actor, BUNDLE_6_MM_HUT_EXTRA_LIFE, &fall, 0.0f);
+    *GetTag(actor) = { kTagMagic, randoCheckId };
+    return actor;
+}
+
 static bool IsWaiting(RandoCheckId randoCheckId) {
     return IsPlaced(randoCheckId) && !RANDO_SAVE_CHECKS[randoCheckId].eligible;
 }
@@ -65,7 +79,9 @@ static bool Collect(const Prop* prop) {
         const bool taken = check == sTaken && sTakenFrame == globalTimer_getTime();
         return IsPlaced(check) && (taken || !ComesBack(check));
     }
-    RANDO_SAVE_CHECKS[check].eligible = true;
+    if (StaticData::Checks[check].randoCheckType != RCTYPE_MUMBO_PAYMENT) {
+        RANDO_SAVE_CHECKS[check].eligible = true;
+    }
     ItemQueue::AddCheck(check);
     sTaken = check;
     sTakenFrame = globalTimer_getTime();

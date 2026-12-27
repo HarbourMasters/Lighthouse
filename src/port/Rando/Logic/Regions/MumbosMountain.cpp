@@ -238,6 +238,7 @@ static RegisterShipInitFunc initFunc([]() {
             CHECK(RC_MM_BLUE_EGG_INSIDE_MUMBOS_SKULL_10, true),
             CHECK(RC_MM_BLUE_EGG_INSIDE_MUMBOS_SKULL_11, true),
             CHECK(RC_MM_BLUE_EGG_INSIDE_MUMBOS_SKULL_12, true),
+            CHECK(RC_MM_MUMBOS_SKULL_PAYMENT, CAN_PAY_MUMBO(TRANSFORM_2_TERMITE)),
             //
             CHECK(RC_MM_NOTE_INSIDE_MUMBOS_SKULL_1, true),
             CHECK(RC_MM_NOTE_INSIDE_MUMBOS_SKULL_2, true),

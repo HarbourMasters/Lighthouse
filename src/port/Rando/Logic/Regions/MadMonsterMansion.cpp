@@ -382,6 +382,7 @@ static RegisterShipInitFunc initFunc([]() {
 
     Regions[RR_MAD_MONSTER_MANSION_INTERIOR_MUMBOS_SKULL] = Region{ .name = "Inside Mumbos Skull",
         .checks = {
+            CHECK(RC_MMM_MUMBOS_SKULL_PAYMENT, CAN_PAY_MUMBO(TRANSFORM_3_PUMPKIN)),
             CHECK(RC_MMM_NOTE_MUMBOS_SKULL_INTERIOR_1, true),
             CHECK(RC_MMM_NOTE_MUMBOS_SKULL_INTERIOR_2, true),
         },

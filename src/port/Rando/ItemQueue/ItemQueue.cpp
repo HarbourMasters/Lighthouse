@@ -3,8 +3,9 @@
  *  queue, which gives what the file placed there once the game would let the
  *  player pause, and marks the check received.
  *
- *  A jiggy's, an empty honeycomb's or a Mumbo token's check is collected by
- *  the game's flag for it. Leaving the file empties the queue.
+ *  A jiggy's, an empty honeycomb's, a Mumbo token's or a payment to Mumbo's
+ *  check is collected by the game's flag for it. Leaving the file empties the
+ *  queue.
  *
  *  A teammate's check (Anchor) is given quietly: no jig, texts or fanfare. A
  *  trap stays with whoever took it. A check this player collects is sent to
@@ -99,6 +100,8 @@ bool IsEligible(const RandoSaveData& rando, RandoCheckId randoCheckId) {
             return honeycombscore_get((enum honeycomb_e)check.flag);
         case RCTYPE_MUMBO_TOKEN:
             return mumboscore_get((enum mumbotoken_e)check.flag);
+        case RCTYPE_MUMBO_PAYMENT:
+            return fileProgressFlag_get((enum file_progress_e)check.flag);
         default:
             return rando.randoSaveChecks[randoCheckId].eligible;
     }
@@ -163,7 +166,7 @@ static void SkipTrap(RandoCheckId randoCheckId) {
 
 static bool HasGameFlag(RandoCheckType randoCheckType) {
     return randoCheckType == RCTYPE_JIGGY || randoCheckType == RCTYPE_EMPTY_HONEYCOMB ||
-           randoCheckType == RCTYPE_MUMBO_TOKEN;
+           randoCheckType == RCTYPE_MUMBO_TOKEN || randoCheckType == RCTYPE_MUMBO_PAYMENT;
 }
 
 static void SetSpotCollected(RandoCheckId randoCheckId, bool collected) {
@@ -177,6 +180,9 @@ static void SetSpotCollected(RandoCheckId randoCheckId, bool collected) {
             break;
         case RCTYPE_MUMBO_TOKEN:
             mumboscore_set((enum mumbotoken_e)check.flag, collected);
+            break;
+        case RCTYPE_MUMBO_PAYMENT:
+            fileProgressFlag_set((enum file_progress_e)check.flag, collected);
             break;
         default:
             RANDO_SAVE_CHECKS[randoCheckId].eligible = collected;

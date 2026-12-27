@@ -54,6 +54,7 @@ static RegisterShipInitFunc initFunc([]() {
     Regions[RR_FREEZEEZY_PEAK_INTERIOR_MUMBOS_SKULL] = Region{ .name = "Inside Mumbo's Skull",
         .checks = {
             CHECK(RC_FP_JINJO_YELLOW,				  true),
+            CHECK(RC_FP_MUMBOS_SKULL_PAYMENT, CAN_PAY_MUMBO(TRANSFORM_4_WALRUS)),
             //
             CHECK(RC_FP_NOTE_MUMBOS_SKULL_INTERIOR_1, true),
             CHECK(RC_FP_NOTE_MUMBOS_SKULL_INTERIOR_2, true),

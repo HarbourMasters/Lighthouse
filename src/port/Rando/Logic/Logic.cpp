@@ -100,7 +100,7 @@ bool CanOpenWorld(const State& state, enum level_e levelId) {
 bool CanUseTransformation(const State& state, enum transformation_e transId) {
     for (const Hut& hut : kHuts) {
         if (hut.transId == transId) {
-            return state.regions[hut.skull] && state.tokens >= GetTransformationCost(transId);
+            return state.transformations[transId] && state.regions[hut.skull] && CAN_PAY_MUMBO(transId);
         }
     }
     return false;
@@ -154,6 +154,9 @@ void Collect(State& state, RandoItemId randoItemId) {
             break;
         case RITYPE_MUSIC_NOTE:
             state.notes++;
+            break;
+        case RITYPE_TRANSFORMATION:
+            state.transformations.set(item.param);
             break;
         default:
             break;

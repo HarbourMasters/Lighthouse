@@ -7,6 +7,7 @@
 
 namespace Rando {
 constexpr char kBottlesSpeaks = (char)0x83;
+constexpr char kMumboSpeaks = (char)0x84;
 std::string MakeSpokenDialog(char speaker, const std::string& line);
 void UseDialog(OnDialogLoaded* event, const std::string& dialog);
 } // namespace Rando

@@ -128,8 +128,10 @@ bool ShowsAnotherItem(RandoCheckId randoCheckId) {
     if (!IsPlaced(randoCheckId)) {
         return false;
     }
+    const StaticData::RandoStaticCheck& check = StaticData::Checks[randoCheckId];
+    const RandoItemId own = check.randoCheckType == RCTYPE_MUMBO_PAYMENT ? RI_EXTRA_LIFE : check.randoItemId;
     const RandoItemId shown = GetShownItem(randoCheckId);
-    return !LooksTheSame(shown, StaticData::Checks[randoCheckId].randoItemId) && CanDrawItem(shown);
+    return !LooksTheSame(shown, own) && CanDrawItem(shown);
 }
 
 bool PlayShownItemCollected(RandoCheckId randoCheckId, const f32 position[3]) {
@@ -185,7 +187,11 @@ static void PlayJiggyJingle() {
 }
 
 static bool IsDrawnAsAnotherItem(RandoCheckId randoCheckId) {
-    return ShowsAnotherItem(randoCheckId) && !ItemQueue::IsEligible(randoCheckId);
+    if (!ShowsAnotherItem(randoCheckId)) {
+        return false;
+    }
+    return StaticData::Checks[randoCheckId].randoCheckType == RCTYPE_MUMBO_PAYMENT ||
+           !ItemQueue::IsEligible(randoCheckId);
 }
 
 static void RegisterSpots_Init() {

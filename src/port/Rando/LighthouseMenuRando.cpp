@@ -122,6 +122,12 @@ void LighthouseMenu::AddMenuRando() {
         .Options(CheckboxOptions().Tooltip("Shuffles the Stop 'N' Swop eggs and the ice key into the Pool."));
 
     AddWidget(path, "Abilities", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Shuffle Transformations", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_TRANSFORMATIONS].cvar)
+        .Options(
+            CheckboxOptions().Tooltip("Shuffles Mumbo's five transformations into the Pool. Mumbo accepts tokens for "
+                                      "a reward, and then will transform you if you own the transformation."));
     AddWidget(path, "Shuffle Molehills", WIDGET_CVAR_COMBOBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar)

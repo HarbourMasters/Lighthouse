@@ -411,9 +411,9 @@ void chMumbo_update(Actor *this) {
                         && (player_getTransformation() != wishwashy))
                 ) {
 //                  player_transform(TRANSFORM_1_BANJO);
-                    if (EventSystem_Should(VB_MUMBO_CAST, true, TRANSFORM_1_BANJO)) player_transform(TRANSFORM_1_BANJO);
+                    if (EventSystem_Should(VB_MUMBO_CAST, true, TRANSFORM_1_BANJO, this)) player_transform(TRANSFORM_1_BANJO);
 //              } else if (player_transform(D_8037DDF0)) {
-                } else if (EventSystem_Should(VB_MUMBO_CAST, true, D_8037DDF0) ? player_transform(D_8037DDF0) : true) {
+                } else if (EventSystem_Should(VB_MUMBO_CAST, true, D_8037DDF0, this) ? player_transform(D_8037DDF0) : true) {
 //                  if (D_8037DDF0 != TRANSFORM_7_WISHWASHY) {
                     if (D_8037DDF0 != wishwashy) {
                         if (fileProgressFlag_getAndSet(__bkProgId_from_transformationId(D_8037DDF0), true)) {

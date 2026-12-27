@@ -247,6 +247,7 @@ static RegisterShipInitFunc initFunc([]() {
     Regions[RR_BUBBLEGLOOP_SWAMP_INTERIOR_MUMBOS_SKULL] = Region{ .name = "Inside Mumbo's Skull",
         .checks = {
             CHECK(RC_BGS_EMPTY_HONEYCOMB_MUMBOS, 		    CAN_USE_ABILITY(ABILITY_7_FEATHERY_FLAP) || CAN_USE_ABILITY(ABILITY_B_RATATAT_RAP)),
+            CHECK(RC_BGS_MUMBOS_SKULL_PAYMENT, CAN_PAY_MUMBO(TRANSFORM_5_CROC)),
             CHECK(RC_BGS_MUMBO_TOKEN_INSIDE_MUMBOS_SKULL,   true),
     
         },

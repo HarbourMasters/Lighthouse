@@ -1528,6 +1528,7 @@ typedef enum VBehaviorID {
     // ```
     // #### `args`
     // - `s32` (the transformation)
+    // - `*Actor` (Mumbo)
     VB_MUMBO_CAST,
 
     // #### `result`

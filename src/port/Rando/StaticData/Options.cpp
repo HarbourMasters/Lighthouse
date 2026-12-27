@@ -21,6 +21,7 @@ const RandoStaticOption Options[RO_MAX] = {
     RO(RO_SHUFFLE_MUSIC_NOTES,        RO_GENERIC_OFF)
     RO(RO_SHUFFLE_NOTE_DOORS,         RO_GENERIC_OFF)
     RO(RO_SHUFFLE_STOP_N_SWOP,        RO_GENERIC_OFF)
+    RO(RO_SHUFFLE_TRANSFORMATIONS,    RO_GENERIC_OFF)
     RO(RO_TRAPS,                      RO_GENERIC_OFF)
     RO(RO_TRAP_PERCENTAGE,            10)
 };
