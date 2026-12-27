@@ -87,7 +87,9 @@ void LighthouseMenu::AddMenuRando() {
     AddWidget(path, "Send Collection Notifications", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_RANDOMIZER_SETTING("RandoNotifications"))
-        .Options(CheckboxOptions().Tooltip("Sends notifications when you collect a Rando Item.").DefaultValue(true));
+        .Options(CheckboxOptions()
+                     .Tooltip("Sends notifications when you or a teammate collects a Rando Item.")
+                     .DefaultValue(true));
 
     // Shuffle Options
     path = { "Rando", "Shuffle Options", SECTION_COLUMN_1 };

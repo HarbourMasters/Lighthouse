@@ -1,6 +1,7 @@
 #include "Rando.h"
 
 #include <exception>
+#include <optional>
 #include <random>
 #include <string>
 #include <utility>
@@ -28,9 +29,10 @@ extern s8 gameFile_GameIdToFileIdMap[4];
 namespace Rando {
 static RandoSaveData* sSaveData;
 
-enum class Notice { None, Generated, Loaded };
+enum class Notice { None, Generated, Loaded, Room };
 static std::string sPendingLog;
 static Notice sPendingNotice = Notice::None;
+static std::optional<RandoSaveData> sRoomGame;
 
 RandoSaveData* SaveData() {
     return sSaveData;
@@ -55,6 +57,30 @@ bool IsShuffled(RandoCheckId randoCheckId) {
     return StaticData::IsShuffledBy(RANDO_SAVE_OPTIONS, randoCheckId);
 }
 
+uint32_t GetPlacementHash(const RandoSaveData& rando) {
+    uint32_t hash = Hash(rando.seed);
+    for (const int16_t cost : rando.noteDoors) {
+        hash = (hash ^ (uint32_t)cost) * 16777619u;
+    }
+    for (const RandoSaveCheck& check : rando.randoSaveChecks) {
+        hash = (hash ^ (uint32_t)check.randoItemId) * 16777619u;
+    }
+    return hash;
+}
+
+uint32_t GetPlacementHash() {
+    return GetPlacementHash(*SaveData());
+}
+
+// The Anchor room's game, or nullptr for none. A new rando file copies it instead of the menu's seed and settings.
+void SetRoomGame(const RandoSaveData* game) {
+    sRoomGame = game != nullptr ? std::optional(*game) : std::nullopt;
+}
+
+uint32_t GetRoomGameHash() {
+    return sRoomGame ? GetPlacementHash(*sRoomGame) : 0;
+}
+
 static std::string GetSeed() {
     std::string seed = NormalizeSeed(CVarGetString(CVAR_RANDOMIZER_SETTING("InputSeed"), ""));
     if (seed.empty()) {
@@ -76,9 +102,13 @@ static void EmitFailure(const char* prefix, const char* message) {
 }
 
 static bool Generate(RandoSaveData* rando) {
-    const bool usesLog = CVarGetInteger(CVAR_RANDOMIZER_SETTING("UseExistingLog"), 0);
+    const bool usesLog = !sRoomGame && CVarGetInteger(CVAR_RANDOMIZER_SETTING("UseExistingLog"), 0);
     try {
-        if (usesLog) {
+        if (sRoomGame) {
+            *rando = *sRoomGame;
+            sPendingLog = Spoiler::GetLog(*rando);
+            sPendingNotice = Notice::Room;
+        } else if (usesLog) {
             Spoiler::LoadFile(CVarGetString(CVAR_RANDOMIZER_SETTING("SpoilerFile"), ""), rando);
             sPendingNotice = Notice::Loaded;
         } else {
@@ -150,6 +180,8 @@ static void RegisterRando_Init() {
                 Notification::Emit({ .message = "Seed Generation completed!" });
             } else if (notice == Notice::Loaded) {
                 Notification::Emit({ .message = "Loaded from Spoiler Log.", .messageColor = ImVec4(0, 0.85f, 0, 1) });
+            } else if (notice == Notice::Room) {
+                Notification::Emit({ .message = "Made from the room's seed.", .messageColor = ImVec4(0, 0.85f, 0, 1) });
             }
         }
     });

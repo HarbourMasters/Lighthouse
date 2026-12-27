@@ -118,6 +118,11 @@ RandoItemId GetItemByKey(std::string_view key) {
     return it != items.end() ? it->second : RI_UNKNOWN;
 }
 
+std::string GetNameWithArticle(RandoItemId randoItemId) {
+    const RandoStaticItem& item = Items[randoItemId];
+    return *item.article ? std::string(item.article) + " " + item.name : item.name;
+}
+
 RandoOptionId GetOptionByName(std::string_view name) {
     for (const RandoStaticOption& option : Options) {
         if (name == option.name) {

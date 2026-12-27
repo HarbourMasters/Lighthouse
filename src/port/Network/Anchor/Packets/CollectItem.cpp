@@ -3,6 +3,7 @@
 #include <nlohmann/json.hpp>
 #include <libultraship/libultraship.h>
 #include "port/Enhancements/Retention/Retention.h"
+#include "port/Rando/ItemQueue/ItemQueue.h"
 #include "port/Rando/Rando.h"
 #include "port/UI/Notification.h"
 
@@ -68,6 +69,11 @@ void Anchor::HandlePacket_CollectItem(nlohmann::json& payload) {
     s32 id = payload.at("id").get<s32>();
     s32 map = payload.at("map").get<s32>();
     bool sameMap = (s32)gsworld_getMap() == map;
+
+    // A randomizer file's spot holds any item. The queue marks it and gives that item (SetCheckStatus.cpp).
+    if (IS_RANDO) {
+        AdoptRemoteCheck(Rando::ItemQueue::GetCheckByCollectible(kind, id), payload.value("clientId", 0u));
+    }
 
     switch (kind) {
         case ANCHOR_COLLECTIBLE_JIGGY:

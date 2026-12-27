@@ -6,6 +6,8 @@
 #include <libultraship/libultraship.h>
 //#include "soh/frame_interpolation.h"
 #include "port/Engine.h"
+#include "port/Rando/ItemQueue/ItemQueue.h"
+#include "port/Rando/Rando.h"
 #include "port/UI/Notification.h"
 #include <cstring>
 #include <unordered_set>
@@ -440,10 +442,11 @@ void Anchor::RegisterHooks() {
 
         if (Anchor_IsWorldSyncActive() && anchor->IsSaveLoaded()) {
             anchor->FlushPendingJiggySpawns();
-            if (!anchor->hasCheckedRandoCompat) {
-                anchor->CheckRandoRoomCompatibility();
-                anchor->hasCheckedRandoCompat = true;
-            }
+        }
+        // Checked with world sync off too. A randomizer room needs its owner's file and game.
+        if (anchor->IsSaveLoaded() && !anchor->hasCheckedRandoCompat) {
+            anchor->CheckRandoRoomCompatibility();
+            anchor->hasCheckedRandoCompat = true;
         }
     });
 
@@ -760,9 +763,11 @@ void Anchor::RegisterHooks() {
         }
     });
 
+    // An item the rando queue gives reaches teammates as its check (SET_CHECK_STATUS).
     COND_HOOK(OnItemCountChanged, EVENT_PRIORITY_NORMAL, isConnected, [](IEvent* event) {
         auto* anchor = Anchor::GetInstance();
-        if (!anchor->IsSaveLoaded() || !anchor->roomState.syncItemsAndFlags || anchor->isApplyingRemote) {
+        if (!anchor->IsSaveLoaded() || !anchor->roomState.syncItemsAndFlags || anchor->isApplyingRemote ||
+            Rando::ItemQueue::IsGiving()) {
             return;
         }
         auto ev = reinterpret_cast<OnItemCountChanged*>(event);
@@ -773,7 +778,8 @@ void Anchor::RegisterHooks() {
 
     COND_HOOK(OnAbilityLearned, EVENT_PRIORITY_NORMAL, isConnected, [](IEvent* event) {
         auto* anchor = Anchor::GetInstance();
-        if (!anchor->IsSaveLoaded() || !anchor->roomState.syncItemsAndFlags || anchor->isApplyingRemote) {
+        if (!anchor->IsSaveLoaded() || !anchor->roomState.syncItemsAndFlags || anchor->isApplyingRemote ||
+            Rando::ItemQueue::IsGiving()) {
             return;
         }
         auto ev = reinterpret_cast<OnAbilityLearned*>(event);
@@ -787,6 +793,10 @@ void Anchor::RegisterHooks() {
         }
         auto ev = reinterpret_cast<OnCollectibleCollected*>(event);
         anchor->SendPacket_CollectItem((u8)ev->kind, (s32)ev->id);
+    });
+
+    COND_HOOK(OnRandoCheckCollected, EVENT_PRIORITY_NORMAL, isConnected, [](IEvent* event) {
+        Anchor::GetInstance()->SendPacket_SetCheckStatus(reinterpret_cast<OnRandoCheckCollected*>(event)->randoCheckId);
     });
 
     COND_HOOK(OnJiggySpawned, EVENT_PRIORITY_NORMAL, isConnected, [](IEvent* event) {

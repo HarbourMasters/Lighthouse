@@ -8,6 +8,7 @@
 #include "port/Interpolation/FrameInterpolation.h"
 #include "port/Enhancements/Retention/Retention.h"
 #include "port/FrameHost.h"
+#include "port/Rando/Rando.h"
 #include "port/UI/Notification.h"
 
 #include "variables.h"
@@ -46,6 +47,7 @@ void Anchor::Disable() {
     Network::Disable();
 
     Lighthouse::RunOnGameThread([this]() {
+        Rando::SetRoomGame(nullptr);
         Authority_Reset();
         dummies.clear();
         for (auto& [clientId, client] : clients) {
@@ -128,7 +130,8 @@ bool Anchor::AllowedWithoutGameSync(const std::string& packetType) {
     return packetType == HANDSHAKE || packetType == ALL_CLIENT_STATE || packetType == UPDATE_CLIENT_STATE ||
            packetType == UPDATE_ROOM_STATE || packetType == MAP_LOAD || packetType == PLAYER_UPDATE ||
            packetType == PLAYER_UPDATE_FULL || packetType == PLAYER_ANIM || packetType == PLAYER_SUBRANGE ||
-           packetType == PLAYER_TRANSFORM || packetType == PLAYER_SFX || packetType == SERVER_MESSAGE;
+           packetType == PLAYER_TRANSFORM || packetType == PLAYER_SFX || packetType == SERVER_MESSAGE ||
+           packetType == REQUEST_RANDO_GAME || packetType == RANDO_GAME;
 }
 
 void Anchor::SendJsonToRemote(nlohmann::json payload) {
@@ -249,6 +252,12 @@ void Anchor::ProcessIncomingPacketQueue() {
                 HandlePacket_SetItemCount(payload);
             else if (packetType == SET_ABILITY)
                 HandlePacket_SetAbility(payload);
+            else if (packetType == SET_CHECK_STATUS)
+                HandlePacket_SetCheckStatus(payload);
+            else if (packetType == REQUEST_RANDO_GAME)
+                HandlePacket_RequestRandoGame(payload);
+            else if (packetType == RANDO_GAME)
+                HandlePacket_RandoGame(payload);
             else if (packetType == SCOPED_FLAG)
                 HandlePacket_ScopedFlag(payload);
             else if (packetType == REQUEST_SCOPED_STATE)
