@@ -63,6 +63,7 @@ struct Row {
     bool collected;
     bool skipped;
     bool inLogic;
+    std::string label;
 };
 
 struct Rows {
@@ -98,7 +99,7 @@ static void UpdateRows() {
         SetRows(nullptr);
         return;
     }
-    int32_t received = 0;
+    int32_t received = SaveData()->nextOutsideIndex;
     for (const RandoSaveCheck& check : RANDO_SAVE_CHECKS) {
         received += check.received;
     }
@@ -114,8 +115,9 @@ static void UpdateRows() {
         const RandoCheckId randoCheckId = (RandoCheckId)id;
         if (IsShuffled(randoCheckId)) {
             const RandoSaveCheck& check = RANDO_SAVE_CHECKS[id];
-            rows->checks.push_back(
-                { randoCheckId, check.randoItemId, ItemQueue::IsEligible(randoCheckId), check.skipped, sInLogic[id] });
+            const bool collected = ItemQueue::IsEligible(randoCheckId);
+            rows->checks.push_back({ randoCheckId, check.randoItemId, collected, check.skipped, sInLogic[id],
+                                     collected ? GetLabelText(randoCheckId) : "" });
         }
     }
     SetRows(rows);
@@ -148,7 +150,8 @@ static void DrawCheckRow(const Row& row) {
     const char* name = StaticData::Checks[row.randoCheckId].name;
     ImGui::BeginGroup();
     if (row.collected) {
-        ImGui::TextDisabled("%s: %s", name, StaticData::Items[row.randoItemId].name);
+        ImGui::TextDisabled("%s: %s", name,
+                            row.label.empty() ? StaticData::Items[row.randoItemId].name : row.label.c_str());
     } else if (row.skipped) {
         ImGui::TextDisabled("%s: Skipped", name);
     } else if (row.inLogic) {

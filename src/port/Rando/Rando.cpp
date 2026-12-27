@@ -1,5 +1,6 @@
 #include "Rando.h"
 
+#include <algorithm>
 #include <exception>
 #include <optional>
 #include <random>
@@ -7,6 +8,7 @@
 #include <utility>
 
 #include <libultraship/bridge/consolevariablebridge.h>
+#include <spdlog/fmt/fmt.h>
 #include <spdlog/spdlog.h>
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/FrameHost.h"
@@ -55,6 +57,36 @@ std::string NormalizeSeed(std::string_view text) {
 
 bool IsShuffled(RandoCheckId randoCheckId) {
     return StaticData::IsShuffledBy(RANDO_SAVE_OPTIONS, randoCheckId);
+}
+
+static void CopyText(char* to, size_t size, std::string_view text) {
+    size_t length = std::min(text.size(), size - 1);
+    while (length > 0 && length < text.size() && ((uint8_t)text[length] & 0xC0) == 0x80) {
+        length--;
+    }
+    text.copy(to, length);
+}
+
+void SetLabel(RandoSaveData* rando, RandoCheckId randoCheckId, std::string_view itemName, std::string_view playerName) {
+    RandoSaveLabel& label = rando->randoSaveLabels[randoCheckId];
+    label = {};
+    CopyText(label.itemName, sizeof(label.itemName), itemName);
+    CopyText(label.playerName, sizeof(label.playerName), playerName);
+}
+
+const RandoSaveLabel* GetLabel(RandoCheckId randoCheckId) {
+    const RandoSaveLabel& label = sSaveData->randoSaveLabels[randoCheckId];
+    const bool isPlaceholder = StaticData::Items[GetHeldItem(randoCheckId)].randoItemType == RITYPE_AP_ITEM;
+    return isPlaceholder && label.itemName[0] != '\0' ? &label : nullptr;
+}
+
+std::string GetLabelText(RandoCheckId randoCheckId) {
+    const RandoSaveLabel* label = GetLabel(randoCheckId);
+    if (label == nullptr) {
+        return "";
+    }
+    return label->playerName[0] != '\0' ? fmt::format("{} for {}", label->itemName, label->playerName)
+                                        : label->itemName;
 }
 
 uint32_t GetPlacementHash(const RandoSaveData& rando) {

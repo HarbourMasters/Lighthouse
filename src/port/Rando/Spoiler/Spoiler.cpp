@@ -38,6 +38,11 @@ ordered_json ToJSON(const RandoSaveData& rando, bool withProgress) {
         if (check.randoItemId != RI_UNKNOWN) {
             ordered_json& saved = checks[StaticData::Checks[id].key];
             saved["item"] = StaticData::Items[check.randoItemId].key;
+            const RandoSaveLabel& label = rando.randoSaveLabels[id];
+            if (label.itemName[0] != '\0') {
+                saved["itemName"] = label.itemName;
+                saved["playerName"] = label.playerName;
+            }
             if (withProgress) {
                 saved["received"] = check.received;
                 if (check.skipped) {
@@ -110,6 +115,7 @@ void FromJSON(const json& j, RandoSaveData* rando) {
         rando->randoSaveChecks[check] = { item, saved.value().value("received", false),
                                           saved.value().value("skipped", false),
                                           saved.value().value("eligible", false) };
+        SetLabel(rando, check, saved.value().value("itemName", ""), saved.value().value("playerName", ""));
     }
     if (j.contains("outsideItems")) {
         for (const auto& saved : j.at("outsideItems").items()) {

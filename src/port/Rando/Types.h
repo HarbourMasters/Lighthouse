@@ -39,6 +39,7 @@ typedef enum {
 typedef enum {
     RITYPE_UNKNOWN,
     RITYPE_ABILITY,
+    RITYPE_AP_ITEM,
     RITYPE_BLUE_EGG,
     RITYPE_CHEAT,
     RITYPE_EMPTY_HONEYCOMB,
@@ -134,6 +135,11 @@ typedef struct {
     bool eligible;
 } RandoSaveCheck;
 
+typedef struct {
+    char itemName[64];
+    char playerName[32];
+} RandoSaveLabel;
+
 #define RANDO_NOTE_DOORS 8
 
 typedef struct {
@@ -141,6 +147,7 @@ typedef struct {
     int32_t randoSaveOptions[RO_MAX];
     int16_t noteDoors[RANDO_NOTE_DOORS];
     RandoSaveCheck randoSaveChecks[RC_MAX];
+    RandoSaveLabel randoSaveLabels[RC_MAX];
     uint16_t outsideItems[RI_MAX];
     int32_t nextOutsideIndex;
 } RandoSaveData;

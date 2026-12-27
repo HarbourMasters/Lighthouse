@@ -20,6 +20,7 @@
             "cheato_refresher": "DÉJÀ DONNÉ {a} CHEATO A. PLUS RIEN ICI IL N'Y A!",
             "flight_pad": "CECI EST UN TREMPLIN DE VOL. TROUVE {a} ET TU POURRAS L'UTILISER!",
             "mumbo_unowned": "BANJO PAS AVOIR {a}. TOI TROUVER ET REVENIR!",
+            "player_item": "{item} POUR {player}",
             "shock_jump_pad": "CECI EST UN DISQUE DE SUPER SAUT. TROUVE {a} ET TU POURRAS L'UTILISER!"
         },
         "dialogs": {

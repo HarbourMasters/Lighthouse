@@ -480,6 +480,9 @@ static void GiveItem(RandoCheckId randoCheckId, RandoItemId randoItemId) {
                 }
             }
             break;
+        case RITYPE_AP_ITEM:
+            coMusicPlayer_playMusic(COMUSIC_2B_DING_B, 28000);
+            break;
         default:
             break;
     }
@@ -487,8 +490,9 @@ static void GiveItem(RandoCheckId randoCheckId, RandoItemId randoItemId) {
     const bool isOutside = randoCheckId == RC_UNKNOWN;
     if (!sIsQuiet && (isOutside || IsShuffled(randoCheckId)) &&
         CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
+        const std::string label = GetLabelText(randoCheckId);
         Notification::Emit({ .message = isOutside ? "You received" : "You collected",
-                             .suffix = StaticData::GetNameWithArticle(item.randoItemId) });
+                             .suffix = label.empty() ? StaticData::GetNameWithArticle(item.randoItemId) : label });
     }
 }
 

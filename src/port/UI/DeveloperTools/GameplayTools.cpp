@@ -409,7 +409,7 @@ void GameplayTools_ObjectSpawner() {
         if (items.empty()) {
             for (int32_t id = RI_UNKNOWN + 1; id < RI_MAX; id++) {
                 const Rando::StaticData::RandoStaticItem& item = Rando::StaticData::Items[id];
-                if (item.randoItemType != RITYPE_TRAP) {
+                if (item.randoItemType != RITYPE_TRAP && item.randoItemType != RITYPE_AP_ITEM) {
                     items.push_back((RandoItemId)id);
                     itemNames.push_back(item.randoItemType == RITYPE_MUSIC_NOTE
                                             ? fmt::format("{} ({})", item.name, GameStatus_GetLevelName(item.levelId))

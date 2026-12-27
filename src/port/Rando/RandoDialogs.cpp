@@ -4,6 +4,9 @@
  *  {name}: the item (JIGGY)
  *  {a}:    the item with an article in front (A JIGGY)
  *
+ *  Another player's item is named by its label (HOOKSHOT FOR ALICE), left to
+ *  the characters the dialog font draws.
+ *
  *  A language's "glyphs" put a line's characters in its dialog font's slots,
  *  and its "line_start" begins every line.
  */
@@ -28,7 +31,9 @@
 #include <spdlog/fmt/fmt.h>
 #include <spdlog/spdlog.h>
 #include "port/Localization/Language.h"
+#include "port/Rando/Rando.h"
 #include "port/Rando/ShuffleBehavior/DialogText.h"
+#include "port/Rando/ShuffleBehavior/Spots.h"
 #include "port/Rando/StaticData/StaticData.h"
 #include "port/ResourceHelpers.h"
 #include "port/UI/cvar_prefixes.h"
@@ -38,6 +43,7 @@ namespace Dialogs {
 constexpr const char* kLanguageFiles = "rando/lang/*";
 constexpr const char* kDefaultLanguage = "English (US)";
 constexpr const char* kWorldForm = "{item} FOR {world}";
+constexpr std::string_view kNameCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!',-.?";
 
 struct Line {
     int32_t box;
@@ -136,6 +142,13 @@ static std::string Encode(const Language& language, const std::string& text) {
     return slots;
 }
 
+static void Fill(std::string& text, const char* placeholder, const std::string& part) {
+    const size_t at = text.find(placeholder);
+    if (at != std::string::npos) {
+        text.replace(at, std::strlen(placeholder), part);
+    }
+}
+
 static std::string GetItemForm(const Language& language, RandoItemId randoItemId, const std::string& form) {
     const StaticData::RandoStaticItem& item = StaticData::Items[randoItemId];
     const auto forms = language.items.find(item.key);
@@ -156,35 +169,79 @@ static std::string GetItemForm(const Language& language, RandoItemId randoItemId
         return translated;
     }
     std::string composed = ResourceMgr_GetLangString(kWorldForm);
-    for (const auto& [placeholder, part] : { std::pair{ "{item}", base }, std::pair{ "{world}", code } }) {
-        const size_t at = composed.find(placeholder);
-        if (at != std::string::npos) {
-            composed.replace(at, std::strlen(placeholder), ResourceMgr_GetLangString(part.c_str()));
-        }
-    }
+    Fill(composed, "{item}", ResourceMgr_GetLangString(base.c_str()));
+    Fill(composed, "{world}", ResourceMgr_GetLangString(code.c_str()));
     return composed;
 }
 
-static std::string FillPlaceholders(const Language& language, std::string text, RandoItemId randoItemId) {
+static std::string GetDrawnName(const Language& language, std::string_view name) {
+    const bool mapsLatin = language.glyphs.contains("A");
+    std::string drawn;
+    for (size_t at = 0; at < name.size();) {
+        const uint8_t lead = (uint8_t)name[at];
+        const size_t length = lead < 0x80 ? 1 : lead < 0xE0 ? 2 : lead < 0xF0 ? 3 : 4;
+        std::string character(name.substr(at, length));
+        if (length == 1) {
+            character[0] = (char)std::toupper(lead);
+        }
+        const bool isPlain = !mapsLatin && length == 1 && kNameCharacters.find(character[0]) != std::string_view::npos;
+        if (character != " " && (isPlain || language.glyphs.contains(character))) {
+            drawn += character;
+        } else if (!drawn.empty() && drawn.back() != ' ') {
+            drawn += ' ';
+        }
+        at += length;
+    }
+    if (!drawn.empty() && drawn.back() == ' ') {
+        drawn.pop_back();
+    }
+    return drawn;
+}
+
+static std::string GetLabelForm(const Language& language, RandoCheckId randoCheckId) {
+    const RandoSaveLabel* label = GetLabel(randoCheckId);
+    if (label == nullptr) {
+        return "";
+    }
+    std::string item = GetDrawnName(language, label->itemName);
+    if (item.empty()) {
+        item = GetItemForm(language, GetHeldItem(randoCheckId), "name");
+    }
+    const std::string player = GetDrawnName(language, label->playerName);
+    const auto form = language.sharedLines.find("player_item");
+    if (player.empty() || form == language.sharedLines.end()) {
+        return item;
+    }
+    std::string composed = ResourceMgr_GetLangString(form->second.c_str());
+    Fill(composed, "{item}", item);
+    Fill(composed, "{player}", player);
+    return composed;
+}
+
+static std::string FillPlaceholders(const Language& language, std::string text, RandoItemId randoItemId,
+                                    const std::string& label) {
     size_t open = text.find('{');
     while (open != std::string::npos) {
         const size_t close = text.find('}', open);
         if (close == std::string::npos) {
             break;
         }
-        const std::string form = GetItemForm(language, randoItemId, text.substr(open + 1, close - open - 1));
+        const std::string form =
+            label.empty() ? GetItemForm(language, randoItemId, text.substr(open + 1, close - open - 1)) : label;
         text.replace(open, close - open + 1, form);
         open = text.find('{', open + form.size());
     }
     return text;
 }
 
-std::string ReplaceLines(const char* dialog, int32_t asset, RandoItemId randoItemId) {
+std::string ReplaceLines(const char* dialog, int32_t asset, RandoCheckId randoCheckId) {
     const Language& language = GetLanguage();
     const auto replaced = language.dialogs.find(asset);
     if (replaced == language.dialogs.end()) {
         return "";
     }
+    const RandoItemId shown = GetShownItem(randoCheckId);
+    const std::string label = GetLabelForm(language, randoCheckId);
     DialogLines lines = ParseDialog(dialog);
     std::vector<std::pair<int32_t, int32_t>> removed;
     for (const Line& line : replaced->second) {
@@ -195,7 +252,7 @@ std::string ReplaceLines(const char* dialog, int32_t asset, RandoItemId randoIte
         DialogLine& target = lines[line.box][line.index];
         if (line.text && IsSpoken(target)) {
             const std::string text = ResourceMgr_GetLangString(line.text->c_str());
-            target.text = language.lineStart + Encode(language, FillPlaceholders(language, text, randoItemId));
+            target.text = language.lineStart + Encode(language, FillPlaceholders(language, text, shown, label));
         } else if (!line.text && target.command == kCodeWord) {
             removed.push_back({ line.box, line.index });
         } else {
@@ -209,13 +266,21 @@ std::string ReplaceLines(const char* dialog, int32_t asset, RandoItemId randoIte
     return MakeDialog(lines);
 }
 
-std::string GetSharedLine(const char* key, RandoItemId randoItemId) {
+static std::string GetLine(const char* key, RandoItemId randoItemId, const std::string& label) {
     const Language& language = GetLanguage();
     const auto line = language.sharedLines.find(key);
     if (line == language.sharedLines.end()) {
         return "";
     }
-    return FillPlaceholders(language, ResourceMgr_GetLangString(line->second.c_str()), randoItemId);
+    return FillPlaceholders(language, ResourceMgr_GetLangString(line->second.c_str()), randoItemId, label);
+}
+
+std::string GetSharedLine(const char* key, RandoItemId randoItemId) {
+    return GetLine(key, randoItemId, "");
+}
+
+std::string GetSharedLineForCheck(const char* key, RandoCheckId randoCheckId) {
+    return GetLine(key, GetShownItem(randoCheckId), GetLabelForm(GetLanguage(), randoCheckId));
 }
 
 std::string MakeSpokenDialog(char speaker, const std::string& line) {

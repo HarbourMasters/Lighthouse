@@ -13,6 +13,7 @@
             "cheato_refresher": "ICH HABE EUCH SCHON {a} GEGEBEN. MEHR GIBT ES HIER NICHT!",
             "flight_pad": "DAS IST EINE FLUGPLATTE. IHR MÜSST ABER ERST {a} FINDEN, UM SIE BENUTZEN ZU KÖNNEN.",
             "mumbo_unowned": "BÄR NIX HABEN {a}! ERST FINDEN, DANN KOMMEN WIEDER!",
+            "player_item": "{item} FÜR {player}",
             "shock_jump_pad": "DIESE SPRUNGPLATTE DIENT KAZOOIES SUPERSPRUNG. IHR MÜSST ABER ERST {a} FINDEN, UM SIE BENUTZEN ZU KÖNNEN."
         },
         "dialogs": {
