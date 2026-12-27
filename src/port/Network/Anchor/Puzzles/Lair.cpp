@@ -2,6 +2,7 @@
 #include "port/Network/Anchor/Anchor.h"
 #include "port/Network/Anchor/JigsawPedestal.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Rando/Rando.h"
 
 #include <algorithm>
 
@@ -451,7 +452,7 @@ void AnchorPuzzles_RegisterLair(bool connected) {
 
     // FNV-1a, so every platform's build agrees on the team's pattern.
     COND_VB_SHOULD(VB_FF_PATTERN_ROLL, EVENT_PRIORITY_NORMAL, connected, {
-        if (Anchor::GetInstance()->IsWorldSyncActive()) {
+        if (Anchor::GetInstance()->IsWorldSyncActive() && !IS_RANDO) {
             const std::string key = std::string(CVarGetString(CVAR_REMOTE_ANCHOR("RoomId"), "")) + "/" +
                                     CVarGetString(CVAR_REMOTE_ANCHOR("TeamId"), "default");
             uint32_t hash = 2166136261u;

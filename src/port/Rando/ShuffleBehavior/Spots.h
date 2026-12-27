@@ -18,6 +18,8 @@ void FlyJinjoOff(RandoItemId jinjo, const f32 position[3]);
 bool IsFlyingOff(Actor* actor);
 s32 GetOwnedJinjos(int32_t levelId);
 RandoCheckId GetPickupCheck(Actor* actor);
+Actor* SpawnFallingSpot(RandoCheckId randoCheckId, f32 position[3]);
+void ShowCheatReminder(RandoItemId cheat);
 } // namespace Rando
 
 #endif // RANDO_SPOTS_H

@@ -13,6 +13,7 @@ static int32_t GetPlaceOrder(RandoItemId randoItemId) {
         case RITYPE_MUSIC_NOTE:
             return 0;
         case RITYPE_ABILITY:
+        case RITYPE_TRANSFORMATION:
             return 1;
         case RITYPE_JIGGY:
             return 2;

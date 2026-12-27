@@ -3,8 +3,9 @@
  *  queue, which gives what the file placed there once the game would let the
  *  player pause, and marks the check received.
  *
- *  A jiggy's, an empty honeycomb's or a Mumbo token's check is collected by
- *  the game's flag for it. Leaving the file empties the queue.
+ *  A jiggy's, an empty honeycomb's, a Mumbo token's or a payment to Mumbo's
+ *  check is collected by the game's flag for it. Leaving the file empties the
+ *  queue.
  *
  *  A teammate's check (Anchor) is given quietly: no jig, texts or fanfare. A
  *  trap stays with whoever took it. A check this player collects is sent to
@@ -18,7 +19,12 @@
  *  stays collected while the file has the level's five Jinjos.
  *
  *  Each give repeats what the game's pickup does (ba/marker.c, ch/mumbotoken.c,
- *  ch/collectible.c).
+ *  ch/collectible.c). A rando file starts past the pickups' first-time texts
+ *  (MiscBehavior/NewFile.cpp).
+ *
+ *  A cheat code found away from Cheato plays his ding and shows his reminder
+ *  of the code (ShuffleBehavior/Cheato.cpp). At a Cheato, he has just done
+ *  both.
  */
 
 #include "ItemQueue.h"
@@ -50,8 +56,6 @@ void __baMarker_8028B904(s32 x, s32 y, s32 z, s32 jiggyId);
 extern u8 sItemscoreNoteScores[0xE];
 
 void gcparade_beginFinalParade(void);
-void progressDialog_showDialogMaskFour(s32 progressFlag);
-enum asset_e __chJinjo_getMeetDialogId(enum marker_e marker_id);
 }
 
 namespace Rando {
@@ -99,6 +103,9 @@ bool IsEligible(const RandoSaveData& rando, RandoCheckId randoCheckId) {
             return honeycombscore_get((enum honeycomb_e)check.flag);
         case RCTYPE_MUMBO_TOKEN:
             return mumboscore_get((enum mumbotoken_e)check.flag);
+        case RCTYPE_MUMBO_PAYMENT:
+        case RCTYPE_CHEATO_REWARD:
+            return fileProgressFlag_get((enum file_progress_e)check.flag);
         default:
             return rando.randoSaveChecks[randoCheckId].eligible;
     }
@@ -163,7 +170,8 @@ static void SkipTrap(RandoCheckId randoCheckId) {
 
 static bool HasGameFlag(RandoCheckType randoCheckType) {
     return randoCheckType == RCTYPE_JIGGY || randoCheckType == RCTYPE_EMPTY_HONEYCOMB ||
-           randoCheckType == RCTYPE_MUMBO_TOKEN;
+           randoCheckType == RCTYPE_MUMBO_TOKEN || randoCheckType == RCTYPE_MUMBO_PAYMENT ||
+           randoCheckType == RCTYPE_CHEATO_REWARD;
 }
 
 static void SetSpotCollected(RandoCheckId randoCheckId, bool collected) {
@@ -177,6 +185,10 @@ static void SetSpotCollected(RandoCheckId randoCheckId, bool collected) {
             break;
         case RCTYPE_MUMBO_TOKEN:
             mumboscore_set((enum mumbotoken_e)check.flag, collected);
+            break;
+        case RCTYPE_MUMBO_PAYMENT:
+        case RCTYPE_CHEATO_REWARD:
+            fileProgressFlag_set((enum file_progress_e)check.flag, collected);
             break;
         default:
             RANDO_SAVE_CHECKS[randoCheckId].eligible = collected;
@@ -326,12 +338,6 @@ static void GiveAbility(enum ability_e ability) {
     }
 }
 
-static void ShowFirstTimeText(f32 delay, GenFunction_1 show, enum file_progress_e flag) {
-    if (!sIsQuiet) {
-        timedFunc_set_1(delay, show, flag);
-    }
-}
-
 static void GiveNote(const StaticData::RandoStaticItem& item) {
     if (item.levelId == level_get()) {
         item_inc(ITEM_C_NOTE);
@@ -350,11 +356,6 @@ static void GiveNote(const StaticData::RandoStaticItem& item) {
 
 static void GiveJinjo(const StaticData::RandoStaticItem& item) {
     const bool isFifth = GetReceivedCount(RITYPE_JINJO, item.levelId) == kJinjosALevel;
-    if (!sIsQuiet && !fileProgressFlag_get(FILEPROG_E_JINJO_TEXT)) {
-        gcdialog_showDialog(__chJinjo_getMeetDialogId((enum marker_e)(MARKER_5A_JINJO_BLUE + item.param)), 4, nullptr,
-                            nullptr, nullptr, nullptr);
-        fileProgressFlag_set(FILEPROG_E_JINJO_TEXT, 1);
-    }
     coMusicPlayer_playMusic(isFifth ? COMUSIC_30_5TH_JINJO_COLLECTED : COMUSIC_A_JINJO_COLLECTED, 28000);
     if (item.levelId == level_get()) {
         item_adjustByDiffWithHud(ITEM_12_JINJOS, 1 << item.param);
@@ -406,7 +407,6 @@ static void GiveItem(RandoCheckId randoCheckId) {
         }
         case RITYPE_EMPTY_HONEYCOMB:
             coMusicPlayer_playMusic(COMUSIC_17_EMPTY_HONEYCOMB_COLLECTED, 28000);
-            ShowFirstTimeText(2.0f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_B_EMPTY_HONEYCOMB_TEXT);
             item_inc(ITEM_13_EMPTY_HONEYCOMB);
             if (item_getCount(ITEM_13_EMPTY_HONEYCOMB) >= 6) {
                 gcpausemenu_80314AC8(0);
@@ -414,7 +414,6 @@ static void GiveItem(RandoCheckId randoCheckId) {
             break;
         case RITYPE_MUMBO_TOKEN:
             func_8030E760((enum sfx_e)0x401, 1.0f, 0x7fff);
-            ShowFirstTimeText(0.75f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_4_MUMBO_TOKEN_TEXT);
             item_inc(ITEM_1C_MUMBO_TOKEN);
             break;
         case RITYPE_ABILITY:
@@ -428,22 +427,27 @@ static void GiveItem(RandoCheckId randoCheckId) {
             break;
         case RITYPE_BLUE_EGG:
             coMusicPlayer_playMusic(COMUSIC_C_EGG_COLLECTED, 32000);
-            ShowFirstTimeText(0.75f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_5_BLUE_EGG_TEXT);
             item_inc(ITEM_D_EGGS);
             break;
         case RITYPE_HONEYCOMB:
             coMusicPlayer_playMusic(COMUSIC_16_HONEYCOMB_COLLECTED, 28000);
-            ShowFirstTimeText(0.75f, (GenFunction_1)progressDialog_showDialogMaskZero, FILEPROG_A_HONEYCOMB_TEXT);
             item_inc(ITEM_14_HEALTH);
             break;
         case RITYPE_EXTRA_LIFE:
             coMusicPlayer_playMusic(COMUSIC_15_EXTRA_LIFE_COLLECTED, 0x7FFF);
-            ShowFirstTimeText(1.5f, (GenFunction_1)progressDialog_showDialogMaskFour, FILEPROG_C_EXTRA_LIFE_TEXT);
             item_inc(ITEM_16_LIFE);
             break;
         case RITYPE_SNS_EGG:
         case RITYPE_ICE_KEY:
             GiveStopNSwopItem(item.randoItemType);
+            break;
+        case RITYPE_CHEAT:
+            if (check.randoCheckType != RCTYPE_CHEATO_REWARD) {
+                coMusicPlayer_playMusic(COMUSIC_2B_DING_B, 28000);
+                if (!sIsQuiet) {
+                    ShowCheatReminder(item.randoItemId);
+                }
+            }
             break;
         default:
             break;
@@ -481,7 +485,8 @@ static void GiveNext() {
     const RandoCheckType randoCheckType = StaticData::Checks[randoCheckId].randoCheckType;
     sIsQuiet = sQueue.front().isQuiet;
     const bool waitsForTalk = randoItemType == RITYPE_TRAP || randoItemType == RITYPE_SNS_EGG ||
-                              randoItemType == RITYPE_ICE_KEY || randoCheckType == RCTYPE_MOLEHILL;
+                              randoItemType == RITYPE_ICE_KEY || randoCheckType == RCTYPE_MOLEHILL ||
+                              randoCheckType == RCTYPE_CHEATO_REWARD;
     if ((waitsForTalk && sQuietFrames < kQuietFrames) ||
         (randoItemType == RITYPE_TRAP && !Traps::Spring(randoItemId))) {
         std::rotate(sQueue.begin(), sQueue.begin() + 1, sQueue.end());

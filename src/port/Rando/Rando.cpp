@@ -157,6 +157,7 @@ static void RegisterRando_Init() {
                 }
             }
         } else if (ship->fileType == FILE_TYPE_SAVE_RANDO && ship->randoSaveData.seed[0] == '\0') {
+            EmitFailure("Randomizer:", "This file is from another version of the randomizer and can't be played.");
             Ship_RefuseGameStart(actor, gameNumber);
             *should = false;
         }

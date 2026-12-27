@@ -518,15 +518,6 @@ typedef enum VBehaviorID {
     // - `*Actor` (Bottles)
     VB_LAIR_BOTTLES_LEVEL_MOVES,
 
-    // A Jinjo's first-time text when it's collected.
-    // #### `result`
-    // ```c
-    // !fileProgressFlag_get(FILEPROG_E_JINJO_TEXT)
-    // ```
-    // #### `args`
-    // - `*Actor` (the Jinjo)
-    VB_JINJO_MEET_DIALOG,
-
     // A collected Jinjo's place in the level's count, which spawns the Jinjo jiggy at the fifth.
     // #### `result`
     // ```c
@@ -794,6 +785,15 @@ typedef enum VBehaviorID {
     // #### `args`
     // - `*Actor` (the pad)
     VB_AFFORD_MUMBO_PAD,
+
+    // One of Cheato's three codes counting as taught, which lets the sandcastle's floor take it.
+    // #### `result`
+    // ```c
+    // fileProgressFlag_get(FILEPROG_AD_CHEATO_BLUEEGGS_UNLOCKED + cheato_code_index - 1)
+    // ```
+    // #### `args`
+    // - `s32` (the code: 0 BLUEEGGS, 1 REDFEATHERS, 2 GOLDFEATHERS)
+    VB_CHEATO_CODE_UNLOCKED,
 
     // A listener that returns false skips a Stop 'N' Swop egg's map check, which marks the map's egg collected at
     // pickup and can despawn the egg at spawn.
@@ -1528,6 +1528,7 @@ typedef enum VBehaviorID {
     // ```
     // #### `args`
     // - `s32` (the transformation)
+    // - `*Actor` (Mumbo)
     VB_MUMBO_CAST,
 
     // #### `result`

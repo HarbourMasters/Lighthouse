@@ -27,15 +27,22 @@ constexpr ability_e kSpiralMountainAbilities[] = {
 
 void RegisterSkipSMTutorial_Init() {
     COND_HOOK(OnNewGame, EVENT_PRIORITY_NORMAL, CVarGetInteger(CVAR_NAME, 0), [](IEvent* event) {
-        if (RomhackConfig_IsActive() || IS_RANDO) {
+        if (RomhackConfig_IsActive()) {
             return;
         }
 
-        for (ability_e ability : kSpiralMountainAbilities) {
-            player_unlockAbility(ability);
-        }
+        // With molehills shuffled, a randomizer file's Spiral Mountain moves are checks. Rando's NewFile.cpp collects
+        // them.
+        if (!IS_RANDO || !RANDO_SAVE_OPTIONS[RO_SHUFFLE_MOLEHILLS]) {
+            for (ability_e ability : kSpiralMountainAbilities) {
+                player_unlockAbility(ability);
+            }
 
-        __chSmBottles_setHasUsedSpiralMountainAbilities();
+            __chSmBottles_setHasUsedSpiralMountainAbilities();
+        }
+        if (IS_RANDO) {
+            return;
+        }
 
         for (int honeycomb = HONEYCOMB_13_SM_STUMP; honeycomb <= HONEYCOMB_18_SM_QUARRIES; honeycomb++) {
             honeycombscore_set((honeycomb_e)honeycomb, true);
@@ -48,7 +55,7 @@ void RegisterSkipSMTutorial_Init() {
         sItemscoreTimeScores[LEVEL_B_SPIRAL_MOUNTAIN] = 122.0f; // Average speedrun time for SM completion (2:02)
     });
     COND_VB_SHOULD(VB_GAMESELECT_NEW_GAME_INTRO, EVENT_PRIORITY_NORMAL, CVarGetInteger(CVAR_NAME, 0), {
-        if (!RomhackConfig_IsActive() && !IS_RANDO) {
+        if (!RomhackConfig_IsActive()) {
             timedFunc_set_2(0.0f, (GenFunction_2)warp_lairEnterLairFromSMLevel, 0, 0);
             timedFunc_set_1(0.0f, (GenFunction_1)gsworld_setEnableUpdate, 1);
             *should = false;

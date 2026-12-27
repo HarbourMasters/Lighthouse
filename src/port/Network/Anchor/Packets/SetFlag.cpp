@@ -7,6 +7,7 @@
 
 #include "port/Patches/Patches.h"
 #include "port/Rando/Rando.h"
+#include "port/Rando/StaticData/StaticData.h"
 #include "port/GameStatus.h"
 #include "port/UI/Notification.h"
 
@@ -129,6 +130,10 @@ void Anchor::HandlePacket_SetFlag(nlohmann::json& payload) {
         }
     } else {
         bool wasSet = fileProgressFlag_get((enum file_progress_e)flag) != 0;
+        // A randomizer file's payment to Mumbo and its first talk with a Cheato are checks (SetCheckStatus.cpp).
+        for (const RandoCheckType type : { RCTYPE_MUMBO_PAYMENT, RCTYPE_CHEATO_REWARD }) {
+            AdoptRemoteCheck(Rando::StaticData::GetCheckByFlag(type, flag), payload.value("clientId", 0u));
+        }
         ApplyRemote([&] { fileProgressFlag_set((enum file_progress_e)flag, 1); });
         // A duplicate (two players breaking the same cobweb) would replay the cue over the one already playing.
         if (!wasSet) {

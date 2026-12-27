@@ -1,10 +1,17 @@
 #include "port/UI/LighthouseMenu.h"
 
 #include <algorithm>
+#include <string>
 #include <unordered_map>
+#include <utility>
 
+#include <spdlog/fmt/fmt.h>
 #include "port/Rando/Spoiler/Spoiler.h"
 #include "port/Rando/StaticData/StaticData.h"
+
+extern "C" {
+#include "core2/abilityprogress.h"
+}
 
 namespace LighthouseGui {
 using namespace UIWidgets;
@@ -24,6 +31,55 @@ static const std::unordered_map<int32_t, const char*> kMolehillLabels = {
     { RO_MOLEHILLS_ANYWHERE, "Anywhere" },
     { RO_MOLEHILLS_BETWEEN_MOLEHILLS, "Between Molehills" },
 };
+
+static const std::pair<enum ability_e, const char*> kStartingAbilities[] = {
+    { ABILITY_0_BARGE, "Beak Barge" },
+    { ABILITY_1_BEAK_BOMB, "Beak Bomb" },
+    { ABILITY_2_BEAK_BUSTER, "Beak Buster" },
+    { ABILITY_3_CAMERA_CONTROL, "Camera Control" },
+    { ABILITY_4_CLAW_SWIPE, "Claw Swipe" },
+    { ABILITY_5_CLIMB, "Climb" },
+    { ABILITY_6_EGGS, "Eggs" },
+    { ABILITY_7_FEATHERY_FLAP, "Feathery Flap" },
+    { ABILITY_8_FLAP_FLIP, "Flap Flip" },
+    { ABILITY_9_FLIGHT, "Flight" },
+    { ABILITY_B_RATATAT_RAP, "Rat-a-tat Rap" },
+    { ABILITY_C_ROLL, "Roll" },
+    { ABILITY_D_SHOCK_JUMP, "Shock Jump" },
+    { ABILITY_E_WADING_BOOTS, "Wading Boots" },
+    { ABILITY_F_DIVE, "Dive" },
+    { ABILITY_10_TALON_TROT, "Talon Trot" },
+    { ABILITY_11_TURBO_TALON, "Turbo Talon" },
+    { ABILITY_12_WONDERWING, "Wonderwing" },
+};
+
+static const char* const kStartingConsumables[] = { "Blue Eggs", "Red Feathers", "Gold Feathers" };
+
+static void SetMask(const char* cvar, int32_t mask) {
+    CVarSetInteger(cvar, mask);
+    Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+}
+
+static void DrawBit(const char* label, const char* cvar, int32_t bit, const std::string& tooltip) {
+    const int32_t mask = CVarGetInteger(cvar, 0);
+    bool isOn = mask >> bit & 1;
+    if (Checkbox(label, &isOn, CheckboxOptions().Color(WIDGET_COLOR).Tooltip(tooltip.c_str()))) {
+        SetMask(cvar, isOn ? mask | 1 << bit : mask & ~(1 << bit));
+    }
+}
+
+static void DrawAllButtons(const char* cvar, int32_t all) {
+    ImGui::PushID(cvar);
+    if (Button("Enable All",
+               ButtonOptions().Color(Colors::Green).Size(ImVec2(ImGui::GetContentRegionAvail().x * 0.5f, 0)))) {
+        SetMask(cvar, all);
+    }
+    ImGui::SameLine();
+    if (Button("Disable All", ButtonOptions().Color(Colors::Red))) {
+        SetMask(cvar, 0);
+    }
+    ImGui::PopID();
+}
 
 void LighthouseMenu::AddMenuRando() {
     Rando::Spoiler::RefreshFiles();
@@ -122,6 +178,17 @@ void LighthouseMenu::AddMenuRando() {
         .Options(CheckboxOptions().Tooltip("Shuffles the Stop 'N' Swop eggs and the ice key into the Pool."));
 
     AddWidget(path, "Abilities", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Shuffle Cheato's Rewards", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_CHEATO_REWARDS].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles Cheato's three codes into the Pool. Each Cheato gives what his "
+                                           "spot holds, and a code works at the sandcastle once you own it."));
+    AddWidget(path, "Shuffle Transformations", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_TRANSFORMATIONS].cvar)
+        .Options(
+            CheckboxOptions().Tooltip("Shuffles Mumbo's five transformations into the Pool. Mumbo accepts tokens for "
+                                      "a reward, and then will transform you if you own the transformation."));
     AddWidget(path, "Shuffle Molehills", WIDGET_CVAR_COMBOBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar)
@@ -173,6 +240,46 @@ void LighthouseMenu::AddMenuRando() {
                      .ShowButtons(true)
                      .Format("%d%%")
                      .Tooltip("Share of shuffled Beehive Honeycombs, Blue Eggs and Extra Lives that become traps."));
+
+    // Starting Loadout
+    path = { "Rando", "Starting Loadout", SECTION_COLUMN_1 };
+    AddSidebarEntry("Rando", path.sidebarName, 1);
+
+    AddWidget(path, "Starting Abilities", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Abilities", WIDGET_CUSTOM)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CustomFunction([](WidgetInfo& info) {
+            const char* cvar = Rando::StaticData::Options[RO_STARTING_ABILITIES].cvar;
+            int32_t all = 0;
+            for (const auto& [ability, name] : kStartingAbilities) {
+                all |= 1 << ability;
+            }
+            DrawAllButtons(cvar, all);
+            if (ImGui::BeginTable("Abilities Table", 3, ImGuiTableFlags_SizingStretchSame)) {
+                for (const auto& [ability, name] : kStartingAbilities) {
+                    ImGui::TableNextColumn();
+                    DrawBit(name, cvar, ability, fmt::format("Starts the file with {} unlocked.", name));
+                }
+                ImGui::EndTable();
+            }
+        });
+
+    AddWidget(path, "Starting Consumables", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Consumables", WIDGET_CUSTOM)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CustomFunction([](WidgetInfo& info) {
+            const char* cvar = Rando::StaticData::Options[RO_STARTING_CONSUMABLES].cvar;
+            const int32_t count = (int32_t)std::size(kStartingConsumables);
+            DrawAllButtons(cvar, (1 << count) - 1);
+            if (ImGui::BeginTable("Items Table", 3, ImGuiTableFlags_SizingStretchSame)) {
+                for (int32_t i = 0; i < count; i++) {
+                    ImGui::TableNextColumn();
+                    DrawBit(kStartingConsumables[i], cvar, i,
+                            fmt::format("Starts the file with max {}.", kStartingConsumables[i]));
+                }
+                ImGui::EndTable();
+            }
+        });
 
     // Check Tracker
     path = { "Rando", "Check Tracker", SECTION_COLUMN_1 };

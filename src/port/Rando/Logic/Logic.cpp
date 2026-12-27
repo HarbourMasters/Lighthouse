@@ -61,6 +61,10 @@ bool CanBreakObject(const State& state, RandoEventId objectType) {
                    CAN_USE_ABILITY(ABILITY_B_RATATAT_RAP) || CAN_USE_ABILITY(ABILITY_6_EGGS);
         case RA_BREAK_OBJECT_GRATE:
             return CAN_USE_ABILITY(ABILITY_6_EGGS) || CAN_USE_ABILITY(ABILITY_B_RATATAT_RAP);
+        case RA_BREAK_OBJECT_ICE_BALL:
+            return CAN_USE_ABILITY(ABILITY_0_BARGE) || CAN_USE_ABILITY(ABILITY_2_BEAK_BUSTER) ||
+                   CAN_USE_ABILITY(ABILITY_6_EGGS) || CAN_USE_ABILITY(ABILITY_B_RATATAT_RAP) ||
+                   CAN_USE_ABILITY(ABILITY_12_WONDERWING);
         case RA_BREAK_OBJECT_IRON_GATE:
             return CAN_USE_ABILITY(ABILITY_0_BARGE) || CAN_USE_ABILITY(ABILITY_12_WONDERWING) ||
                    CAN_USE_ABILITY(ABILITY_B_RATATAT_RAP);
@@ -100,7 +104,7 @@ bool CanOpenWorld(const State& state, enum level_e levelId) {
 bool CanUseTransformation(const State& state, enum transformation_e transId) {
     for (const Hut& hut : kHuts) {
         if (hut.transId == transId) {
-            return state.regions[hut.skull] && state.tokens >= GetTransformationCost(transId);
+            return state.transformations[transId] && state.regions[hut.skull] && CAN_PAY_MUMBO(transId);
         }
     }
     return false;
@@ -132,6 +136,15 @@ void Shuffle(std::vector<RandoItemId>& items, std::mt19937& random) {
     }
 }
 
+State GetStartState(const RandoSaveData& rando) {
+    State state;
+    state.abilities = (uint32_t)rando.randoSaveOptions[RO_STARTING_ABILITIES];
+    state.abilities.set(ABILITY_A_HOLD_A_JUMP_HIGHER);
+    state.abilities.set(ABILITY_13_1ST_NOTEDOOR);
+    std::copy(std::begin(rando.noteDoors), std::end(rando.noteDoors), state.noteDoors.begin());
+    return state;
+}
+
 void Collect(State& state, RandoItemId randoItemId) {
     const StaticData::RandoStaticItem& item = StaticData::Items[randoItemId];
     switch (item.randoItemType) {
@@ -154,6 +167,9 @@ void Collect(State& state, RandoItemId randoItemId) {
             break;
         case RITYPE_MUSIC_NOTE:
             state.notes++;
+            break;
+        case RITYPE_TRANSFORMATION:
+            state.transformations.set(item.param);
             break;
         default:
             break;
@@ -196,9 +212,20 @@ std::bitset<RC_MAX> Sweep(State& state, const Placement& placement, const std::b
     return reached;
 }
 
+std::bitset<RC_MAX> GetStartChecks(const RandoSaveData& rando, enum level_e levelId) {
+    State state = GetStartState(rando);
+    Placement placement{};
+    std::bitset<RC_MAX> inLevel;
+    for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
+        const RandoItemId held = rando.randoSaveChecks[id].randoItemId;
+        placement[id] = held != RI_UNKNOWN ? held : StaticData::Checks[id].randoItemId;
+        inLevel[id] = StaticData::Checks[id].levelId == levelId;
+    }
+    return Sweep(state, placement, inLevel) & inLevel;
+}
+
 State GetReceivedState(const RandoSaveData& rando) {
-    State state;
-    std::copy(std::begin(rando.noteDoors), std::end(rando.noteDoors), state.noteDoors.begin());
+    State state = GetStartState(rando);
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
         const RandoSaveCheck& check = rando.randoSaveChecks[id];
         if (check.randoItemId != RI_UNKNOWN && check.received) {
@@ -261,8 +288,7 @@ void Generate(RandoSaveData* rando) {
         for (uint32_t attempt = 0; attempt < kFillAttempts && !placed; attempt++) {
             std::mt19937 random(Hash(rando->seed) + attempt);
             PlaceNoteDoors(rando, attempt);
-            State start;
-            std::copy(std::begin(rando->noteDoors), std::end(rando->noteDoors), start.noteDoors.begin());
+            const State start = GetStartState(*rando);
             placement = vanilla;
             placed = ApplyGlitchlessLogic(start, checkPool, itemPool, placement, random, movesAtMolehills);
         }

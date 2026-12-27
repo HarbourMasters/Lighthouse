@@ -438,9 +438,10 @@ void LighthouseMenu::AddMenuEnhancements() {
     AddWidget(path, "Skip Spiral Mountain Tutorial", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.SkipSMTutorial"))
         .RaceDisable(false)
-        .OverrideFor(DISABLE_FOR_ROMHACK, DISABLE_FOR_RANDO)
+        .OverrideFor(DISABLE_FOR_ROMHACK)
         .Options(CheckboxOptions().Tooltip(
-            "Start in the Lair with all basic moves and the six empty honeycombs collected."));
+            "Start in the Lair with all basic moves and the six empty honeycombs collected. A randomizer file gets "
+            "what it could collect in Spiral Mountain."));
 
     AddWidget(path, "Stop N' Swop at 100%", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_ENHANCEMENT("Gameplay.StopNSwop100"))

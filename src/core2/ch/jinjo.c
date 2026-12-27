@@ -58,8 +58,7 @@ void __chJinjo_collected(ActorMarker *this, ActorMarker *other){
     ActorLocal_Jinjo *localPtr = &actorPtr->jinjo;
 
     if(actorPtr->state < CH_JINJO_STATE_5_UNK){
-//      if(!fileProgressFlag_get(FILEPROG_E_JINJO_TEXT)){
-        if(EventSystem_Should(VB_JINJO_MEET_DIALOG, !fileProgressFlag_get(FILEPROG_E_JINJO_TEXT), actorPtr)){
+        if(!fileProgressFlag_get(FILEPROG_E_JINJO_TEXT)){
             gcdialog_showDialog(__chJinjo_getMeetDialogId(actorPtr->marker->id), 4, 0, 0, 0, 0);
             fileProgressFlag_set(FILEPROG_E_JINJO_TEXT, 1);
         }

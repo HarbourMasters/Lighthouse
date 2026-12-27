@@ -107,18 +107,11 @@ static void RegisterJinjo_Init() {
         if (!IsPlaced(check)) {
             return;
         }
-        RANDO_SAVE_CHECKS[check].eligible = true;
-        ItemQueue::AddCheck(check);
+        ItemQueue::SetCollected(check, true);
         if (PlayShownItemCollected(check, jinjo->position)) {
             marker_despawn(jinjo->marker);
         }
         *should = false;
-    });
-
-    COND_VB_SHOULD(VB_JINJO_MEET_DIALOG, EVENT_PRIORITY_NORMAL, IS_RANDO, {
-        if (IsPlaced(GetCheckOf(va_arg(args, Actor*)))) {
-            *should = false;
-        }
     });
 
     COND_VB_SHOULD(VB_PLAY_JINJO_ANIMATION_SOUNDS, EVENT_PRIORITY_NORMAL, IS_RANDO, {

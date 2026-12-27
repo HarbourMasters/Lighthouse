@@ -1,0 +1,194 @@
+/*
+ *  In rando, paying Mumbo is a check and a transformation is an item. The
+ *  check is the paid flag Mumbo sets on the first cast. Once paid, he only
+ *  casts a transformation the player owns, and names the one that's missing.
+ *
+ *  The reward drop is copied from Romhack/Shared/MumboReward.cpp. Its delays
+ *  scale with the cast, which Fast Transformation shortens.
+ *
+ *  The lair crypt's Mumbo turns Banjo away until Mad Monster Mansion's skull
+ *  is paid. His free pumpkin cast would collect that payment.
+ *
+ *  Mumbo's T. rex talk and his mistake are off. The mistake's second cast
+ *  could leave Banjo a washing machine.
+ *
+ *  A preset reruns the init below. A reward that hasn't fallen yet goes
+ *  through the item queue.
+ */
+
+#include "Spots.h"
+
+#include <string>
+
+#include "DialogText.h"
+#include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Rando/ItemQueue/ItemQueue.h"
+#include "port/Rando/Rando.h"
+#include "port/Rando/RandoDialogs.h"
+#include "port/Rando/StaticData/StaticData.h"
+#include "port/ShipInit.hpp"
+
+extern "C" {
+extern f32 cameraPosition[3];
+extern f32 cameraRotation[3];
+extern f32 D_8037D948[3];
+extern f32 D_8037D9C8[3];
+extern f32 D_8037D9E0[3];
+extern f32 D_8037D9D4, D_8037D9D8, D_8037D9EC, D_8037D9F0;
+extern u8 D_8037DDF0;
+}
+
+namespace Rando {
+constexpr f32 kCastSeconds = 7.5f;
+constexpr f32 kRewardDelay = 4.15f;
+constexpr f32 kCameraDelay = 3.85f;
+constexpr f32 kCameraSeconds = 1.1f;
+constexpr f32 kCameraReleaseDelay = 0.5f;
+constexpr s32 kCameraMotor = 1;
+constexpr f32 kCameraPosition[3] = { -250.0f, 194.0f, 147.0f };
+constexpr f32 kCameraRotation[3] = { 35.0f, 315.0f, 0.0f };
+static f32 sRewardPosition[3] = { 0.0f, 500.0f, -95.0f };
+static RandoCheckId sReward;
+static RandoItemId sMissing;
+static f32 sCameraLeft;
+static bool sIsCameraSaved;
+static f32 sSavedPosition[3];
+static f32 sSavedRotation[3];
+
+static RandoCheckId GetPaymentCheck(s32 transformation) {
+    return StaticData::GetCheckByFlag(RCTYPE_MUMBO_PAYMENT,
+                                      FILEPROG_90_PAID_TERMITE_COST + transformation - TRANSFORM_2_TERMITE);
+}
+
+static void StartCamera() {
+    sCameraLeft = kCameraSeconds;
+}
+
+static void HoldCamera() {
+    if (sCameraLeft <= 0.0f) {
+        return;
+    }
+    if (!sIsCameraSaved) {
+        sIsCameraSaved = true;
+        for (int i = 0; i < 3; i++) {
+            sSavedPosition[i] = cameraPosition[i];
+            sSavedRotation[i] = cameraRotation[i];
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        cameraPosition[i] = kCameraPosition[i];
+        cameraRotation[i] = kCameraRotation[i];
+        D_8037D948[i] = kCameraPosition[i];
+        D_8037D9C8[i] = 0.0f;
+        D_8037D9E0[i] = 0.0f;
+    }
+    D_8037D9D4 = 0.0f;
+    D_8037D9D8 = 0.0f;
+    D_8037D9EC = 0.0f;
+    D_8037D9F0 = 0.0f;
+
+    sCameraLeft -= time_getDelta();
+    if (sCameraLeft <= 0.0f) {
+        sIsCameraSaved = false;
+        for (int i = 0; i < 3; i++) {
+            cameraPosition[i] = sSavedPosition[i];
+            cameraRotation[i] = sSavedRotation[i];
+        }
+    }
+}
+
+static void DropReward() {
+    if (sReward == RC_UNKNOWN) {
+        return;
+    }
+    if (SpawnFallingSpot(sReward, sRewardPosition) == nullptr) {
+        ItemQueue::AddCheck(sReward);
+        sReward = RC_UNKNOWN;
+        return;
+    }
+    func_802BB3DC(kCameraMotor, 3.0f, 1.0f);
+    timedFunc_set_1(kCameraReleaseDelay, (GenFunction_1)func_802BB41C, kCameraMotor);
+}
+
+static void CancelDrop() {
+    if (IS_RANDO && sReward != RC_UNKNOWN) {
+        ItemQueue::AddCheck(sReward);
+    }
+    sReward = RC_UNKNOWN;
+    sCameraLeft = 0.0f;
+    sIsCameraSaved = false;
+}
+
+static void RegisterMumbo_Init() {
+    CancelDrop();
+
+    COND_HOOK(GameFrameUpdate, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) { HoldCamera(); });
+    COND_HOOK(OnGameFlagSet, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
+        auto* ev = (OnGameFlagSet*)event;
+        if (ev->flagSpace != ANCHOR_FLAGSPACE_FILE_PROGRESS || ev->length != 1 || !ev->value) {
+            return;
+        }
+        const RandoCheckId check = StaticData::GetCheckByFlag(RCTYPE_MUMBO_PAYMENT, ev->index);
+        if (check != sReward) {
+            ItemQueue::AddCheck(check);
+        }
+    });
+
+    COND_HOOK(OnActorArrayFree, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) { CancelDrop(); });
+
+    COND_VB_SHOULD(VB_MUMBO_HUT_INTERACT, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        const RandoCheckId check = GetPaymentCheck(D_8037DDF0);
+        if (player_getTransformation() != TRANSFORM_1_BANJO || !IsPlaced(check)) {
+            return;
+        }
+        const RandoItemId own = StaticData::Checks[check].randoItemId;
+        const bool isPaid = ItemQueue::IsEligible(check);
+        if (isPaid ? ItemQueue::GetReceivedCount(own) > 0 : gsworld_getMap() != MAP_7A_GL_CRYPT) {
+            return;
+        }
+        if (isPaid) {
+            sMissing = own;
+            gcdialog_showDialog(ASSET_DAC_DIALOG_MUMBO_FAIL_TO_BUY, 0, nullptr, nullptr, nullptr, nullptr);
+            sMissing = RI_UNKNOWN;
+        }
+        coMusicPlayer_playMusic(COMUSIC_2C_BUZZER, 22000);
+        *should = false;
+    });
+
+    COND_HOOK(OnDialogLoaded, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
+        auto* ev = (OnDialogLoaded*)event;
+        if (ev->textId != ASSET_DAC_DIALOG_MUMBO_FAIL_TO_BUY || sMissing == RI_UNKNOWN) {
+            return;
+        }
+        const std::string line = Dialogs::GetSharedLine("mumbo_unowned", sMissing);
+        if (!line.empty()) {
+            UseDialog(ev, MakeSpokenDialog(kMumboSpeaks, line));
+        }
+    });
+
+    COND_VB_SHOULD(VB_MUMBO_RANDOM_EVENT, EVENT_PRIORITY_NORMAL, IS_RANDO, { *should = false; });
+
+    COND_VB_SHOULD(VB_MUMBO_CAST, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        const RandoCheckId check = GetPaymentCheck(va_arg(args, s32));
+        Actor* mumbo = va_arg(args, Actor*);
+        if (!IsPlaced(check)) {
+            return;
+        }
+        const RandoItemId own = StaticData::Checks[check].randoItemId;
+        const bool isPaying = !ItemQueue::IsEligible(check);
+        const bool isPayingForIt = isPaying && GetHeldItem(check) == own;
+        if (isPaying && !isPayingForIt) {
+            sReward = check;
+            const f32 scale = anctrl_getDuration(mumbo->anctrl) / kCastSeconds;
+            timedFunc_set_0(kCameraDelay * scale, StartCamera);
+            timedFunc_set_0(kRewardDelay * scale, DropReward);
+        }
+        if (ItemQueue::GetReceivedCount(own) == 0 && !isPayingForIt) {
+            *should = false;
+        }
+    });
+}
+
+static RegisterShipInitFunc initFunc(RegisterMumbo_Init, { "IS_RANDO" });
+
+} // namespace Rando

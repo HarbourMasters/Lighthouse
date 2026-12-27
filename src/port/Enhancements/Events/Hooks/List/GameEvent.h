@@ -72,6 +72,7 @@ DEFINE_EVENT(OnHoneycombScoreLevelTotal, int32_t level; int32_t result;)
 DEFINE_EVENT(OnMumboTokenLevelTotal, int32_t level; int32_t * count; int32_t * max;)
 DEFINE_EVENT(OnTransformationCost, int32_t transformation; int32_t result;)
 DEFINE_EVENT(OnMumboWishwashyId, int32_t* id;)
+DEFINE_EVENT(OnCheatoCode, int32_t cheato; int32_t result;)
 // Before actor_new builds the actor, while its info and flags can still change.
 DEFINE_EVENT(OnActorNew, ActorInfo* info; uint32_t * flags;)
 DEFINE_EVENT(OnCubePropsRead, Cube* cube;)

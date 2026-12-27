@@ -28,11 +28,6 @@ static RandoItemId GetItem(int32_t snsItem) {
     return RI_UNKNOWN;
 }
 
-static void Collect(RandoCheckId randoCheckId) {
-    RANDO_SAVE_CHECKS[randoCheckId].eligible = true;
-    ItemQueue::AddCheck(randoCheckId);
-}
-
 static bool sShowedAnotherItem;
 
 static void RegisterStopNSwop_Init() {
@@ -55,7 +50,7 @@ static void RegisterStopNSwop_Init() {
             return;
         }
         if (mapCheck == SNS_MAP_CHECK_PICKUP) {
-            Collect(check);
+            ItemQueue::SetCollected(check, true);
             sShowedAnotherItem = PlayShownItemCollected(check, egg->position);
         } else if (RANDO_SAVE_CHECKS[check].eligible) {
             marker_despawn(egg->marker);
@@ -83,7 +78,7 @@ static void RegisterStopNSwop_Init() {
                    { *should = RANDO_SAVE_CHECKS[RC_FP_SNS_ICE_KEY].eligible; });
 
     COND_VB_SHOULD(VB_ICE_KEY_PICKUP_COLLECT, EVENT_PRIORITY_NORMAL, isPlaced, {
-        Collect(RC_FP_SNS_ICE_KEY);
+        ItemQueue::SetCollected(RC_FP_SNS_ICE_KEY, true);
         PlayShownItemCollected(RC_FP_SNS_ICE_KEY, va_arg(args, Actor*)->position);
         *should = false;
     });

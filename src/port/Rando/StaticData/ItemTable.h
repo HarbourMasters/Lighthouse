@@ -5,6 +5,9 @@
 // RI(id, article, name, type, level, param)
 #define RANDO_ITEM_TABLE(RI) \
     RI(RI_BLUE_EGG, "a", "Blue Egg", RITYPE_BLUE_EGG, 0, 0x0) \
+    RI(RI_CHEAT_BLUE_EGGS, "the", "Blue Eggs Cheat", RITYPE_CHEAT, 0, 0x0) \
+    RI(RI_CHEAT_GOLD_FEATHERS, "the", "Gold Feathers Cheat", RITYPE_CHEAT, 0, 0x2) \
+    RI(RI_CHEAT_RED_FEATHERS, "the", "Red Feathers Cheat", RITYPE_CHEAT, 0, 0x1) \
     RI(RI_EMPTY_HONEYCOMB_BUBBLEGLOOP_SWAMP, "an", "Empty Honeycomb (BGS)", RITYPE_EMPTY_HONEYCOMB, LEVEL_4_BUBBLEGLOOP_SWAMP, 0x0) \
     RI(RI_EMPTY_HONEYCOMB_CLANKERS_CAVERN, "an", "Empty Honeycomb (CC)", RITYPE_EMPTY_HONEYCOMB, LEVEL_3_CLANKERS_CAVERN, 0x0) \
     RI(RI_EMPTY_HONEYCOMB_CLICK_CLOCK_WOOD, "an", "Empty Honeycomb (CCW)", RITYPE_EMPTY_HONEYCOMB, LEVEL_8_CLICK_CLOCK_WOOD, 0x0) \
@@ -104,6 +107,11 @@
     RI(RI_STOP_N_SWOP_EGG_RED, "a", "Mystery Red Egg", RITYPE_SNS_EGG, 0, 0x2) \
     RI(RI_STOP_N_SWOP_EGG_YELLOW, "a", "Mystery Yellow Egg", RITYPE_SNS_EGG, 0, 0x1) \
     RI(RI_STOP_N_SWOP_ICE_KEY, "a", "Mystery Ice Key", RITYPE_ICE_KEY, 0, 0x7) \
+    RI(RI_TRANSFORMATION_BEE, "the", "Bee Transformation", RITYPE_TRANSFORMATION, 0, 0x6) \
+    RI(RI_TRANSFORMATION_CROC, "the", "Crocodile Transformation", RITYPE_TRANSFORMATION, 0, 0x5) \
+    RI(RI_TRANSFORMATION_PUMPKIN, "the", "Pumpkin Transformation", RITYPE_TRANSFORMATION, 0, 0x3) \
+    RI(RI_TRANSFORMATION_TERMITE, "the", "Termite Transformation", RITYPE_TRANSFORMATION, 0, 0x2) \
+    RI(RI_TRANSFORMATION_WALRUS, "the", "Walrus Transformation", RITYPE_TRANSFORMATION, 0, 0x4) \
     RI(RI_TRAP_DAMAGE, "a", "Damage Trap", RITYPE_TRAP, 0, 0x0) \
     RI(RI_TRAP_EXPLOSION, "an", "Explosion Trap", RITYPE_TRAP, 0, 0x0) \
     RI(RI_TRAP_SLIDE, "a", "Slide Trap", RITYPE_TRAP, 0, 0x0) \

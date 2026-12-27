@@ -1,3 +1,5 @@
+#include "Spots.h"
+
 #include <algorithm>
 #include <string>
 #include <utility>
@@ -9,8 +11,6 @@
 #include "port/Rando/RandoDialogs.h"
 #include "port/Rando/StaticData/StaticData.h"
 #include "port/ShipInit.hpp"
-
-#include "functions.h"
 
 namespace Rando {
 struct Molehill {
@@ -56,10 +56,6 @@ static s32 GetRefresher(RandoItemId move) {
         ->refresher;
 }
 
-static RandoItemId GetHeldItem(RandoCheckId randoCheckId) {
-    return RANDO_SAVE_CHECKS[randoCheckId].randoItemId;
-}
-
 struct PadLine {
     s32 textId;
     const char* key;
@@ -89,7 +85,7 @@ static std::string GetReplacedLine(s32 textId) {
         return "";
     }
     const RandoCheckId molehill = std::exchange(sReplaced, RC_UNKNOWN);
-    return Dialogs::GetSharedLine(sReplacedLesson ? "bottles_lesson" : "bottles_refresher", GetHeldItem(molehill));
+    return Dialogs::GetSharedLine(sReplacedLesson ? "bottles_lesson" : "bottles_refresher", GetShownItem(molehill));
 }
 
 static void RegisterMolehill_Init() {
@@ -123,8 +119,7 @@ static void RegisterMolehill_Init() {
         } else if (*textId == -1) {
             *textId = molehill->refresher;
         }
-        RANDO_SAVE_CHECKS[molehill->randoCheckId].eligible = true;
-        ItemQueue::AddCheck(molehill->randoCheckId);
+        ItemQueue::SetCollected(molehill->randoCheckId, true);
         *should = false;
     });
 
