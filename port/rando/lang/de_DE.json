@@ -13,6 +13,7 @@
             "cheato_refresher": "ICH HABE EUCH SCHON {a} GEGEBEN. MEHR GIBT ES HIER NICHT!",
             "flight_pad": "DAS IST EINE FLUGPLATTE. IHR MÜSST ABER ERST {a} FINDEN, UM SIE BENUTZEN ZU KÖNNEN.",
             "mumbo_unowned": "BÄR NIX HABEN {a}! ERST FINDEN, DANN KOMMEN WIEDER!",
+            "player_item": "{item} FÜR {player}",
             "shock_jump_pad": "DIESE SPRUNGPLATTE DIENT KAZOOIES SUPERSPRUNG. IHR MÜSST ABER ERST {a} FINDEN, UM SIE BENUTZEN ZU KÖNNEN."
         },
         "dialogs": {
@@ -86,6 +87,18 @@
             }
         },
         "items": {
+            "RI_AP_ITEM_FILLER": {
+                "name": "AP-FÜLLGEGENSTAND",
+                "a": "EINEN AP-FÜLLGEGENSTAND"
+            },
+            "RI_AP_ITEM_PROGRESSION": {
+                "name": "AP-FORTSCHRITTSGEGENSTAND",
+                "a": "EINEN AP-FORTSCHRITTSGEGENSTAND"
+            },
+            "RI_AP_ITEM_USEFUL": {
+                "name": "NÜTZLICHER AP-GEGENSTAND",
+                "a": "EINEN NÜTZLICHEN AP-GEGENSTAND"
+            },
             "RI_BLUE_EGG": {
                 "name": "BLAUES EI",
                 "a": "EIN BLAUES EI"
@@ -522,9 +535,17 @@
                 "name": "SCHADENSFALLE",
                 "a": "EINE SCHADENSFALLE"
             },
+            "RI_TRAP_EXPLOSION": {
+                "name": "EXPLOSIONSFALLE",
+                "a": "EINE EXPLOSIONSFALLE"
+            },
             "RI_TRAP_SLIDE": {
                 "name": "RUTSCHFALLE",
                 "a": "EINE RUTSCHFALLE"
+            },
+            "RI_TRAP_SLOW": {
+                "name": "VERLANGSAMUNGSFALLE",
+                "a": "EINE VERLANGSAMUNGSFALLE"
             },
             "RI_TRAP_STUN": {
                 "name": "BETÄUBUNGSFALLE",

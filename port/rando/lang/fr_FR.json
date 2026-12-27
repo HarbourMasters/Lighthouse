@@ -20,6 +20,7 @@
             "cheato_refresher": "DÉJÀ DONNÉ {a} CHEATO A. PLUS RIEN ICI IL N'Y A!",
             "flight_pad": "CECI EST UN TREMPLIN DE VOL. TROUVE {a} ET TU POURRAS L'UTILISER!",
             "mumbo_unowned": "BANJO PAS AVOIR {a}. TOI TROUVER ET REVENIR!",
+            "player_item": "{item} POUR {player}",
             "shock_jump_pad": "CECI EST UN DISQUE DE SUPER SAUT. TROUVE {a} ET TU POURRAS L'UTILISER!"
         },
         "dialogs": {
@@ -88,6 +89,18 @@
             }
         },
         "items": {
+            "RI_AP_ITEM_FILLER": {
+                "name": "OBJET AP DE REMPLISSAGE",
+                "a": "UN OBJET AP DE REMPLISSAGE"
+            },
+            "RI_AP_ITEM_PROGRESSION": {
+                "name": "OBJET AP DE PROGRESSION",
+                "a": "UN OBJET AP DE PROGRESSION"
+            },
+            "RI_AP_ITEM_USEFUL": {
+                "name": "OBJET AP UTILE",
+                "a": "UN OBJET AP UTILE"
+            },
             "RI_BLUE_EGG": {
                 "name": "OEUF",
                 "a": "UN OEUF"
@@ -524,9 +537,17 @@
                 "name": "PIÈGE À DÉGÂTS",
                 "a": "UN PIÈGE À DÉGÂTS"
             },
+            "RI_TRAP_EXPLOSION": {
+                "name": "PIÈGE EXPLOSIF",
+                "a": "UN PIÈGE EXPLOSIF"
+            },
             "RI_TRAP_SLIDE": {
                 "name": "PIÈGE GLISSANT",
                 "a": "UN PIÈGE GLISSANT"
+            },
+            "RI_TRAP_SLOW": {
+                "name": "PIÈGE RALENTISSANT",
+                "a": "UN PIÈGE RALENTISSANT"
             },
             "RI_TRAP_STUN": {
                 "name": "PIÈGE ASSOMMANT",

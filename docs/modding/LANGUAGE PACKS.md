@@ -231,6 +231,7 @@ With those in place, Bottles says `HOLA, CHICOS. TOMAD UNA PIEZA PARA MM!` at a 
 
 - **`{name}` and `{a}`** stand for the item: `{name}` is its name and `{a}` is its name with an article. Keep one in your line, move it where your grammar wants it, and use whichever of the two reads right. Each item has both keys so the article can follow the noun's gender (`UNA PIEZA`, `UN HUEVO`).
 - **An item that belongs to a world** is put together from the item's name and the world's short name through the `"{item} FOR {world}"` key, so `JIGGY` is translated once and not once per world. To word one of them differently, add its whole form as a key, such as `"A JIGGY FOR MM"`.
+- **Another player's item** in an Archipelago game is put together the same way through the `"{item} FOR {player}"` key, from the names the other game gave (`HOOKSHOT FOR ALICE`).
 - **The worlds' short names** (`MM`, `TTC`, ...) are keys too and can be changed if you wish.
 
 The reworded reward lines replace one line of a dialog, found by its place in the English asset. If your translation of that dialog has a different number of boxes, the randomizer leaves your dialog as it is. The dialogs it rewords are the ones under `dialogs` in `port/rando/lang/en_US.json`.

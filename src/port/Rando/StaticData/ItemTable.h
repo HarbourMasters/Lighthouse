@@ -4,6 +4,9 @@
 // clang-format off
 // RI(id, article, name, type, level, param)
 #define RANDO_ITEM_TABLE(RI) \
+    RI(RI_AP_ITEM_FILLER, "an", "AP Filler Item", RITYPE_AP_ITEM, 0, 0x0) \
+    RI(RI_AP_ITEM_PROGRESSION, "an", "AP Progression Item", RITYPE_AP_ITEM, 0, 0x0) \
+    RI(RI_AP_ITEM_USEFUL, "an", "AP Useful Item", RITYPE_AP_ITEM, 0, 0x0) \
     RI(RI_BLUE_EGG, "a", "Blue Egg", RITYPE_BLUE_EGG, 0, 0x0) \
     RI(RI_CHEAT_BLUE_EGGS, "the", "Blue Eggs Cheat", RITYPE_CHEAT, 0, 0x0) \
     RI(RI_CHEAT_GOLD_FEATHERS, "the", "Gold Feathers Cheat", RITYPE_CHEAT, 0, 0x2) \

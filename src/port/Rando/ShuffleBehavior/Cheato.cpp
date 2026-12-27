@@ -42,13 +42,13 @@ static std::string GetReplacedDialog(s32 textId, const char* dialog) {
             IsCheat(GetHeldItem(cheato->randoCheckId))) {
             return "";
         }
-        return Dialogs::ReplaceLines(dialog, textId, GetShownItem(cheato->randoCheckId));
+        return Dialogs::ReplaceLines(dialog, textId, cheato->randoCheckId);
     }
     if (textId >= kReminderTexts && textId < kReminderTexts + (s32)std::size(kCheatos)) {
         if (sAsked == RC_UNKNOWN || IsCheat(GetHeldItem(sAsked))) {
             return "";
         }
-        const std::string line = Dialogs::GetSharedLine("cheato_refresher", GetShownItem(sAsked));
+        const std::string line = Dialogs::GetSharedLineForCheck("cheato_refresher", sAsked);
         return line.empty() ? "" : Dialogs::MakeSpokenDialog(kCheatoSpeaks, line);
     }
     return "";

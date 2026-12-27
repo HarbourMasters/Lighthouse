@@ -45,7 +45,7 @@ static void RegisterCheckDialogs_Init() {
             if (dialog.textId != ev->textId || !HoldsOtherKind(dialog.randoCheckId)) {
                 continue;
             }
-            UseDialog(ev, Dialogs::ReplaceLines(ev->text, ev->textId, GetShownItem(dialog.randoCheckId)));
+            UseDialog(ev, Dialogs::ReplaceLines(ev->text, ev->textId, dialog.randoCheckId));
             return;
         }
     });

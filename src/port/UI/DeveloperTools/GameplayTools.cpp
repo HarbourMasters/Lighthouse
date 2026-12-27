@@ -91,6 +91,7 @@ actor_e selectedJinjo = ACTOR_60_JINJO_BLUE;
 int32_t selectedSnsItem = SNS_ITEM_EGG_YELLOW;
 int32_t selectedJiggy = JIGGY_01_MM_JINJO;
 int32_t selectedTrap = 0;
+int32_t selectedItem = 0;
 int32_t selectedHoneycomb = HONEYCOMB_1_MM_HILL;
 int32_t selectedToken = MUMBOTOKEN_01_MM_STUMP_NEAR_CONGA;
 
@@ -401,6 +402,33 @@ void GameplayTools_ObjectSpawner() {
         ImGui::TableNextColumn();
         UIWidgets::Combobox(
             "##trap", &selectedTrap, trapNames,
+            UIWidgets::ComboboxOptions().Color(THEME_COLOR).LabelPosition(UIWidgets::LabelPositions::None));
+
+        static std::vector<RandoItemId> items;
+        static std::vector<std::string> itemNames;
+        if (items.empty()) {
+            for (int32_t id = RI_UNKNOWN + 1; id < RI_MAX; id++) {
+                const Rando::StaticData::RandoStaticItem& item = Rando::StaticData::Items[id];
+                if (item.randoItemType != RITYPE_TRAP && item.randoItemType != RITYPE_AP_ITEM) {
+                    items.push_back((RandoItemId)id);
+                    itemNames.push_back(item.randoItemType == RITYPE_MUSIC_NOTE
+                                            ? fmt::format("{} ({})", item.name, GameStatus_GetLevelName(item.levelId))
+                                            : item.name);
+                }
+            }
+        }
+        ImGui::TableNextColumn();
+        UIWidgets::ButtonOptions itemOptions = { .color = THEME_COLOR };
+        itemOptions.disabled = !IS_RANDO;
+        itemOptions.disabledTooltip = "Needs a randomizer file";
+        if (UIWidgets::Button("Give Item", itemOptions)) {
+            Lighthouse::RunOnGameThread([item = items[selectedItem]] {
+                Rando::ItemQueue::AddItem(item, Rando::ItemQueue::GetNextItemIndex());
+            });
+        }
+        ImGui::TableNextColumn();
+        UIWidgets::Combobox(
+            "##item", &selectedItem, itemNames,
             UIWidgets::ComboboxOptions().Color(THEME_COLOR).LabelPosition(UIWidgets::LabelPositions::None));
 
         ImGui::EndTable();

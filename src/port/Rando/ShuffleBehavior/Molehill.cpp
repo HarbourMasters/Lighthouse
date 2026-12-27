@@ -85,7 +85,7 @@ static std::string GetReplacedLine(s32 textId) {
         return "";
     }
     const RandoCheckId molehill = std::exchange(sReplaced, RC_UNKNOWN);
-    return Dialogs::GetSharedLine(sReplacedLesson ? "bottles_lesson" : "bottles_refresher", GetShownItem(molehill));
+    return Dialogs::GetSharedLineForCheck(sReplacedLesson ? "bottles_lesson" : "bottles_refresher", molehill);
 }
 
 static void RegisterMolehill_Init() {

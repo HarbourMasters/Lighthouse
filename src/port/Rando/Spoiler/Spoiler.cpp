@@ -38,6 +38,11 @@ ordered_json ToJSON(const RandoSaveData& rando, bool withProgress) {
         if (check.randoItemId != RI_UNKNOWN) {
             ordered_json& saved = checks[StaticData::Checks[id].key];
             saved["item"] = StaticData::Items[check.randoItemId].key;
+            const RandoSaveLabel& label = rando.randoSaveLabels[id];
+            if (label.itemName[0] != '\0') {
+                saved["itemName"] = label.itemName;
+                saved["playerName"] = label.playerName;
+            }
             if (withProgress) {
                 saved["received"] = check.received;
                 if (check.skipped) {
@@ -59,6 +64,16 @@ ordered_json ToJSON(const RandoSaveData& rando, bool withProgress) {
     j["options"] = options;
     j["noteDoors"] = rando.noteDoors;
     j["checks"] = checks;
+    if (withProgress && rando.nextOutsideIndex != 0) {
+        ordered_json outside = ordered_json::object();
+        for (int32_t id = RI_UNKNOWN + 1; id < RI_MAX; id++) {
+            if (rando.outsideItems[id] != 0) {
+                outside[StaticData::Items[id].key] = rando.outsideItems[id];
+            }
+        }
+        j["outsideItems"] = outside;
+        j["nextOutsideIndex"] = rando.nextOutsideIndex;
+    }
     return j;
 }
 
@@ -100,7 +115,18 @@ void FromJSON(const json& j, RandoSaveData* rando) {
         rando->randoSaveChecks[check] = { item, saved.value().value("received", false),
                                           saved.value().value("skipped", false),
                                           saved.value().value("eligible", false) };
+        SetLabel(rando, check, saved.value().value("itemName", ""), saved.value().value("playerName", ""));
     }
+    if (j.contains("outsideItems")) {
+        for (const auto& saved : j.at("outsideItems").items()) {
+            const RandoItemId item = StaticData::GetItemByKey(saved.key());
+            if (item == RI_UNKNOWN) {
+                throw std::runtime_error("This build doesn't have " + saved.key() + ".");
+            }
+            rando->outsideItems[item] = saved.value().get<uint16_t>();
+        }
+    }
+    rando->nextOutsideIndex = j.value("nextOutsideIndex", 0);
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
         if (StaticData::IsPlacedBy(rando->randoSaveOptions, (RandoCheckId)id) &&
             rando->randoSaveChecks[id].randoItemId == RI_UNKNOWN) {

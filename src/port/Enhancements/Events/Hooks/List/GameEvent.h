@@ -25,6 +25,8 @@ DEFINE_EVENT(OnCollectibleCollected, int32_t kind; int32_t id;)
 DEFINE_EVENT(OnCollectibleScoreSet, int32_t kind; int32_t id; int32_t value;)
 // randoCheckId = RandoCheckId, collected by this player in a randomizer file.
 DEFINE_EVENT(OnRandoCheckCollected, int32_t randoCheckId;)
+// A randomizer file's goal is reached.
+DEFINE_EVENT(OnRandoGoalReached)
 // prop = Prop*, an egg, feather or extra life picked up.
 DEFINE_EVENT(OnConsumableCollected, void* prop;)
 DEFINE_EVENT(OnNoteCollected, ActorMarker* marker;)

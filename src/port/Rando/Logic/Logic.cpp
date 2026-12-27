@@ -232,6 +232,11 @@ State GetReceivedState(const RandoSaveData& rando) {
             Collect(state, check.randoItemId);
         }
     }
+    for (int32_t id = RI_UNKNOWN + 1; id < RI_MAX; id++) {
+        for (int32_t count = rando.outsideItems[id]; count > 0; count--) {
+            Collect(state, (RandoItemId)id);
+        }
+    }
     return state;
 }
 

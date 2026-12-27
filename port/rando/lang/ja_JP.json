@@ -218,6 +218,7 @@
             "cheato_refresher": "{name}\nは もう わたしてある。\nここには もうなにもない！",
             "flight_pad": "これは、そらをとぶための\nジャンプだいです。\n{name}\nを みつけないと、\nまだ、つかうことはできません。",
             "mumbo_unowned": "じゅもん ダメ。\n{name}\nひつよう。\nバンジョー さがしてこい。",
+            "player_item": "{player}の {item}",
             "shock_jump_pad": "これは「ショック・ジャンプ」\nのための ジャンプだいです。\n{name}\nを みつけないと、\nまだ、つかうことはできません。"
         },
         "dialogs": {
@@ -261,6 +262,18 @@
             }
         },
         "items": {
+            "RI_AP_ITEM_FILLER": {
+                "name": "APの おまけアイテム",
+                "a": "APの おまけアイテム"
+            },
+            "RI_AP_ITEM_PROGRESSION": {
+                "name": "APの だいじなアイテム",
+                "a": "APの だいじなアイテム"
+            },
+            "RI_AP_ITEM_USEFUL": {
+                "name": "APの べんりなアイテム",
+                "a": "APの べんりなアイテム"
+            },
             "RI_BLUE_EGG": {
                 "name": "タマゴ",
                 "a": "タマゴ"
@@ -697,9 +710,17 @@
                 "name": "ダメージのワナ",
                 "a": "ダメージのワナ"
             },
+            "RI_TRAP_EXPLOSION": {
+                "name": "ばくはつするワナ",
+                "a": "ばくはつするワナ"
+            },
             "RI_TRAP_SLIDE": {
                 "name": "すべるワナ",
                 "a": "すべるワナ"
+            },
+            "RI_TRAP_SLOW": {
+                "name": "おそくなるワナ",
+                "a": "おそくなるワナ"
             },
             "RI_TRAP_STUN": {
                 "name": "しびれるワナ",
