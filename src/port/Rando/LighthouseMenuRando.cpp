@@ -19,6 +19,12 @@ static const std::unordered_map<int32_t, const char*> kLogicLabels = {
     { RO_LOGIC_NO_LOGIC, "No Logic" },
 };
 
+static const std::unordered_map<int32_t, const char*> kMolehillLabels = {
+    { RO_MOLEHILLS_OFF, "Off" },
+    { RO_MOLEHILLS_ANYWHERE, "Anywhere" },
+    { RO_MOLEHILLS_BETWEEN_MOLEHILLS, "Between Molehills" },
+};
+
 void LighthouseMenu::AddMenuRando() {
     Rando::Spoiler::RefreshFiles();
 
@@ -114,10 +120,21 @@ void LighthouseMenu::AddMenuRando() {
         .Options(CheckboxOptions().Tooltip("Shuffles the Stop 'N' Swop eggs and the ice key into the Pool."));
 
     AddWidget(path, "Abilities", WIDGET_SEPARATOR_TEXT);
-    AddWidget(path, "Shuffle Molehills", WIDGET_CVAR_CHECKBOX)
+    AddWidget(path, "Shuffle Molehills", WIDGET_CVAR_COMBOBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_MOLEHILLS].cvar)
-        .Options(CheckboxOptions().Tooltip("Shuffles the moves Bottles teaches into the Pool."));
+        .Options(ComboboxOptions()
+                     .ComboMap(kMolehillLabels)
+                     .DefaultIndex(RO_MOLEHILLS_OFF)
+                     .Tooltip("Anywhere shuffles the moves Bottles teaches into the Pool.\n"
+                              "Between Molehills shuffles them among his molehills."));
+
+    AddWidget(path, "Lair", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Shuffle Note Doors", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_NOTE_DOORS].cvar)
+        .Options(
+            CheckboxOptions().Tooltip("Gives each note door a different cost. The last one still needs 810 notes."));
 
     path.column = SECTION_COLUMN_2;
 

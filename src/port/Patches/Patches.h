@@ -108,6 +108,7 @@ float AudioVolume_GetSfx(void);
 
 void NoteDoorNumbers_EnableComposer(void);
 int NoteDoorNumbers_GetCost(int doorIdx);
+void NoteDoorNumbers_SetCosts(const int16_t* costs, int count);
 
 // Attract-demo audio hold
 

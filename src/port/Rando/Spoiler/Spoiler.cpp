@@ -5,9 +5,11 @@
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
+#include <vector>
 
 #include <ship/Context.h>
 #include <spdlog/fmt/fmt.h>
+#include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Rando.h"
 #include "port/Rando/StaticData/StaticData.h"
 
@@ -55,6 +57,7 @@ ordered_json ToJSON(const RandoSaveData& rando, bool withProgress) {
     j["version"] = kVersion;
     j["seed"] = rando.seed;
     j["options"] = options;
+    j["noteDoors"] = rando.noteDoors;
     j["checks"] = checks;
     return j;
 }
@@ -81,6 +84,12 @@ void FromJSON(const json& j, RandoSaveData* rando) {
             rando->randoSaveOptions[option] = saved.value().get<int32_t>();
         }
     }
+    const std::vector<int16_t> noteDoors =
+        j.value("noteDoors", std::vector<int16_t>(Logic::kNoteDoors.begin(), Logic::kNoteDoors.end()));
+    if (noteDoors.size() != RANDO_NOTE_DOORS) {
+        throw std::runtime_error("Its note doors don't match this build's.");
+    }
+    std::copy(noteDoors.begin(), noteDoors.end(), rando->noteDoors);
     for (const auto& saved : j.at("checks").items()) {
         const RandoCheckId check = StaticData::GetCheckByKey(saved.key());
         const RandoItemId item = StaticData::GetItemByKey(saved.value().at("item").get<std::string>());

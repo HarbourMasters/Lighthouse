@@ -1,6 +1,8 @@
 #include "Logic.h"
 
+#include <algorithm>
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 #include "port/Rando/Rando.h"
@@ -9,6 +11,9 @@
 namespace Rando {
 namespace Logic {
 constexpr uint32_t kFillAttempts = 20;
+constexpr int32_t kNoteDoorStep = 5;
+constexpr int32_t kNoteDoorLeast = 10;
+constexpr int32_t kFirstNoteDoorMost = 130;
 
 struct Picture {
     level_e levelId;
@@ -193,6 +198,7 @@ std::bitset<RC_MAX> Sweep(State& state, const Placement& placement, const std::b
 
 State GetReceivedState(const RandoSaveData& rando) {
     State state;
+    std::copy(std::begin(rando.noteDoors), std::end(rando.noteDoors), state.noteDoors.begin());
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
         const RandoSaveCheck& check = rando.randoSaveChecks[id];
         if (check.randoItemId != RI_UNKNOWN && check.received) {
@@ -215,10 +221,31 @@ std::bitset<RC_MAX> GetChecksInLogic(const RandoSaveData& rando) {
     return Sweep(state, placement, counted);
 }
 
+static void PlaceNoteDoors(RandoSaveData* rando, uint32_t attempt) {
+    std::copy(kNoteDoors.begin(), kNoteDoors.end(), rando->noteDoors);
+    if (!rando->randoSaveOptions[RO_SHUFFLE_NOTE_DOORS]) {
+        return;
+    }
+    const int32_t last = kNoteDoors[RANDO_NOTE_DOORS - 1];
+    const uint32_t choices = (last - 2 * kNoteDoorLeast) / kNoteDoorStep + 1;
+    std::mt19937 random(Hash(std::string(rando->seed) + " note doors") + attempt);
+    for (bool placed = false; !placed;) {
+        for (int32_t door = 0; door < RANDO_NOTE_DOORS - 1; door++) {
+            rando->noteDoors[door] = (int16_t)(kNoteDoorLeast + kNoteDoorStep * (random() % choices));
+        }
+        std::sort(rando->noteDoors, rando->noteDoors + RANDO_NOTE_DOORS);
+        placed = rando->noteDoors[0] <= kFirstNoteDoorMost;
+        for (int32_t door = 1; door < RANDO_NOTE_DOORS; door++) {
+            placed = placed && rando->noteDoors[door] - rando->noteDoors[door - 1] >= kNoteDoorLeast;
+        }
+    }
+}
+
 void Generate(RandoSaveData* rando) {
     std::vector<RandoCheckId> checkPool;
     std::vector<RandoItemId> itemPool;
     GeneratePools(*rando, checkPool, itemPool);
+    const bool movesAtMolehills = rando->randoSaveOptions[RO_SHUFFLE_MOLEHILLS] == RO_MOLEHILLS_BETWEEN_MOLEHILLS;
 
     Placement vanilla{};
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
@@ -227,13 +254,17 @@ void Generate(RandoSaveData* rando) {
     Placement placement = vanilla;
     if (rando->randoSaveOptions[RO_LOGIC] == RO_LOGIC_NO_LOGIC) {
         std::mt19937 random(Hash(rando->seed));
-        ApplyNoLogic(checkPool, itemPool, placement, random);
+        PlaceNoteDoors(rando, 0);
+        ApplyNoLogic(checkPool, itemPool, placement, random, movesAtMolehills);
     } else {
         bool placed = false;
         for (uint32_t attempt = 0; attempt < kFillAttempts && !placed; attempt++) {
             std::mt19937 random(Hash(rando->seed) + attempt);
+            PlaceNoteDoors(rando, attempt);
+            State start;
+            std::copy(std::begin(rando->noteDoors), std::end(rando->noteDoors), start.noteDoors.begin());
             placement = vanilla;
-            placed = ApplyGlitchlessLogic(checkPool, itemPool, placement, random);
+            placed = ApplyGlitchlessLogic(start, checkPool, itemPool, placement, random, movesAtMolehills);
         }
         if (!placed) {
             throw std::runtime_error("The items couldn't be placed. Try another seed.");
