@@ -118,6 +118,14 @@ void Anchor::HandlePacket_UpdateRoomState(nlohmann::json& payload) {
     roomState.shareConsumables = payload["state"].value("shareConsumables", (u8)0);
     roomState.isRando = payload["state"].value("isRando", false);
     roomState.seed = payload["state"].value("seed", (int32_t)0);
+    // A joiner asks the owner for the room's game (RandoGame.cpp), unless they already hold it.
+    const bool isJoiner = roomState.isRando && roomState.ownerClientId != 0 && roomState.ownerClientId != ownClientId;
+    if (!isJoiner || (int32_t)Rando::GetRoomGameHash() != roomState.seed) {
+        Rando::SetRoomGame(nullptr);
+        if (isJoiner) {
+            SendPacket_RequestRandoGame();
+        }
+    }
 
     CheckRandoRoomCompatibility();
 
@@ -146,15 +154,16 @@ void Anchor::CheckRandoRoomCompatibility() {
               "Shuffled checks won't match what teammates send, so progress will desync.\n"
               "Reconnect to a randomizer room, or load a vanilla file to match this one.";
     } else if (roomState.isRando && localRando && roomState.seed != localSeed) {
-        msg = "Seed mismatch: your randomizer seed differs from the room's.\n\n"
-              "Checks are shuffled differently per seed, so syncing will scatter items to the\n"
-              "wrong locations. Everyone on a team must generate/load from the same seed.\n";
-        msg += "\n    Your seed:  " + std::to_string(localSeed);
-        msg += "\n    Room seed:  " + std::to_string(roomState.seed);
+        msg = "Seed mismatch: your randomizer seed or its settings differ from the room's.\n\n"
+              "Checks are shuffled differently per seed and per setting, so syncing will scatter items\n"
+              "to the wrong locations. Everyone on a team must generate/load from the same seed with\n"
+              "the same settings.";
     }
 
     if (msg.empty()) {
         lastWarnedRandoState.clear();
+        // Players who asked before the owner loaded the room's file got no answer.
+        SendPacket_RandoGame(0);
         return;
     }
 
@@ -166,7 +175,7 @@ void Anchor::CheckRandoRoomCompatibility() {
         lastWarnedRandoState.clear();
         SendPacket_UpdateRoomState();
         Notification::Emit({
-            .message = localRando ? "Room now set to randomizer seed " + std::to_string(localSeed)
+            .message = localRando ? "Room now set to randomizer seed " + std::string(Rando::SaveData()->seed)
                                   : "Room now set to a no-rando game",
         });
         return;

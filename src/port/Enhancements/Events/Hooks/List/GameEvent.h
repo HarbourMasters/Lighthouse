@@ -23,6 +23,8 @@ DEFINE_EVENT(OnItemPrintValue, int32_t item; int32_t * value;)
 DEFINE_EVENT(OnCollectibleCollected, int32_t kind; int32_t id;)
 // kind = AnchorCollectibleSpace, a jiggy, empty honeycomb or Mumbo token; value = 1 set, 0 cleared.
 DEFINE_EVENT(OnCollectibleScoreSet, int32_t kind; int32_t id; int32_t value;)
+// randoCheckId = RandoCheckId, collected by this player in a randomizer file.
+DEFINE_EVENT(OnRandoCheckCollected, int32_t randoCheckId;)
 // prop = Prop*, an egg, feather or extra life picked up.
 DEFINE_EVENT(OnConsumableCollected, void* prop;)
 DEFINE_EVENT(OnNoteCollected, ActorMarker* marker;)

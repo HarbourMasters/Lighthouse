@@ -2,6 +2,7 @@
 #define RANDO_ITEM_QUEUE_H
 
 #include <cstdint>
+#include <vector>
 
 #include "port/Rando/Types.h"
 
@@ -15,6 +16,11 @@ bool IsEligible(RandoCheckId randoCheckId);
 void AddCheck(RandoCheckId randoCheckId);
 void SetCollected(RandoCheckId randoCheckId, bool collected);
 void AddTrap(RandoItemId randoItemId);
+void AdoptCheck(RandoCheckId randoCheckId);
+bool IsGiving();
+std::vector<uint8_t> GetTeamChecks();
+void SetTeamChecks(const std::vector<uint8_t>& collected);
+RandoCheckId GetCheckByCollectible(int32_t kind, int32_t id);
 } // namespace ItemQueue
 } // namespace Rando
 

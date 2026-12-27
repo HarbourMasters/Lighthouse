@@ -10,7 +10,7 @@
 #define IS_RANDO (Rando::SaveData() != nullptr)
 #define RANDO_SAVE_CHECKS Rando::SaveData()->randoSaveChecks
 #define RANDO_SAVE_OPTIONS Rando::SaveData()->randoSaveOptions
-#define RANDO_SEED (IS_RANDO ? Rando::Hash(Rando::SaveData()->seed) : 0)
+#define RANDO_SEED (IS_RANDO ? Rando::GetPlacementHash() : 0)
 
 namespace Rando {
 RandoSaveData* SaveData();
@@ -21,6 +21,10 @@ inline bool IsPlaced(RandoCheckId randoCheckId) {
 }
 
 bool IsShuffled(RandoCheckId randoCheckId);
+uint32_t GetPlacementHash(const RandoSaveData& rando);
+uint32_t GetPlacementHash();
+void SetRoomGame(const RandoSaveData* game);
+uint32_t GetRoomGameHash();
 
 // FNV-1a. std::hash differs between standard libraries.
 inline uint32_t Hash(std::string_view text) {

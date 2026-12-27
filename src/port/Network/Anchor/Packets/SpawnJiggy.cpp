@@ -82,7 +82,8 @@ bool trySpawnRecordedJiggy(SpawnedJiggy& pj) {
 
 // jiggy_spawn's jingle, which the silent spawn above leaves out.
 static void playSpawnJingle(int16_t jiggyId) {
-    if (jiggyId != JIGGY_3E_GV_GRABBA && jiggyId != JIGGY_0B_TTC_JINJO) {
+    if (jiggyId != JIGGY_3E_GV_GRABBA && jiggyId != JIGGY_0B_TTC_JINJO &&
+        EventSystem_Should(VB_PLAY_JIGGY_SPAWN_JINGLE, true, (s32)jiggyId)) {
         midichannel_incOrDecCounter(false);
         func_8025A55C(0, 4000, 5);
         coMusicPlayer_playMusic(COMUSIC_3D_JIGGY_SPAWN, 0x7FFF);

@@ -264,8 +264,8 @@ void AnchorInstructionsMenu(WidgetInfo& info) {
     ImGui::TextWrapped("2. Come up with a unique Room ID (this is basically your password) and enter it, along with "
                        "your desired player name and team ID and click Enable");
 
-    ImGui::TextWrapped("3. For Rando: The host should configure the randomizer settings and generate a seed, then get "
-                       "in game to create a save file to share.");
+    ImGui::TextWrapped("3. For Rando: The host should configure the randomizer settings and start a new file. "
+                       "Players who join with Enable Rando on start a new file with the host's seed and settings.");
 
     ImGui::TextWrapped("4. All players should now load into their game. IMPORTANT! If using an existing save/seed "
                        "ensure the player with the most progress loads the file first.");

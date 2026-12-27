@@ -1,6 +1,7 @@
 #ifndef RANDO_STATIC_DATA_H
 #define RANDO_STATIC_DATA_H
 
+#include <string>
 #include <string_view>
 
 #include "port/Rando/Types.h"
@@ -75,6 +76,7 @@ RandoCheckId GetCheckByDrop(int32_t mapId, int32_t bundleId, int32_t index, int3
 RandoCheckId GetCheckByFlag(RandoCheckType randoCheckType, int32_t flag);
 RandoCheckId GetCheckByKey(std::string_view key);
 RandoItemId GetItemByKey(std::string_view key);
+std::string GetNameWithArticle(RandoItemId randoItemId);
 RandoOptionId GetOptionByName(std::string_view name);
 
 } // namespace StaticData

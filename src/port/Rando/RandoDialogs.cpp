@@ -64,8 +64,7 @@ static std::string GetItemForm(RandoItemId randoItemId, const std::string& form)
     if (forms != GetLanguage().items.end() && forms->second.contains(form)) {
         return forms->second.at(form);
     }
-    std::string name =
-        form == "a" ? fmt::format("{}{}{}", item.article, *item.article ? " " : "", item.name) : item.name;
+    std::string name = form == "a" ? StaticData::GetNameWithArticle(randoItemId) : item.name;
     const size_t world = name.find(" (");
     if (world != std::string::npos && name.back() == ')') {
         name.pop_back();

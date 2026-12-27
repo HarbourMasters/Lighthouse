@@ -157,6 +157,7 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnItemPrintValue);
     REGISTER_EVENT(OnCollectibleCollected);
     REGISTER_EVENT(OnCollectibleScoreSet);
+    REGISTER_EVENT(OnRandoCheckCollected);
     REGISTER_EVENT(OnConsumableCollected);
     REGISTER_EVENT(OnNoteCollected);
     REGISTER_EVENT(OnJinjoCollected);

@@ -1,6 +1,7 @@
 #include "port/Network/Anchor/Anchor.h"
 #include <nlohmann/json.hpp>
 #include <libultraship/libultraship.h>
+#include "port/Rando/Rando.h"
 
 #include "functions.h"
 extern "C" {
@@ -39,6 +40,11 @@ void Anchor::HandlePacket_SetItemCount(nlohmann::json& payload) {
 
     s16 item = payload.at("item").get<s16>();
     s32 delta = payload.at("delta").get<s32>();
+
+    // A randomizer file counts its jiggies and tokens from the items it received.
+    if (IS_RANDO && (item == ITEM_26_JIGGY_TOTAL || item == ITEM_1C_MUMBO_TOKEN)) {
+        return;
+    }
 
     if (item == ITEM_26_JIGGY_TOTAL) {
         s32 noHud = (delta > 0 || func_802FADD4(ITEM_2B_UNKNOWN)) ? 1 : 0;
