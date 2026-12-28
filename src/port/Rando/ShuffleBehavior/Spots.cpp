@@ -9,11 +9,15 @@
 
 extern "C" {
 Cube* cubeList_GetCubeAtPosition_s32(s32 position[3]);
+void func_802EDF40(f32 position[3], s32 particle, s32 count, f32 scale, f32 speed, f32 life, f32 rgba[4],
+                   f32 velocity[3]);
 extern ActorArray* suBaddieActorArray;
+extern u8 D_8036366C[];
 }
 
 namespace Rando {
 constexpr int32_t kDisguiseStride = 7919;
+constexpr s32 kEggBurstPasses = 4;
 
 static RandoCheckId GetEggCheck() {
     switch (gsworld_getMap()) {
@@ -134,6 +138,21 @@ bool ShowsAnotherItem(RandoCheckId randoCheckId) {
     return !LooksTheSame(shown, own) && CanDrawItem(shown);
 }
 
+static void BreakEgg(s32 color, const f32 position[3]) {
+    const u8* rgb = &D_8036366C[3 * (color - 1)];
+    FUNC_8030E624(SFX_114_BRICKWALL_BREAKING, 0.8f, 15000);
+    for (s32 pass = 0; pass < kEggBurstPasses; pass++) {
+        f32 at[3] = { position[0], position[1] + 10.0f + 50.0f * pass, position[2] };
+        f32 velocity[3] = { 350.0f - 50.0f * pass, 0.0f, 600.0f + 260.0f * pass };
+        const f32 speed = 0.9f - 0.15f * pass;
+        const s32 alpha = 0xAA - 0x1E * pass;
+        s32 shell[4] = { rgb[0], rgb[1], rgb[2], alpha };
+        s32 flash[4] = { 0xFF, 0xFF, 0xFF, alpha };
+        func_802EDF40(at, 0x3ED, 0x23, 0.2f, speed, 3.0f, (f32*)shell, velocity);
+        func_802EDF40(at, 0x3ED, 0xE, 0.2f, speed, 3.0f, (f32*)flash, velocity);
+    }
+}
+
 bool PlayShownItemCollected(RandoCheckId randoCheckId, const f32 position[3]) {
     if (!ShowsAnotherItem(randoCheckId)) {
         return false;
@@ -161,6 +180,9 @@ bool PlayShownItemCollected(RandoCheckId randoCheckId, const f32 position[3]) {
             break;
         case RITYPE_MUMBO_TOKEN:
             fxSparkle_mumboToken(at);
+            break;
+        case RITYPE_SNS_EGG:
+            BreakEgg(shown.param, position);
             break;
         default:
             break;
