@@ -108,6 +108,16 @@ const char* TitleCards_AreaName(s32 map) {
     return entry.shortName;
 }
 
+// Hacks leave a note to the player on the pause pages they don't use
+constexpr const char* kPlaceholderWords[] = { "IGNORE", "UNUSED", "<" };
+
+bool TitleCards_IsPlaceholder(std::string name) {
+    std::transform(name.begin(), name.end(), name.begin(), [](u8 c) { return (char)std::toupper(c); });
+    return std::none_of(name.begin(), name.end(), [](u8 c) { return std::isalnum(c) != 0; }) ||
+           std::any_of(std::begin(kPlaceholderWords), std::end(kPlaceholderWords),
+                       [&](const char* word) { return name.find(word) != std::string::npos; });
+}
+
 const char* TitleCards_Name(s32 map) {
     // File select is in Spiral Mountain's level
     if (map == MAP_91_FILE_SELECT) {
@@ -119,7 +129,7 @@ const char* TitleCards_Name(s32 map) {
     sLevel = level;
     if (RomhackConfig_IsActive()) {
         const char* name = newLevel ? GameStatus_GetRomhackLevelName((enum level_e)level) : nullptr;
-        return name != nullptr ? name : "";
+        return name != nullptr && !TitleCards_IsPlaceholder(name) ? name : "";
     }
     if (CVarGetInteger(CVAR_ENHANCEMENT("Backports.TitleCardAreas"), AREAS_EVERY_AREA) == AREAS_NEW_WORLDS) {
         if (!newLevel) {

@@ -24,6 +24,8 @@ void GameStatus_GetLevelStats(int map_id, s32* noteVal, s32* noteMax, s32* jiggy
 // [port] A level's note, jiggy and honeycomb maximums (romhack-aware).
 void GameStatus_GetLevelMaxima(enum level_e level, s32* noteMax, s32* jiggyMax, s32* hcMax);
 
+void GameStatus_GetLevelTokens(enum level_e level, s32* tokenVal, s32* tokenMax);
+
 // [port] Whether the pause totals screen shows a row for the level: 0 notes, 1 jiggies, 2 honeycombs, 3 time.
 bool GameStatus_IsPauseTotalsRowVisible(enum level_e level, s32 row);
 

@@ -206,9 +206,80 @@ std::vector<PaletteTextureLoad> paletteTextureLoad = {
     { "Yellow Jinjo", "assets/sprite/ASSET_802_JINJO_YELLOW_0_0", "assets/sprite/ASSET_802_JINJO_YELLOW_0_TLUT" },
 };
 
+extern "C" {
+extern u16 D_8036A070[0xD][0x10]; // the jinjo head's palettes, one for each frame
+}
+
+constexpr const char* kJinjoHeadPath = "assets/sprite/ASSET_7DF_UNNAMED_9_0";
+constexpr int kJinjoHeadFrame = 9;
+constexpr int kJinjoHeadSize = 32;
+constexpr const char* kJinjoHeadNames[] = { "Blue Jinjo", "Green Jinjo", "Orange Jinjo", "Pink Jinjo", "Yellow Jinjo" };
+
+static u16 JinjoHeadColor(u16 rgba, int jinjo) {
+    s32 red = (rgba >> 11) & 0x1F;
+    s32 green = (rgba >> 6) & 0x1F;
+    s32 blue = (rgba >> 1) & 0x1F;
+    const s32 pinkGreen = green;
+    if (red < 0x10 || green < 0x10 || blue < 0x10) {
+        switch (jinjo) {
+            case 0:
+                red = (s32)(red * 0.25);
+                green = (s32)(pinkGreen * 1.5);
+                break;
+            case 1:
+                red = (s32)(red * 0.2);
+                green = blue;
+                blue = (s32)(blue * 0.2);
+                break;
+            case 2:
+                green = (s32)(blue * 0.6);
+                blue = (s32)(pinkGreen * 0.4);
+                break;
+            case 4:
+                green = blue;
+                blue = (s32)(pinkGreen * 0.4);
+                break;
+        }
+    }
+    return (u16)((red << 11) | (green << 6) | (blue << 1) | (rgba & 1));
+}
+
+static void LoadJinjoHeadTextures(const std::shared_ptr<Fast::Fast3dGui>& gui) {
+    const auto head = std::static_pointer_cast<Fast::Texture>(
+        Ship::Context::GetRawInstance()->GetResourceManager()->LoadResource(kJinjoHeadPath, true));
+    if (head->Type != Fast::TextureType::Palette4bpp || head->Width != kJinjoHeadSize ||
+        head->Height > kJinjoHeadSize) {
+        return;
+    }
+    const int top = (kJinjoHeadSize - head->Height) / 2;
+    for (int jinjo = 0; jinjo < 5; jinjo++) {
+        Fast::Texture texture;
+        texture.Type = Fast::TextureType::RGBA32bpp;
+        texture.Width = kJinjoHeadSize;
+        texture.Height = kJinjoHeadSize;
+        texture.ImageDataSize = kJinjoHeadSize * kJinjoHeadSize * 4;
+        texture.ImageData = new uint8_t[texture.ImageDataSize]();
+        for (int i = 0; i < head->Width * head->Height; i++) {
+            const uint8_t pair = head->ImageData[i / 2];
+            const u16 color = JinjoHeadColor(D_8036A070[kJinjoHeadFrame][i % 2 == 0 ? pair >> 4 : pair & 0xF], jinjo);
+            uint8_t* pixel = &texture.ImageData[(top * kJinjoHeadSize + i) * 4];
+            pixel[0] = ((color >> 11) & 0x1F) * 0xFF / 0x1F;
+            pixel[1] = ((color >> 6) & 0x1F) * 0xFF / 0x1F;
+            pixel[2] = ((color >> 1) & 0x1F) * 0xFF / 0x1F;
+            pixel[3] = (color & 1) * 0xFF;
+        }
+        gui->LoadGuiTexture(kJinjoHeadNames[jinjo], texture, "", ImVec4(1, 1, 1, 1));
+    }
+}
+
 void LoadGuiTextures() {
     auto gui = std::dynamic_pointer_cast<Fast::Fast3dGui>(Ship::Context::GetRawInstance()->GetWindow()->GetGui());
+    if (RomhackConfig_IsActive()) {
+        LoadJinjoHeadTextures(gui);
+    }
     for (const auto entry : paletteTextureLoad) {
-        gui->LoadGuiTexture(entry.name, entry.texturePath, entry.palettePath, ImVec4(1, 1, 1, 1));
+        if (!gui->HasTextureByName(entry.name)) {
+            gui->LoadGuiTexture(entry.name, entry.texturePath, entry.palettePath, ImVec4(1, 1, 1, 1));
+        }
     }
 }

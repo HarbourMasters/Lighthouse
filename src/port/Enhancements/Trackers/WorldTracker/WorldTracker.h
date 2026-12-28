@@ -10,6 +10,7 @@ typedef struct {
     int32_t jiggyLevelTotal;
     int32_t honeycombLevelTotal;
     int32_t tokenLevelTotal;
+    int32_t tokenLevelMax;
     int32_t hasJinjo[5];
 } WorldTrackerObject;
 
