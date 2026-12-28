@@ -80,10 +80,12 @@ const RandoSaveLabel* GetLabel(RandoCheckId randoCheckId) {
     return isPlaceholder && label.itemName[0] != '\0' ? &label : nullptr;
 }
 
-std::string GetLabelText(RandoCheckId randoCheckId) {
+std::string GetLabelText(RandoCheckId randoCheckId, RandoItemId randoItemId) {
     const RandoSaveLabel* label = GetLabel(randoCheckId);
     if (label == nullptr) {
-        return "";
+        const int32_t notes = Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS);
+        const bool isBundle = StaticData::Items[randoItemId].randoItemType == RITYPE_MUSIC_NOTE && notes > 1;
+        return isBundle ? fmt::format("{} Notes", notes) : "";
     }
     return label->playerName[0] != '\0' ? fmt::format("{} for {}", label->itemName, label->playerName)
                                         : label->itemName;

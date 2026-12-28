@@ -32,6 +32,10 @@ static const std::unordered_map<int32_t, const char*> kMolehillLabels = {
     { RO_MOLEHILLS_BETWEEN_MOLEHILLS, "Between Molehills" },
 };
 
+static constexpr int32_t kNoteBundleSizes[] = { 1, 5, 10, 20, 25, 50, 100 };
+static const std::vector<const char*> kNoteBundleLabels = { "Off",      "5 Notes",  "10 Notes", "20 Notes",
+                                                            "25 Notes", "50 Notes", "100 Notes" };
+
 static const std::pair<enum ability_e, const char*> kStartingAbilities[] = {
     { ABILITY_0_BARGE, "Beak Barge" },
     { ABILITY_1_BEAK_BOMB, "Beak Bomb" },
@@ -172,6 +176,25 @@ void LighthouseMenu::AddMenuRando() {
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_MUSIC_NOTES].cvar)
         .Options(CheckboxOptions().Tooltip("Shuffles Music Notes into the Pool."));
+    AddWidget(path, "Note Bundle Size", WIDGET_CUSTOM)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .PreFunc([](WidgetInfo& info) {
+            info.isHidden = !CVarGetInteger(Rando::StaticData::Options[RO_SHUFFLE_MUSIC_NOTES].cvar, RO_GENERIC_OFF);
+        })
+        .CustomFunction([](WidgetInfo& info) {
+            const char* cvar = Rando::StaticData::Options[RO_NOTE_BUNDLE_SIZE].cvar;
+            const auto size =
+                std::find(std::begin(kNoteBundleSizes), std::end(kNoteBundleSizes), CVarGetInteger(cvar, 1));
+            int32_t index = size != std::end(kNoteBundleSizes) ? (int32_t)(size - std::begin(kNoteBundleSizes)) : 0;
+            if (Combobox("Note Bundle Size", &index, kNoteBundleLabels,
+                         ComboboxOptions()
+                             .Color(WIDGET_COLOR)
+                             .Tooltip("How many notes each shuffled note is worth. The spare note spots hold Blue "
+                                      "Eggs and Honeycombs."))) {
+                CVarSetInteger(cvar, kNoteBundleSizes[index]);
+                Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+            }
+        });
     AddWidget(path, "Shuffle Stop 'N' Swop", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_STOP_N_SWOP].cvar)
@@ -226,7 +249,8 @@ void LighthouseMenu::AddMenuRando() {
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_TRAPS].cvar)
         .Options(CheckboxOptions().Tooltip("Replaces some shuffled Beehive Honeycombs, Blue Eggs and Extra Lives with "
-                                           "traps. Needs at least one of those shuffles enabled."));
+                                           "traps, including those from Note Bundles. Needs one of those shuffles "
+                                           "or Note Bundles enabled."));
     AddWidget(path, "Trap Percentage", WIDGET_CVAR_SLIDER_INT)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_TRAP_PERCENTAGE].cvar)
@@ -239,7 +263,7 @@ void LighthouseMenu::AddMenuRando() {
                      .DefaultValue(Rando::StaticData::Options[RO_TRAP_PERCENTAGE].defaultValue)
                      .ShowButtons(true)
                      .Format("%d%%")
-                     .Tooltip("Share of shuffled Beehive Honeycombs, Blue Eggs and Extra Lives that become traps."));
+                     .Tooltip("Share of Honeycombs, Blue Eggs and Extra Lives in the pool that become traps."));
 
     // Starting Loadout
     path = { "Rando", "Starting Loadout", SECTION_COLUMN_1 };

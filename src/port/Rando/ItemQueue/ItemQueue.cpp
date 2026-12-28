@@ -67,7 +67,6 @@ namespace Rando {
 namespace ItemQueue {
 constexpr int32_t kStopNSwopItems = 7;
 constexpr int32_t kJinjosALevel = 5;
-constexpr int32_t kNotesALevel = 100;
 constexpr int32_t kQuietFrames = 2;
 constexpr f32 kPadNearby = 1200.0f;
 
@@ -285,7 +284,9 @@ static void TakeItems(const Logic::State& taken) {
     }
     if (taken.notes != 0) {
         for (size_t id = 0; id < std::size(sItemscoreNoteScores); id++) {
-            sItemscoreNoteScores[id] = (u8)GetReceivedCount(RITYPE_MUSIC_NOTE, (int32_t)id);
+            const int32_t notes =
+                GetReceivedCount(RITYPE_MUSIC_NOTE, (int32_t)id) * Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS);
+            sItemscoreNoteScores[id] = (u8)std::min(notes, Logic::kNotesALevel);
         }
         item_adjustByDiffWithoutHud(ITEM_C_NOTE, sItemscoreNoteScores[level] - item_getCount(ITEM_C_NOTE));
     }
@@ -373,17 +374,24 @@ static void GiveAbility(enum ability_e ability) {
 }
 
 static void GiveNote(const StaticData::RandoStaticItem& item) {
+    // A save holds 7 bits of notes per level, so a bundle past 100 would wrap on reload.
+    const int32_t held = item.levelId == level_get() ? item_getCount(ITEM_C_NOTE) : sItemscoreNoteScores[item.levelId];
+    const int32_t count = std::min(Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS), Logic::kNotesALevel - held);
+    if (count <= 0) {
+        return;
+    }
     if (item.levelId == level_get()) {
-        item_inc(ITEM_C_NOTE);
+        item_adjustByDiffWithHud(ITEM_C_NOTE, count);
     } else {
         code_73640_printItemCount(ITEM_C_NOTE);
-        if (++sItemscoreNoteScores[item.levelId] == kNotesALevel) {
+        sItemscoreNoteScores[item.levelId] += count;
+        if (sItemscoreNoteScores[item.levelId] == Logic::kNotesALevel) {
             coMusicPlayer_playMusic(COMUSIC_36_100TH_NOTE_COLLECTED, 20000);
             item_inc(ITEM_16_LIFE);
             return;
         }
     }
-    if (sItemscoreNoteScores[item.levelId] < kNotesALevel) {
+    if (sItemscoreNoteScores[item.levelId] < Logic::kNotesALevel) {
         coMusicPlayer_playMusic(COMUSIC_9_NOTE_COLLECTED, 16000);
     }
 }
@@ -429,7 +437,7 @@ static void NotifyItem(RandoCheckId randoCheckId, RandoItemId randoItemId, bool 
         !CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
         return;
     }
-    const std::string label = GetLabelText(randoCheckId);
+    const std::string label = GetLabelText(randoCheckId, randoItemId);
     const char* taken = isOutside ? "You received" : isFromJinjos ? "All five Jinjos gave you" : "You collected";
     Notification::Emit({ .message = isBlocked ? "Wonderwing blocked" : taken,
                          .suffix = label.empty() ? StaticData::GetNameWithArticle(randoItemId) : label });
