@@ -149,6 +149,7 @@ typedef struct {
     RandoSaveCheck randoSaveChecks[RC_MAX];
     RandoSaveLabel randoSaveLabels[RC_MAX];
     uint16_t outsideItems[RI_MAX];
+    uint16_t pendingTraps[RI_MAX];
     int32_t nextOutsideIndex;
 } RandoSaveData;
 

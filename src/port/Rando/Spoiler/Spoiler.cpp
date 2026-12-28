@@ -31,6 +31,26 @@ static fs::path FilePath(const std::string& fileName) {
     return Folder() / fs::path(std::u8string(fileName.begin(), fileName.end()));
 }
 
+static ordered_json CountsToJSON(const uint16_t (&counts)[RI_MAX]) {
+    ordered_json j = ordered_json::object();
+    for (int32_t id = RI_UNKNOWN + 1; id < RI_MAX; id++) {
+        if (counts[id] != 0) {
+            j[StaticData::Items[id].key] = counts[id];
+        }
+    }
+    return j;
+}
+
+static void CountsFromJSON(const json& j, uint16_t (&counts)[RI_MAX]) {
+    for (const auto& saved : j.items()) {
+        const RandoItemId item = StaticData::GetItemByKey(saved.key());
+        if (item == RI_UNKNOWN) {
+            throw std::runtime_error("This build doesn't have " + saved.key() + ".");
+        }
+        counts[item] = saved.value().get<uint16_t>();
+    }
+}
+
 ordered_json ToJSON(const RandoSaveData& rando, bool withProgress) {
     ordered_json checks = ordered_json::object();
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
@@ -65,13 +85,8 @@ ordered_json ToJSON(const RandoSaveData& rando, bool withProgress) {
     j["noteDoors"] = rando.noteDoors;
     j["checks"] = checks;
     if (withProgress && rando.nextOutsideIndex != 0) {
-        ordered_json outside = ordered_json::object();
-        for (int32_t id = RI_UNKNOWN + 1; id < RI_MAX; id++) {
-            if (rando.outsideItems[id] != 0) {
-                outside[StaticData::Items[id].key] = rando.outsideItems[id];
-            }
-        }
-        j["outsideItems"] = outside;
+        j["outsideItems"] = CountsToJSON(rando.outsideItems);
+        j["pendingTraps"] = CountsToJSON(rando.pendingTraps);
         j["nextOutsideIndex"] = rando.nextOutsideIndex;
     }
     return j;
@@ -118,13 +133,10 @@ void FromJSON(const json& j, RandoSaveData* rando) {
         SetLabel(rando, check, saved.value().value("itemName", ""), saved.value().value("playerName", ""));
     }
     if (j.contains("outsideItems")) {
-        for (const auto& saved : j.at("outsideItems").items()) {
-            const RandoItemId item = StaticData::GetItemByKey(saved.key());
-            if (item == RI_UNKNOWN) {
-                throw std::runtime_error("This build doesn't have " + saved.key() + ".");
-            }
-            rando->outsideItems[item] = saved.value().get<uint16_t>();
-        }
+        CountsFromJSON(j.at("outsideItems"), rando->outsideItems);
+    }
+    if (j.contains("pendingTraps")) {
+        CountsFromJSON(j.at("pendingTraps"), rando->pendingTraps);
     }
     rando->nextOutsideIndex = j.value("nextOutsideIndex", 0);
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {

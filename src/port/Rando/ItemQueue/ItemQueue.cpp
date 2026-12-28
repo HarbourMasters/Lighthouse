@@ -19,7 +19,7 @@
  *  stays collected while the file has the level's five Jinjos.
  *
  *  A trap is announced as it's collected, even if it has to wait to spring
- *  (Traps/Traps.cpp).
+ *  (Traps/Traps.cpp). One from outside waits in the save.
  *
  *  AddItem gives an item from outside the file's checks. Each has an index,
  *  and only the next one is taken, so nothing is given twice. The save keeps
@@ -81,7 +81,6 @@ struct Entry {
 
 static std::deque<Entry> sQueue;
 static std::deque<s32> sPendingJigs;
-static std::deque<RandoItemId> sSpawnedTraps;
 static int32_t sQuietFrames;
 static int32_t sReceivedCounts[RI_MAX];
 static int32_t sNextItemIndex;
@@ -157,13 +156,12 @@ int32_t GetNextItemIndex() {
 }
 
 void AddTrap(RandoItemId randoItemId) {
-    sSpawnedTraps.push_back(randoItemId);
+    SaveData()->pendingTraps[randoItemId]++;
 }
 
 void RequeueMissedItems() {
     const std::deque<Entry> waiting = std::exchange(sQueue, {});
     sPendingJigs.clear();
-    sSpawnedTraps.clear();
     std::fill(std::begin(sReceivedCounts), std::end(sReceivedCounts), 0);
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
         const RandoSaveCheck& check = RANDO_SAVE_CHECKS[id];
@@ -563,14 +561,23 @@ static void GiveNext() {
     sIsGiving = false;
 }
 
+static void SpringPendingTrap() {
+    for (int32_t id = RI_UNKNOWN + 1; id < RI_MAX; id++) {
+        if (SaveData()->pendingTraps[id] != 0 && Traps::Spring((RandoItemId)id)) {
+            SaveData()->pendingTraps[id]--;
+            return;
+        }
+    }
+}
+
 static void Process() {
     if (!CanGive()) {
         sQuietFrames = 0;
         return;
     }
     sQuietFrames = gcdialog_hasCurrentTextId() ? 0 : std::min(sQuietFrames + 1, kQuietFrames);
-    if (!sSpawnedTraps.empty() && sQuietFrames == kQuietFrames && Traps::Spring(sSpawnedTraps.front())) {
-        sSpawnedTraps.pop_front();
+    if (sQuietFrames == kQuietFrames) {
+        SpringPendingTrap();
     }
     if (!sQueue.empty()) {
         GiveNext();
