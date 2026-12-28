@@ -70,19 +70,26 @@
                 "0.0": "BZZZ... L'OURS EST ICI! IL VEUT VOLER LE TRÉSOR DE GRUNTY: {name}! ZUBBAS À L'ATTAQUE!"
             },
             "FA5_CHEATO_FIRST_SPELL": {
-                "0.5": "PAS DE SORT ICI CHEATO A. {a} À LA PLACE VOUS RECEVEZ. VOUS AIDER CELA VA!",
+                "0.0": "CHEATO LE GRIMOIRE TU AS TROUVÉ. UN CADEAU TU AS MÉRITÉ!",
+                "0.2": "CE BUTIN EST À MOI!",
+                "0.3": "LA SORCIÈRE M'A PERDU. L'OURS ET L'OISEAU ONT DROIT À UNE RÉCOMPENSE.",
+                "0.5": "{a} CHEATO VOUS DONNE. VOUS AIDER CELA VA!",
                 "0.6": null,
                 "0.7": null,
-                "0.8": null
+                "0.8": null,
+                "1.1": "BIEN PARLÉ! ALLEZ... DONNE-NOUS LE CADEAU!"
             },
             "FA6_CHEATO_SECOND_SPELL": {
-                "0.3": "SORCIÈRE EST MAUVAISE, MAIS PAS DE SORT ICI CHEATO A. {a} À LA PLACE VOUS RECEVEZ!",
+                "0.0": "OURS ET OISEAU ONT TROUVÉ CHEATO. UNE AUTRE RÉCOMPENSE VOUS GAGNEZ!",
+                "0.1": "SI UN CADEAU TU OSES DONNER,",
+                "0.3": "SORCIÈRE EST MAUVAISE, MAIS PEUR CHEATO N'A PAS. {a} VOUS RECEVEZ!",
                 "0.4": null,
                 "0.5": null,
                 "0.6": null
             },
             "FA7_CHEATO_THIRD_SPELL": {
-                "0.3": "SORCIÈRE NE TROUVERA JAMAIS CHEATO! PAS DE SORT ICI, MAIS {a} VOUS AUREZ!",
+                "0.0": "OURS ET OISEAU PLUTÔT SYMPAS ALORS CHEATO DONNE UN AUTRE CADEAU!",
+                "0.3": "SORCIÈRE NE TROUVERA JAMAIS CHEATO! {a} VOUS AUREZ!",
                 "0.4": null,
                 "0.5": null,
                 "0.6": null
