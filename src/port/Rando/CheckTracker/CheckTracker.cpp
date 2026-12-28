@@ -1,5 +1,6 @@
 #include "CheckTracker.h"
 
+#include <algorithm>
 #include <atomic>
 #include <bitset>
 #include <memory>
@@ -94,6 +95,10 @@ static std::shared_ptr<const Rows> GetRows() {
     return sRows;
 }
 
+static int32_t GetRowOrder(const Row& row) {
+    return row.collected ? 3 : row.skipped ? 2 : row.inLogic ? 0 : 1;
+}
+
 static void UpdateRows() {
     if (gsworld_getMap() == MAP_91_FILE_SELECT) {
         SetRows(nullptr);
@@ -120,6 +125,8 @@ static void UpdateRows() {
                                      collected ? GetLabelText(randoCheckId) : "" });
         }
     }
+    std::stable_sort(rows->checks.begin(), rows->checks.end(),
+                     [](const Row& a, const Row& b) { return GetRowOrder(a) < GetRowOrder(b); });
     SetRows(rows);
 }
 
