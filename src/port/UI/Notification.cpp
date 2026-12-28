@@ -8,8 +8,11 @@
 
 namespace Notification {
 
+static constexpr size_t kLogSize = 200;
+
 static uint32_t nextId = 0;
 static std::vector<Options> notifications = {};
+static std::vector<Options> notificationLog = {};
 // Emit() runs on the game thread; Draw()/UpdateElement() run on the render thread.
 static std::mutex notificationsMutex;
 
@@ -210,20 +213,54 @@ void Window::UpdateElement() {
     }
 }
 
+void LogWindow::Draw() {
+    PushOverlayStyle();
+    GuiWindow::Draw();
+    PopOverlayStyle();
+}
+
+void LogWindow::DrawElement() {
+    if (ImGui::BeginChild("NotificationLog")) {
+        std::lock_guard<std::mutex> lock(notificationsMutex);
+        if (notificationLog.empty()) {
+            ImGui::TextDisabled("No notifications yet.");
+        }
+        for (auto it = notificationLog.rbegin(); it != notificationLog.rend(); ++it) {
+            char time[16];
+            std::strftime(time, sizeof(time), "%H:%M", std::localtime(&it->time));
+            ImGui::TextDisabled("%s", time);
+            ImGui::SameLine();
+            const float left = ImGui::GetCursorPosX();
+            DrawNotificationText(*it, false, left, left + ImGui::GetContentRegionAvail().x);
+        }
+    }
+    ImGui::EndChild();
+}
+
+static void Add(std::vector<Options>& list, const Options& notification) {
+    Options* newest = list.empty() ? nullptr : &list.back();
+    if (newest != nullptr && newest->prefix == notification.prefix && newest->message == notification.message &&
+        newest->suffix == notification.suffix && newest->itemIcon == notification.itemIcon) {
+        newest->count++;
+        newest->remainingTime = notification.remainingTime;
+        newest->time = notification.time;
+    } else {
+        list.push_back(notification);
+    }
+}
+
 void Emit(Options notification) {
     if (notification.remainingTime == 0.0f) {
         notification.remainingTime = CVarGetFloat(CVAR_SETTING("Notifications.Duration"), 10.0f);
     }
+    notification.time = std::time(nullptr);
     {
         std::lock_guard<std::mutex> lock(notificationsMutex);
-        Options* newest = notifications.empty() ? nullptr : &notifications.back();
-        if (newest != nullptr && newest->prefix == notification.prefix && newest->message == notification.message &&
-            newest->suffix == notification.suffix && newest->itemIcon == notification.itemIcon) {
-            newest->count++;
-            newest->remainingTime = notification.remainingTime;
-        } else {
-            notification.id = nextId++;
-            notifications.push_back(notification);
+        notification.id = nextId++;
+        Add(notifications, notification);
+        Add(notificationLog, notification);
+        if (notificationLog.size() > kLogSize) {
+            notificationLog.erase(notificationLog.begin());
         }
     }
     if (!notification.mute) {
