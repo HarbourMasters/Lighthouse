@@ -54,7 +54,6 @@
 extern "C" {
 #include "core2/gc/transition.h"
 
-void __baMarker_8028B848(void);
 void __baMarker_8028B904(s32 x, s32 y, s32 z, s32 jiggyId);
 extern u8 sItemscoreNoteScores[0xE];
 
@@ -506,9 +505,6 @@ static bool CanJig() {
 static void StartJig(s32 jiggyId) {
     f32 position[3];
     player_getPosition(position);
-    if (jiggyscore_total() < 3) {
-        __baMarker_8028B848();
-    }
     SPAWNQUEUE_ADD_4(__baMarker_8028B904, PackCoordinate(position[0]), PackCoordinate(position[1]),
                      PackCoordinate(position[2]), jiggyId);
 }
