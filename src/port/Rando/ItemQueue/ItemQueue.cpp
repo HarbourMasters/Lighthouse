@@ -18,6 +18,9 @@
  *  level totals (Collectible.cpp). A level's Jinjo jiggy has no spot, and
  *  stays collected while the file has the level's five Jinjos.
  *
+ *  A trap is announced as it's collected, even if it has to wait to spring
+ *  (Traps/Traps.cpp).
+ *
  *  AddItem gives an item from outside the file's checks. Each has an index,
  *  and only the next one is taken, so nothing is given twice. The save keeps
  *  the next index.
@@ -73,6 +76,7 @@ struct Entry {
     bool isQuiet;
     RandoItemId outsideItem = RI_UNKNOWN;
     int32_t index = 0;
+    bool isAnnounced = false;
 };
 
 static std::deque<Entry> sQueue;
@@ -169,10 +173,9 @@ void RequeueMissedItems() {
         if (check.received) {
             sReceivedCounts[check.randoItemId]++;
         } else if (IsEligible((RandoCheckId)id)) {
-            const bool wasQuiet = std::any_of(waiting.begin(), waiting.end(), [id](const Entry& entry) {
-                return entry.randoCheckId == id && entry.isQuiet;
-            });
-            sQueue.push_back({ (RandoCheckId)id, wasQuiet });
+            const auto queued = std::find_if(waiting.begin(), waiting.end(),
+                                             [id](const Entry& entry) { return entry.randoCheckId == id; });
+            sQueue.push_back(queued != waiting.end() ? *queued : Entry{ (RandoCheckId)id, false });
         }
     }
     sNextItemIndex = SaveData()->nextOutsideIndex;
@@ -420,6 +423,20 @@ static void GiveStopNSwopItem(RandoItemType randoItemType) {
     }
 }
 
+static void NotifyItem(RandoCheckId randoCheckId, RandoItemId randoItemId, bool isBlocked) {
+    const bool isOutside = randoCheckId == RC_UNKNOWN;
+    const bool isFromJinjos = !isOutside && RANDO_SAVE_OPTIONS[RO_SHUFFLE_JINJOS] &&
+                              randoCheckId == GetJinjoReward(StaticData::Checks[randoCheckId].levelId);
+    if (sIsQuiet || (!isOutside && !isFromJinjos && !IsShuffled(randoCheckId)) ||
+        !CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
+        return;
+    }
+    const std::string label = GetLabelText(randoCheckId);
+    const char* taken = isOutside ? "You received" : isFromJinjos ? "All five Jinjos gave you" : "You collected";
+    Notification::Emit({ .message = isBlocked ? "Wonderwing blocked" : taken,
+                         .suffix = label.empty() ? StaticData::GetNameWithArticle(randoItemId) : label });
+}
+
 static void GiveItem(RandoCheckId randoCheckId, RandoItemId randoItemId) {
     const StaticData::RandoStaticCheck& check = StaticData::Checks[randoCheckId];
     const StaticData::RandoStaticItem& item = StaticData::Items[randoItemId];
@@ -487,16 +504,6 @@ static void GiveItem(RandoCheckId randoCheckId, RandoItemId randoItemId) {
             break;
     }
     PlayItemVoice(item.randoItemId);
-    const bool isOutside = randoCheckId == RC_UNKNOWN;
-    const bool isFromJinjos =
-        !isOutside && RANDO_SAVE_OPTIONS[RO_SHUFFLE_JINJOS] && randoCheckId == GetJinjoReward(check.levelId);
-    if (!sIsQuiet && (isOutside || isFromJinjos || IsShuffled(randoCheckId)) &&
-        CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
-        const std::string label = GetLabelText(randoCheckId);
-        const char* taken = isOutside ? "You received" : isFromJinjos ? "All five Jinjos gave you" : "You collected";
-        Notification::Emit(
-            { .message = taken, .suffix = label.empty() ? StaticData::GetNameWithArticle(item.randoItemId) : label });
-    }
 }
 
 static bool CanGive() {
@@ -525,10 +532,19 @@ static void GiveNext() {
     const RandoCheckType randoCheckType = StaticData::Checks[randoCheckId].randoCheckType;
     sIsQuiet = entry.isQuiet;
     const bool isOutOfTurn = isOutside && entry.index != SaveData()->nextOutsideIndex;
-    const bool isCheckTrap = randoItemType == RITYPE_TRAP && !isOutside;
-    const bool waitsForTalk = isCheckTrap || randoItemType == RITYPE_SNS_EGG || randoItemType == RITYPE_ICE_KEY ||
+    const bool isTrap = randoItemType == RITYPE_TRAP;
+    const bool waitsForTalk = randoItemType == RITYPE_SNS_EGG || randoItemType == RITYPE_ICE_KEY ||
                               randoCheckType == RCTYPE_MOLEHILL || randoCheckType == RCTYPE_CHEATO_REWARD;
-    if (isOutOfTurn || (waitsForTalk && sQuietFrames < kQuietFrames) || (isCheckTrap && !Traps::Spring(randoItemId))) {
+    if (isOutOfTurn || (waitsForTalk && sQuietFrames < kQuietFrames)) {
+        std::rotate(sQueue.begin(), sQueue.begin() + 1, sQueue.end());
+        return;
+    }
+    const bool isWaiting = isTrap && (sQuietFrames < kQuietFrames || !Traps::Spring(randoItemId));
+    if (!entry.isAnnounced) {
+        NotifyItem(randoCheckId, randoItemId, isTrap && !isWaiting && Traps::IsBlocked());
+    }
+    if (isWaiting && !isOutside) {
+        sQueue.front().isAnnounced = true;
         std::rotate(sQueue.begin(), sQueue.begin() + 1, sQueue.end());
         return;
     }
@@ -536,7 +552,7 @@ static void GiveNext() {
     if (isOutside) {
         SaveData()->outsideItems[randoItemId]++;
         SaveData()->nextOutsideIndex = entry.index + 1;
-        if (randoItemType == RITYPE_TRAP) {
+        if (isWaiting) {
             AddTrap(randoItemId);
         }
     } else {
