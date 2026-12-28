@@ -383,6 +383,10 @@ static void GiveNote(const StaticData::RandoStaticItem& item) {
     }
 }
 
+static RandoCheckId GetJinjoReward(int32_t levelId) {
+    return StaticData::GetCheckByFlag(RCTYPE_JIGGY, 10 * levelId - 9);
+}
+
 static void GiveJinjo(const StaticData::RandoStaticItem& item) {
     const bool isFifth = GetReceivedCount(RITYPE_JINJO, item.levelId) == kJinjosALevel;
     coMusicPlayer_playMusic(isFifth ? COMUSIC_30_5TH_JINJO_COLLECTED : COMUSIC_A_JINJO_COLLECTED, 28000);
@@ -390,7 +394,7 @@ static void GiveJinjo(const StaticData::RandoStaticItem& item) {
         item_adjustByDiffWithHud(ITEM_12_JINJOS, 1 << item.param);
     }
     if (isFifth) {
-        const RandoCheckId jiggy = StaticData::GetCheckByFlag(RCTYPE_JIGGY, 10 * item.levelId - 9);
+        const RandoCheckId jiggy = GetJinjoReward(item.levelId);
         if (sIsQuiet) {
             AdoptCheck(jiggy);
         } else {
@@ -484,11 +488,14 @@ static void GiveItem(RandoCheckId randoCheckId, RandoItemId randoItemId) {
     }
     PlayItemVoice(item.randoItemId);
     const bool isOutside = randoCheckId == RC_UNKNOWN;
-    if (!sIsQuiet && (isOutside || IsShuffled(randoCheckId)) &&
+    const bool isFromJinjos =
+        !isOutside && RANDO_SAVE_OPTIONS[RO_SHUFFLE_JINJOS] && randoCheckId == GetJinjoReward(check.levelId);
+    if (!sIsQuiet && (isOutside || isFromJinjos || IsShuffled(randoCheckId)) &&
         CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
         const std::string label = GetLabelText(randoCheckId);
-        Notification::Emit({ .message = isOutside ? "You received" : "You collected",
-                             .suffix = label.empty() ? StaticData::GetNameWithArticle(item.randoItemId) : label });
+        const char* taken = isOutside ? "You received" : isFromJinjos ? "All five Jinjos gave you" : "You collected";
+        Notification::Emit(
+            { .message = taken, .suffix = label.empty() ? StaticData::GetNameWithArticle(item.randoItemId) : label });
     }
 }
 
