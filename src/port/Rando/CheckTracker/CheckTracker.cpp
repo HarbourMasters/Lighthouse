@@ -117,7 +117,7 @@ static void UpdateRows() {
             const RandoSaveCheck& check = RANDO_SAVE_CHECKS[id];
             const bool collected = ItemQueue::IsEligible(randoCheckId);
             rows->checks.push_back({ randoCheckId, check.randoItemId, collected, check.skipped, sInLogic[id],
-                                     collected ? GetLabelText(randoCheckId) : "" });
+                                     collected ? GetLabelText(randoCheckId, check.randoItemId) : "" });
         }
     }
     SetRows(rows);

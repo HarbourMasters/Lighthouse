@@ -13,10 +13,11 @@ namespace Logic {
 static constexpr RandoItemId kTraps[] = { RI_TRAP_DAMAGE, RI_TRAP_EXPLOSION, RI_TRAP_SLIDE, RI_TRAP_SLOW,
                                           RI_TRAP_STUN };
 
-static constexpr RandoItemId kFiller[] = { RI_BLUE_EGG, RI_EXTRA_LIFE, RI_HONEYCOMB };
+static constexpr RandoItemId kJunk[] = { RI_BLUE_EGG, RI_HONEYCOMB };
 
 static bool IsFiller(RandoItemId randoItemId) {
-    return std::find(std::begin(kFiller), std::end(kFiller), randoItemId) != std::end(kFiller);
+    const RandoItemType type = StaticData::Items[randoItemId].randoItemType;
+    return type == RITYPE_BLUE_EGG || type == RITYPE_EXTRA_LIFE || type == RITYPE_HONEYCOMB;
 }
 
 static void BundleNotes(int32_t notesPerItem, std::vector<RandoItemId>& itemPool) {
@@ -25,7 +26,7 @@ static void BundleNotes(int32_t notesPerItem, std::vector<RandoItemId>& itemPool
     for (RandoItemId& item : itemPool) {
         if (StaticData::Items[item].randoItemType == RITYPE_MUSIC_NOTE &&
             (notes[item] += notesPerItem) > kNotesALevel) {
-            item = kFiller[filled++ % std::size(kFiller)];
+            item = kJunk[filled++ % std::size(kJunk)];
         }
     }
 }

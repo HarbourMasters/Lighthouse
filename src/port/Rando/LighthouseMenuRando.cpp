@@ -190,7 +190,7 @@ void LighthouseMenu::AddMenuRando() {
                          ComboboxOptions()
                              .Color(WIDGET_COLOR)
                              .Tooltip("How many notes each shuffled note is worth. The spare note spots hold Blue "
-                                      "Eggs, Extra Lives and Honeycombs."))) {
+                                      "Eggs and Honeycombs."))) {
                 CVarSetInteger(cvar, kNoteBundleSizes[index]);
                 Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
             }

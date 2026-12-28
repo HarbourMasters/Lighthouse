@@ -284,8 +284,9 @@ static void TakeItems(const Logic::State& taken) {
     }
     if (taken.notes != 0) {
         for (size_t id = 0; id < std::size(sItemscoreNoteScores); id++) {
-            sItemscoreNoteScores[id] =
-                (u8)(GetReceivedCount(RITYPE_MUSIC_NOTE, (int32_t)id) * Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS));
+            const int32_t notes =
+                GetReceivedCount(RITYPE_MUSIC_NOTE, (int32_t)id) * Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS);
+            sItemscoreNoteScores[id] = (u8)std::min(notes, Logic::kNotesALevel);
         }
         item_adjustByDiffWithoutHud(ITEM_C_NOTE, sItemscoreNoteScores[level] - item_getCount(ITEM_C_NOTE));
     }
@@ -369,7 +370,12 @@ static void GiveAbility(enum ability_e ability) {
 }
 
 static void GiveNote(const StaticData::RandoStaticItem& item) {
-    const int32_t count = Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS);
+    // A save holds 7 bits of notes per level, so a bundle past 100 would wrap on reload.
+    const int32_t held = item.levelId == level_get() ? item_getCount(ITEM_C_NOTE) : sItemscoreNoteScores[item.levelId];
+    const int32_t count = std::min(Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS), Logic::kNotesALevel - held);
+    if (count <= 0) {
+        return;
+    }
     if (item.levelId == level_get()) {
         item_adjustByDiffWithHud(ITEM_C_NOTE, count);
     } else {
@@ -489,11 +495,7 @@ static void GiveItem(RandoCheckId randoCheckId, RandoItemId randoItemId) {
     const bool isOutside = randoCheckId == RC_UNKNOWN;
     if (!sIsQuiet && (isOutside || IsShuffled(randoCheckId)) &&
         CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
-        std::string label = GetLabelText(randoCheckId);
-        const int32_t notes = Logic::GetNotesPerItem(RANDO_SAVE_OPTIONS);
-        if (label.empty() && item.randoItemType == RITYPE_MUSIC_NOTE && notes > 1) {
-            label = std::to_string(notes) + " Notes";
-        }
+        const std::string label = GetLabelText(randoCheckId, item.randoItemId);
         Notification::Emit({ .message = isOutside ? "You received" : "You collected",
                              .suffix = label.empty() ? StaticData::GetNameWithArticle(item.randoItemId) : label });
     }
