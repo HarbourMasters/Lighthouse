@@ -256,6 +256,24 @@ typedef enum VBehaviorID {
     // - None
     VB_CLAW_SWIPE_SLIDE,
 
+    // Moving, jumping or attacking before a landing's animation is over. A listener that returns false plays it out.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_INTERRUPT_LANDING,
+
+    // Banjo's movement for the frame. He hasn't moved yet, and a listener can change where he goes.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - `f32*` (the position he moves to, x, y and z)
+    VB_MOVE_PLAYER,
+
     // Game over at no lives left, or a respawn. A listener that returns false handles the death itself.
     // #### `result`
     // ```c
@@ -699,14 +717,32 @@ typedef enum VBehaviorID {
     // - `*Prop` (the extra life's)
     VB_GIVE_EXTRA_LIFE,
 
-    // Standing still and pressing B takes the Turbo Talon Trainers off.
+    // The countdown's ticks and alarm stop. Asked every frame that a countdown isn't running.
     // #### `result`
     // ```c
     // true
     // ```
     // #### `args`
     // - None
-    VB_TAKE_OFF_TURBO_TRAINERS,
+    VB_STOP_CLOCK_SFX,
+
+    // The Turbo Talon Trainers play their jingle over the map's music instead of their whole theme.
+    // #### `result`
+    // ```c
+    // gsworld_getMap() == MAP_27_FP_FREEZEEZY_PEAK
+    // ```
+    // #### `args`
+    // - None
+    VB_PLAY_SHORT_TURBO_TRAINERS_MUSIC,
+
+    // The Turbo Talon Trainers' music ends when their time is up. Asked every frame it plays.
+    // #### `result`
+    // ```c
+    // player_stateTimer_get(STATE_TIMER_3_TURBO_TALON) == 0.0f
+    // ```
+    // #### `args`
+    // - None
+    VB_STOP_TURBO_TRAINERS_MUSIC,
 
     // A listener that returns false leaves the prop out as its cube loads.
     // #### `result`

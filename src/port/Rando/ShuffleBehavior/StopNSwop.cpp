@@ -31,8 +31,7 @@ static RandoItemId GetItem(int32_t snsItem) {
 static bool sShowedAnotherItem;
 
 static void RegisterStopNSwop_Init() {
-    const bool isPlaced = IS_RANDO && (RANDO_SAVE_OPTIONS[RO_SHUFFLE_STOP_N_SWOP] ||
-                                       RANDO_SAVE_OPTIONS[RO_GAME_MODE] == RO_GAME_MODE_STOP_N_SWOP_HUNT);
+    const bool isPlaced = IS_RANDO && IsPlaced(RC_FP_SNS_ICE_KEY);
 
     COND_HOOK(OnSnSItemState, EVENT_PRIORITY_NORMAL, isPlaced, [](IEvent* event) {
         auto* ev = (OnSnSItemState*)event;

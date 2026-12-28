@@ -705,6 +705,18 @@ void LighthouseMenu::AddMenuSettings() {
         })
         .Options(ButtonOptions().Tooltip("Displays a test notification."));
 
+    path.column = SECTION_COLUMN_2;
+    AddWidget(path, "Notification Log", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Popout Notification Log", WIDGET_WINDOW_BUTTON)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(CVAR_WINDOW("NotificationLog"))
+        .RaceDisable(false)
+        .WindowName("Notification Log")
+        .HideInSearch(true)
+        .Options(WindowButtonOptions().Tooltip("Shows this session's notifications in a separate window, newest "
+                                               "first."));
+    path.column = SECTION_COLUMN_1;
+
     // Romhack Menu
     path.sidebarName = "Romhack Menu";
     AddSidebarEntry("Settings", path.sidebarName, 1);

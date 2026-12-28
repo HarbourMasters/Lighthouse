@@ -19,7 +19,6 @@ extern ActorArray* suBaddieActorArray;
 
 namespace Rando {
 constexpr uint32_t kTagMagic = 0x52435054;
-constexpr s32 kHighScoreText = 0xF76;
 struct Tag {
     uint32_t magic;
     RandoCheckId randoCheckId;
@@ -231,13 +230,6 @@ static void RegisterPickup_Init() {
                       *ev->value += itemscore_noteScores_getTotal() - item_getCount(ITEM_C_NOTE);
                   }
               });
-
-    COND_VB_SHOULD(VB_REFUSE_DIALOG, EVENT_PRIORITY_NORMAL, IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MUSIC_NOTES], {
-        const s32 textId = va_arg(args, s32);
-        if (textId == 0xD9C || textId == kHighScoreText) {
-            *should = true;
-        }
-    });
 
     COND_VB_SHOULD(VB_LEVEL_LOAD_NOTES_TEXT, EVENT_PRIORITY_NORMAL,
                    IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MUSIC_NOTES], { *should = false; });

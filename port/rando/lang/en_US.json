@@ -60,19 +60,25 @@
                 "0.0": "BZZZ...THE HONEY BEAR! HE'S AFTER GRUNTY'S {name}, STING HIM ZUBBAS!"
             },
             "FA5_CHEATO_FIRST_SPELL": {
-                "0.5": "NO SPELL HERE CHEATO HAS. {a} YOU GET INSTEAD, HELP YOU IT WILL!",
+                "0.0": "CHEATO THE SPELL BOOK YOU HAVE FOUND, A GIFT I HAVE FOR YOU!",
+                "0.2": "YOU BETTER NOT GIVE MY LOOT AWAY!",
+                "0.3": "WITCH LOST BOOK, FINDERS BEAR AND BIRD ARE, REWARD THEY GET!",
+                "0.5": "{a} CHEATO GIVES YOU. HELP YOU IT WILL!",
                 "0.6": null,
                 "0.7": null,
-                "0.8": null
+                "0.8": null,
+                "1.1": "WE SURE DO BAG LADY! C'MON BOOK BOY, HAND IT OVER!"
             },
             "FA6_CHEATO_SECOND_SPELL": {
-                "0.3": "NASTY WITCH IS, BUT NO SPELL HERE CHEATO HAS. {a} YOU GET INSTEAD!",
+                "0.0": "CHEATO BEAR AND BIRD HAVE FOUND ONCE MORE, ANOTHER REWARD THEY GET!",
+                "0.3": "NASTY WITCH IS, BUT SCARED CHEATO IS NOT. {a} YOU GET!",
                 "0.4": null,
                 "0.5": null,
                 "0.6": null
             },
             "FA7_CHEATO_THIRD_SPELL": {
-                "0.3": "FIND CHEATO WITCH WON'T! NO SPELL HERE, BUT {a} YOU SHALL HAVE!",
+                "0.0": "BEAR AND BIRD GETTING GOOD AT FINDING CHEATO, SO ANOTHER REWARD THEY SHALL HAVE!",
+                "0.3": "FIND CHEATO WITCH WON'T! {a} YOU SHALL HAVE!",
                 "0.4": null,
                 "0.5": null,
                 "0.6": null

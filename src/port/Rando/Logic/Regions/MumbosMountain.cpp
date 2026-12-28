@@ -46,7 +46,8 @@ static RegisterShipInitFunc initFunc([]() {
             CHECK(RC_MM_HONEYCOMB_BEEHIVE_BY_THE_HUTS_2, 		CAN_ATTACK),
             CHECK(RC_MM_HONEYCOMB_BEEHIVE_BY_THE_HUTS_3, 		CAN_ATTACK),
             //
-            CHECK(RC_MM_JIGGY_CHIMPY, 							CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
+            // The orange can also be reached with a held jump and a beak buster
+            CHECK(RC_MM_JIGGY_CHIMPY, 							CAN_USE_ABILITY(ABILITY_5_CLIMB) || CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP) || (CAN_USE_ABILITY(ABILITY_A_HOLD_A_JUMP_HIGHER) && CAN_USE_ABILITY(ABILITY_2_BEAK_BUSTER))),
             //
             CHECK(RC_MM_JIGGY_CONGA, 							CAN_USE_ABILITY(ABILITY_6_EGGS) && (CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP) || (CAN_USE_ABILITY(ABILITY_5_CLIMB) && CAN_USE_ABILITY(ABILITY_10_TALON_TROT)))),
             // Player can maneuver down the hill from the top with no moves

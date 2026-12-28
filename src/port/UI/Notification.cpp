@@ -2,17 +2,71 @@
 #include "port/UI/cvar_prefixes.h"
 #include <libultraship/libultraship.h>
 #include <fast/Fast3dGui.h>
+#include <algorithm>
 #include <mutex>
 #include <vector>
 
 namespace Notification {
 
+static constexpr size_t kLogSize = 200;
+
 static uint32_t nextId = 0;
 static std::vector<Options> notifications = {};
+static std::vector<Options> notificationLog = {};
 // Emit() runs on the game thread; Draw()/UpdateElement() run on the render thread.
 static std::mutex notificationsMutex;
 
 #define ABS(x) ((x) >= 0 ? (x) : -(x))
+
+static size_t FindLineEnd(const std::string& text, size_t start, float room) {
+    size_t end = text.size();
+    while (ImGui::CalcTextSize(&text[start], &text[end]).x > room) {
+        end = text.rfind(' ', end - 1);
+        if (end == std::string::npos || end <= start) {
+            return start;
+        }
+    }
+    return end;
+}
+
+static void DrawWrappedText(const ImVec4& color, const std::string& text, float left, float right) {
+    size_t start = 0;
+    while (start < text.size()) {
+        const float x = ImGui::GetCursorPosX();
+        size_t end = FindLineEnd(text, start, right - x);
+        if (end == start && x > left) {
+            ImGui::NewLine();
+            ImGui::SetCursorPosX(left);
+            continue;
+        }
+        if (end == start) {
+            end = std::min(text.find(' ', start + 1), text.size());
+        }
+        ImGui::TextColored(color, "%.*s", (int)(end - start), &text[start]);
+        start = text.find_first_not_of(' ', end);
+        if (start < text.size()) {
+            ImGui::SetCursorPosX(left);
+        }
+    }
+}
+
+static void DrawNotificationText(const Options& notification, bool stacked, float left, float right) {
+    if (!notification.prefix.empty()) {
+        DrawWrappedText(notification.prefixColor, notification.prefix, left, right);
+        if (!stacked) {
+            ImGui::SameLine();
+        }
+    }
+    DrawWrappedText(notification.messageColor, notification.message, left, right);
+    if (!notification.suffix.empty()) {
+        ImGui::SameLine();
+        DrawWrappedText(notification.suffixColor, notification.suffix, left, right);
+    }
+    if (notification.count > 1) {
+        ImGui::SameLine();
+        DrawWrappedText(notification.messageColor, "x" + std::to_string(notification.count), left, right);
+    }
+}
 
 void Window::Draw() {
     auto vp = ImGui::GetMainViewport();
@@ -52,6 +106,7 @@ void Window::Draw() {
         snapshot = notifications;
     }
 
+    float heightOffset = 0.0f;
     for (size_t index = 0; index < snapshot.size(); ++index) {
         auto& notification = snapshot[index];
         int inverseIndex = -ABS((int)index - (int)(snapshot.size() - 1));
@@ -68,7 +123,6 @@ void Window::Draw() {
         ImGui::SetWindowFontScale(OverlayScale());
 
         ImVec2 notificationPos;
-        float heightOffset = (ImGui::GetWindowSize().y + padding) * index;
 
         switch (position) {
             case 0: // Top Left
@@ -87,6 +141,7 @@ void Window::Draw() {
         }
 
         ImGui::SetWindowPos(notificationPos);
+        heightOffset += ImGui::GetWindowSize().y + padding;
         ImGui::AlignTextToFramePadding();
 
         if (notification.itemIcon != nullptr) {
@@ -102,21 +157,9 @@ void Window::Draw() {
         if (notification.stacked) {
             ImGui::BeginGroup();
         }
-        if (!notification.prefix.empty()) {
-            ImGui::TextColored(notification.prefixColor, "%s", notification.prefix.c_str());
-            if (!notification.stacked) {
-                ImGui::SameLine();
-            }
-        }
-        ImGui::TextColored(notification.messageColor, "%s", notification.message.c_str());
-        if (!notification.suffix.empty()) {
-            ImGui::SameLine();
-            ImGui::TextColored(notification.suffixColor, "%s", notification.suffix.c_str());
-        }
-        if (notification.count > 1) {
-            ImGui::SameLine();
-            ImGui::TextColored(notification.messageColor, "x%u", notification.count);
-        }
+        const float left = ImGui::GetCursorPosX();
+        const float right = vp->Size.x - 2 * margin - ImGui::GetStyle().WindowPadding.x;
+        DrawNotificationText(notification, notification.stacked, left, right);
         if (notification.stacked) {
             ImGui::EndGroup();
         }
@@ -170,20 +213,54 @@ void Window::UpdateElement() {
     }
 }
 
+void LogWindow::Draw() {
+    PushOverlayStyle();
+    GuiWindow::Draw();
+    PopOverlayStyle();
+}
+
+void LogWindow::DrawElement() {
+    if (ImGui::BeginChild("NotificationLog")) {
+        std::lock_guard<std::mutex> lock(notificationsMutex);
+        if (notificationLog.empty()) {
+            ImGui::TextDisabled("No notifications yet.");
+        }
+        for (auto it = notificationLog.rbegin(); it != notificationLog.rend(); ++it) {
+            char time[16];
+            std::strftime(time, sizeof(time), "%H:%M", std::localtime(&it->time));
+            ImGui::TextDisabled("%s", time);
+            ImGui::SameLine();
+            const float left = ImGui::GetCursorPosX();
+            DrawNotificationText(*it, false, left, left + ImGui::GetContentRegionAvail().x);
+        }
+    }
+    ImGui::EndChild();
+}
+
+static void Add(std::vector<Options>& list, const Options& notification) {
+    Options* newest = list.empty() ? nullptr : &list.back();
+    if (newest != nullptr && newest->prefix == notification.prefix && newest->message == notification.message &&
+        newest->suffix == notification.suffix && newest->itemIcon == notification.itemIcon) {
+        newest->count++;
+        newest->remainingTime = notification.remainingTime;
+        newest->time = notification.time;
+    } else {
+        list.push_back(notification);
+    }
+}
+
 void Emit(Options notification) {
     if (notification.remainingTime == 0.0f) {
         notification.remainingTime = CVarGetFloat(CVAR_SETTING("Notifications.Duration"), 10.0f);
     }
+    notification.time = std::time(nullptr);
     {
         std::lock_guard<std::mutex> lock(notificationsMutex);
-        Options* newest = notifications.empty() ? nullptr : &notifications.back();
-        if (newest != nullptr && newest->prefix == notification.prefix && newest->message == notification.message &&
-            newest->suffix == notification.suffix && newest->itemIcon == notification.itemIcon) {
-            newest->count++;
-            newest->remainingTime = notification.remainingTime;
-        } else {
-            notification.id = nextId++;
-            notifications.push_back(notification);
+        notification.id = nextId++;
+        Add(notifications, notification);
+        Add(notificationLog, notification);
+        if (notificationLog.size() > kLogSize) {
+            notificationLog.erase(notificationLog.begin());
         }
     }
     if (!notification.mute) {

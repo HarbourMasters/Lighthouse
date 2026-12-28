@@ -4,7 +4,6 @@
 #include <iterator>
 #include <string>
 
-#include "DialogText.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Rando/ItemQueue/ItemQueue.h"
 #include "port/Rando/Rando.h"
@@ -49,7 +48,7 @@ static std::string GetReplacedDialog(s32 textId, const char* dialog) {
             return "";
         }
         const std::string line = Dialogs::GetSharedLineForCheck("cheato_refresher", sAsked);
-        return line.empty() ? "" : Dialogs::MakeSpokenDialog(kCheatoSpeaks, line);
+        return line.empty() ? "" : Dialogs::MakeSpokenDialog(Dialogs::kCheatoSpeaks, line);
     }
     return "";
 }
@@ -95,7 +94,7 @@ static void RegisterCheato_Init() {
 
     COND_HOOK(OnDialogLoaded, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
         auto* ev = (OnDialogLoaded*)event;
-        UseDialog(ev, GetReplacedDialog(ev->textId, ev->text));
+        Dialogs::UseDialog(ev, GetReplacedDialog(ev->textId, ev->text));
     });
 }
 

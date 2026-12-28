@@ -303,7 +303,9 @@ void bsstand_landing_update(void){
     if(anctrl_isStopped(sp18))
         sp1C = BS_1_IDLE;
 
-    bs_setState(func_802B488C(sp1C));
+//  bs_setState(func_802B488C(sp1C));
+    if(EventSystem_Should(VB_INTERRUPT_LANDING, true)) sp1C = func_802B488C(sp1C);
+    bs_setState(sp1C);
 }
 
 

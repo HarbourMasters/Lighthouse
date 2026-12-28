@@ -4,7 +4,6 @@
 #include <string>
 #include <utility>
 
-#include "DialogText.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Rando/ItemQueue/ItemQueue.h"
 #include "port/Rando/Rando.h"
@@ -157,17 +156,11 @@ static void RegisterMolehill_Init() {
     COND_VB_SHOULD(VB_LAIR_BOTTLES_LEVEL_MOVES, EVENT_PRIORITY_NORMAL,
                    IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MOLEHILLS], { *should = false; });
 
-    COND_VB_SHOULD(VB_REFUSE_DIALOG, EVENT_PRIORITY_NORMAL, IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MOLEHILLS], {
-        if (va_arg(args, s32) == ASSET_B4D_DIALOG_BOTTLES_MM_SLIP_ON_HILL) {
-            *should = true;
-        }
-    });
-
     COND_HOOK(OnDialogLoaded, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
         auto* ev = (OnDialogLoaded*)event;
         const std::string line = GetReplacedLine(ev->textId);
         if (!line.empty()) {
-            UseDialog(ev, Dialogs::MakeSpokenDialog(kBottlesSpeaks, line));
+            Dialogs::UseDialog(ev, Dialogs::MakeSpokenDialog(Dialogs::kBottlesSpeaks, line));
         }
     });
 }

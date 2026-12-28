@@ -118,7 +118,7 @@
     RI(RI_TRAP_DAMAGE, "a", "Damage Trap", RITYPE_TRAP, 0, 0x0) \
     RI(RI_TRAP_EXPLOSION, "an", "Explosion Trap", RITYPE_TRAP, 0, 0x0) \
     RI(RI_TRAP_SLIDE, "a", "Slide Trap", RITYPE_TRAP, 0, 0x0) \
-    RI(RI_TRAP_SLOW, "a", "Slow Sneakers Trap", RITYPE_TRAP, 0, 0x0) \
+    RI(RI_TRAP_SLOW, "a", "Slow Trap", RITYPE_TRAP, 0, 0x0) \
     RI(RI_TRAP_STUN, "a", "Stun Trap", RITYPE_TRAP, 0, 0x0)
 // clang-format on
 

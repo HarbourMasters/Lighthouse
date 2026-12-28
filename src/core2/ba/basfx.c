@@ -47,7 +47,8 @@ void basfx_updateClockSfxSource(f32 prev_time, f32 current_time){
     f32 f20;
     s32 unks0;
     if(current_time == 0.0f){
-        sfxSource_triggerCallbackByIndex(basfx_timeUpSfxSource);
+//      sfxSource_triggerCallbackByIndex(basfx_timeUpSfxSource);
+        if (EventSystem_Should(VB_STOP_CLOCK_SFX, true)) sfxSource_triggerCallbackByIndex(basfx_timeUpSfxSource);
     } 
     else if(current_time < 1.0) {
         if(1.0 <= prev_time){

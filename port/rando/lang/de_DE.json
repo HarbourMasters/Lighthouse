@@ -68,19 +68,23 @@
                 "0.0": "BSSS... ALARM! ALARM! DA IST DER DICKE BÄR! ER WILL GRUNTILDAS SCHATZ KLAUEN: {name}! STECHT IHN, ZUBBAS!"
             },
             "FA5_CHEATO_FIRST_SPELL": {
-                "0.6": "EINEN ZAUBER HABE ICH HIER NICHT. DAFÜR BEKOMMT IHR {a}. DAS WIRD EUCH HELFEN!",
+                "0.0": "ICH BIN CHEATO, DAS MAGISCHE ZAUBERBUCH. ICH HABE EIN GESCHENK FÜR EUCH...",
+                "0.6": "IHR BEKOMMT {a}. DAS WIRD EUCH HELFEN!",
                 "0.7": null,
                 "0.8": null,
-                "0.9": null
+                "0.9": null,
+                "1.2": "RÜCKE MIT DEM GESCHENK"
             },
             "FA6_CHEATO_SECOND_SPELL": {
-                "0.5": "HÄSSLICHE HEXE, DU SOLLST SCHWEIGEN! EINEN ZAUBER HABE ICH HIER NICHT, DAFÜR BEKOMMT IHR {a}!",
+                "0.2": "DAFÜR GIBT ES AUCH EIN WEITERES GESCHENK.",
+                "0.5": "HÄSSLICHE HEXE, DU SOLLST SCHWEIGEN! IHR BEKOMMT {a}!",
                 "0.6": null,
                 "0.7": null,
                 "0.8": null
             },
             "FA7_CHEATO_THIRD_SPELL": {
-                "0.4": "DIE GEWITTERHEXE FINDET MICH NIEMALS. EINEN ZAUBER HABE ICH HIER NICHT, ABER IHR BEKOMMT {a}!",
+                "0.1": "FAHRT, IHR BEIDEN. DAFÜR GIBT ES EIN WEITERES GESCHENK!",
+                "0.4": "DIE GEWITTERHEXE FINDET MICH NIEMALS. IHR BEKOMMT {a}!",
                 "0.5": null,
                 "0.6": null,
                 "0.7": null

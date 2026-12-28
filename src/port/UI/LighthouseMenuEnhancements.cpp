@@ -335,7 +335,7 @@ void LighthouseMenu::AddMenuEnhancements() {
         .Options(CheckboxOptions().Tooltip("Makes Gnawty's rock indestructible in CCW Spring."));
 
     AddWidget(path, "Fix Termite Mound Slopes", WIDGET_CVAR_CHECKBOX)
-        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS, DISABLE_FOR_ROMHACK, DISABLE_FOR_RANDO)
         .CVar(CVAR_ENHANCEMENT("Fixes.TermiteMoundSlopes"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip("Makes slopes in the Mumbo's Mountain termite mound slide instantly."));

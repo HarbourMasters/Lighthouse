@@ -4,6 +4,7 @@
 
 #include <string>
 #include <cstdint>
+#include <ctime>
 #include <ship/window/gui/GuiWindow.h>
 namespace Notification {
 
@@ -20,6 +21,7 @@ struct Options {
     bool mute = false;
     bool stacked = false;
     uint32_t count = 1;
+    std::time_t time = 0;
 };
 
 class Window : public Ship::GuiWindow {
@@ -30,6 +32,16 @@ public:
     void DrawElement() override{};
     void Draw() override;
     void UpdateElement() override;
+};
+
+class LogWindow : public Ship::GuiWindow {
+public:
+    using GuiWindow::GuiWindow;
+
+    void InitElement() override{};
+    void DrawElement() override;
+    void Draw() override;
+    void UpdateElement() override{};
 };
 
 void Emit(Options notification);

@@ -14,12 +14,14 @@
 #include "RandoDialogs.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstring>
 #include <memory>
 #include <optional>
 #include <stdexcept>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -32,10 +34,10 @@
 #include <spdlog/spdlog.h>
 #include "port/Localization/Language.h"
 #include "port/Rando/Rando.h"
-#include "port/Rando/ShuffleBehavior/DialogText.h"
 #include "port/Rando/ShuffleBehavior/Spots.h"
 #include "port/Rando/StaticData/StaticData.h"
 #include "port/ResourceHelpers.h"
+#include "port/ShipInit.hpp"
 #include "port/UI/cvar_prefixes.h"
 
 namespace Rando {
@@ -44,6 +46,42 @@ constexpr const char* kLanguageFiles = "rando/lang/*";
 constexpr const char* kDefaultLanguage = "English (US)";
 constexpr const char* kWorldForm = "{item} FOR {world}";
 constexpr std::string_view kNameCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!',-.?";
+constexpr char kCloseBox = 0x04;
+constexpr char kCodeWord = 0x08;
+constexpr size_t kLongestLine = 254;
+constexpr s32 kFirstNoteDoorText = 0xF74;
+constexpr s32 kHighScoreText = 0xF76;
+
+struct CheckDialog {
+    s32 textId;
+    RandoCheckId randoCheckId;
+};
+
+static const CheckDialog kCheckDialogs[] = {
+    { ASSET_B3B_DIALOG_CONGA_ORANGE_PAD_JIGGY, RC_MM_JIGGY_ORANGE_PADS },
+    { ASSET_A18_DIALOG_TREASUREHUNT_FOLLOW_CLUES, RC_TTC_JIGGY_RED_X },
+    { ASSET_C81_DIALOG_YELLOW_FLIBBITS_MEET, RC_BGS_JIGGY_FLIBBITS },
+    { ASSET_C84_DIALOG_YELLOW_FLIBBITS_MEET_AS_CROCODILE, RC_BGS_JIGGY_FLIBBITS },
+    { ASSET_C82_DIALOG_YELLOW_FLIBBITS_COMPLETE, RC_BGS_JIGGY_FLIBBITS },
+    { ASSET_C8B_DIALOG_GRUNTY_LONG_SWITCH_MISS, RC_BGS_JIGGY_ELEVATED_WALKWAY },
+    { ASSET_BFF_DIALOG_BOGGY_MEET, RC_FP_JIGGY_SLED_TO_BOGGY },
+    { ASSET_C07_DIALOG_BOGGY_SLED_WALRUS_COMPLETE, RC_FP_JIGGY_BOGGY_RACE_1 },
+    { ASSET_C0D_DIALOG_BOGGY_SLED_BEAR_COMPLETE, RC_FP_JIGGY_BOGGY_RACE_2 },
+    { ASSET_A78_DIALOG_GRABBA_MEET, RC_GV_JIGGY_GRABBA },
+    { ASSET_AD5_DIALOG_MOTZAND_COMPLETE, RC_MMM_JIGGY_MOTZAND },
+    { ASSET_AD8_DIALOG_NAPPER_HIT, RC_MMM_JIGGY_MANSION_TABLE },
+    { ASSET_AD9_DIALOG_NAPPER_COMPLETE, RC_MMM_JIGGY_MANSION_TABLE },
+    { ASSET_B9E_DIALOG_BOSS_BOOM_BOX_MEET, RC_RBB_JIGGY_BOSS_BOOM_BOX },
+    { ASSET_CE1_DIALOG_ZUBBA_MEET_SPRING, RC_CCW_JIGGY_ZUBBAS },
+    { ASSET_CE2_DIALOG_ZUBBA_MEET_SUMMER, RC_CCW_JIGGY_ZUBBAS },
+};
+
+struct DialogLine {
+    char command;
+    std::string text;
+};
+
+using DialogLines = std::array<std::vector<DialogLine>, 2>;
 
 struct Line {
     int32_t box;
@@ -58,6 +96,47 @@ struct Language {
     std::unordered_map<std::string, std::string> glyphs;
     std::string lineStart;
 };
+
+static std::unordered_set<std::string> sDialogs;
+
+static bool IsSpoken(const DialogLine& line) {
+    return (uint8_t)line.command >= 0x20;
+}
+
+static DialogLines ParseDialog(const char* dialog) {
+    DialogLines lines;
+    const uint8_t* at = (const uint8_t*)dialog;
+    for (std::vector<DialogLine>& box : lines) {
+        for (int32_t left = *at++; left > 0; left--) {
+            const uint8_t length = at[1];
+            box.push_back({ (char)at[0], std::string((const char*)at + 2, length > 0 ? length - 1 : 0) });
+            at += 2 + length;
+        }
+    }
+    return lines;
+}
+
+static std::string MakeDialog(const DialogLines& lines) {
+    std::string dialog;
+    for (const std::vector<DialogLine>& box : lines) {
+        dialog += (char)box.size();
+        for (const DialogLine& line : box) {
+            const size_t length = std::min(line.text.size(), kLongestLine);
+            dialog += { line.command, (char)(length + 1) };
+            dialog.append(line.text, 0, length);
+            dialog += '\0';
+        }
+    }
+    return dialog;
+}
+
+void UseDialog(OnDialogLoaded* event, const std::string& dialog) {
+    if (dialog.empty()) {
+        return;
+    }
+    event->result = (char*)sDialogs.insert(dialog).first->data();
+    event->Event.Cancelled = true;
+}
 
 static std::vector<Line> ReadLines(const nlohmann::json& dialog) {
     std::vector<Line> lines;
@@ -295,6 +374,45 @@ std::string MakeSpokenDialog(char speaker, const std::string& line) {
     lines[1].push_back({ kCloseBox, "" });
     return MakeDialog(lines);
 }
+
+static bool HoldsOtherKind(RandoCheckId randoCheckId) {
+    const RandoItemId held = GetHeldItem(randoCheckId);
+    const RandoItemId own = StaticData::Checks[randoCheckId].randoItemId;
+    return held != RI_UNKNOWN && StaticData::Items[held].randoItemType != StaticData::Items[own].randoItemType;
+}
+
+static bool IsSkipped(s32 textId) {
+    switch (textId) {
+        case ASSET_B51_DIALOG_BOTTLES_HOW_TO_EXIT_LEVEL:
+        case kFirstNoteDoorText:
+            return true;
+        case kHighScoreText:
+            return RANDO_SAVE_OPTIONS[RO_SHUFFLE_MUSIC_NOTES];
+        default:
+            return false;
+    }
+}
+
+static void RegisterDialogs_Init() {
+    COND_HOOK(OnDialogLoaded, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
+        auto* ev = (OnDialogLoaded*)event;
+        for (const CheckDialog& dialog : kCheckDialogs) {
+            if (dialog.textId != ev->textId || !HoldsOtherKind(dialog.randoCheckId)) {
+                continue;
+            }
+            UseDialog(ev, ReplaceLines(ev->text, ev->textId, dialog.randoCheckId));
+            return;
+        }
+    });
+
+    COND_VB_SHOULD(VB_REFUSE_DIALOG, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        if (IsSkipped(va_arg(args, s32))) {
+            *should = true;
+        }
+    });
+}
+
+static RegisterShipInitFunc initFunc(RegisterDialogs_Init, { "IS_RANDO" });
 
 } // namespace Dialogs
 

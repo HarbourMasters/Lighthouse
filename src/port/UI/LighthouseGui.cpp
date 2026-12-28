@@ -64,6 +64,7 @@ std::shared_ptr<CosmeticsEditorWindow> mCosmeticsEditorWindow;
 // std::shared_ptr<AudioEditor> mAudioEditorWindow;
 std::shared_ptr<LighthouseMenu> mLighthouseMenu;
 std::shared_ptr<Notification::Window> mNotificationWindow;
+std::shared_ptr<Notification::LogWindow> mNotificationLogWindow;
 std::shared_ptr<Rando::CheckTracker::CheckTrackerWindow> mRandoCheckTrackerWindow;
 std::shared_ptr<Rando::CheckTracker::SettingsWindow> mRandoCheckTrackerSettingsWindow;
 std::shared_ptr<WorldTracker::WorldTrackerWindow> mWorldTrackerWindow;
@@ -192,6 +193,11 @@ void SetupGuiElements() {
     gui->AddGuiWindow(mNotificationWindow);
     mNotificationWindow->Show();
 
+    mNotificationLogWindow =
+        std::make_shared<Notification::LogWindow>(CVAR_WINDOW("NotificationLog"), "Notification Log", ImVec2(485, 300),
+                                                  ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoFocusOnAppearing);
+    gui->AddGuiWindow(mNotificationLogWindow);
+
     mRandoCheckTrackerWindow = std::make_shared<Rando::CheckTracker::CheckTrackerWindow>(
         CVAR_WINDOW("CheckTracker"), "Check Tracker", ImVec2(375, 460));
     gui->AddGuiWindow(mRandoCheckTrackerWindow);
@@ -243,6 +249,7 @@ void Destroy() {
     // mCollisionViewerWindow = nullptr;
     // mEventLogWindow = nullptr;
     mNotificationWindow = nullptr;
+    mNotificationLogWindow = nullptr;
     mRandoCheckTrackerWindow = nullptr;
     mRandoCheckTrackerSettingsWindow = nullptr;
     mWorldTrackerWindow = nullptr;
@@ -276,7 +283,8 @@ void SetAttached(bool attached) {
         mRomhackMenuWindow,    mSaveEditorWindow,           mGameplayToolsWindow,     mCosmeticsEditorWindow,
         mDisplayOverlayWindow, mNotificationWindow,         mRandoCheckTrackerWindow, mRandoCheckTrackerSettingsWindow,
         mWorldTrackerWindow,   mWorldTrackerSettingsWindow, mCrosshairWindow,         mInputViewer,
-        mInputViewerSettings,  mEventDebuggerWindow,        mOcclusionDebugWindow,    mAnchorRoomWindow,
+        mInputViewerSettings,  mNotificationLogWindow,      mOcclusionDebugWindow,    mAnchorRoomWindow,
+        mEventDebuggerWindow,
     };
     for (const auto& window : windows) {
         if (attached) {
