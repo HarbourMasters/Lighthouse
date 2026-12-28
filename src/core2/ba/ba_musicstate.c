@@ -67,7 +67,8 @@ void func_803219F4(s32 arg0){
             func_8025A8B8(COMUSIC_58_WADING_BOOTS, 1);
             break;
         case 4: //L80321B60
-            if(gsworld_getMap() == MAP_27_FP_FREEZEEZY_PEAK){
+//          if(gsworld_getMap() == MAP_27_FP_FREEZEEZY_PEAK){
+            if(EventSystem_Should(VB_PLAY_SHORT_TURBO_TRAINERS_MUSIC, gsworld_getMap() == MAP_27_FP_FREEZEEZY_PEAK)){
                 D_80383314 = COMUSIC_8A_GETTING_TURBO_TRAINERS;
             }
             else{
@@ -97,7 +98,8 @@ void func_803219F4(s32 arg0){
 
 void func_80321C34(void){
     if( D_80383310 == 4
-        && player_stateTimer_get(STATE_TIMER_3_TURBO_TALON) == 0.0f
+//      && player_stateTimer_get(STATE_TIMER_3_TURBO_TALON) == 0.0f
+        && EventSystem_Should(VB_STOP_TURBO_TRAINERS_MUSIC, player_stateTimer_get(STATE_TIMER_3_TURBO_TALON) == 0.0f)
     ){
         func_803219F4(1);
     }

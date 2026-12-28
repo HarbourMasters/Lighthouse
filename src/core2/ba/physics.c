@@ -290,7 +290,8 @@ void baphysics_update(void){
         default:
             break;
     }
-    playerPosition_set(s_next_position);
+//  playerPosition_set(s_next_position);
+    if(EventSystem_Should(VB_MOVE_PLAYER, true, s_next_position)) playerPosition_set(s_next_position);
 }
 
 void baphysics_reset_horizontal_velocity(void){

@@ -10,50 +10,43 @@
 
 extern "C" {
 #include "bk_time.h"
-#include "core2/abilityprogress.h"
+#include "core2/ba/anim.h"
+#include "core2/ba/physics.h"
 #include "core2/particle.h"
+#include "core2/playerposition.h"
 #include "core2/statetimer.h"
 
 extern struct {
     s32 damage;
     s32 state;
 } D_8037C1C0;
-extern f32 D_80364A98;
-extern f32 D_80364A9C;
-extern f32 D_80364AA0;
-extern f32 D_80364AAC;
-extern f32 D_80364AB0;
-extern f32 D_80364ABC;
-
-void set_turbo_duration(f32 duration);
+extern s32 D_80383314;
 }
 
 namespace Rando {
 namespace Traps {
+constexpr f32 kBlastDistance = 60.0f;
 constexpr f32 kSlideSeconds = 3.0f;
 constexpr f32 kSlowSeconds = 10.0f;
-constexpr f32 kSlowSpeed = 0.15f;
-constexpr f32 kSlowJump = 0.75f;
+constexpr f32 kSlowSpeed = 0.3f;
+constexpr f32 kTickingSeconds = 5.0f; // basfx_updateClockSfxSource
 constexpr s32 kTrainersTempo = 315648;
 constexpr s32 kSlowTempo = 600000;
-constexpr s32 kPutOnFrames = 10;
-constexpr f32 kBlastDistance = 60.0f;
+constexpr s32 kNoPlayerMusic = 1; // D_80383310
+constexpr s32 kWadingBootsMusic = 2;
+constexpr s32 kTrainersMusic = 4;
 
-struct TrotSpeeds {
-    f32 min;
-    f32 max;
-    f32 steep;
-    f32 slowestStep;
-    f32 fastestStep;
-    f32 jump;
-};
-
-static bool sSlowed;
 static f32 sSlowLeft;
-static TrotSpeeds sTrainers;
-static s32 sPutOnFrames;
-static f32 sPutOnSeconds;
-static bool sTakeOff;
+static bool sIsStepSlowed;
+
+static bool IsHeldByGame() {
+    const enum bs_e state = (enum bs_e)bs_getState();
+    const enum bsgroup_e group = player_movementGroup();
+    const bool isDrone = (state >= BS_92_ANT_DRONE && state <= BS_9D_BEE_DRONE) || state == BS_A4_WONDERWING_DRONE;
+    const bool isOnSled = state == BS_7C_SLED || group == BSGROUP_C_WALRUS_SLED;
+    return (isDrone && group != BSGROUP_4_LOOK) || isOnSled || state == BS_42_DINGPOT || state == BS_5B_CARRY_THROW ||
+           balookat_getState() != 0 || bsjig_inJiggyJig(state) || group == BSGROUP_D_TRANSFORMING;
+}
 
 static bool IsBanjoOnGround() {
     const enum bs_e state = (enum bs_e)bs_getState();
@@ -64,13 +57,8 @@ static bool IsBanjoOnGround() {
            player_isStable();
 }
 
-static void SetTrainerSpeeds(const TrotSpeeds& speeds) {
-    D_80364A98 = speeds.min;
-    D_80364A9C = speeds.max;
-    D_80364AA0 = speeds.steep;
-    D_80364AAC = speeds.slowestStep;
-    D_80364AB0 = speeds.fastestStep;
-    D_80364ABC = speeds.jump;
+static bool IsRacingBoggy() {
+    return comusic_isTrackQueued(COMUSIC_3A_FP_BOGGY_RACE);
 }
 
 static void SetTrainersTempo(s32 tempo) {
@@ -78,64 +66,61 @@ static void SetTrainersTempo(s32 tempo) {
     func_8025AEA0(COMUSIC_8A_GETTING_TURBO_TRAINERS, tempo);
 }
 
-static void StartSlowSneakers() {
-    sTrainers = { D_80364A98, D_80364A9C, D_80364AA0, D_80364AAC, D_80364AB0, D_80364ABC };
-    SetTrainerSpeeds({ sTrainers.min * kSlowSpeed, sTrainers.max * kSlowSpeed, sTrainers.max * kSlowSpeed,
-                       sTrainers.slowestStep / kSlowSpeed, sTrainers.fastestStep / kSlowSpeed,
-                       sTrainers.jump * kSlowJump });
-    sSlowed = true;
-    sSlowLeft = kSlowSeconds;
-    sPutOnFrames = 0;
-    sPutOnSeconds = 0.0f;
-}
-
-static void EndSlowSneakers() {
-    if (sSlowed) {
-        sSlowed = false;
-        SetTrainerSpeeds(sTrainers);
+static void EndSlow() {
+    if (sSlowLeft > 0.0f) {
+        sSlowLeft = 0.0f;
         SetTrainersTempo(kTrainersTempo);
     }
 }
 
-static void UpdateSlowSneakers() {
-    if (getGameMode() != GAME_MODE_3_NORMAL) {
+static void SlowMove(f32 next[3]) {
+    const BaPhysicsType physics = baphysics_get_type();
+    if (IsHeldByGame() || physics == BA_PHYSICS_GOTO || physics == BA_PHYSICS_TRANSFORM) {
         return;
     }
-    const enum bs_e state = (enum bs_e)bs_getState();
-    if (sTakeOff) {
-        if (!bsbtrot_inSet(state) || state == BS_17_BTROT_EXIT || stateTimer_isActive(STATE_TIMER_3_TURBO_TALON)) {
-            sTakeOff = false;
-        } else if (player_isStable()) {
-            bs_setState(BS_17_BTROT_EXIT);
-            sTakeOff = false;
-        }
+    f32 position[3];
+    playerPosition_get(position);
+    if (physics == BA_PHYSICS_CLIMB) {
+        next[1] = position[1] + (next[1] - position[1]) * kSlowSpeed;
+    } else {
+        next[0] = position[0] + (next[0] - position[0]) * kSlowSpeed;
+        next[2] = position[2] + (next[2] - position[2]) * kSlowSpeed;
     }
-    if (!sSlowed) {
+    const AnimUpdateType animation = baanim_getUpdateType();
+    sIsStepSlowed = animation == BAANIM_UPDATE_2_SCALE_HORZ || animation == BAANIM_UPDATE_3_SCALE_VERT;
+}
+
+static void SlowAnimation(const AnimCtrl* ctrl, f32* duration) {
+    if (sIsStepSlowed && ctrl == baanim_getAnimCtrlPtr()) {
+        sIsStepSlowed = false;
+        *duration /= kSlowSpeed;
+    }
+}
+
+static void UpdateSlow() {
+    if (sSlowLeft <= 0.0f || getGameMode() != GAME_MODE_3_NORMAL) {
         return;
     }
-    const f32 worn = stateTimer_get(STATE_TIMER_3_TURBO_TALON);
-    if (worn > std::max(sSlowLeft, sPutOnSeconds) + 0.5f) {
-        EndSlowSneakers();
-    } else if (worn > 0.0f) {
-        sSlowLeft = worn;
-        sPutOnSeconds = 0.0f;
-        SetTrainersTempo(kSlowTempo);
-        if (bsbtrot_inSet(state) && player_isSliding()) {
-            bs_setState(BS_32_SLIDE);
+    const f32 previous = sSlowLeft;
+    sSlowLeft = std::max(sSlowLeft - time_getDelta(), 0.0f);
+    basfx_updateClockSfxSource(previous, sSlowLeft);
+    const s32 music = func_80321960();
+    const bool isJingle = D_80383314 == COMUSIC_8A_GETTING_TURBO_TRAINERS;
+    if (sSlowLeft == 0.0f) {
+        SetTrainersTempo(kTrainersTempo);
+        if (player_movementGroup() == BSGROUP_9_LONG_LEG) {
+            func_803219F4(kWadingBootsMusic);
+        } else if (gsworld_getMap() == MAP_27_FP_FREEZEEZY_PEAK && !isJingle &&
+                   stateTimer_isActive(STATE_TIMER_3_TURBO_TALON)) {
+            func_803219F4(kTrainersMusic);
         }
-    } else if ((sSlowLeft -= time_getDelta()) <= 0.0f) {
-        baflag_clear(BA_FLAG_10_TOUCHING_TURBO_TRAINERS);
-        EndSlowSneakers();
-        sTakeOff = !ability_hasLearned(ABILITY_10_TALON_TROT);
-    } else if (sPutOnFrames > 0) {
-        sPutOnFrames--;
-    } else if (IsBanjoOnGround() && !player_isSliding()) {
-        baflag_set(BA_FLAG_10_TOUCHING_TURBO_TRAINERS);
-        set_turbo_duration(sSlowLeft);
-        bs_checkInterrupt(BS_INTR_1A);
-        sPutOnFrames = kPutOnFrames;
-        sPutOnSeconds = sSlowLeft;
+        return;
     }
+    if (music == kNoPlayerMusic || music == kWadingBootsMusic ||
+        (music == kTrainersMusic && isJingle != IsRacingBoggy())) {
+        func_803219F4(kTrainersMusic);
+    }
+    SetTrainersTempo(kSlowTempo);
 }
 
 static void EmitBlast(f32 position[3]) {
@@ -197,10 +182,7 @@ bool Spring(RandoItemId randoItemId) {
             stateTimer_set(STATE_TIMER_5_UNKNOWN, kSlideSeconds);
             return true;
         case RI_TRAP_SLOW:
-            if (!isBanjoOnGround || sSlowed || stateTimer_isActive(STATE_TIMER_3_TURBO_TALON)) {
-                return false;
-            }
-            StartSlowSneakers();
+            sSlowLeft = kSlowSeconds;
             return true;
         case RI_TRAP_STUN:
             if (!isBanjoOnGround || state == BS_72_SPLAT) {
@@ -216,13 +198,36 @@ bool Spring(RandoItemId randoItemId) {
 
 static void RegisterTraps_Init() {
     if (!IS_RANDO) {
-        EndSlowSneakers();
+        EndSlow();
     }
 
-    COND_HOOK(GameFrameUpdate, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) { UpdateSlowSneakers(); });
+    COND_HOOK(GameFrameUpdate, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) { UpdateSlow(); });
 
-    COND_VB_SHOULD(VB_TAKE_OFF_TURBO_TRAINERS, EVENT_PRIORITY_NORMAL, IS_RANDO, {
-        if (sSlowed) {
+    COND_VB_SHOULD(VB_MOVE_PLAYER, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        if (sSlowLeft > 0.0f) {
+            SlowMove(va_arg(args, f32*));
+        }
+    });
+
+    COND_HOOK(OnAnimCtrlSetDuration, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
+        const auto* ev = reinterpret_cast<OnAnimCtrlSetDuration*>(event);
+        SlowAnimation(ev->ctrl, ev->duration);
+    });
+
+    COND_VB_SHOULD(VB_STOP_CLOCK_SFX, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        if (sSlowLeft > 0.0f && sSlowLeft < kTickingSeconds) {
+            *should = false;
+        }
+    });
+
+    COND_VB_SHOULD(VB_PLAY_SHORT_TURBO_TRAINERS_MUSIC, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        if (sSlowLeft > 0.0f && !IsRacingBoggy()) {
+            *should = false;
+        }
+    });
+
+    COND_VB_SHOULD(VB_STOP_TURBO_TRAINERS_MUSIC, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        if (sSlowLeft > 0.0f) {
             *should = false;
         }
     });
