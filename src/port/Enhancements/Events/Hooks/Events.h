@@ -256,6 +256,15 @@ typedef enum VBehaviorID {
     // - None
     VB_CLAW_SWIPE_SLIDE,
 
+    // Moving, jumping or attacking before a landing's animation is over. A listener that returns false plays it out.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_INTERRUPT_LANDING,
+
     // Banjo's movement for the frame. He hasn't moved yet, and a listener can change where he goes.
     // #### `result`
     // ```c

@@ -5,6 +5,7 @@
 
 namespace Rando {
 namespace Traps {
+bool IsBlocked();
 bool Spring(RandoItemId randoItemId);
 } // namespace Traps
 } // namespace Rando
