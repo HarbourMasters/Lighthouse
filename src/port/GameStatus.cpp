@@ -143,6 +143,21 @@ extern "C" void GameStatus_GetLevelMaxima(enum level_e level, s32* noteMax, s32*
     }
 }
 
+extern "C" void GameStatus_GetLevelTokens(enum level_e level, s32* tokenVal, s32* tokenMax) {
+    *tokenVal = 0;
+    *tokenMax = 0;
+    // Romhacks reuse token ids as flags, so the per-world token counts don't apply to them
+    if (RomhackConfig_IsActive()) {
+        CALL_EVENT(OnMumboTokenLevelTotal, level, tokenVal, tokenMax);
+    } else if (level >= 1 && level <= kWorldCount) {
+        const WorldDef& world = kWorlds[level - 1];
+        *tokenMax = world.mumboCount;
+        for (int id = world.mumboStart; id < world.mumboStart + world.mumboCount; id++) {
+            *tokenVal += mumboscore_get((enum mumbotoken_e)id);
+        }
+    }
+}
+
 extern "C" bool GameStatus_IsPauseTotalsRowVisible(enum level_e level, s32 row) {
     int hideCollLvl = RomhackConfig_GetHideCollectiblesLevel();
     int hideJigLvl = RomhackConfig_GetHideJiggiesLevel();
@@ -225,18 +240,8 @@ extern "C" void GameStatus_SetWindowTitle(int map_id) {
     else
         snprintf(hcStr, sizeof(hcStr), "--");
 
-    // Romhacks reuse token ids as flags, so the per-world token counts don't apply to them
-    s32 tokenVal = 0;
-    s32 tokenMax = 0;
-    if (RomhackConfig_IsActive()) {
-        CALL_EVENT(OnMumboTokenLevelTotal, level, &tokenVal, &tokenMax);
-    } else if (level >= 1 && level <= kWorldCount) {
-        const WorldDef& world = kWorlds[level - 1];
-        tokenMax = world.mumboCount;
-        for (int id = world.mumboStart; id < world.mumboStart + world.mumboCount; id++) {
-            tokenVal += mumboscore_get((enum mumbotoken_e)id);
-        }
-    }
+    s32 tokenVal, tokenMax;
+    GameStatus_GetLevelTokens(level, &tokenVal, &tokenMax);
     char tokenStr[16];
     if (!isNonGameplay && tokenMax > 0)
         snprintf(tokenStr, sizeof(tokenStr), "%d/%d", tokenVal, tokenMax);

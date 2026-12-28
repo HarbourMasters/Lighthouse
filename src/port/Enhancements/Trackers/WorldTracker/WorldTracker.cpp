@@ -5,7 +5,6 @@
 #include "port/Rando/Rando.h"
 #include "port/Rando/ShuffleBehavior/Spots.h"
 #include "port/Romhack/RomhackConfig.h"
-#include "port/Save/Types.h"
 #include "port/ShipUtils.h"
 #include "port/UI/UIWidgets.hpp"
 #include "fast/Fast3dGui.h"
@@ -23,9 +22,6 @@
 
 extern "C" {
 extern u8 sItemscoreNoteScores[0xE];
-#define MUMBO_TOKEN_COUNT 126
-#define MUMBOSCORE_SIZE (((MUMBO_TOKEN_COUNT - 1 + 7) & ~7) / 8)
-extern u8 sMumboTokenScore[MUMBOSCORE_SIZE];
 }
 
 bool worldTrackerPopoutState = false;
@@ -55,8 +51,7 @@ WorldTrackerRows WorldTracker_GetRows(level_e levelId) {
     rows.notes = GameStatus_IsPauseTotalsRowVisible(levelId, 0);
     rows.jiggies = GameStatus_IsPauseTotalsRowVisible(levelId, 1);
     rows.honeycombs = GameStatus_IsPauseTotalsRowVisible(levelId, 2);
-    // Hacks reuse token ids as flags, so the per-world token counts don't apply to them
-    rows.tokens = !RomhackConfig_IsActive() && levelId != LEVEL_B_SPIRAL_MOUNTAIN;
+    rows.tokens = WorldTracker::worldTrackerObject[levelId].tokenLevelMax > 0;
     rows.jinjos = levelId != LEVEL_B_SPIRAL_MOUNTAIN && levelId != LEVEL_6_LAIR;
     return rows;
 }
@@ -129,12 +124,13 @@ void WorldTracker_DrawTotals() {
         ImGui::Text("%i / %i", WorldTracker::worldTrackerTotal.honeycombLevelTotal,
                     WorldTracker::worldTrackerTotalMax.honeycombLevelTotal);
 
-        if (!RomhackConfig_IsActive()) {
+        const int32_t maxTokens = RomhackConfig_IsActive() ? WorldTracker::worldTrackerTotalMax.tokenLevelTotal : 116;
+        if (maxTokens > 0) {
             ImGui::TableNextColumn();
             ImGui::Image(GetWorldTrackerTexture("Mumbo Token"), imageSize);
             ImGui::SameLine();
             TableCellCenteredSetCursorPosY(imageSize.y);
-            ImGui::Text("%i / 116", WorldTracker::worldTrackerTotal.tokenLevelTotal);
+            ImGui::Text("%i / %i", WorldTracker::worldTrackerTotal.tokenLevelTotal, maxTokens);
         }
 
         ImGui::EndTable();
@@ -213,7 +209,7 @@ void WorldTracker_DrawWorldObject(level_e levelId) {
                 ImGui::SameLine();
                 TableCellCenteredSetCursorPosY(imageSize.y);
                 ImGui::Text("%i / %i", WorldTracker::worldTrackerObject[levelId].tokenLevelTotal,
-                            kWorlds[levelId - 1].mumboCount);
+                            WorldTracker::worldTrackerObject[levelId].tokenLevelMax);
             }
 
             ImGui::EndTable();
@@ -313,6 +309,7 @@ void UpdateWorldTrackerTotals(level_e levelId) {
     }
     if (rows.tokens) {
         worldTrackerTotal.tokenLevelTotal += levelTrackerObject.tokenLevelTotal;
+        worldTrackerTotalMax.tokenLevelTotal += levelTrackerObject.tokenLevelMax;
     }
     if (rows.jinjos) {
         for (int i = 0; i < 5; i++) {
@@ -326,20 +323,13 @@ void UpdateWorldTracker() {
     ClearWorldTrackerTotals();
 
     for (int i = LEVEL_1_MUMBOS_MOUNTAIN; i <= LEVEL_B_SPIRAL_MOUNTAIN; i++) {
-        int32_t tokenMaxCount = kWorlds[i - 1].mumboStart + kWorlds[i - 1].mumboCount;
-        int32_t collectedTokens = 0;
         uint8_t collectedJinjos = WorldTracker_GetJinjoBits(i);
 
         worldTrackerObject[i].noteLevelTotal = sItemscoreNoteScores[i];
         worldTrackerObject[i].jiggyLevelTotal = jiggyscore_leveltotal(i);
         worldTrackerObject[i].honeycombLevelTotal = honeycombscore_get_level_total((level_e)i);
-
-        for (int m = kWorlds[i - 1].mumboStart; m < tokenMaxCount; m++) {
-            if ((sMumboTokenScore[(m - 1) / 8] & (1 << (m & 7))) != 0) {
-                collectedTokens++;
-            }
-        }
-        worldTrackerObject[i].tokenLevelTotal = collectedTokens;
+        GameStatus_GetLevelTokens((level_e)i, &worldTrackerObject[i].tokenLevelTotal,
+                                  &worldTrackerObject[i].tokenLevelMax);
 
         for (int j = 0; j < 5; j++) {
             worldTrackerObject[i].hasJinjo[j] = (collectedJinjos >> j) & 1;
