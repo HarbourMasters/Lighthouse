@@ -97,9 +97,10 @@ void RegisterCCWFlowerReplant_Init() {
 }
 
 // Termite mound: instant slide on slopes (v1.1). v1.0 doubled the rate.
+// Off in a randomizer file: the logic has Banjo climb them without the Talon Trot.
 void RegisterTermiteMoundSlopes_Init() {
     COND_VB_SHOULD(VB_TERMITE_MOUND_SLOPES, EVENT_PRIORITY_NORMAL,
-                   CVarGetInteger(CVAR_TERMITE_SLOPES, 0) && !RomhackConfig_IsActive(), {
+                   CVarGetInteger(CVAR_TERMITE_SLOPES, 0) && !RomhackConfig_IsActive() && !IS_RANDO, {
                        *va_arg(args, f32*) = 100.0f;
                        *should = false;
                    });
@@ -307,7 +308,8 @@ static RegisterShipInitFunc initGruntyDefeatedFlagFunc(RegisterGruntyDefeatedFla
 static RegisterShipInitFunc initMumboTokenGVFunc(RegisterMumboTokenGV_Init, { CVAR_TOKEN_GV, "IS_RANDO" });
 static RegisterShipInitFunc initGnawtySpringRockFunc(RegisterGnawtySpringRock_Init, { CVAR_GNAWTY_ROCK });
 static RegisterShipInitFunc initCCWFlowerReplantFunc(RegisterCCWFlowerReplant_Init, { CVAR_FLOWER_REPLANT });
-static RegisterShipInitFunc initTermiteMoundSlopesFunc(RegisterTermiteMoundSlopes_Init, { CVAR_TERMITE_SLOPES });
+static RegisterShipInitFunc initTermiteMoundSlopesFunc(RegisterTermiteMoundSlopes_Init,
+                                                       { CVAR_TERMITE_SLOPES, "IS_RANDO" });
 static RegisterShipInitFunc initClawSwipeSlideFunc(RegisterClawSwipeSlide_Init, { CVAR_CLAW_SLIDE });
 static RegisterShipInitFunc initBoggyRaceGameOverFunc(RegisterBoggyRaceGameOver_Init, { CVAR_BOGGY_RACE });
 static RegisterShipInitFunc initJinjoChargeSoundFunc(RegisterJinjoChargeSound_Init, { CVAR_JINJO_SOUND });
