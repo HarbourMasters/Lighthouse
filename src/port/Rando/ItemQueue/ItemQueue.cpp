@@ -291,6 +291,10 @@ static void TakeItems(const Logic::State& taken) {
     }
 }
 
+static RandoCheckId GetJinjoReward(int32_t levelId) {
+    return StaticData::GetCheckByFlag(RCTYPE_JIGGY, 10 * levelId - 9);
+}
+
 void SetTeamChecks(const std::vector<uint8_t>& collected) {
     Logic::State taken;
     bool hasTaken = false;
@@ -319,7 +323,7 @@ void SetTeamChecks(const std::vector<uint8_t>& collected) {
         TakeItems(taken);
     }
     for (int32_t levelId = LEVEL_1_MUMBOS_MOUNTAIN; levelId <= LEVEL_A_MAD_MONSTER_MANSION; levelId++) {
-        const RandoCheckId jiggy = StaticData::GetCheckByFlag(RCTYPE_JIGGY, 10 * levelId - 9);
+        const RandoCheckId jiggy = GetJinjoReward(levelId);
         if (GetReceivedCount(RITYPE_JINJO, levelId) == kJinjosALevel && !IsEligible(jiggy)) {
             AdoptCheck(jiggy);
         }
@@ -382,10 +386,6 @@ static void GiveNote(const StaticData::RandoStaticItem& item) {
     if (sItemscoreNoteScores[item.levelId] < kNotesALevel) {
         coMusicPlayer_playMusic(COMUSIC_9_NOTE_COLLECTED, 16000);
     }
-}
-
-static RandoCheckId GetJinjoReward(int32_t levelId) {
-    return StaticData::GetCheckByFlag(RCTYPE_JIGGY, 10 * levelId - 9);
 }
 
 static void GiveJinjo(const StaticData::RandoStaticItem& item) {

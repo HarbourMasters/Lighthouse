@@ -20,7 +20,6 @@
 
 #include <string>
 
-#include "DialogText.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Rando/ItemQueue/ItemQueue.h"
 #include "port/Rando/Rando.h"
@@ -162,7 +161,7 @@ static void RegisterMumbo_Init() {
         }
         const std::string line = Dialogs::GetSharedLine("mumbo_unowned", sMissing);
         if (!line.empty()) {
-            UseDialog(ev, Dialogs::MakeSpokenDialog(kMumboSpeaks, line));
+            Dialogs::UseDialog(ev, Dialogs::MakeSpokenDialog(Dialogs::kMumboSpeaks, line));
         }
     });
 

@@ -68,12 +68,6 @@ static void RegisterCollectible_Init() {
 
     COND_VB_SHOULD(VB_JIGGY_COLLECT_TUTORIAL, EVENT_PRIORITY_NORMAL, IS_RANDO, { *should = false; });
 
-    COND_VB_SHOULD(VB_REFUSE_DIALOG, EVENT_PRIORITY_NORMAL, IS_RANDO, {
-        if (va_arg(args, s32) == ASSET_B51_DIALOG_BOTTLES_HOW_TO_EXIT_LEVEL) {
-            *should = true;
-        }
-    });
-
     COND_VB_SHOULD(VB_GIVE_EMPTY_HONEYCOMB, EVENT_PRIORITY_NORMAL, IS_RANDO, {
         if (IsPlaced(StaticData::GetCheckByFlag(RCTYPE_EMPTY_HONEYCOMB, va_arg(args, s32)))) {
             *should = false;

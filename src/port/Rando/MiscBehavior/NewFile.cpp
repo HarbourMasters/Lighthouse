@@ -1,5 +1,6 @@
 #include <bitset>
 #include <iterator>
+#include <string>
 
 #include <libultraship/bridge/consolevariablebridge.h>
 #include "port/Enhancements/Events/Hooks/Events.h"
@@ -68,6 +69,10 @@ static constexpr enum file_progress_e kSeenAtStart[] = {
     FILEPROG_F3_MET_DINGPOT,
 };
 
+static constexpr enum ability_used_e kUsedAtStart[] = {
+    ABILITY_USED_3_SWIM, ABILITY_USED_4_CLIMB, ABILITY_USED_5_BEAK_BARGE, ABILITY_USED_6_SLIDE, ABILITY_USED_8_FLY,
+};
+
 static void RegisterNewFile_Init() {
     COND_HOOK(OnNewGame, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
         const auto abilities = Logic::GetStartState(*SaveData()).abilities;
@@ -84,6 +89,9 @@ static void RegisterNewFile_Init() {
         for (const enum file_progress_e flag : kSeenAtStart) {
             fileProgressFlag_set(flag, true);
         }
+        for (const enum ability_used_e move : kUsedAtStart) {
+            ability_setUsed(move);
+        }
         if (CVarGetInteger(CVAR_ENHANCEMENT("Gameplay.SkipSMTutorial"), 0)) {
             const std::bitset<RC_MAX> inReach = Logic::GetStartChecks(*SaveData(), LEVEL_B_SPIRAL_MOUNTAIN);
             for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
@@ -92,6 +100,11 @@ static void RegisterNewFile_Init() {
                 }
             }
         }
+    });
+
+    COND_VB_SHOULD(VB_FF_PATTERN_ROLL, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        fileProgressFlag_setN(FILEPROG_D3_FF_PATTERN, Hash(std::string(SaveData()->seed) + " furnace fun") & 0xFF, 8);
+        *should = false;
     });
 }
 

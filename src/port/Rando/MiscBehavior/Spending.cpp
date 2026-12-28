@@ -9,6 +9,7 @@
 #include <algorithm>
 
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Patches/Patches.h"
 #include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Rando.h"
 #include "port/ShipInit.hpp"
@@ -37,6 +38,9 @@ static s32 GetJiggiesFor(Actor* picture) {
 }
 
 static void RegisterSpending_Init() {
+    const bool hasDoorCosts = IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_NOTE_DOORS];
+    NoteDoorNumbers_SetCosts(hasDoorCosts ? SaveData()->noteDoors : nullptr, hasDoorCosts ? RANDO_NOTE_DOORS : 0);
+
     COND_VB_SHOULD(VB_SPEND_JIGSAW_JIGGY, EVENT_PRIORITY_NORMAL, IS_RANDO, { *should = false; });
 
     COND_VB_SHOULD(VB_SPEND_MUMBO_TOKENS, EVENT_PRIORITY_NORMAL, IS_RANDO, { *should = false; });
