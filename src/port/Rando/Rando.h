@@ -27,7 +27,7 @@ inline bool IsPlaced(RandoCheckId randoCheckId) {
 bool IsShuffled(RandoCheckId randoCheckId);
 void SetLabel(RandoSaveData* rando, RandoCheckId randoCheckId, std::string_view itemName, std::string_view playerName);
 const RandoSaveLabel* GetLabel(RandoCheckId randoCheckId);
-std::string GetLabelText(RandoCheckId randoCheckId);
+std::string GetLabelText(RandoCheckId randoCheckId, RandoItemId randoItemId);
 uint32_t GetPlacementHash(const RandoSaveData& rando);
 uint32_t GetPlacementHash();
 void SetRoomGame(const RandoSaveData* game);

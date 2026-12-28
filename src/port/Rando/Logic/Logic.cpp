@@ -141,6 +141,7 @@ State GetStartState(const RandoSaveData& rando) {
     state.abilities = (uint32_t)rando.randoSaveOptions[RO_STARTING_ABILITIES];
     state.abilities.set(ABILITY_A_HOLD_A_JUMP_HIGHER);
     state.abilities.set(ABILITY_13_1ST_NOTEDOOR);
+    state.notesPerItem = (int16_t)GetNotesPerItem(rando.randoSaveOptions);
     std::copy(std::begin(rando.noteDoors), std::end(rando.noteDoors), state.noteDoors.begin());
     return state;
 }
@@ -166,7 +167,7 @@ void Collect(State& state, RandoItemId randoItemId) {
             state.tokens++;
             break;
         case RITYPE_MUSIC_NOTE:
-            state.notes++;
+            state.notes += state.notesPerItem;
             break;
         case RITYPE_TRANSFORMATION:
             state.transformations.set(item.param);

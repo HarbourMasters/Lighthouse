@@ -44,10 +44,12 @@ void Anchor::AdoptRemoteCheck(s32 randoCheckId, uint32_t clientId) {
 
     if (!wasCollected && Rando::IsShuffled(check) && ShouldShowNotifications() &&
         CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
+        const RandoItemId randoItemId = RANDO_SAVE_CHECKS[check].randoItemId;
+        const std::string label = Rando::GetLabelText(check, randoItemId);
         Notification::Emit({
             .prefix = GetClientName(clientId),
             .message = "collected",
-            .suffix = Rando::StaticData::GetNameWithArticle(RANDO_SAVE_CHECKS[check].randoItemId),
+            .suffix = label.empty() ? Rando::StaticData::GetNameWithArticle(randoItemId) : label,
         });
     }
 }
