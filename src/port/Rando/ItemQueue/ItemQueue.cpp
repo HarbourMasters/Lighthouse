@@ -292,7 +292,7 @@ static void TakeItems(const Logic::State& taken) {
 }
 
 static RandoCheckId GetJinjoReward(int32_t levelId) {
-    return StaticData::GetCheckByFlag(RCTYPE_JIGGY, 10 * levelId - 9);
+    return levelId != LEVEL_6_LAIR ? StaticData::GetCheckByFlag(RCTYPE_JIGGY, 10 * levelId - 9) : RC_UNKNOWN;
 }
 
 void SetTeamChecks(const std::vector<uint8_t>& collected) {
