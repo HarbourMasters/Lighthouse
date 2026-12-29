@@ -4,6 +4,7 @@
 #include "enums.h"
 
 #ifdef __cplusplus
+#include <string>
 extern "C" {
 #endif
 
@@ -40,4 +41,7 @@ void GameStatus_SetWindowTitle(int map_id);
 
 #ifdef __cplusplus
 }
+
+// [port] Build the same title text used by the game window.
+std::string GameStatus_GetWindowTitle(int map_id);
 #endif

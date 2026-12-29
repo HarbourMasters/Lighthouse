@@ -2,6 +2,7 @@
 #include "ShipUtils.h"
 #include <cstdio>
 #include <cstring>
+#include <string>
 #include <utility>
 #include <spdlog/spdlog.h>
 #include <SDL2/SDL.h>
@@ -198,7 +199,7 @@ static const char* trimName(const char* name) {
     return buf;
 }
 
-extern "C" void GameStatus_SetWindowTitle(int map_id) {
+static std::string BuildWindowTitle(int map_id) {
     enum level_e level = map_getLevel((enum map_e)map_id);
     const char* levelName;
     // Override the level name for file select
@@ -266,18 +267,28 @@ extern "C" void GameStatus_SetWindowTitle(int map_id) {
              "[\xE2\x8F\xB1\xEF\xB8\x8F%s]",
              levelName, noteStr, jiggyStr, hcStr, tokenStr, timeStr);
 
+    return title;
+}
+
+std::string GameStatus_GetWindowTitle(int map_id) {
+    return BuildWindowTitle(map_id);
+}
+
+extern "C" void GameStatus_SetWindowTitle(int map_id) {
+    const std::string title = GameStatus_GetWindowTitle(map_id);
+
 #ifdef _WIN32
     HWND hwnd = ResolveGameWindow();
     if (hwnd) {
         // SetWindowTextW passes through libultraship's ANSI gfx_sdl_wnd_proc, which turns emoji into question marks.
         wchar_t wideTitle[256];
-        MultiByteToWideChar(CP_UTF8, 0, title, -1, wideTitle, ARRAYSIZE(wideTitle));
+        MultiByteToWideChar(CP_UTF8, 0, title.c_str(), -1, wideTitle, ARRAYSIZE(wideTitle));
         DefWindowProcW(hwnd, WM_SETTEXT, 0, (LPARAM)wideTitle);
     }
 #else
     for (Uint32 id = 1; id <= 16; id++) {
         if (SDL_Window* window = SDL_GetWindowFromID(id)) {
-            SDL_SetWindowTitle(window, title);
+            SDL_SetWindowTitle(window, title.c_str());
             break;
         }
     }

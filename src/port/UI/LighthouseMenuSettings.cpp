@@ -10,6 +10,7 @@
 #include "port/Controller/ControlSchemes.h"
 #include "port/Localization/Language.h"
 #include "port/Save/SaveConverter.h"
+#include "port/Network/Discord/DiscordRichPresence.h"
 #include "UIWidgets.hpp"
 #include <cmath>
 #include <fast/Fast3dGui.h>
@@ -226,6 +227,14 @@ void LighthouseMenu::AddMenuSettings() {
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip(
             "Search input box gets autofocus when visible. Does not affect using other widgets."));
+#if defined(_WIN32) || defined(__linux__) || defined(__APPLE__)
+    AddWidget(path, "Discord Rich Presence", WIDGET_CVAR_CHECKBOX)
+        .CVar(CVAR_SETTING("DiscordRichPresence"))
+        .RaceDisable(false)
+        .Callback([](WidgetInfo&) { DiscordRichPresence::Update(); })
+        .Options(CheckboxOptions().Tooltip(
+            "Displays your game activity on Discord. It shows your current game mode, location and Anchor activity."));
+#endif
     AddWidget(path, "Open App Files Folder", WIDGET_BUTTON)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .RaceDisable(false)

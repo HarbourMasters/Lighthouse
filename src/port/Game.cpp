@@ -30,6 +30,7 @@
 #include "Interpolation/FrameInterpolation.h"
 #include "Nametag/Nametag.h"
 #include "Network/Anchor/Anchor.h"
+#include "Network/Discord/DiscordRichPresence.h"
 #include "OS/OS.h"
 #include "Patches/Patches.h"
 #include "ShipUtils.h"
@@ -405,8 +406,14 @@ void push_frame() {
     // Refresh window title stats once per second (every 30 game ticks). The
     // window belongs to the other thread, so hand the call over.
     if (++sTitleCounter >= 30) {
+        static std::string lastTitle;
         sTitleCounter = 0;
         sTitleMap = gsworld_getMap();
+        const std::string title = GameStatus_GetWindowTitle(sTitleMap);
+        if (title != lastTitle) {
+            lastTitle = title;
+            DiscordRichPresence::Update();
+        }
         Graphics_RunOnRenderThread([](void*) { GameStatus_SetWindowTitle(sTitleMap); }, nullptr);
     }
 
