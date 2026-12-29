@@ -18,7 +18,7 @@ bool AddItem(RandoItemId randoItemId, int32_t index);
 int32_t GetNextItemIndex();
 void SetCollected(RandoCheckId randoCheckId, bool collected);
 void AddTrap(RandoItemId randoItemId);
-void AdoptCheck(RandoCheckId randoCheckId);
+void AdoptCheck(RandoCheckId randoCheckId, bool isFromStart = false);
 bool IsGiving();
 std::vector<uint8_t> GetTeamChecks();
 void SetTeamChecks(const std::vector<uint8_t>& collected);
