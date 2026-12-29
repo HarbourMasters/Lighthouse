@@ -32,9 +32,8 @@ static const std::unordered_map<int32_t, const char*> kMolehillLabels = {
     { RO_MOLEHILLS_BETWEEN_MOLEHILLS, "Between Molehills" },
 };
 
-static constexpr int32_t kNoteBundleSizes[] = { 1, 5, 10, 20, 25, 50, 100 };
-static const std::vector<const char*> kNoteBundleLabels = { "Off",      "5 Notes",  "10 Notes", "20 Notes",
-                                                            "25 Notes", "50 Notes", "100 Notes" };
+static constexpr int32_t kNoteBundleSizes[] = { 1, 10, 20 };
+static const std::vector<const char*> kNoteBundleLabels = { "Off", "10 Notes", "20 Notes" };
 
 static const std::pair<enum ability_e, const char*> kStartingAbilities[] = {
     { ABILITY_0_BARGE, "Beak Barge" },

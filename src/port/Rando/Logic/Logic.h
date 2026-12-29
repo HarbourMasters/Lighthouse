@@ -36,7 +36,7 @@ constexpr int32_t kNotesALevel = 100;
 // How many notes one note item is worth. Only shuffled notes are bundled.
 inline int32_t GetNotesPerItem(const int32_t* options) {
     const int32_t size = options[RO_NOTE_BUNDLE_SIZE];
-    return options[RO_SHUFFLE_MUSIC_NOTES] && size > 1 && kNotesALevel % size == 0 ? size : 1;
+    return options[RO_SHUFFLE_MUSIC_NOTES] && (size == 10 || size == 20) ? size : 1;
 }
 
 struct State {
