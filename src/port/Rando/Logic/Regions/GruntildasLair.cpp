@@ -23,7 +23,7 @@ static RegisterShipInitFunc initFunc([]() {
             // so it's debatable whether the TTC Lobby should require climb, since the player can ignore the requirement
             // and get to the map without it.
             CONNECTION(RR_GRUNTILDAS_LAIR_NEAR_ENTRANCE_TREASURE_TROVE_COVE,    CAN_USE_ABILITY(ABILITY_5_CLIMB)),
-            CONNECTION(RR_GRUNTILDAS_LAIR_NEAR_ENTRANCE_CLANKERS_CAVERN,        CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP) || CAN_USE_ABILITY(ABILITY_10_TALON_TROT)),
+            CONNECTION(RR_GRUNTILDAS_LAIR_NEAR_ENTRANCE_CLANKERS_CAVERN,        CAN_USE_ABILITY(ABILITY_8_FLAP_FLIP)),
             CONNECTION(RR_GRUNTILDAS_LAIR_NEAR_ORANGE_CAULDRON_1,               true),
             CONNECTION(RR_GRUNTILDAS_LAIR_PAST_NOTE_DOOR_50,                    true),
         },
