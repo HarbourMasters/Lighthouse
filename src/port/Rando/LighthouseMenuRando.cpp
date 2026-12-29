@@ -225,6 +225,11 @@ void LighthouseMenu::AddMenuRando() {
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_NOTE_DOORS].cvar)
         .Options(
             CheckboxOptions().Tooltip("Gives each note door a different cost. The last one still needs 810 notes."));
+    AddWidget(path, "Shuffle Switches", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_SWITCHES].cvar)
+        .Options(CheckboxOptions().Tooltip(
+            "Shuffles the witch switches and six of the lair's switches among their fifteen spots."));
     AddWidget(path, "Shuffle World Entrances", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_WORLD_ENTRANCES].cvar)

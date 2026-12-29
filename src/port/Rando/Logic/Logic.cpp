@@ -155,6 +155,7 @@ State GetStartState(const RandoSaveData& rando) {
     std::copy(std::begin(rando.noteDoors), std::end(rando.noteDoors), state.noteDoors.begin());
     std::copy(std::begin(rando.worldEntrances), std::end(rando.worldEntrances), state.worldEntrances.begin());
     std::copy(std::begin(rando.worldPuzzles), std::end(rando.worldPuzzles), state.worldPuzzles.begin());
+    std::copy(std::begin(rando.switches), std::end(rando.switches), state.switches.begin());
     state.hasShuffledEntrances = rando.randoSaveOptions[RO_SHUFFLE_WORLD_ENTRANCES] != RO_GENERIC_OFF;
     return state;
 }
@@ -204,6 +205,15 @@ static RandoRegionId GetDestination(const State& state, int32_t from, RandoRegio
     return to;
 }
 
+static RandoEventId GetSwitchAt(const State& state, RandoEventId event) {
+    for (int32_t place = 0; place < RANDO_SWITCHES; place++) {
+        if (StaticData::Switches[place].randoEventId == event) {
+            return StaticData::Switches[state.switches[place]].randoEventId;
+        }
+    }
+    return event;
+}
+
 std::bitset<RC_MAX> Sweep(State& state, const Placement& placement, const std::bitset<RC_MAX>& counted) {
     std::bitset<RC_MAX> reached;
     state.regions.set(kStartRegion);
@@ -222,8 +232,9 @@ std::bitset<RC_MAX> Sweep(State& state, const Placement& placement, const std::b
                 }
             }
             for (const EventRule& event : region.events) {
-                if (!state.events[event.randoEventId] && event.rule(state)) {
-                    state.events.set(event.randoEventId);
+                const RandoEventId reached = GetSwitchAt(state, event.randoEventId);
+                if (!state.events[reached] && event.rule(state)) {
+                    state.events.set(reached);
                     changed = true;
                 }
             }
@@ -317,9 +328,11 @@ static void PlaceLayout(RandoSaveData* rando, uint32_t attempt, uint32_t swaps,
                         Placement placement) {
     std::copy(kWorldOrder.begin(), kWorldOrder.end(), rando->worldEntrances);
     std::copy(kWorldOrder.begin(), kWorldOrder.end(), rando->worldPuzzles);
+    std::copy(kSwitchOrder.begin(), kSwitchOrder.end(), rando->switches);
     const bool hasEntrances = rando->randoSaveOptions[RO_SHUFFLE_WORLD_ENTRANCES];
     const bool hasPuzzles = rando->randoSaveOptions[RO_SHUFFLE_WORLD_PUZZLES];
-    if (!hasEntrances && !hasPuzzles) {
+    const bool hasSwitches = rando->randoSaveOptions[RO_SHUFFLE_SWITCHES];
+    if (!hasEntrances && !hasPuzzles && !hasSwitches) {
         return;
     }
     for (const RandoCheckId check : checkPool) {
@@ -328,10 +341,14 @@ static void PlaceLayout(RandoSaveData* rando, uint32_t attempt, uint32_t swaps,
     const bool isGlitchless = rando->randoSaveOptions[RO_LOGIC] == RO_LOGIC_GLITCHLESS;
     std::mt19937 random(Hash(std::string(rando->seed) + " worlds") + attempt);
     for (uint32_t swap = 0; swap < swaps; swap++) {
-        int8_t* order =
-            hasEntrances && (!hasPuzzles || random() % 2 == 0) ? rando->worldEntrances : rando->worldPuzzles;
-        int8_t& a = order[random() % RANDO_WORLDS];
-        int8_t& b = order[random() % RANDO_WORLDS];
+        int8_t* order = rando->switches;
+        uint32_t count = RANDO_SWITCHES;
+        if (!hasSwitches || ((hasEntrances || hasPuzzles) && random() % 3 != 0)) {
+            order = hasEntrances && (!hasPuzzles || random() % 2 == 0) ? rando->worldEntrances : rando->worldPuzzles;
+            count = RANDO_WORLDS;
+        }
+        int8_t& a = order[random() % count];
+        int8_t& b = order[random() % count];
         std::swap(a, b);
         if (isGlitchless && !IsBeatableOwning(*rando, itemPool, placement)) {
             std::swap(a, b);
@@ -344,8 +361,9 @@ void Generate(RandoSaveData* rando) {
     std::vector<RandoItemId> itemPool;
     GeneratePools(*rando, checkPool, itemPool);
     const bool movesAtMolehills = rando->randoSaveOptions[RO_SHUFFLE_MOLEHILLS] == RO_MOLEHILLS_BETWEEN_MOLEHILLS;
-    const bool shufflesLayout =
-        rando->randoSaveOptions[RO_SHUFFLE_WORLD_ENTRANCES] || rando->randoSaveOptions[RO_SHUFFLE_WORLD_PUZZLES];
+    const bool shufflesLayout = rando->randoSaveOptions[RO_SHUFFLE_WORLD_ENTRANCES] ||
+                                rando->randoSaveOptions[RO_SHUFFLE_WORLD_PUZZLES] ||
+                                rando->randoSaveOptions[RO_SHUFFLE_SWITCHES];
     const uint32_t attempts = shufflesLayout ? kLayoutFillAttempts : kFillAttempts;
 
     Placement vanilla{};

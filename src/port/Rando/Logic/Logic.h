@@ -32,6 +32,7 @@ enum NoteDoor {
 constexpr std::array<int16_t, RANDO_NOTE_DOORS> kNoteDoors = { 50, 180, 260, 350, 450, 640, 765, 810 };
 
 constexpr std::array<int8_t, RANDO_WORLDS> kWorldOrder = { 0, 1, 2, 3, 4, 5, 6, 7, 8 };
+constexpr std::array<int8_t, RANDO_SWITCHES> kSwitchOrder = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 };
 
 constexpr int32_t kNotesALevel = 100;
 
@@ -52,6 +53,7 @@ struct State {
     std::array<int16_t, RANDO_NOTE_DOORS> noteDoors = kNoteDoors;
     std::array<int8_t, RANDO_WORLDS> worldEntrances = kWorldOrder;
     std::array<int8_t, RANDO_WORLDS> worldPuzzles = kWorldOrder;
+    std::array<int8_t, RANDO_SWITCHES> switches = kSwitchOrder;
     bool hasShuffledEntrances = false;
     std::bitset<RA_MAX> events;
     std::bitset<RR_MAX> regions;
@@ -59,8 +61,8 @@ struct State {
         return abilities == other.abilities && jiggies == other.jiggies && notes == other.notes &&
                tokens == other.tokens && jinjos == other.jinjos && transformations == other.transformations &&
                noteDoors == other.noteDoors && worldEntrances == other.worldEntrances &&
-               worldPuzzles == other.worldPuzzles && hasShuffledEntrances == other.hasShuffledEntrances &&
-               events == other.events && regions == other.regions;
+               worldPuzzles == other.worldPuzzles && switches == other.switches &&
+               hasShuffledEntrances == other.hasShuffledEntrances && events == other.events && regions == other.regions;
     }
 };
 

@@ -1345,6 +1345,17 @@ typedef enum VBehaviorID {
     // - `*Actor` (the grate or pipe)
     VB_LAIR_GRATE_OR_PIPE_ALREADY_UP,
 
+    // A switch for the BGS puzzle grate or a CC lobby pipe pressed. A listener that returns false skips the press.
+    // #### `result`
+    // ```c
+    // !mapSpecificFlags_get(0)
+    // !mapSpecificFlags_get(1)
+    // !mapSpecificFlags_get(2)
+    // ```
+    // #### `args`
+    // - `*ActorMarker` (the switch)
+    VB_PRESS_LAIR_PIPE_SWITCH,
+
     // Lair water switch 3's drain starting as its countdown runs out. A listener that returns false keeps the water up.
     // #### `result`
     // ```c

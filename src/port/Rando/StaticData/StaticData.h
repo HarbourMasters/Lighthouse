@@ -53,6 +53,13 @@ struct RandoStaticWorld {
     actor_e doorActor;
 };
 
+struct RandoStaticSwitch {
+    RandoEventId randoEventId;
+    actor_e actorId;
+    file_progress_e sceneFlag;
+    int32_t exit;
+};
+
 struct RandoStaticOption {
     RandoOptionId randoOptionId;
     const char* name;
@@ -64,6 +71,7 @@ extern const RandoStaticCheck Checks[RC_MAX];
 extern const RandoStaticItem Items[RI_MAX];
 extern const RandoStaticOption Options[RO_MAX];
 extern const RandoStaticWorld Worlds[RANDO_WORLDS];
+extern const RandoStaticSwitch Switches[RANDO_SWITCHES];
 
 // Whether a file with these options shuffles a check.
 inline bool IsShuffledBy(const int32_t* options, RandoCheckId randoCheckId) {
