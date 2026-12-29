@@ -51,6 +51,32 @@ static void CountsFromJSON(const json& j, uint16_t (&counts)[RI_MAX]) {
     }
 }
 
+static ordered_json OrderToJSON(const int8_t (&order)[RANDO_WORLDS]) {
+    ordered_json j = ordered_json::object();
+    for (int32_t door = 0; door < RANDO_WORLDS; door++) {
+        j[StaticData::Worlds[door].name] = StaticData::Worlds[order[door]].name;
+    }
+    return j;
+}
+
+static void OrderFromJSON(const json& j, const char* key, int8_t (&order)[RANDO_WORLDS]) {
+    std::copy(Logic::kWorldOrder.begin(), Logic::kWorldOrder.end(), order);
+    if (!j.contains(key)) {
+        return;
+    }
+    for (const auto& saved : j.at(key).items()) {
+        const std::string held = saved.value().get<std::string>();
+        const int32_t door = StaticData::GetWorldByName(saved.key());
+        if (door >= RANDO_WORLDS || StaticData::GetWorldByName(held) >= RANDO_WORLDS) {
+            throw std::runtime_error("This build doesn't have " + (door >= RANDO_WORLDS ? saved.key() : held) + ".");
+        }
+        order[door] = (int8_t)StaticData::GetWorldByName(held);
+    }
+    if (!std::is_permutation(std::begin(order), std::end(order), Logic::kWorldOrder.begin())) {
+        throw std::runtime_error("Its worlds don't match this build's.");
+    }
+}
+
 ordered_json ToJSON(const RandoSaveData& rando, bool withProgress) {
     ordered_json checks = ordered_json::object();
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
@@ -83,6 +109,8 @@ ordered_json ToJSON(const RandoSaveData& rando, bool withProgress) {
     j["seed"] = rando.seed;
     j["options"] = options;
     j["noteDoors"] = rando.noteDoors;
+    j["worldEntrances"] = OrderToJSON(rando.worldEntrances);
+    j["worldPuzzles"] = OrderToJSON(rando.worldPuzzles);
     j["checks"] = checks;
     if (withProgress && rando.nextOutsideIndex != 0) {
         j["outsideItems"] = CountsToJSON(rando.outsideItems);
@@ -120,6 +148,8 @@ void FromJSON(const json& j, RandoSaveData* rando) {
         throw std::runtime_error("Its note doors don't match this build's.");
     }
     std::copy(noteDoors.begin(), noteDoors.end(), rando->noteDoors);
+    OrderFromJSON(j, "worldEntrances", rando->worldEntrances);
+    OrderFromJSON(j, "worldPuzzles", rando->worldPuzzles);
     for (const auto& saved : j.at("checks").items()) {
         const RandoCheckId check = StaticData::GetCheckByKey(saved.key());
         const RandoItemId item = StaticData::GetItemByKey(saved.value().at("item").get<std::string>());

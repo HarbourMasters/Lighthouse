@@ -225,6 +225,14 @@ void LighthouseMenu::AddMenuRando() {
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_NOTE_DOORS].cvar)
         .Options(
             CheckboxOptions().Tooltip("Gives each note door a different cost. The last one still needs 810 notes."));
+    AddWidget(path, "Shuffle World Entrances", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_WORLD_ENTRANCES].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles which world each entrance leads to."));
+    AddWidget(path, "Shuffle World Puzzles", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_WORLD_PUZZLES].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles the jigsaw puzzle locations."));
 
     path.column = SECTION_COLUMN_2;
 

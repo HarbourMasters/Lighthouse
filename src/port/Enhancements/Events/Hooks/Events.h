@@ -1383,6 +1383,24 @@ typedef enum VBehaviorID {
     // - `*Actor` (the door)
     VB_LEVELDOOR_OPENING,
 
+    // A finished jigsaw picture setting the flag that opens its world's door.
+    // #### `result`
+    // ```c
+    // this->actorTypeSpecificField < 0xA
+    // ```
+    // #### `args`
+    // - `*Actor` (the picture)
+    VB_PICTURE_OPEN_LEVELDOOR,
+
+    // A level door set open as it loads, if its jigsaw picture is finished.
+    // #### `result`
+    // ```c
+    // !sp34 // VB_LEVELDOOR_OPENING's result
+    // ```
+    // #### `args`
+    // - `*Actor` (the door)
+    VB_LEVELDOOR_OPEN_FROM_PICTURE,
+
     // FP's witch switch pressed, which its lair door waits on.
     // #### `result`
     // ```c

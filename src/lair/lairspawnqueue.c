@@ -1330,7 +1330,8 @@ void func_80388524(Actor *this) {
 
     func_802D3D74(this);
     if (!this->initialized) {
-        if (!sp34) {
+//      if (!sp34) {
+        if (EventSystem_Should(VB_LEVELDOOR_OPEN_FROM_PICTURE, !sp34, this)) {
             switch(this->modelCacheIndex){
                 case ACTOR_2E5_LARGE_DOOR_TO_FINAL_BATTLE://L80388630
                     if (!fileProgressFlag_get(FILEPROG_E2_DOOR_OF_GRUNTY_OPEN) && jigsawPicture_isJigsawPictureComplete(0xA)) {

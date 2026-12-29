@@ -72,7 +72,8 @@ void afterPictureComplete(ActorMarker *marker) {
     u32 temp_t6;
 
     this = marker_getActor(reinterpret_cast(ActorMarker *, marker));
-    if (this->actorTypeSpecificField < 0xA) {
+//  if (this->actorTypeSpecificField < 0xA) {
+    if (EventSystem_Should(VB_PICTURE_OPEN_LEVELDOOR, this->actorTypeSpecificField < 0xA, this)) {
         levelSpecificFlags_set(getLevelSpecificOpenFlag(this), true);
         return;
     }

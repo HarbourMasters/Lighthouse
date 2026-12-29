@@ -152,7 +152,9 @@ static void RegisterMolehill_Init() {
     });
 
     COND_VB_SHOULD(VB_LAIR_BOTTLES_LEVEL_MOVES, EVENT_PRIORITY_NORMAL,
-                   IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MOLEHILLS], { *should = false; });
+                   IS_RANDO &&
+                       (RANDO_SAVE_OPTIONS[RO_SHUFFLE_MOLEHILLS] || RANDO_SAVE_OPTIONS[RO_SHUFFLE_WORLD_ENTRANCES]),
+                   { *should = false; });
 
     COND_HOOK(OnDialogLoaded, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
         auto* ev = (OnDialogLoaded*)event;

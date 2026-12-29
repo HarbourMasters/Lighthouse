@@ -101,6 +101,8 @@ typedef enum {
     RO_SHUFFLE_NOTE_DOORS,
     RO_SHUFFLE_STOP_N_SWOP,
     RO_SHUFFLE_TRANSFORMATIONS,
+    RO_SHUFFLE_WORLD_ENTRANCES,
+    RO_SHUFFLE_WORLD_PUZZLES,
     RO_STARTING_ABILITIES,
     RO_STARTING_CONSUMABLES,
     RO_TRAPS,
@@ -142,11 +144,14 @@ typedef struct {
 } RandoSaveLabel;
 
 #define RANDO_NOTE_DOORS 8
+#define RANDO_WORLDS 9
 
 typedef struct {
     char seed[32];
     int32_t randoSaveOptions[RO_MAX];
     int16_t noteDoors[RANDO_NOTE_DOORS];
+    int8_t worldEntrances[RANDO_WORLDS];
+    int8_t worldPuzzles[RANDO_WORLDS];
     RandoSaveCheck randoSaveChecks[RC_MAX];
     RandoSaveLabel randoSaveLabels[RC_MAX];
     uint16_t outsideItems[RI_MAX];

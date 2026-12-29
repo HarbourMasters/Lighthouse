@@ -31,6 +31,8 @@ enum NoteDoor {
 
 constexpr std::array<int16_t, RANDO_NOTE_DOORS> kNoteDoors = { 50, 180, 260, 350, 450, 640, 765, 810 };
 
+constexpr std::array<int8_t, RANDO_WORLDS> kWorldOrder = { 0, 1, 2, 3, 4, 5, 6, 7, 8 };
+
 constexpr int32_t kNotesALevel = 100;
 
 // How many notes one note item is worth. Only shuffled notes are bundled.
@@ -48,12 +50,17 @@ struct State {
     std::array<int8_t, LEVEL_D_CUTSCENE + 1> jinjos{};
     std::bitset<TRANSFORM_7_WISHWASHY + 1> transformations;
     std::array<int16_t, RANDO_NOTE_DOORS> noteDoors = kNoteDoors;
+    std::array<int8_t, RANDO_WORLDS> worldEntrances = kWorldOrder;
+    std::array<int8_t, RANDO_WORLDS> worldPuzzles = kWorldOrder;
+    bool hasShuffledEntrances = false;
     std::bitset<RA_MAX> events;
     std::bitset<RR_MAX> regions;
     bool operator==(const State& other) const {
         return abilities == other.abilities && jiggies == other.jiggies && notes == other.notes &&
                tokens == other.tokens && jinjos == other.jinjos && transformations == other.transformations &&
-               noteDoors == other.noteDoors && events == other.events && regions == other.regions;
+               noteDoors == other.noteDoors && worldEntrances == other.worldEntrances &&
+               worldPuzzles == other.worldPuzzles && hasShuffledEntrances == other.hasShuffledEntrances &&
+               events == other.events && regions == other.regions;
     }
 };
 
@@ -152,7 +159,7 @@ void ApplyNoLogic(std::vector<RandoCheckId> checkPool, std::vector<RandoItemId> 
                   std::mt19937& random, bool movesAtMolehills);
 bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& checkPool,
                           std::vector<RandoItemId> itemPool, Placement& placement, std::mt19937& random,
-                          bool movesAtMolehills);
+                          bool movesAtMolehills, size_t maxRepairs);
 
 std::vector<std::string> Validate();
 } // namespace Logic

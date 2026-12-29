@@ -88,7 +88,7 @@ static bool FitsCheck(RandoCheckId randoCheckId, RandoItemId randoItemId, bool m
 
 bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& checkPool,
                           std::vector<RandoItemId> itemPool, Placement& placement, std::mt19937& random,
-                          bool movesAtMolehills) {
+                          bool movesAtMolehills, size_t maxRepairs) {
     for (const RandoCheckId check : checkPool) {
         placement[check] = RI_UNKNOWN;
     }
@@ -105,7 +105,6 @@ bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& c
     std::array<int32_t, RI_MAX> failed;
     failed.fill(kMaxRun + 1);
 
-    const size_t maxRepairs = itemPool.size() * 4;
     size_t repairs = 0;
     while (!itemPool.empty()) {
         const RandoItemId item = itemPool.back();
