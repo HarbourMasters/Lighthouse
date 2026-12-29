@@ -233,7 +233,7 @@ void LighthouseMenu::AddMenuSettings() {
         .RaceDisable(false)
         .Callback([](WidgetInfo&) { DiscordRichPresence::Update(); })
         .Options(CheckboxOptions().Tooltip(
-            "Displays your game activity on Discord. It shows your current game mode, location and Anchor activity."));
+            "Displays your game activity on Discord. It shows your current location and obtained collectibles."));
 #endif
     AddWidget(path, "Open App Files Folder", WIDGET_BUTTON)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
