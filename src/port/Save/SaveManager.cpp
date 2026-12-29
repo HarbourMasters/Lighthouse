@@ -39,8 +39,15 @@ extern u8 gCompletedBottlesBonusGames[7];
 using nlohmann::json;
 using nlohmann::ordered_json;
 namespace fs = std::filesystem;
-const std::string savesFolderPathString(Ship::Context::GetPathRelativeToAppDirectory("saves"));
-const std::filesystem::path savesFolderPath(savesFolderPathString);
+static const std::string& savesFolderPathString() {
+    static const std::string path(Ship::Context::GetPathRelativeToAppDirectory("saves"));
+    return path;
+}
+
+static const std::filesystem::path& savesFolderPath() {
+    static const std::filesystem::path path(savesFolderPathString());
+    return path;
+}
 #ifdef USE_RETROACHIEVEMENTS
 static std::string sGlobalOwner;
 #endif
@@ -49,7 +56,7 @@ int16_t selectedFileNum = DEFAULT_FILE_NUM;
 
 std::string SaveManager_GetSavePath(const std::string& filename) {
     std::string romName = GetActiveRomhackBasename();
-    std::string dir = romName.empty() ? savesFolderPathString
+    std::string dir = romName.empty() ? savesFolderPathString()
                                       : Ship::Context::GetPathRelativeToAppDirectory("saves/~romhacks/" + romName);
     std::error_code ec;
     fs::create_directories(dir, ec);
@@ -936,9 +943,9 @@ void SaveManager_SetGlobalOwner(const std::string& owner) {
 #endif
 
 void SaveManager_MoveInvalidSaveFile(const std::filesystem::path& fileName, const std::string& message) {
-    const std::filesystem::path filePath = savesFolderPath / fileName;
+    const std::filesystem::path filePath = savesFolderPath() / fileName;
     const std::filesystem::path backupFilePath =
-        savesFolderPath / (fileName.stem().string() + "_invalid_" + std::to_string(std::time(nullptr)) + ".json");
+        savesFolderPath() / (fileName.stem().string() + "_invalid_" + std::to_string(std::time(nullptr)) + ".json");
 
     try {
         if (std::filesystem::exists(filePath)) {

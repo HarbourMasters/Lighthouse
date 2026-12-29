@@ -215,6 +215,17 @@ cpack
 cmake --build build-cmake --target clean
 ```
 
+## Android
+Android is not an official platform, and this repository doesn't hold an Android app. CI compiles the native library with the NDK so the game keeps building for it, and forks such as [izzy2lost's](https://github.com/izzy2lost/Lighthouse) add the app.
+
+```bash
+cmake -S . -B build-android -GNinja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
+  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_shared \
+  -DUSE_OPENGLES=ON -DSDL_SHARED=ON -DSDL_STATIC=OFF
+cmake --build build-android --target Lighthouse
+```
+
 # Compatible Roms
 Any retail version. See [the readme](https://github.com/HarbourMasters/Lighthouse/blob/develop/README.md#1-verify-your-rom-dump)
 

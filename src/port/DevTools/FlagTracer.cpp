@@ -28,7 +28,7 @@
 #include <dbghelp.h>
 #pragma comment(lib, "dbghelp.lib")
 #define LH_FLAGTRACE_STACKS_WIN 1
-#elif defined(__linux__) || defined(__APPLE__)
+#elif (defined(__linux__) || defined(__APPLE__)) && (!defined(__ANDROID__) || __ANDROID_API__ >= 33)
 #include <cxxabi.h>
 #include <dlfcn.h>
 #include <execinfo.h>
