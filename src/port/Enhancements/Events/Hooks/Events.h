@@ -486,16 +486,6 @@ typedef enum VBehaviorID {
     // - `*Actor` (Bottles)
     VB_PLAY_MOLEHILL_PAD_SOUND,
 
-    // Bottles unlocking Camera Control as he turns off the Spiral Mountain moves' first-use sounds: at the bridge,
-    // when his tutorial is turned down, and for the settings that skip it.
-    // #### `result`
-    // ```c
-    // true
-    // ```
-    // #### `args`
-    // - None
-    VB_SM_BOTTLES_UNLOCK_CAMERA_CONTROL,
-
     // Whether the three moves of Spiral Mountain's attack or jump tutorial are known. Bottles runs the tutorial
     // until they are.
     // #### `result`

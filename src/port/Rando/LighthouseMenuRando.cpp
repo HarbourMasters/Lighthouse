@@ -40,7 +40,6 @@ static const std::pair<enum ability_e, const char*> kStartingAbilities[] = {
     { ABILITY_0_BARGE, "Beak Barge" },
     { ABILITY_1_BEAK_BOMB, "Beak Bomb" },
     { ABILITY_2_BEAK_BUSTER, "Beak Buster" },
-    { ABILITY_3_CAMERA_CONTROL, "Camera Control" },
     { ABILITY_4_CLAW_SWIPE, "Claw Swipe" },
     { ABILITY_5_CLIMB, "Climb" },
     { ABILITY_6_EGGS, "Eggs" },

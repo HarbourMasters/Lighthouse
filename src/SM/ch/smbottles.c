@@ -96,8 +96,7 @@ bool __chSmBottles_isAnySpiralMountainAbilityLearned(void) {
  * played when the player uses an ability for the first time.
  */
 void __chSmBottles_setHasUsedSpiralMountainAbilities(void) {
-//  player_unlockAbility(ABILITY_3_CAMERA_CONTROL);
-    if (EventSystem_Should(VB_SM_BOTTLES_UNLOCK_CAMERA_CONTROL, true)) player_unlockAbility(ABILITY_3_CAMERA_CONTROL);
+    player_unlockAbility(ABILITY_3_CAMERA_CONTROL);
     ability_setUsed(ABILITY_USED_0_JUMP);
     ability_setUsed(ABILITY_USED_1_FLAP);
     ability_setUsed(ABILITY_USED_2_FLIP);

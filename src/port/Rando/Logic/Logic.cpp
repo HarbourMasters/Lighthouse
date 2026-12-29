@@ -139,6 +139,7 @@ void Shuffle(std::vector<RandoItemId>& items, std::mt19937& random) {
 State GetStartState(const RandoSaveData& rando) {
     State state;
     state.abilities = (uint32_t)rando.randoSaveOptions[RO_STARTING_ABILITIES];
+    state.abilities.set(ABILITY_3_CAMERA_CONTROL);
     state.abilities.set(ABILITY_A_HOLD_A_JUMP_HIGHER);
     state.abilities.set(ABILITY_13_1ST_NOTEDOOR);
     state.notesPerItem = (int16_t)GetNotesPerItem(rando.randoSaveOptions);
