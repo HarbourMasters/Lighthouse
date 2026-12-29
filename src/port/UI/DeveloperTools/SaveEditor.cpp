@@ -73,12 +73,6 @@ std::unordered_map<int32_t, int32_t> progressToLevelMap = {
     { FILEPROG_39_CCW_OPEN, LEVEL_8_CLICK_CLOCK_WOOD },
 };
 
-std::vector<actor_e> worldEntranceDoors = {
-    ACTOR_20E_MM_ENTRANCE_DOOR,  ACTOR_211_TTC_ENTRANCE_CHEST_LID, ACTOR_212_CC_ENTRANCE_BARS,
-    ACTOR_210_BGS_ENTRANCE_DOOR, ACTOR_235_FP_ENTRANCE_DOOR_LEFT,  ACTOR_226_GV_ENTRANCE,
-    ACTOR_228_MMM_ENTRANCE_DOOR, ACTOR_20F_RBB_ENTRANCE_DOOR,      ACTOR_234_CCW_ENTRANCE_DOOR,
-};
-
 std::vector<level_e> levelOrder = {
     LEVEL_B_SPIRAL_MOUNTAIN,     LEVEL_6_LAIR,
     LEVEL_1_MUMBOS_MOUNTAIN,     LEVEL_2_TREASURE_TROVE_COVE,
@@ -155,7 +149,8 @@ void SaveEditor_DrawUnlocks() {
                             fileProgressFlag_set((file_progress_e)i, true);
                         }
                         if (suBaddieActorArray != nullptr) {
-                            Actor* door = actorArray_findActorFromActorId(worldEntranceDoors[i - FILEPROG_31_MM_OPEN]);
+                            Actor* door = actorArray_findActorFromActorId(
+                                Rando::StaticData::Worlds[i - FILEPROG_31_MM_OPEN].doorActor);
                             if (door != nullptr) {
                                 door->volatile_initialized = false;
                             }
