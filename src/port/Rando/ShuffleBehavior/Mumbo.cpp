@@ -12,12 +12,19 @@
  *  Mumbo's T. rex talk and his mistake are off. The mistake's second cast
  *  could leave Banjo a washing machine.
  *
+ *  With world entrances shuffled, a transformation can't go through a world's
+ *  door. Skull pads in the lair's lobbies cast them instead. func_8028EFC8
+ *  stops the B press from also attacking.
+ *
  *  A preset reruns the init below. A reward that hasn't fallen yet goes
  *  through the item queue.
  */
 
 #include "Spots.h"
 
+#include <algorithm>
+#include <cmath>
+#include <iterator>
 #include <string>
 
 #include "port/Enhancements/Events/Hooks/Events.h"
@@ -35,6 +42,8 @@ extern f32 D_8037D9C8[3];
 extern f32 D_8037D9E0[3];
 extern f32 D_8037D9D4, D_8037D9D8, D_8037D9EC, D_8037D9F0;
 extern u8 D_8037DDF0;
+
+bool chMumbo_withinHorzDistToPlayer(s32 x, s32 z, s32 dist);
 }
 
 namespace Rando {
@@ -46,9 +55,28 @@ constexpr f32 kCameraReleaseDelay = 0.5f;
 constexpr s32 kCameraMotor = 1;
 constexpr f32 kCameraPosition[3] = { -250.0f, 194.0f, 147.0f };
 constexpr f32 kCameraRotation[3] = { 35.0f, 315.0f, 0.0f };
+constexpr f32 kPadReach = 60.0f;
+constexpr f32 kPadScale = 1.15f;
+
+struct LairPad {
+    enum map_e mapId;
+    enum transformation_e transId;
+    f32 position[3];
+    s32 yaw;
+};
+
+static const LairPad kLairPads[] = {
+    { MAP_69_GL_MM_LOBBY, TRANSFORM_2_TERMITE, { 3767.0f, 0.0f, -1490.0f }, 315 },
+    { MAP_72_GL_BGS_LOBBY, TRANSFORM_5_CROC, { 1106.0f, 0.0f, -30.0f }, 270 },
+    { MAP_6F_GL_FP_LOBBY, TRANSFORM_4_WALRUS, { 3850.0f, 0.0f, 6500.0f }, 252 },
+    { MAP_75_GL_MMM_LOBBY, TRANSFORM_3_PUMPKIN, { 150.0f, 229.0f, 240.0f }, 0 },
+    { MAP_79_GL_CCW_LOBBY, TRANSFORM_6_BEE, { 280.0f, 1000.0f, -3120.0f }, 0 },
+};
+
 static f32 sRewardPosition[3] = { 0.0f, 500.0f, -95.0f };
 static RandoCheckId sReward;
 static RandoItemId sMissing;
+static s32 sCast;
 static f32 sCameraLeft;
 static bool sIsCameraSaved;
 static f32 sSavedPosition[3];
@@ -118,8 +146,96 @@ static void CancelDrop() {
     sIsCameraSaved = false;
 }
 
+static bool OwnsTransformation(s32 transformation) {
+    const RandoCheckId check = GetPaymentCheck(transformation);
+    return ItemQueue::IsEligible(check) &&
+           (!IsPlaced(check) || ItemQueue::GetReceivedCount(StaticData::Checks[check].randoItemId) > 0);
+}
+
+static const LairPad* GetLairPad(s32 map) {
+    const auto pad =
+        std::find_if(std::begin(kLairPads), std::end(kLairPads), [map](const LairPad& p) { return p.mapId == map; });
+    return pad != std::end(kLairPads) ? pad : nullptr;
+}
+
+static void SpawnPad(s32 map) {
+    const LairPad* pad = GetLairPad(map);
+    if (pad == nullptr || actorArray_findActorFromActorId(ACTOR_23D_MUMBO_SWITCH) != nullptr) {
+        return;
+    }
+    f32 position[3] = { pad->position[0], pad->position[1], pad->position[2] };
+    Actor* actor = actor_spawnWithYaw_f32(ACTOR_23D_MUMBO_SWITCH, position, pad->yaw);
+    if (actor != nullptr) {
+        actor->scale = kPadScale;
+    }
+}
+
+static bool IsOnPad(const LairPad& pad) {
+    f32 player[3];
+    player_getPosition(player);
+    return chMumbo_withinHorzDistToPlayer((s32)pad.position[0], (s32)pad.position[2], (s32)kPadReach) &&
+           std::abs(player[1] - pad.position[1]) < kPadReach && player_isStableWithExtraSteps();
+}
+
+static bool CanCast() {
+    return getGameMode() == GAME_MODE_3_NORMAL && func_8028F070() && !gctransition_8030BDC0() &&
+           gcpausemenu_80314B00() && !player_isDead() && !gcdialog_hasCurrentTextId() && !ItemQueue::IsGiving() &&
+           player_movementGroup() == BSGROUP_0_NONE;
+}
+
+static void TurnAway(RandoCheckId payment) {
+    if (ItemQueue::IsEligible(payment)) {
+        sMissing = StaticData::Checks[payment].randoItemId;
+        gcdialog_showDialog(ASSET_DAC_DIALOG_MUMBO_FAIL_TO_BUY, 0, nullptr, nullptr, nullptr, nullptr);
+        sMissing = RI_UNKNOWN;
+    }
+    coMusicPlayer_playMusic(COMUSIC_2C_BUZZER, 22000);
+}
+
+static void UsePad() {
+    const LairPad* pad = GetLairPad(gsworld_getMap());
+    if (pad == nullptr || !IsOnPad(*pad)) {
+        sCast = 0;
+        return;
+    }
+    if (!CanCast()) {
+        return;
+    }
+    if (sCast != 0) {
+        if (player_transform((enum transformation_e)sCast)) {
+            sCast = 0;
+        }
+        return;
+    }
+    s32 buttons[6];
+    func_8028EFC8();
+    controller_copyFaceButtons(0, buttons);
+    if (buttons[FACE_BUTTON(BUTTON_B)] != 1) {
+        return;
+    }
+    if (player_getTransformation() != TRANSFORM_1_BANJO) {
+        sCast = TRANSFORM_1_BANJO;
+    } else if (OwnsTransformation(pad->transId)) {
+        sCast = pad->transId;
+    } else {
+        TurnAway(GetPaymentCheck(pad->transId));
+        return;
+    }
+    coMusicPlayer_playMusic(COMUSIC_1D_MUMBO_TRANSFORMATION, 0x7FFF);
+}
+
+static void EnterMap(s32 prevMap, s32 nextMap) {
+    const bool isAtWorldDoor = map_getLevel((enum map_e)prevMap) != map_getLevel((enum map_e)nextMap);
+    if (isAtWorldDoor && player_getTransformation() != TRANSFORM_1_BANJO) {
+        player_setTransformation(TRANSFORM_1_BANJO);
+    }
+    sCast = 0;
+}
+
 static void RegisterMumbo_Init() {
+    const bool hasEntrances = IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_WORLD_ENTRANCES];
     CancelDrop();
+    sCast = 0;
 
     COND_HOOK(GameFrameUpdate, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) { HoldCamera(); });
     COND_HOOK(OnGameFlagSet, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
@@ -145,12 +261,7 @@ static void RegisterMumbo_Init() {
         if (isPaid ? ItemQueue::GetReceivedCount(own) > 0 : gsworld_getMap() != MAP_7A_GL_CRYPT) {
             return;
         }
-        if (isPaid) {
-            sMissing = own;
-            gcdialog_showDialog(ASSET_DAC_DIALOG_MUMBO_FAIL_TO_BUY, 0, nullptr, nullptr, nullptr, nullptr);
-            sMissing = RI_UNKNOWN;
-        }
-        coMusicPlayer_playMusic(COMUSIC_2C_BUZZER, 22000);
+        TurnAway(check);
         *should = false;
     });
 
@@ -184,6 +295,23 @@ static void RegisterMumbo_Init() {
         }
         if (ItemQueue::GetReceivedCount(own) == 0 && !isPayingForIt) {
             *should = false;
+        }
+    });
+
+    COND_HOOK(OnMapLoad, EVENT_PRIORITY_NORMAL, hasEntrances, [](IEvent* event) {
+        auto* ev = (OnMapLoad*)event;
+        EnterMap(ev->prevMap, ev->nextMap);
+    });
+
+    COND_HOOK(OnMapLoaded, EVENT_PRIORITY_NORMAL, hasEntrances,
+              [](IEvent* event) { SpawnPad(((OnMapLoaded*)event)->nextMap); });
+
+    COND_HOOK(GameFrameUpdate, EVENT_PRIORITY_NORMAL, hasEntrances, [](IEvent* event) { UsePad(); });
+
+    COND_VB_SHOULD(VB_AFFORD_MUMBO_PAD, EVENT_PRIORITY_LOW, hasEntrances, {
+        const LairPad* pad = GetLairPad(gsworld_getMap());
+        if (pad != nullptr) {
+            *should = OwnsTransformation(pad->transId);
         }
     });
 }

@@ -228,7 +228,9 @@ void LighthouseMenu::AddMenuRando() {
     AddWidget(path, "Shuffle World Entrances", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_WORLD_ENTRANCES].cvar)
-        .Options(CheckboxOptions().Tooltip("Shuffles which world each entrance leads to."));
+        .Options(CheckboxOptions().Tooltip(
+            "Shuffles which world each entrance leads to. Transformations wear off at a world's "
+            "entrance, and skull pads in the lair cast the ones you own."));
     AddWidget(path, "Shuffle World Puzzles", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_WORLD_PUZZLES].cvar)
