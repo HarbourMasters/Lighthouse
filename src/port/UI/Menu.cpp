@@ -697,7 +697,7 @@ void Menu::DrawElement() {
         ImVec2 size = ImGui::CalcTextSize(label.c_str());
         headerSizes.push_back(size);
         headerWidth += size.x + style.FramePadding.x * 2;
-        if (label == headerIndex) {
+        if (label != menuOrder.front()) {
             headerWidth += style.ItemSpacing.x;
         }
     }
