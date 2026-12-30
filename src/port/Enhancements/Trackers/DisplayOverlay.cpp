@@ -66,7 +66,7 @@ void DisplayOverlayWindow::Draw() {
             break;
     }
     std::string timerStr = Ship_FormatTimeDisplay(timeToDisplay);
-    ImGui::Text(timerStr.c_str());
+    ImGui::Text("%s", timerStr.c_str());
 
     ImGui::End();
 

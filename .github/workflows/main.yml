@@ -246,3 +246,25 @@ jobs:
               cmake -S . -B build-cmake -DUSE_OPENGLES=ON -DCPU_OPTION=-mcpu=cortex-a53
               cmake --build build-cmake
             '
+
+  build-android:
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    needs: generate-port-o2r
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Install Android SDK components
+        # The versions, ABIs and CMake arguments match izzy2lost's Android fork
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.30.3" "ndk;30.0.15729638" > /dev/null
+      - name: Build
+        run: |
+          export PATH="$ANDROID_HOME/cmake/3.30.3/bin:$PATH"
+          for abi in arm64-v8a armeabi-v7a; do
+            cmake -S . -B build-android/$abi -GNinja -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/30.0.15729638/build/cmake/android.toolchain.cmake" \
+              -DANDROID_ABI=$abi -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_shared \
+              -DUSE_OPENGLES=ON -DSDL_SHARED=ON -DSDL_STATIC=OFF -DUSE_NETWORKING=ON
+            cmake --build build-android/$abi --target Lighthouse
+          done
