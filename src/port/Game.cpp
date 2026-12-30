@@ -406,10 +406,10 @@ void push_frame() {
     // Refresh window title stats once per second (every 30 game ticks). The
     // window belongs to the other thread, so hand the call over.
     if (++sTitleCounter >= 30) {
-        static std::string lastTitle;
+        static GameStatusTitleData lastTitle;
         sTitleCounter = 0;
         sTitleMap = gsworld_getMap();
-        const std::string title = GameStatus_GetWindowTitle(sTitleMap);
+        const GameStatusTitleData title = GameStatus_GetTitleData(sTitleMap);
         if (title != lastTitle) {
             lastTitle = title;
             DiscordRichPresence::Update();

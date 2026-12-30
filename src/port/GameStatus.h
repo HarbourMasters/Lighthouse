@@ -44,4 +44,18 @@ void GameStatus_SetWindowTitle(int map_id);
 
 // [port] Build the same title text used by the game window.
 std::string GameStatus_GetWindowTitle(int map_id);
+
+struct GameStatusTitleData {
+    std::string levelName;
+    std::string notes;
+    std::string jiggies;
+    std::string honeycombs;
+    std::string tokens;
+    bool showStats;
+    bool showTime;
+
+    bool operator==(const GameStatusTitleData&) const = default;
+};
+
+GameStatusTitleData GameStatus_GetTitleData(int map_id);
 #endif

@@ -229,9 +229,9 @@ void LighthouseMenu::AddMenuSettings() {
             "Search input box gets autofocus when visible. Does not affect using other widgets."));
 #if defined(_WIN32) || defined(__linux__) || defined(__APPLE__)
     AddWidget(path, "Discord Rich Presence", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_SETTING("DiscordRichPresence"))
         .RaceDisable(false)
-        .Callback([](WidgetInfo&) { DiscordRichPresence::Update(); })
         .Options(CheckboxOptions().Tooltip(
             "Displays your game activity on Discord. It shows your current location and obtained collectibles."));
 #endif

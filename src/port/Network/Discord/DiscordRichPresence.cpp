@@ -82,8 +82,12 @@ public:
     }
 
     void Update() {
+        const std::optional<PresenceState> presence = GetPresenceState();
+        if (!presence) {
+            return;
+        }
         std::lock_guard<std::mutex> lock(mutex);
-        pendingPresence = GetPresenceState();
+        pendingPresence = presence;
         updatePending = true;
         condition.notify_one();
     }
@@ -133,23 +137,28 @@ private:
 #endif
     }
 
-    [[nodiscard]] static PresenceState GetPresenceState() {
+    [[nodiscard]] static std::optional<PresenceState> GetPresenceState() {
         const enum map_e map = gsworld_getMap();
         if (map == MAP_91_FILE_SELECT) {
-            return { .details = "FILE SELECT" };
+            return std::make_optional<PresenceState>(PresenceState{ .details = "FILE SELECT" });
         }
-        if (getGameMode() != GAME_MODE_3_NORMAL) {
-            return { .details = "TITLE SCREEN" };
+        const enum game_mode_e mode = (enum game_mode_e)getGameMode();
+        if (mode == GAME_MODE_4_PAUSED || mode == GAME_MODE_6_FILE_PLAYBACK || mode == GAME_MODE_7_ATTRACT_DEMO ||
+            mode == GAME_MODE_8_BOTTLES_BONUS || mode == GAME_MODE_9_BANJO_AND_KAZOOIE ||
+            mode == GAME_MODE_A_SNS_PICTURE) {
+            return std::nullopt;
         }
-        const std::string windowTitle = GameStatus_GetWindowTitle(map);
-        const size_t prefixEnd = windowTitle.find(" - ");
-        const size_t stateStart = windowTitle.find(" [", prefixEnd == std::string::npos ? 0 : prefixEnd + 3);
-        const size_t detailsEnd = stateStart == std::string::npos ? windowTitle.size() : stateStart;
-        const std::string details = prefixEnd == std::string::npos
-                                        ? windowTitle
-                                        : windowTitle.substr(prefixEnd + 3, detailsEnd - prefixEnd - 3);
-        const std::string state = stateStart == std::string::npos ? "" : windowTitle.substr(stateStart + 1);
-        return { .details = details, .state = state };
+        if (mode != GAME_MODE_3_NORMAL) {
+            return std::make_optional<PresenceState>(PresenceState{ .details = "TITLE SCREEN" });
+        }
+        const GameStatusTitleData title = GameStatus_GetTitleData(map);
+        if (!title.showStats) {
+            return std::make_optional<PresenceState>(PresenceState{ .details = title.levelName });
+        }
+        const std::string state = std::string("[\xF0\x9F\x8E\xB5") + title.notes + "] [\xF0\x9F\xA7\xA9" +
+                                  title.jiggies + "] [\xF0\x9F\x8D\xAF" + title.honeycombs + "] [\xF0\x9F\x92\x80" +
+                                  title.tokens + "]";
+        return std::make_optional<PresenceState>(PresenceState{ .details = title.levelName, .state = state });
     }
 
     void Run() {
@@ -447,6 +456,7 @@ private:
         }
 #endif
         ready = false;
+        lastPresence.reset();
         receivedData.clear();
     }
 

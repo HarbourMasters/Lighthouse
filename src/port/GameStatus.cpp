@@ -184,29 +184,23 @@ extern "C" u16 GameStatus_GetLevelTime(int map_id) {
     return itemscore_timeScores_get(map_getLevel((enum map_e)map_id));
 }
 
-// Trim leading/trailing whitespace from a string into a static buffer.
-static const char* trimName(const char* name) {
-    static char buf[128];
+// Trim leading/trailing whitespace from a string.
+static std::string trimName(const char* name) {
     while (*name == ' ')
         name++;
     int len = (int)strlen(name);
     while (len > 0 && name[len - 1] == ' ')
         len--;
-    if (len >= (int)sizeof(buf))
-        len = (int)sizeof(buf) - 1;
-    memcpy(buf, name, len);
-    buf[len] = '\0';
-    return buf;
+    if (len >= 128)
+        len = 127;
+    return std::string(name, len);
 }
 
-static std::string BuildWindowTitle(int map_id) {
+GameStatusTitleData GameStatus_GetTitleData(int map_id) {
     enum level_e level = map_getLevel((enum map_e)map_id);
-    const char* levelName;
     // Override the level name for file select
-    if (map_id == MAP_91_FILE_SELECT)
-        levelName = "FILE SELECT";
-    else
-        levelName = trimName(GameStatus_GetMapLevelName(map_id));
+    const std::string levelName =
+        map_id == MAP_91_FILE_SELECT ? "FILE SELECT" : trimName(GameStatus_GetMapLevelName(map_id));
 
     // Determine which stats to hide (mirrors pause menu totals screen logic)
     int hideCollLvl = RomhackConfig_GetHideCollectiblesLevel();
@@ -249,8 +243,19 @@ static std::string BuildWindowTitle(int map_id) {
     else
         snprintf(tokenStr, sizeof(tokenStr), "--");
 
+    return { .levelName = levelName,
+             .notes = noteStr,
+             .jiggies = jiggyStr,
+             .honeycombs = hcStr,
+             .tokens = tokenStr,
+             .showStats = !isNonGameplay,
+             .showTime = !isNonGameplay && showNotes };
+}
+
+std::string GameStatus_GetWindowTitle(int map_id) {
+    const GameStatusTitleData data = GameStatus_GetTitleData(map_id);
     char timeStr[16];
-    if (!isNonGameplay && showNotes) {
+    if (data.showTime) {
         u16 timeSec = GameStatus_GetLevelTime(map_id);
         int hours = timeSec / 3600;
         int minutes = (timeSec / 60) % 60;
@@ -265,13 +270,10 @@ static std::string BuildWindowTitle(int map_id) {
     snprintf(title, sizeof(title),
              "Lighthouse - %s [\xF0\x9F\x8E\xB5%s] [\xF0\x9F\xA7\xA9%s] [\xF0\x9F\x8D\xAF%s] [\xF0\x9F\x92\x80%s] "
              "[\xE2\x8F\xB1\xEF\xB8\x8F%s]",
-             levelName, noteStr, jiggyStr, hcStr, tokenStr, timeStr);
+             data.levelName.c_str(), data.notes.c_str(), data.jiggies.c_str(), data.honeycombs.c_str(),
+             data.tokens.c_str(), timeStr);
 
     return title;
-}
-
-std::string GameStatus_GetWindowTitle(int map_id) {
-    return BuildWindowTitle(map_id);
 }
 
 extern "C" void GameStatus_SetWindowTitle(int map_id) {
