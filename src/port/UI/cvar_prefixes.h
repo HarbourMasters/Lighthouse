@@ -10,3 +10,4 @@
 #define CVAR_GENERAL(var) CVAR_PREFIX_GENERAL "." var
 #define CVAR_REMOTE(var) CVAR_PREFIX_REMOTE "." var
 #define CVAR_REMOTE_ANCHOR(var) CVAR_REMOTE("Anchor." var)
+#define CVAR_REMOTE_DISCORD(var) CVAR_REMOTE("Discord." var)
