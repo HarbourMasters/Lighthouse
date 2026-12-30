@@ -455,7 +455,7 @@ void DrawGrantUnlocks() {
 }
 
 // Index 0 traces every space; the rest are ANCHOR_FLAGSPACE_* ids offset by one.
-static const std::unordered_map<int32_t, const char*> flagTraceSpaces = {
+static const std::vector<std::pair<int32_t, const char*>> flagTraceSpaces = {
     { 0, "All" }, { 1, "File Progress" }, { 2, "Volatile" }, { 3, "Level Specific" }, { 4, "Map Specific" },
 };
 

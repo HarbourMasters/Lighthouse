@@ -25,14 +25,14 @@ extern std::shared_ptr<LighthouseMenu> mLighthouseMenu;
 extern std::shared_ptr<LighthouseModalWindow> mModalWindow;
 using namespace UIWidgets;
 
-static std::unordered_map<int32_t, const char*> imguiScaleOptions = {
+static std::vector<std::pair<int32_t, const char*>> imguiScaleOptions = {
     { 0, "Small" },
     { 1, "Normal" },
     { 2, "Large" },
     { 3, "X-Large" },
 };
 
-static const std::unordered_map<int32_t, const char*> menuThemeOptions = {
+static const std::vector<std::pair<int32_t, const char*>> menuThemeOptions = {
     { UIWidgets::Colors::Honey, "Banjo-Kazooie" },  { UIWidgets::Colors::Red, "Red" },
     { UIWidgets::Colors::DarkRed, "Dark Red" },     { UIWidgets::Colors::Orange, "Orange" },
     { UIWidgets::Colors::Green, "Green" },          { UIWidgets::Colors::DarkGreen, "Dark Green" },
@@ -43,29 +43,29 @@ static const std::unordered_map<int32_t, const char*> menuThemeOptions = {
     { UIWidgets::Colors::DarkGray, "Dark Gray" },
 };
 
-static const std::unordered_map<int32_t, const char*> textureFilteringMap = {
+static const std::vector<std::pair<int32_t, const char*>> textureFilteringMap = {
     { Fast::FILTER_THREE_POINT, "Three-Point" },
     { Fast::FILTER_LINEAR, "Linear" },
     { Fast::FILTER_NONE, "None" },
 };
 
-static const std::unordered_map<int32_t, const char*> notificationPosition = {
+static const std::vector<std::pair<int32_t, const char*>> notificationPosition = {
     { 0, "Top Left" }, { 1, "Top Right" }, { 2, "Bottom Left" }, { 3, "Bottom Right" }, { 4, "Hidden" },
 };
 
-static const std::unordered_map<int32_t, const char*> controlSchemeLabels = {
+static const std::vector<std::pair<int32_t, const char*>> controlSchemeLabels = {
     { CONTROL_SCHEME_RETRO, "Retro" },
     { CONTROL_SCHEME_MODERN, "Modern" },
     { CONTROL_SCHEME_POCKET, "Pocket" },
 };
 
-static const std::unordered_map<int32_t, const char*> bootSequenceLabels = {
+static const std::vector<std::pair<int32_t, const char*>> bootSequenceLabels = {
     { BOOTSEQUENCE_DEFAULT, "Default" },
     { BOOTSEQUENCE_AUTHENTIC, "Authentic" },
     { BOOTSEQUENCE_FILESELECT, "File Select" },
 };
 
-static const std::unordered_map<int32_t, const char*> saveConvertSlotLabels = {
+static const std::vector<std::pair<int32_t, const char*>> saveConvertSlotLabels = {
     { SaveConverter::kSlotAll, "All games" },
     { 1, "Game 1" },
     { 2, "Game 2" },
@@ -311,13 +311,11 @@ void LighthouseMenu::AddMenuSettings() {
         .RaceDisable(false)
         .PreFunc([](WidgetInfo& info) {
             auto opts = std::static_pointer_cast<ComboboxOptions>(info.options);
-            opts->comboMap.clear();
-            for (const auto& [key, name] : Lighthouse::GetLanguageComboEntries()) {
-                opts->comboMap[key] = name;
-            }
+            opts->comboMap = Lighthouse::GetLanguageComboEntries();
             int32_t cur = CVarGetInteger(CVAR_SETTING("DialogLanguage"), 0);
-            if (!opts->comboMap.empty() && opts->comboMap.find(cur) == opts->comboMap.end()) {
-                CVarSetInteger(CVAR_SETTING("DialogLanguage"), opts->comboMap.begin()->first);
+            if (!opts->comboMap.empty() && std::none_of(opts->comboMap.begin(), opts->comboMap.end(),
+                                                        [cur](const auto& entry) { return entry.first == cur; })) {
+                CVarSetInteger(CVAR_SETTING("DialogLanguage"), opts->comboMap.front().first);
             }
             if (mLighthouseMenu->disabledMap.at(DISABLE_FOR_SINGLE_LANGUAGE).active)
                 info.activeDisables.push_back(DISABLE_FOR_SINGLE_LANGUAGE);

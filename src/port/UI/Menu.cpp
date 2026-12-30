@@ -106,16 +106,17 @@ void Menu::UpdateWindowBackendObjects() {
     }
 
     availableWindowBackends = Ship::Context::GetRawInstance()->GetWindow()->GetAvailableWindowBackends();
+    availableWindowBackendsMap.clear();
     for (auto& backendId : *availableWindowBackends) {
         auto backend = static_cast<Fast::WindowBackend>(backendId);
-        availableWindowBackendsMap[backend] = windowBackendsMap.at(backend);
+        availableWindowBackendsMap.emplace_back(backend, windowBackendsMap.at(backend));
     }
 }
 
 void Menu::UpdateAudioBackendObjects() {
     availableAudioBackends = Ship::Context::GetRawInstance()->GetAudio()->GetAvailableAudioBackends();
     for (auto& backend : *availableAudioBackends) {
-        availableAudioBackendsMap[backend] = audioBackendsMap.at(backend);
+        availableAudioBackendsMap.emplace_back(backend, audioBackendsMap.at(backend));
     }
 }
 

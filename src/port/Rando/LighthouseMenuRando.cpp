@@ -16,17 +16,17 @@ extern "C" {
 namespace LighthouseGui {
 using namespace UIWidgets;
 
-static const std::unordered_map<int32_t, const char*> kGameModeLabels = {
+static const std::vector<std::pair<int32_t, const char*>> kGameModeLabels = {
     { RO_GAME_MODE_STANDARD, "Standard" },
     { RO_GAME_MODE_STOP_N_SWOP_HUNT, "Stop 'N' Swop Hunt" },
 };
 
-static const std::unordered_map<int32_t, const char*> kLogicLabels = {
+static const std::vector<std::pair<int32_t, const char*>> kLogicLabels = {
     { RO_LOGIC_GLITCHLESS, "Glitchless" },
     { RO_LOGIC_NO_LOGIC, "No Logic" },
 };
 
-static const std::unordered_map<int32_t, const char*> kMolehillLabels = {
+static const std::vector<std::pair<int32_t, const char*>> kMolehillLabels = {
     { RO_MOLEHILLS_OFF, "Off" },
     { RO_MOLEHILLS_ANYWHERE, "Anywhere" },
     { RO_MOLEHILLS_BETWEEN_MOLEHILLS, "Between Molehills" },

@@ -306,14 +306,14 @@ struct CheckboxOptions : WidgetOptions {
 };
 
 struct ComboboxOptions : WidgetOptions {
-    std::unordered_map<int32_t, const char*> comboMap = {};
+    std::vector<std::pair<int32_t, const char*>> comboMap = {};
     uint32_t defaultIndex = 0; // Only applicable to CVarCombobox
     ComponentAlignments alignment = ComponentAlignments::Left;
     LabelPositions labelPosition = LabelPositions::Above;
     ImGuiComboFlags flags = 0;
     Colors color = Colors::LightBlue;
 
-    ComboboxOptions& ComboMap(std::unordered_map<int32_t, const char*> comboMap_) {
+    ComboboxOptions& ComboMap(std::vector<std::pair<int32_t, const char*>> comboMap_) {
         comboMap = comboMap_;
         return *this;
     }
@@ -733,7 +733,7 @@ bool ComboboxImpl(const char* label, T* value, const ComboboxOptions& options, c
 } // namespace detail
 
 template <typename T>
-bool Combobox(const char* label, T* value, const std::unordered_map<T, const char*>& comboMap,
+bool Combobox(const char* label, T* value, const std::vector<std::pair<T, const char*>>& comboMap,
               const ComboboxOptions& options = {}) {
     return detail::ComboboxImpl<T>(label, value, options, [&](auto&& visit) {
         for (const auto& [entryValue, entryLabel] : comboMap) {
@@ -772,7 +772,7 @@ bool Combobox(const char* label, T* value, const char* (&comboArray)[N], const C
 }
 
 template <typename T = int32_t>
-bool CVarCombobox(const char* label, const char* cvarName, const std::unordered_map<T, const char*>& comboMap,
+bool CVarCombobox(const char* label, const char* cvarName, const std::vector<std::pair<T, const char*>>& comboMap,
                   const ComboboxOptions& options = {}) {
     bool dirty = false;
     int32_t value = CVarGetInteger(cvarName, options.defaultIndex);
