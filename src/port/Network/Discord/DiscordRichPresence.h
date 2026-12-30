@@ -13,7 +13,8 @@
 #define CVAR_DISCORD_SHOW_ANCHOR_PLAYERS CVAR_REMOTE_DISCORD("ShowAnchorPlayers")
 #define CVAR_DISCORD_SHOW_ELAPSED_TIME CVAR_REMOTE_DISCORD("ShowElapsedTime")
 
-#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__)) || (defined(__APPLE__) && TARGET_OS_OSX)
+#if defined(USE_DISCORD_RPC) && \
+    (defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__)) || (defined(__APPLE__) && TARGET_OS_OSX))
 #define DISCORD_PRESENCE_SUPPORTED
 #endif
 

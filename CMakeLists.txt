@@ -137,6 +137,7 @@ endif()
 # Set game compilation version
 set(VERSION us)
 option(USE_NETWORKING "Enable networking features" ON)
+option(USE_DISCORD_RPC "Enable Discord Rich Presence" ON)
 set(SKIP_XCODE_VERSION_CHECK ON)
 
 if(ANDROID)
@@ -499,6 +500,10 @@ if(USE_NETWORKING)
     find_package(SDL2_net REQUIRED)
     include_directories(${SDL2_NET_INCLUDE_DIRS})
     target_compile_definitions(${PROJECT_NAME} PRIVATE USE_NETWORKING)
+endif()
+
+if(USE_DISCORD_RPC)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE USE_DISCORD_RPC)
 endif()
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
