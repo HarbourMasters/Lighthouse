@@ -30,6 +30,7 @@
 #include "port/GameVersion/BaseGameVersion.h"
 #include "port/ResourceHelpers.h"
 #include "port/Localization/Language.h"
+#include "HoneyTheme.h"
 
 std::vector<std::string> enabledModFiles;
 std::vector<std::string> disabledModFiles;
@@ -639,10 +640,10 @@ void LighthouseModMenuWindow::DrawElement() {
 
     const std::string activeHack = GetActiveHack();
     if (activeHack.empty()) {
-        ImGui::TextColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Cyan),
+        ImGui::TextColored(HoneyTheme::Writing(UIWidgets::ColorValues.at(UIWidgets::Colors::Cyan)),
                            "No romhack active. Displaying mods compatible with base game.");
     } else {
-        ImGui::TextColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Cyan),
+        ImGui::TextColored(HoneyTheme::Writing(UIWidgets::ColorValues.at(UIWidgets::Colors::Cyan)),
                            "Displaying eligible mods for mods/~romhacks/%s.o2r. If you do not see an eligible mod,\n"
                            "add one to mods/~shared/ or mods/%s/",
                            activeHack.c_str(), activeHack.c_str());
@@ -1033,9 +1034,9 @@ void DrawInlineModExtraction() {
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(color.x, color.y, color.z, 0.6f));
     ImGui::PushStyleColor(ImGuiCol_PlotHistogram, ImVec4(color.x, color.y, color.z, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 0.3f));
-    if (ImGui::BeginPopupModal("ROM Extraction", NULL,
-                               ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
-                                   ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings)) {
+    if (HoneyTheme::BeginModal("ROM Extraction", ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize |
+                                                     ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
+                                                     ImGuiWindowFlags_NoSavedSettings)) {
         if (!wantProgress) {
             ImGui::CloseCurrentPopup();
         } else {

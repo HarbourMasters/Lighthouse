@@ -69,8 +69,11 @@ enum Colors {
     Black,
     LightGray,
     White,
-    NoColor
+    NoColor,
+    Honey // HoneyTheme.h
 };
+
+constexpr Colors kDefaultTheme = Colors::Honey;
 
 enum InputTypes { String, Scalar };
 
@@ -86,7 +89,7 @@ const std::unordered_map<Colors, ImVec4> ColorValues = {
     { Colors::Gray, ImVec4(0.45f, 0.45f, 0.45f, 1.0f) },    { Colors::DarkGray, ImVec4(0.15f, 0.15f, 0.15f, 1.0f) },
     { Colors::Black, ImVec4(0.0f, 0.0f, 0.0f, 1.0f) },      { Colors::White, ImVec4(1.0f, 1.0f, 1.0f, 1.0f) },
     { Colors::NoColor, ImVec4(0.0f, 0.0f, 0.0f, 0.0f) },    { Colors::SkyBlue, ImVec4(0.00f, 0.75f, 1.00f, 1.00f) },
-    { Colors::Gold, ImVec4(1.0f, 0.8f, 0.2f, 1.0f) },
+    { Colors::Gold, ImVec4(1.0f, 0.8f, 0.2f, 1.0f) },       { Colors::Honey, ImVec4(0.53f, 0.35f, 0.18f, 1.0f) },
 };
 
 namespace Sizes {

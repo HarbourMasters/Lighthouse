@@ -84,7 +84,7 @@ WidgetInfo& LighthouseMenu::AddWidget(WidgetPath& pathInfo, std::string widgetNa
 }
 
 LighthouseMenu::LighthouseMenu(const std::string& consoleVariable, const std::string& name)
-    : Menu(consoleVariable, name, 0, UIWidgets::Colors::LightBlue) {
+    : Menu(consoleVariable, name, 0, UIWidgets::kDefaultTheme) {
 }
 
 void LighthouseMenu::InitElement() {

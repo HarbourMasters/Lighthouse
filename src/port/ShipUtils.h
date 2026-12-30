@@ -8,7 +8,7 @@ void LoadGuiTextures();
 
 #ifdef __cplusplus
 #include <nlohmann/json.hpp>
-#define WIDGET_COLOR UIWidgets::Colors(CVarGetInteger(CVAR_SETTING("Menu.Theme"), 5))
+#define WIDGET_COLOR UIWidgets::Colors(CVarGetInteger(CVAR_SETTING("Menu.Theme"), UIWidgets::kDefaultTheme))
 extern int32_t gSelectedFileNum;
 
 using nlohmann::json;

@@ -3,6 +3,7 @@
 #include <vector>
 #include <string>
 #include "UIWidgets.hpp"
+#include "HoneyTheme.h"
 #include "LighthouseGui.hpp"
 #include "LighthouseModMenuWindow.h"
 
@@ -42,10 +43,10 @@ void LighthouseModalWindow::DrawElement() {
             modals.erase(modals.begin());
             closePopup = false;
         }
-        if (ImGui::BeginPopupModal(curModal.title_.c_str(), NULL,
-                                   ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize |
-                                       ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
-                                       ImGuiWindowFlags_NoSavedSettings)) {
+        if (HoneyTheme::BeginModal(curModal.title_.c_str(), ImGuiWindowFlags_AlwaysAutoResize |
+                                                                ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+                                                                ImGuiWindowFlags_NoScrollbar |
+                                                                ImGuiWindowFlags_NoSavedSettings)) {
             // Show the nav highlight on the default button (button1) the moment the popup opens, so a
             // gamepad/keyboard user sees the selection immediately rather than after a first input.
             if (ImGui::IsWindowAppearing()) {

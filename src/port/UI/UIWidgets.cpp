@@ -11,6 +11,7 @@
 #include <spdlog/fmt/fmt.h>
 
 #include "port/FrameHost.h"
+#include "HoneyTheme.h"
 
 namespace UIWidgets {
 
@@ -78,6 +79,11 @@ void Tooltip(const char* text) {
     }
 }
 
+// LightBlue is the color of a widget that wasn't given one
+static const ImVec4& ColorOf(Colors color) {
+    return ColorValues.at(color == Colors::LightBlue && HoneyTheme::On() ? Colors::Honey : color);
+}
+
 void PushStyleMenu(const ImVec4& color) {
     ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(color.x, color.y, color.z, 0.5f));
     ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(color.x, color.y, color.z, 1.0f));
@@ -135,14 +141,14 @@ void PushStyleButton(const ImVec4& color, const ImVec2 padding) {
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(color.x, color.y, color.z, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(color.x, color.y, color.z, 0.8f));
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(color.x, color.y, color.z, 0.6f));
-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 0.3f));
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
+    ImGui::PushStyleColor(ImGuiCol_Border, HoneyTheme::BorderColor(ImVec4(0.0f, 0.0f, 0.0f, 0.3f)));
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, HoneyTheme::Rounding(3.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, padding);
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 5.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, HoneyTheme::Border(5.0f));
 }
 
 void PushStyleButton(Colors color, ImVec2 padding) {
-    PushStyleButton(ColorValues.at(color), padding);
+    PushStyleButton(ColorOf(color), padding);
 }
 
 void PopStyleButton() {
@@ -157,14 +163,14 @@ void PushStyleInput(const ImVec4& color) {
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(color.x, color.y, color.z, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(color.x, color.y, color.z, 0.8f));
     ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(color.x, color.y, color.z, 0.6f));
-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 0.3f));
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
+    ImGui::PushStyleColor(ImGuiCol_Border, HoneyTheme::BorderColor(ImVec4(0.0f, 0.0f, 0.0f, 0.3f)));
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, HoneyTheme::Rounding(3.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 6.0f));
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 5.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, HoneyTheme::Border(5.0f));
 }
 
 void PushStyleInput(Colors color) {
-    PushStyleInput(ColorValues.at(color));
+    PushStyleInput(ColorOf(color));
 }
 
 void PopStyleInput() {
@@ -221,15 +227,15 @@ void PushStyleCheckbox(const ImVec4& color, ImVec2 padding) {
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(color.x, color.y, color.z, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(color.x, color.y, color.z, 0.8f));
     ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(color.x, color.y, color.z, 0.6f));
-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 0.3f));
+    ImGui::PushStyleColor(ImGuiCol_Border, HoneyTheme::BorderColor(ImVec4(0.0f, 0.0f, 0.0f, 0.3f)));
     ImGui::PushStyleColor(ImGuiCol_CheckMark, ImVec4(1.0f, 1.0f, 1.0f, 0.7f));
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, HoneyTheme::Rounding(3.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, padding);
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 5.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, HoneyTheme::Border(5.0f));
 }
 
 void PushStyleCheckbox(Colors color, ImVec2 padding) {
-    PushStyleCheckbox(ColorValues.at(color), padding);
+    PushStyleCheckbox(ColorOf(color), padding);
 }
 
 void PopStyleCheckbox() {
@@ -337,14 +343,18 @@ bool Checkbox(const char* _label, bool* value, const CheckboxOptions& options) {
     }
     const ImRect check_bb(checkPos, checkPos + ImVec2(square_sz, square_sz));
     ImGui::RenderNavHighlight(total_bb, id);
-    ImGui::RenderFrame(check_bb.Min, check_bb.Max,
-                       ImGui::GetColorU32((held && hovered) ? ImGuiCol_FrameBgActive
-                                          : hovered         ? ImGuiCol_FrameBgHovered
-                                                            : ImGuiCol_FrameBg),
-                       true, style.FrameRounding);
-    ImU32 check_col = ImGui::GetColorU32(ImGuiCol_CheckMark);
     bool mixed_value = (g.LastItemData.ItemFlags & ImGuiItemFlags_MixedValue) != 0;
-    if (mixed_value) {
+    if (!HoneyTheme::On()) {
+        ImGui::RenderFrame(check_bb.Min, check_bb.Max,
+                           ImGui::GetColorU32((held && hovered) ? ImGuiCol_FrameBgActive
+                                              : hovered         ? ImGuiCol_FrameBgHovered
+                                                                : ImGuiCol_FrameBg),
+                           true, style.FrameRounding);
+    }
+    ImU32 check_col = ImGui::GetColorU32(ImGuiCol_CheckMark);
+    if (HoneyTheme::On()) {
+        HoneyTheme::CheckBox(window->DrawList, check_bb.Min, check_bb.Max, *value, mixed_value, hovered);
+    } else if (mixed_value) {
         // Undocumented tristate/mixed/indeterminate checkbox (#2644)
         // This may seem awkwardly designed because the aim is to make ImGuiItemFlags_MixedValue supported by all
         // widgets (not just checkbox)
@@ -445,14 +455,14 @@ void PushStyleCombobox(const ImVec4& color) {
     ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(color.x, color.y, color.z, 0.5f));
     ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(color.x, color.y, color.z, 0.6f));
     ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(color.x, color.y, color.z, 0.6f));
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 3.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, HoneyTheme::Rounding(3.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, HoneyTheme::Rounding(3.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 0.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 6.0f));
 }
 
 void PushStyleCombobox(Colors color) {
-    PushStyleCombobox(ColorValues.at(color));
+    PushStyleCombobox(ColorOf(color));
 }
 
 void PopStyleCombobox() {
@@ -467,14 +477,14 @@ void PushStyleTabs(const ImVec4& color) {
     ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(color.x, color.y, color.z, 0.5f));
     ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(color.x, color.y, color.z, 0.6f));
     ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(color.x, color.y, color.z, 0.6f));
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 3.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, HoneyTheme::Rounding(3.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, HoneyTheme::Rounding(3.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 0.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 6.0f));
 }
 
 void PushStyleTabs(Colors color) {
-    PushStyleTabs(ColorValues.at(color));
+    PushStyleTabs(ColorOf(color));
 }
 
 void PopStyleTabs() {
@@ -483,15 +493,19 @@ void PopStyleTabs() {
 }
 
 void PushStyleSlider(Colors color_) {
-    const ImVec4& color = ColorValues.at(color_);
+    const bool honey = HoneyTheme::On() && (color_ == Colors::Honey || color_ == Colors::LightBlue);
+    const ImVec4 color = honey ? ImGui::GetStyle().Colors[ImGuiCol_FrameBg] : ColorValues.at(color_);
+    const ImVec4 grab = ImGui::GetStyle().Colors[ImGuiCol_SliderGrab];
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(color.x, color.y, color.z, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(color.x, color.y, color.z, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(color.x, color.y, color.z, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(color.x, color.y, color.z, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_SliderGrab, ImVec4(1.0, 1.0, 1.0, 0.4f));
-    ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, ImVec4(1.0, 1.0, 1.0, 0.5f));
-    ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 3.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
+    ImGui::PushStyleColor(ImGuiCol_SliderGrab,
+                          honey ? ImVec4(grab.x, grab.y, grab.z, 0.5f) : ImVec4(1.0, 1.0, 1.0, 0.4f));
+    ImGui::PushStyleColor(ImGuiCol_SliderGrabActive,
+                          honey ? ImVec4(grab.x, grab.y, grab.z, 0.6f) : ImVec4(1.0, 1.0, 1.0, 0.5f));
+    ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, HoneyTheme::Rounding(3.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, HoneyTheme::Rounding(3.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 8.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
 }

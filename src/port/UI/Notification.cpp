@@ -1,5 +1,6 @@
 #include "Notification.h"
 #include "port/UI/cvar_prefixes.h"
+#include "port/UI/HoneyTheme.h"
 #include <libultraship/libultraship.h>
 #include <fast/Fast3dGui.h>
 #include <algorithm>
@@ -52,7 +53,7 @@ static void DrawWrappedText(const ImVec4& color, const std::string& text, float 
 
 static void DrawNotificationText(const Options& notification, bool stacked, float left, float right) {
     if (!notification.prefix.empty()) {
-        DrawWrappedText(notification.prefixColor, notification.prefix, left, right);
+        DrawWrappedText(HoneyTheme::Writing(notification.prefixColor), notification.prefix, left, right);
         if (!stacked) {
             ImGui::SameLine();
         }
@@ -185,15 +186,18 @@ float OverlayIconSize() {
 }
 
 void PushOverlayStyle() {
-    ImGui::PushStyleColor(ImGuiCol_WindowBg,
-                          ImVec4(0, 0, 0, CVarGetFloat(CVAR_SETTING("Notifications.BgOpacity"), 0.5f)));
-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0, 0, 0, 0));
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 4.0f);
+    const bool honey = HoneyTheme::On();
+    const float opacity = CVarGetFloat(CVAR_SETTING("Notifications.BgOpacity"), 0.5f);
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, HoneyTheme::OverlayColor(ImVec4(0, 0, 0, opacity)));
+    ImGui::PushStyleColor(ImGuiCol_Border, HoneyTheme::OverlayEdge(ImVec4(0, 0, 0, 0)));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, honey ? 6.0f * OverlayScale() : 4.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * OverlayScale(), 8.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,
+                        honey ? std::max(2.0f, 1.5f * OverlayScale()) : ImGui::GetStyle().WindowBorderSize);
 }
 
 void PopOverlayStyle() {
-    ImGui::PopStyleVar(2);
+    ImGui::PopStyleVar(3);
     ImGui::PopStyleColor(2);
 }
 

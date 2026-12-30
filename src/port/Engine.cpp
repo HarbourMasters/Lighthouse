@@ -149,6 +149,12 @@ GameEngine::GameEngine() {
         fontStandard = CreateFontWithSize(16.0f, "fonts/Montserrat-Regular.ttf");
         fontStandardLarger = CreateFontWithSize(20.0f, "fonts/Montserrat-Regular.ttf");
         fontStandardLargest = CreateFontWithSize(24.0f, "fonts/Montserrat-Regular.ttf");
+        const char* honeyFont = "fonts/Grandstander-SemiBold.ttf";
+        // An older lighthouse.o2r doesn't have it
+        if (this->context->GetResourceManager()->GetArchiveManager()->HasFile(honeyFont)) {
+            fontHoneyLarger = CreateFontWithSize(20.0f, honeyFont);
+            fontHoneyLargest = CreateFontWithSize(24.0f, honeyFont);
+        }
         ImGui::GetIO().FontDefault = fontStandardLarger;
     }
 

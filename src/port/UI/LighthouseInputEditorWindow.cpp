@@ -5,6 +5,7 @@
 #include <ship/controller/controldeck/ControlDeck.h>
 #include <utils/StringHelper.h>
 #include "cvar_prefixes.h"
+#include "HoneyTheme.h"
 #ifndef __WIIU__
 #include <ship/controller/controldevice/controller/mapping/sdl/SDLAxisDirectionToButtonMapping.h>
 #endif
@@ -1209,7 +1210,7 @@ void LighthouseInputEditorWindow::DrawClearAllButton(uint8_t portIndex) {
     if (ImGui::Button("Clear All", ImGui::CalcTextSize("Clear All") * 2)) {
         ImGui::OpenPopup("Clear All##clearAllPopup");
     }
-    if (ImGui::BeginPopupModal("Clear All##clearAllPopup", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
+    if (HoneyTheme::BeginModal("Clear All##clearAllPopup", ImGuiWindowFlags_AlwaysAutoResize)) {
         ImGui::Text("This will clear all mappings for port %d.\n\nContinue?", portIndex + 1);
         if (ImGui::Button("Cancel")) {
             ImGui::CloseCurrentPopup();
@@ -1314,7 +1315,7 @@ void LighthouseInputEditorWindow::DrawSetDefaultsButton(uint8_t portIndex) {
         }
         ImGui::PopStyleColor();
         ImGui::PopStyleColor();
-        if (ImGui::BeginPopupModal("Set Defaults for Keyboard", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
+        if (HoneyTheme::BeginModal("Set Defaults for Keyboard", ImGuiWindowFlags_AlwaysAutoResize)) {
             ImGui::Text("This will clear all existing mappings for\nKeyboard on port %d.\n\nContinue?", portIndex + 1);
             if (ImGui::Button("Cancel")) {
                 shouldClose = true;
@@ -1344,7 +1345,7 @@ void LighthouseInputEditorWindow::DrawSetDefaultsButton(uint8_t portIndex) {
         }
         ImGui::PopStyleColor();
         ImGui::PopStyleColor();
-        if (ImGui::BeginPopupModal("Set Defaults for Gamepad (SDL)", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
+        if (HoneyTheme::BeginModal("Set Defaults for Gamepad (SDL)", ImGuiWindowFlags_AlwaysAutoResize)) {
             ImGui::Text("This will clear all existing mappings for\nGamepad (SDL) on port %d.\n\nContinue?",
                         portIndex + 1);
             if (ImGui::Button("Cancel")) {
