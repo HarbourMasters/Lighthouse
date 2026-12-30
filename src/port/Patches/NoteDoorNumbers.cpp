@@ -92,15 +92,15 @@ bool NoteDoorModelMatches(BKGfxList* gfxList, BKVertexList* vertexList, BKTextur
 
 // A texture's data, palette included, runs to where the next one starts
 bool IsBlank(BKTextureList* textureList, s32 texture) {
+    const u8* data = textureList_getDataPtr(textureList);
     const s32 start = textureList_getTextureInfo(textureList, texture)->offset;
-    s32 end = textureList->size;
+    s32 end = textureList->size - (s32)(data - (const u8*)textureList);
     for (s32 i = 0; i < textureList->count; i++) {
         const s32 next = textureList_getTextureInfo(textureList, i)->offset;
         if (next > start && next < end) {
             end = next;
         }
     }
-    const u8* data = textureList_getDataPtr(textureList);
     return std::all_of(data + start, data + end, [](u8 b) { return b == 0; });
 }
 
