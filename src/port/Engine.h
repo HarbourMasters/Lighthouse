@@ -28,6 +28,8 @@ public:
     ImFont* fontStandard;
     ImFont* fontStandardLarger;
     ImFont* fontStandardLargest;
+    ImFont* fontHoneyLarger = nullptr;
+    ImFont* fontHoneyLargest = nullptr;
     ImFont* fontMono;
     ImFont* fontMonoLarger;
     ImFont* fontMonoLargest;

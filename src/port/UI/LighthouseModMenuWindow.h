@@ -1,6 +1,7 @@
 #pragma once
 
 #include <libultraship/libultraship.h>
+#include <set>
 
 #ifdef __cplusplus
 class LighthouseModMenuWindow : public Ship::GuiWindow {
@@ -12,8 +13,8 @@ public:
     void UpdateElement() override{};
 };
 
-// The Romhack Menu reuses the Mod Menu's enable/disable manager, but scoped to
-// romhack overlays (the .o2r files carrying an aGameConfig under mods/~romhacks/).
+// The Romhack Menu picks one of the romhack overlays (the .o2r files carrying an
+// aGameConfig under mods/~romhacks/).
 // Enabling one here changes the Mod Menu's context to that hack's scoped/shared
 // mods. Shares the underlying enabled/disabled lists with the Mod Menu.
 class LighthouseRomhackMenuWindow : public Ship::GuiWindow {
@@ -38,6 +39,9 @@ bool IsScopedModFolderName(const std::string& topLevelName);
 // Filename stem of the currently active romhack overlay (the enabled .o2r
 // carrying an aGameConfig), or "" if none is active.
 std::string GetActiveRomhackBasename();
+
+// The RetroAchievements hashes of the romhack overlays UpdateModFiles() found.
+std::set<std::string> GetInstalledRomhackHashes();
 
 void EnableMod(std::string file);
 void DisableMod(std::string file);

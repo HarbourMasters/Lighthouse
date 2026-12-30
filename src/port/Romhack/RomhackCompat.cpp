@@ -18,6 +18,9 @@ std::string CurrentRomhackLabel() {
 }
 
 std::string CurrentRomhackName() {
+    if (const RomhackTableEntry* entry = LookupRomhackEntryBySetHash(RomhackConfig_GetRaHash())) {
+        return entry->name;
+    }
     const char* id = RomhackConfig_GetIdentifier();
     if (id == nullptr) {
         return "";

@@ -1,6 +1,7 @@
 #include "Menu.h"
 #include "port/build.h"
 #include "UIWidgets.hpp"
+#include "HoneyTheme.h"
 #include "port/Engine.h"
 #include "cvar_prefixes.h"
 #include "LighthouseInputEditorWindow.h"
@@ -105,16 +106,17 @@ void Menu::UpdateWindowBackendObjects() {
     }
 
     availableWindowBackends = Ship::Context::GetRawInstance()->GetWindow()->GetAvailableWindowBackends();
+    availableWindowBackendsMap.clear();
     for (auto& backendId : *availableWindowBackends) {
         auto backend = static_cast<Fast::WindowBackend>(backendId);
-        availableWindowBackendsMap[backend] = windowBackendsMap.at(backend);
+        availableWindowBackendsMap.emplace_back(backend, windowBackendsMap.at(backend));
     }
 }
 
 void Menu::UpdateAudioBackendObjects() {
     availableAudioBackends = Ship::Context::GetRawInstance()->GetAudio()->GetAvailableAudioBackends();
     for (auto& backend : *availableAudioBackends) {
-        availableAudioBackendsMap[backend] = audioBackendsMap.at(backend);
+        availableAudioBackendsMap.emplace_back(backend, audioBackendsMap.at(backend));
     }
 }
 
@@ -145,9 +147,13 @@ void Menu::InitElement() {
 
 void Menu::UpdateElement() {
     menuThemeIndex = static_cast<UIWidgets::Colors>(CVarGetInteger(CVAR_SETTING("Menu.Theme"), defaultThemeIndex));
+    HoneyTheme::Apply();
 }
 
-bool ModernMenuSidebarEntry(std::string label) {
+bool ModernMenuSidebarEntry(std::string label, bool selected) {
+    if (HoneyTheme::On()) {
+        return HoneyTheme::SidebarEntry(label.c_str(), selected);
+    }
     ImGuiContext& g = *GImGui;
     ImGuiWindow* window = g.CurrentWindow;
     ImGuiStyle& style = ImGui::GetStyle();
@@ -173,7 +179,10 @@ bool ModernMenuSidebarEntry(std::string label) {
     return pressed;
 }
 
-bool ModernMenuHeaderEntry(std::string label) {
+bool ModernMenuHeaderEntry(std::string label, bool selected) {
+    if (HoneyTheme::On()) {
+        return HoneyTheme::HeaderEntry(label.c_str(), selected);
+    }
     ImGuiContext& g = *GImGui;
     ImGuiWindow* window = g.CurrentWindow;
     ImGuiStyle& style = ImGui::GetStyle();
@@ -669,7 +678,7 @@ void Menu::DrawElement() {
     windowHeight = window->WorkRect.GetHeight();
     windowWidth = window->WorkRect.GetWidth();
 
-    ImGui::PushFont(GameEngine::Instance->fontStandardLargest);
+    ImGui::PushFont(HoneyTheme::LargestFont(GameEngine::Instance->fontStandardLargest));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 8.0f));
     std::string headerIndex = CVarGetString(headerCvar, "Settings");
     if (!menuEntries.contains(headerIndex)) {
@@ -688,7 +697,7 @@ void Menu::DrawElement() {
         ImVec2 size = ImGui::CalcTextSize(label.c_str());
         headerSizes.push_back(size);
         headerWidth += size.x + style.FramePadding.x * 2;
-        if (label == headerIndex) {
+        if (label != menuOrder.front()) {
             headerWidth += style.ItemSpacing.x;
         }
     }
@@ -738,7 +747,7 @@ void Menu::DrawElement() {
         if (headerIndex != label) {
             ImGui::PushStyleColor(ImGuiCol_Button, { 0, 0, 0, 0 });
         }
-        if (ModernMenuHeaderEntry(entry.label)) {
+        if (ModernMenuHeaderEntry(entry.label, headerIndex == label)) {
             if (headerSearch) {
                 menuSearch.Clear();
             }
@@ -766,7 +775,7 @@ void Menu::DrawElement() {
         }
         auto color = UIWidgets::ColorValues.at(menuThemeIndex);
         color.w = 0.6f;
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, color);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, HoneyTheme::SearchColor(color));
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
         menuSearch.Draw("##search", 200.0f);
         menuSearchText = menuSearch.InputBuf;
@@ -847,10 +856,23 @@ void Menu::DrawElement() {
 
     pos.y += headerHeight + style.ItemSpacing.y;
     pos.x = centerX - menuSize.x / 2 + (style.ItemSpacing.x * (menuEntries.size() + 1));
-    window->DrawList->AddRectFilled(pos, pos + ImVec2{ menuSize.x, 4 }, ImGui::GetColorU32({ 255, 255, 255, 255 }),
-                                    style.WindowRounding);
+    float honey = 0;
+    if (HoneyTheme::On()) {
+        const ImVec2 panel = { pos.x, pos.y - headerHeight - style.ItemSpacing.y };
+        // The frame has to clear the header's ends
+        const ImVec2 margin = style.WindowPadding + ImVec2(1, 1) * (ImGui::GetFontSize() * 0.25f);
+        ImGui::PushStyleVar(ImGuiStyleVar_Alpha,
+                            style.Alpha * CVarGetFloat(CVAR_SETTING("Menu.BackgroundOpacity"), 0.85f));
+        honey = HoneyTheme::Panel(window->DrawList, ImMax(panel - margin, window->Pos),
+                                  ImMin(panel + menuSize + margin, window->Pos + window->Size), pos.y);
+        ImGui::PopStyleVar();
+        pos.y += honey;
+    } else {
+        window->DrawList->AddRectFilled(pos, pos + ImVec2{ menuSize.x, 4 }, ImGui::GetColorU32({ 255, 255, 255, 255 }),
+                                        style.WindowRounding);
+    }
     pos.y += style.ItemSpacing.y;
-    float sectionHeight = menuSize.y - headerHeight - 4 - style.ItemSpacing.y * 2;
+    float sectionHeight = menuSize.y - headerHeight - 4 - style.ItemSpacing.y * 2 - honey;
     float columnHeight = sectionHeight - style.ItemSpacing.y * 4;
     ImGui::SetNextWindowPos(pos + style.ItemSpacing * 2);
 
@@ -858,6 +880,10 @@ void Menu::DrawElement() {
     float sidebarWidth = 245 - style.ItemSpacing.x;
     if (menuSize.x > 1600) {
         sidebarWidth = menuSize.x * 0.15f;
+    }
+
+    if (HoneyTheme::On()) {
+        sidebarWidth = std::fmaxf(sidebarWidth, ImGui::GetFontSize() * 11.5f); // Grandstander is wider than Montserrat
     }
 
     const char* sidebarCvar = menuEntries.at(headerIndex).sidebarCvar;
@@ -877,7 +903,7 @@ void Menu::DrawElement() {
         if (sectionIndex != sidebarLabel) {
             ImGui::PushStyleColor(ImGuiCol_Button, { 0, 0, 0, 0 });
         }
-        if (ModernMenuSidebarEntry(sidebarLabel)) {
+        if (ModernMenuSidebarEntry(sidebarLabel, sectionIndex == sidebarLabel)) {
             if (headerSearch) {
                 menuSearch.Clear();
             }
@@ -897,11 +923,18 @@ void Menu::DrawElement() {
     ImGui::PopFont();
 
     pos = ImVec2{ sectionCenterX + (sidebarWidth / 2), topY } + style.ItemSpacing * 2;
-    window->DrawList->AddRectFilled(pos, pos + ImVec2{ 4, sectionHeight - style.FramePadding.y * 2 },
-                                    ImGui::GetColorU32({ 255, 255, 255, 255 }), style.WindowRounding);
+    if (HoneyTheme::On()) {
+        HoneyTheme::Divider(window->DrawList, pos, pos + ImVec2{ 4, sectionHeight - style.ItemSpacing.y * 4 });
+    } else {
+        window->DrawList->AddRectFilled(pos, pos + ImVec2{ 4, sectionHeight - style.FramePadding.y * 2 },
+                                        ImGui::GetColorU32({ 255, 255, 255, 255 }), style.WindowRounding);
+    }
     pos.x += 4 + style.ItemSpacing.x;
     ImGui::SetNextWindowPos(pos + style.ItemSpacing);
     float sectionWidth = menuSize.x - sidebarWidth - 4 - style.ItemSpacing.x * 4;
+    if (HoneyTheme::On()) {
+        sectionWidth -= style.ItemSpacing.x * 3; // clear of the frame
+    }
     std::string sectionMenuId = sectionIndex + " Settings";
     int columns = sidebar->at(sectionIndex).columnCount;
     size_t columnFuncs = sidebar->at(sectionIndex).columnWidgets.size();
