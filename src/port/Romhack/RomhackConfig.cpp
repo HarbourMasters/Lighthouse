@@ -95,6 +95,7 @@ static std::shared_ptr<Ship::File> sCustomCode;
 // any romhack; serves as the fallback identifier when no custom-code blob is
 // present.
 static std::string sRomHashHex;
+static std::string sRaHash;
 
 // Indexed by BK64::CodeConstantKey.
 static int* const sConstants[] = {
@@ -115,6 +116,18 @@ static std::string HexString(const uint8_t* bytes, size_t count) {
         out += hex;
     }
     return out;
+}
+
+static const Lighthouse::RomhackTableEntry* FindEntry(const std::string& customCodeHash, const std::string& romHash) {
+    // Custom-code blob hash takes precedence — for hacks that ship MIPS code,
+    // the blob hash is the most reliable signal of "what code is running" and
+    // multiple ROM versions may share one blob.
+    if (const auto* entry = Lighthouse::LookupRomhackEntry(customCodeHash.c_str())) {
+        return entry;
+    }
+    // Fall back to the ROM SHA1 for data-only hacks (e.g. Banjo-Dreamie) and
+    // for custom-code hacks whose blob hash isn't yet in RomhackTable.h.
+    return Lighthouse::LookupRomhackEntry(romHash.c_str());
 }
 
 static void LoadGameConfig() {
@@ -138,6 +151,9 @@ static void LoadGameConfig() {
         return;
     }
     sRomName = config.romName;
+    if (auto raHash = archive->LoadFile("raHash"); raHash != nullptr && raHash->IsLoaded) {
+        sRaHash.assign(raHash->Buffer->begin(), raHash->Buffer->end());
+    }
     sIsRomhack = true;
 
     for (const auto& constant : config.constants) {
@@ -278,22 +294,30 @@ extern "C" const char* RomhackConfig_GetName(void) {
     return sRomName.empty() ? "" : sRomName.c_str();
 }
 
+extern "C" const char* RomhackConfig_GetRaHash(void) {
+    LoadGameConfig();
+    return sRaHash.c_str();
+}
+
 extern "C" const char* RomhackConfig_GetIdentifier(void) {
     LoadGameConfig();
-    // Custom-code blob hash takes precedence — for hacks that ship MIPS code,
-    // the blob hash is the most reliable signal of "what code is running" and
-    // multiple ROM versions may share one blob.
-    if (!sCustomCodeHashHex.empty()) {
-        if (const char* id = Lighthouse::LookupRomhackIdentifier(sCustomCodeHashHex.c_str())) {
-            return id;
-        }
+    const auto* entry = FindEntry(sCustomCodeHashHex, sRomHashHex);
+    return entry != nullptr ? entry->identifier : nullptr;
+}
+
+std::string RomhackConfig_GetHackName(const std::string& raHash, const std::vector<char>& gameConfig) {
+    if (const auto* entry = Lighthouse::LookupRomhackEntryBySetHash(raHash.c_str())) {
+        return entry->name;
     }
-    // Fall back to the ROM SHA1 for data-only hacks (e.g. Banjo-Dreamie) and
-    // for custom-code hacks whose blob hash isn't yet in RomhackTable.h.
-    if (!sRomHashHex.empty()) {
-        return Lighthouse::LookupRomhackIdentifier(sRomHashHex.c_str());
+    BK64::GameConfigData config;
+    std::string error;
+    if (!BK64::ReadGameConfig(gameConfig, config, error)) {
+        return "";
     }
-    return nullptr;
+    const auto* entry =
+        FindEntry(config.hasCustomCode ? HexString(config.customCodeSha1, sizeof(config.customCodeSha1)) : "",
+                  config.hasRomHash ? HexString(config.romHash, sizeof(config.romHash)) : "");
+    return entry != nullptr ? entry->name : "";
 }
 
 extern "C" bool RomhackConfig_BootsLikeVanilla(void) {

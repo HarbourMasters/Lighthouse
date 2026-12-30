@@ -26,6 +26,7 @@ int RomhackConfig_GetWarpDest(int warp_index);
 int RomhackConfig_GetNamedWarpDest(int warp_id);
 void RomhackConfig_ClearWarpDest(int warp_index);
 void RomhackConfig_ClearNamedWarps(void);
+const char* RomhackConfig_GetRaHash(void);
 const char* RomhackConfig_GetIdentifier(void);
 bool RomhackConfig_BootsLikeVanilla(void);
 bool RomhackConfig_IsGlobalized(void);
@@ -33,4 +34,9 @@ const unsigned char* RomhackConfig_GetCustomCode(unsigned int address, unsigned 
 
 #ifdef __cplusplus
 }
+
+#include <string>
+#include <vector>
+
+std::string RomhackConfig_GetHackName(const std::string& raHash, const std::vector<char>& gameConfig);
 #endif

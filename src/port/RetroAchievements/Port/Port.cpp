@@ -15,15 +15,12 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
-#include <filesystem>
 #include <set>
 
 #include <libultraship/libultraship.h>
 #include <rc_consoles.h>
-#include <ship/utils/StringHelper.h>
 #include <spdlog/fmt/fmt.h>
 #include <spdlog/spdlog.h>
-#include <zip.h>
 
 #include "port/Engine.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
@@ -38,6 +35,7 @@
 #include "port/ShipInit.hpp"
 #include "port/ShipUtils.h"
 #include "port/UI/LighthouseMenu.h"
+#include "port/UI/LighthouseModMenuWindow.h"
 #include "port/UI/Notification.h"
 #include "port/UI/cvar_prefixes.h"
 #include "port/build.h"
@@ -215,34 +213,6 @@ void OnNewFileSwitchChanged() {
     sRandoWasOn = CVarGetInteger(CVAR_RANDOMIZER_SETTING("Enable"), 0) != 0;
 }
 
-std::set<std::string> InstalledRomhackHashes() {
-    std::set<std::string> hashes;
-    std::error_code error;
-    const std::filesystem::path folder =
-        std::filesystem::path(Ship::Context::GetPathRelativeToAppDirectory("mods")) / "~romhacks";
-    // A range-for could throw from its increment, and this runs on a background thread.
-    for (std::filesystem::directory_iterator it(folder, error), end; !error && it != end; it.increment(error)) {
-        const std::filesystem::directory_entry& entry = *it;
-        if (!StringHelper::IEquals(entry.path().extension().string(), ".o2r")) {
-            continue;
-        }
-        int zipError = 0;
-        zip_t* archive = zip_open(entry.path().string().c_str(), ZIP_RDONLY, &zipError);
-        if (archive == nullptr) {
-            continue;
-        }
-        if (zip_file_t* file = zip_fopen(archive, "raHash", 0)) {
-            char hash[32];
-            if (zip_fread(file, hash, sizeof(hash)) == sizeof(hash)) {
-                hashes.emplace(hash, sizeof(hash));
-            }
-            zip_fclose(file);
-        }
-        zip_close(archive);
-    }
-    return hashes;
-}
-
 } // namespace
 
 namespace RetroAchievements::Port {
@@ -270,13 +240,12 @@ std::string IssuesUrl() {
 
 std::string GameHash(std::string& unavailable) {
     if (RomhackConfig_IsActive()) {
-        auto file = Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager()->LoadFile("raHash");
-        if (file == nullptr || !file->IsLoaded) {
+        const std::string hash = RomhackConfig_GetRaHash();
+        if (hash.empty()) {
             unavailable = "This romhack was generated before RetroAchievements support. Generate it again to play it "
                           "for achievements.";
-            return "";
         }
-        return std::string(file->Buffer->begin(), file->Buffer->end());
+        return hash;
     }
     return kUs10Hash;
 }
@@ -286,7 +255,7 @@ uint32_t ConsoleId() {
 }
 
 std::vector<Rom> Roms() {
-    const std::set<std::string> installed = InstalledRomhackHashes();
+    const std::set<std::string> installed = GetInstalledRomhackHashes();
     std::vector<Rom> roms = { { kUs10Hash, true } };
     for (const Lighthouse::RomhackTableEntry& entry : Lighthouse::kRomhackTable) {
         for (const char* hash : entry.setHashes) {

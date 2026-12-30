@@ -1,7 +1,12 @@
 #include <map>
+#include <mutex>
 #include <set>
 #include <vector>
 #include <filesystem>
+#include <fstream>
+#include <future>
+#include <iterator>
+#include <optional>
 #include <algorithm>
 #include <cctype>
 #include <memory>
@@ -10,6 +15,8 @@
 
 #include <libultraship/libultraship.h>
 #include <libultraship/bridge/consolevariablebridge.h>
+#include <fast/Fast3dGui.h>
+#include <ship/window/gui/resource/GuiTexture.h>
 #include <ship/utils/StringHelper.h>
 #include <ship/Context.h>
 #include <ship/window/Window.h>
@@ -18,6 +25,7 @@
 #include <spdlog/spdlog.h>
 #include <SDL2/SDL.h>
 #include <zip.h>
+#include <stb_image.h>
 
 #include "LighthouseModMenuWindow.h"
 #include "LighthouseGui.hpp"
@@ -30,6 +38,7 @@
 #include "port/GameVersion/BaseGameVersion.h"
 #include "port/ResourceHelpers.h"
 #include "port/Localization/Language.h"
+#include "port/Romhack/RomhackConfig.h"
 #include "HoneyTheme.h"
 
 std::vector<std::string> enabledModFiles;
@@ -50,6 +59,15 @@ enum class ModCategory {
 // the owning romhack basename for Scoped mods. Rebuilt every UpdateModFiles().
 std::map<std::string, ModCategory> modCategory;
 std::map<std::string, std::string> modScopeHack;
+
+struct InstalledRomhack {
+    std::string name;
+    std::string raHash;
+};
+
+// Written by UpdateModFiles(), and read off the render thread for GetInstalledRomhackHashes()
+static std::map<std::string, InstalledRomhack> sInstalledRomhacks; // by basename
+static std::mutex sInstalledRomhacksMutex;
 
 namespace LighthouseGui {
 extern std::shared_ptr<LighthouseMenu> mLighthouseMenu;
@@ -168,14 +186,34 @@ bool IsValidExtension(std::string extension) {
     return StringHelper::IEquals(extension, ".o2r");
 }
 
+static std::vector<char> ReadZipEntry(zip_t* z, const char* name) {
+    zip_stat_t stat;
+    if (zip_stat(z, name, 0, &stat) != 0 || !(stat.valid & ZIP_STAT_SIZE)) {
+        return {};
+    }
+    std::vector<char> data(stat.size);
+    zip_file_t* file = zip_fopen(z, name, 0);
+    if (file == nullptr) {
+        return {};
+    }
+    const zip_int64_t read = zip_fread(file, data.data(), data.size());
+    zip_fclose(file);
+    return read == (zip_int64_t)data.size() ? data : std::vector<char>();
+}
+
 // Ensure the archive being loaded is a BK o2r
-static bool ArchiveHasGameConfig(const std::filesystem::path& archivePath) {
+static bool ArchiveHasGameConfig(const std::filesystem::path& archivePath, InstalledRomhack* romhack = nullptr) {
     int err = 0;
     zip_t* z = zip_open(archivePath.string().c_str(), ZIP_RDONLY, &err);
     if (z == nullptr) {
         return false;
     }
     bool found = zip_name_locate(z, "assets/aGameConfig", 0) >= 0;
+    if (found && romhack != nullptr) {
+        const std::vector<char> raHash = ReadZipEntry(z, "raHash");
+        romhack->raHash.assign(raHash.begin(), raHash.end());
+        romhack->name = RomhackConfig_GetHackName(romhack->raHash, ReadZipEntry(z, "assets/aGameConfig"));
+    }
     zip_close(z);
     return found;
 }
@@ -315,6 +353,7 @@ void UpdateModFiles(bool init, bool reset) {
     filePaths.clear();
     modCategory.clear();
     modScopeHack.clear();
+    std::map<std::string, InstalledRomhack> installedRomhacks;
     bool changed = false;
     std::string modsPath = Ship::Context::GetPathRelativeToAppDirectory("mods");
     std::map<std::string, std::string> tempMods;
@@ -338,9 +377,11 @@ void UpdateModFiles(bool init, bool reset) {
                     continue;
                 }
                 candidates.push_back(p.path());
-                if (ArchiveHasGameConfig(p.path())) {
+                InstalledRomhack romhack;
+                if (ArchiveHasGameConfig(p.path(), &romhack)) {
                     hackNames.insert(p.path().stem().generic_string());
                     overlayPaths.insert(p.path().generic_string());
+                    installedRomhacks[p.path().stem().generic_string()] = std::move(romhack);
                 }
             }
 
@@ -434,6 +475,19 @@ void UpdateModFiles(bool init, bool reset) {
             SetEnabledModsCVarValue();
         }
     }
+    std::lock_guard lock(sInstalledRomhacksMutex);
+    sInstalledRomhacks = std::move(installedRomhacks);
+}
+
+std::set<std::string> GetInstalledRomhackHashes() {
+    std::set<std::string> hashes;
+    std::lock_guard lock(sInstalledRomhacksMutex);
+    for (const auto& [name, romhack] : sInstalledRomhacks) {
+        if (!romhack.raHash.empty()) {
+            hashes.insert(romhack.raHash);
+        }
+    }
+    return hashes;
 }
 
 void EnableMod(std::string file) {
@@ -467,7 +521,7 @@ static void DrawModInfo(std::string file) {
 
 using ModFilter = std::function<bool(const std::string&)>;
 
-static void DrawMods(bool enabled, const ModFilter& shown, bool alphabetical) {
+static void DrawMods(bool enabled, const ModFilter& shown) {
     std::vector<std::string>& selectedModFiles = GetModFiles(enabled);
 
     std::vector<size_t> visible;
@@ -486,7 +540,7 @@ static void DrawMods(bool enabled, const ModFilter& shown, bool alphabetical) {
     std::string pendingMoveFile;
 
     for (size_t k = 0; k < visible.size(); k++) {
-        size_t vpos = alphabetical ? k : (visible.size() - 1 - k);
+        size_t vpos = visible.size() - 1 - k;
         size_t i = visible[vpos];
         std::string file = selectedModFiles[i];
         if (enabled) {
@@ -500,7 +554,7 @@ static void DrawMods(bool enabled, const ModFilter& shown, bool alphabetical) {
             pendingMoveFile = file;
         }
 
-        if (enabled && !alphabetical) {
+        if (enabled) {
             const bool atTop = (vpos == visible.size() - 1);
             const bool atBottom = (vpos == 0);
 
@@ -560,7 +614,14 @@ static void DrawMods(bool enabled, const ModFilter& shown, bool alphabetical) {
 
 static bool editing = false;
 
-static void DrawModManager(const char* tableId, const ModFilter& shown, bool alphabetical = false) {
+static void SaveModsAndRelaunch() {
+    SetEnabledModsCVarValue();
+    Ship::Context::GetRawInstance()->GetConsoleVariables()->Save();
+    GameEngine::RequestRelaunch();
+    Ship::Context::GetRawInstance()->GetWindow()->Close();
+}
+
+static void DrawModManager(const char* tableId, const ModFilter& shown) {
     auto editOpts = UIWidgets::ButtonOptions().Size(UIWidgets::Sizes::Inline).Color(THEME_COLOR);
     editOpts.Disabled(editing);
     editOpts.DisabledTooltip("Already editing...");
@@ -595,12 +656,7 @@ static void DrawModManager(const char* tableId, const ModFilter& shown, bool alp
                               UIWidgets::ButtonOptions().Size(UIWidgets::Sizes::Inline).Color(THEME_COLOR))) {
             LighthouseGui::RegisterPopup(
                 "Apply & Restart", "Applying mods requires a restart. Save the mod list and relaunch Lighthouse now?",
-                "Restart", "Cancel", []() {
-                    SetEnabledModsCVarValue();
-                    Ship::Context::GetRawInstance()->GetConsoleVariables()->Save();
-                    GameEngine::RequestRelaunch();
-                    Ship::Context::GetRawInstance()->GetWindow()->Close();
-                });
+                "Restart", "Cancel", []() { SaveModsAndRelaunch(); });
         }
     }
     ImGui::BeginDisabled(!editing);
@@ -615,14 +671,14 @@ static void DrawModManager(const char* tableId, const ModFilter& shown, bool alp
         ImGui::TableNextColumn();
 
         if (ImGui::BeginChild("Enabled Mods", ImVec2(0, -8))) {
-            DrawMods(true, shown, alphabetical);
+            DrawMods(true, shown);
         }
         ImGui::EndChild();
 
         ImGui::TableNextColumn();
 
         if (ImGui::BeginChild("Disabled Mods", ImVec2(0, -8))) {
-            DrawMods(false, shown, alphabetical);
+            DrawMods(false, shown);
         }
         ImGui::EndChild();
 
@@ -664,19 +720,192 @@ void LighthouseModMenuWindow::DrawElement() {
     DrawModManager("tableMods", [activeHack](const std::string& name) { return ShownInModMenu(name, activeHack); });
 }
 
+static const std::string& RomhackLabel(const std::string& name) {
+    const auto it = sInstalledRomhacks.find(name);
+    return it != sInstalledRomhacks.end() && !it->second.name.empty() ? it->second.name : name;
+}
+
+struct DecodedArt {
+    uint8_t* pixels = nullptr;
+    int width = 0;
+    int height = 0;
+};
+
+struct BoxArt {
+    std::string texture;
+    ImVec2 size;
+};
+
+constexpr int kBoxArtMaxSize = 1024;
+constexpr float kBoxArtMinPageWidth = 36.0f; // font heights
+
+static std::map<std::string, std::future<DecodedArt>> sBoxArtLoads;
+static std::map<std::string, std::optional<BoxArt>> sBoxArts;
+static std::optional<std::string> sChosenHack;
+
+static std::shared_ptr<Fast::Fast3dGui> GetFast3dGui() {
+    return std::static_pointer_cast<Fast::Fast3dGui>(Ship::Context::GetRawInstance()->GetWindow()->GetGui());
+}
+
+static DecodedArt DecodeBoxArt(std::filesystem::path path) {
+    std::ifstream file(path, std::ios::binary);
+    const std::string bytes(std::istreambuf_iterator<char>(file), {});
+    DecodedArt art;
+    int channels = 0;
+    art.pixels =
+        stbi_load_from_memory((const stbi_uc*)bytes.data(), (int)bytes.size(), &art.width, &art.height, &channels, 4);
+    const int scale = (std::max(art.width, art.height) + kBoxArtMaxSize - 1) / kBoxArtMaxSize;
+    if (art.pixels == nullptr || scale <= 1) {
+        return art;
+    }
+    // Averages each scale x scale block into the same buffer: every write lands at or before the block it reads
+    const int width = art.width / scale, height = art.height / scale;
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            uint32_t sum[4] = {};
+            for (int dy = 0; dy < scale; dy++) {
+                for (int dx = 0; dx < scale; dx++) {
+                    const uint8_t* pixel = art.pixels + ((size_t)(y * scale + dy) * art.width + x * scale + dx) * 4;
+                    for (int c = 0; c < 4; c++) {
+                        sum[c] += pixel[c];
+                    }
+                }
+            }
+            uint8_t* out = art.pixels + ((size_t)y * width + x) * 4;
+            for (int c = 0; c < 4; c++) {
+                out[c] = (uint8_t)(sum[c] / (scale * scale));
+            }
+        }
+    }
+    art.width = width;
+    art.height = height;
+    return art;
+}
+
+static const BoxArt* GetBoxArt(const std::string& name) {
+    if (const auto done = sBoxArts.find(name); done != sBoxArts.end()) {
+        return done->second ? &*done->second : nullptr;
+    }
+    if (const auto loading = sBoxArtLoads.find(name); loading != sBoxArtLoads.end()) {
+        if (loading->second.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
+            return nullptr;
+        }
+        const DecodedArt art = loading->second.get();
+        sBoxArtLoads.erase(loading);
+        std::optional<BoxArt>& result = sBoxArts[name];
+        if (art.pixels == nullptr) {
+            return nullptr;
+        }
+        auto initData = std::make_shared<Ship::ResourceInitData>();
+        initData->Path = "romhack-art:" + name;
+        auto texture = std::make_shared<Ship::GuiTexture>(initData);
+        texture->Data = art.pixels;
+        texture->DataSize = (size_t)art.width * art.height * 4;
+        texture->Metadata.Width = art.width;
+        texture->Metadata.Height = art.height;
+        GetFast3dGui()->LoadTextureFromResource(initData->Path, texture);
+        result = BoxArt{ initData->Path, ImVec2((float)art.width, (float)art.height) };
+        return &*result;
+    }
+    std::vector<std::filesystem::path> images;
+    if (const auto overlay = filePaths.find(name); overlay != filePaths.end()) {
+        for (const char* extension : { ".png", ".jpg", ".jpeg" }) {
+            images.push_back(std::filesystem::path(overlay->second).replace_extension(extension));
+        }
+        for (const char* extension : { ".png", ".jpg", ".jpeg" }) {
+            images.push_back(overlay->second.parent_path() / (const char8_t*)(RomhackLabel(name) + extension).c_str());
+        }
+    }
+    for (const std::filesystem::path& image : images) {
+        std::error_code error;
+        if (std::filesystem::is_regular_file(image, error)) {
+            sBoxArtLoads.emplace(name, std::async(std::launch::async, DecodeBoxArt, image));
+            return nullptr;
+        }
+    }
+    sBoxArts[name] = std::nullopt;
+    return nullptr;
+}
+
 void LighthouseRomhackMenuWindow::DrawElement() {
+    const std::string activeHack = GetActiveHack();
+    std::vector<std::string> hacks;
+    for (const auto& [name, category] : modCategory) {
+        if (category == ModCategory::Romhack) {
+            hacks.push_back(name);
+        }
+    }
+    std::sort(hacks.begin(), hacks.end(), [](const std::string& a, const std::string& b) {
+        const std::string& left = RomhackLabel(a);
+        const std::string& right = RomhackLabel(b);
+        return std::lexicographical_compare(left.begin(), left.end(), right.begin(), right.end(),
+                                            [](char c1, char c2) { return std::tolower(c1) < std::tolower(c2); });
+    });
+    hacks.insert(hacks.begin(), "");
+    if (!sChosenHack || std::find(hacks.begin(), hacks.end(), *sChosenHack) == hacks.end()) {
+        sChosenHack = activeHack;
+    }
+
+    const BoxArt* art = sChosenHack->empty() ? nullptr : GetBoxArt(*sChosenHack);
+    const bool showArt = art != nullptr &&
+                         ImGui::GetContentRegionAvail().x >= ImGui::GetFontSize() * kBoxArtMinPageWidth &&
+                         ImGui::BeginTable("romhackMenu", 2, ImGuiTableFlags_SizingStretchProp);
+    if (showArt) {
+        ImGui::TableSetupColumn("Choice", ImGuiTableColumnFlags_WidthStretch, 0.55f);
+        ImGui::TableSetupColumn("Box Art", ImGuiTableColumnFlags_WidthStretch, 0.45f);
+        ImGui::TableNextColumn();
+    }
+
     LighthouseGui::mLighthouseMenu->MenuDrawItem(generateRomhackWidget, 200,
                                                  static_cast<UIWidgets::Colors>(LighthouseGui::GetMenuThemeColor()));
 
-    ImGui::TextColored(UIWidgets::ColorValues.at(UIWidgets::Colors::Yellow),
-                       "Enable one romhack here, then use the Mod Menu to manage that hack's mods.\n"
-                       "Romhack overlays live in mods/~romhacks/. Changes require a restart, and only one\n"
-                       "romhack can be active at a time.");
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextColored(
+        UIWidgets::ColorValues.at(UIWidgets::Colors::Yellow),
+        "Pick a romhack here, then use the Mod Menu to manage that hack's mods. Romhack overlays live "
+        "in mods/~romhacks/, and changes require a restart. A .png or .jpg beside an overlay, named "
+        "after it or after the romhack, shows as box art when the menu is wide enough. About 1000 pixels on "
+        "the longest side, such as 940x654, works best.");
+    ImGui::PopTextWrapPos();
 
-    // Romhacks are one-at-a-time, so there's no load order to preserve: list them
-    // alphabetically instead of by priority.
-    DrawModManager(
-        "tableRomhacks", [](const std::string& name) { return IsRomhackOverlay(name); }, true);
+    std::vector<std::string> labels = { "None" };
+    for (size_t i = 1; i < hacks.size(); i++) {
+        labels.push_back(RomhackLabel(hacks[i]));
+    }
+    size_t index = std::find(hacks.begin(), hacks.end(), *sChosenHack) - hacks.begin();
+    auto comboOptions = UIWidgets::ComboboxOptions().Color(THEME_COLOR);
+    comboOptions.disabled = editing;
+    comboOptions.disabledTooltip = "Finish editing the Mod Menu's list first.";
+    if (UIWidgets::Combobox<size_t>("Romhack", &index, labels, comboOptions)) {
+        sChosenHack = hacks[index];
+    }
+    if (*sChosenHack != activeHack &&
+        UIWidgets::Button("Apply & Restart",
+                          UIWidgets::ButtonOptions().Size(UIWidgets::Sizes::Inline).Color(THEME_COLOR))) {
+        LighthouseGui::RegisterPopup("Apply & Restart",
+                                     "Switching romhacks requires a restart. Relaunch Lighthouse now?", "Restart",
+                                     "Cancel", [chosen = *sChosenHack]() {
+                                         for (const std::string& name : std::vector<std::string>(enabledModFiles)) {
+                                             if (IsRomhackOverlay(name)) {
+                                                 DisableMod(name);
+                                             }
+                                         }
+                                         if (!chosen.empty()) {
+                                             EnableMod(chosen);
+                                         }
+                                         SaveModsAndRelaunch();
+                                     });
+    }
+
+    if (showArt) {
+        ImGui::TableNextColumn();
+        const float width = ImGui::GetContentRegionAvail().x;
+        const float tallest = std::min(width * 1.25f, ImGui::GetMainViewport()->Size.y * 0.55f);
+        const float scale = std::min(width / art->size.x, tallest / art->size.y);
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (width - art->size.x * scale) / 2);
+        ImGui::Image(GetFast3dGui()->GetTextureByName(art->texture), art->size * scale);
+        ImGui::EndTable();
+    }
 }
 
 static void RegisterModMenuWidgets() {
@@ -740,7 +969,7 @@ void MaybeShowModConflictPopup() {
     for (const auto& name : sQuarantinedConflicts) {
         body += "  - " + name + "\n";
     }
-    body += "\nOpen Settings -> Romhack Menu, click Edit, and enable exactly one before relaunching.";
+    body += "\nPick one in Settings -> Romhack Menu.";
     LighthouseGui::RegisterPopup("Romhack Mod Conflict", body, "OK", "", nullptr, nullptr);
     sQuarantinedConflicts.clear();
 }
