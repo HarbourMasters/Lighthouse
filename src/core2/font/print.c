@@ -748,6 +748,7 @@ void _printbuffer_draw_letter(char letter, f32* xPtr, f32* yPtr, f32 arg3, Gfx *
     }
     else{//L802F5C08
         letter_sprite = print_getBoldFontLetterSprite(letter_id, &font_type);
+        CALL_EVENT(ResolveBoldFontLetter, (const char *)print_sCurrentPtr->string, letter_id, (void **)&letter_sprite); // [port] a string can draw in a pattern of its own
         if (print_sShakyModeEnabled != 0) {
                x += randf2(-2.0f, 2.0f);
                y += randf2(-2.0f, 2.0f);

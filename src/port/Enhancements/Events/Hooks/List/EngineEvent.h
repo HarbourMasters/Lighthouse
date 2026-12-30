@@ -64,6 +64,7 @@ DEFINE_EVENT(OnParadeNameDraw, const char* name; int32_t yPosition;);
 DEFINE_EVENT(OnJinjoHeadDraw, s32 jinjoId;);
 DEFINE_EVENT(OnBoldFontLetterBuilt, void* output; void* maskChunk; void* sphereChunk;);
 DEFINE_EVENT(ResolveBoldFontHd, void* output; const char** path;);
+DEFINE_EVENT(ResolveBoldFontLetter, const char* string; int32_t letterId; void** sprite;);
 DEFINE_EVENT(OnBoldFontReset);
 DEFINE_EVENT(ResolveSpriteHdPath, const void* chunkAddr; const char** path;);
 DEFINE_EVENT(ResolveAnimTextureHd, const void* textures; int32_t slot; int32_t frameOffset; uintptr_t * segment;);

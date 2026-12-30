@@ -1,6 +1,7 @@
 #include "RomhackCompat.h"
 
 #include "port/Romhack/RomhackConfig.h"
+#include "port/Romhack/RomhackTable.h"
 
 namespace Lighthouse {
 
@@ -14,6 +15,19 @@ std::string CurrentRomhackLabel() {
         return id;
     }
     return RomhackConfig_GetName();
+}
+
+std::string CurrentRomhackName() {
+    const char* id = RomhackConfig_GetIdentifier();
+    if (id == nullptr) {
+        return "";
+    }
+    for (const RomhackTableEntry& entry : kRomhackTable) {
+        if (entry.identifier != nullptr && std::strcmp(entry.identifier, id) == 0) {
+            return entry.name;
+        }
+    }
+    return "";
 }
 
 std::string DescribeRomhackMismatch(bool localIsRomhack, const std::string& localLabel, bool remoteIsRomhack,

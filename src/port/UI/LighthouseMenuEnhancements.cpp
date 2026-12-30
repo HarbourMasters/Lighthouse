@@ -576,12 +576,14 @@ void LighthouseMenu::AddMenuEnhancements() {
                                            "spending a red feather each second."));
 
     AddWidget(path, "Title Cards", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_ENHANCEMENT("Backports.TitleCards"))
         .RaceDisable(false)
         .Options(CheckboxOptions().Tooltip(
-            "Backports Banjo-Tooie's title cards: an area's name fades in as you enter, then fades out."));
+            "Backports Banjo-Tooie's title cards, which show you the map's name as you enter."));
 
     AddWidget(path, "Title Card Style", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_ENHANCEMENT("Backports.TitleCardStyle"))
         .RaceDisable(false)
         .Options(ComboboxOptions()
@@ -594,6 +596,7 @@ void LighthouseMenu::AddMenuEnhancements() {
                      .DefaultIndex(0));
 
     AddWidget(path, "Title Card Areas", WIDGET_CVAR_COMBOBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_ENHANCEMENT("Backports.TitleCardAreas"))
         .RaceDisable(false)
         .Options(ComboboxOptions()

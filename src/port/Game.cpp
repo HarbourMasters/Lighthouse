@@ -30,6 +30,7 @@
 #include "Interpolation/FrameInterpolation.h"
 #include "Nametag/Nametag.h"
 #include "Network/Anchor/Anchor.h"
+#include "Network/Discord/DiscordRichPresence.h"
 #include "OS/OS.h"
 #include "Patches/Patches.h"
 #include "ShipUtils.h"
@@ -89,6 +90,7 @@ std::mutex sGameTaskMutex;
 std::vector<std::function<void()>> sGameTasks;
 
 int sTitleMap = 0;
+int sTitlePlayers = 0;
 
 std::unique_ptr<Lighthouse::FrameHost> sHost;
 std::mutex sParkMutex;
@@ -407,7 +409,9 @@ void push_frame() {
     if (++sTitleCounter >= 30) {
         sTitleCounter = 0;
         sTitleMap = gsworld_getMap();
-        Graphics_RunOnRenderThread([](void*) { GameStatus_SetWindowTitle(sTitleMap); }, nullptr);
+        sTitlePlayers = GameStatus_GetAnchorPlayers();
+        DiscordRichPresence::Update();
+        Graphics_RunOnRenderThread([](void*) { GameStatus_SetWindowTitle(sTitleMap, sTitlePlayers); }, nullptr);
     }
 
     if (!sFrameRendered) {

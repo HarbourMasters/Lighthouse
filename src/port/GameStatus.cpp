@@ -1,7 +1,9 @@
 #include "GameStatus.h"
 #include "ShipUtils.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <string>
 #include <utility>
 #include <spdlog/spdlog.h>
 #include <SDL2/SDL.h>
@@ -11,10 +13,12 @@
 #endif
 
 #include "port/Enhancements/Events/Hooks/Events.h"
+#include "port/Network/Anchor/Anchor.h"
 #include "port/Patches/Patches.h"
 #include "port/Romhack/RomhackConfig.h"
 #include "port/Save/Types.h"
 #include "port/ShipInit.hpp"
+#include "port/UI/DeveloperTools/MapNames.h"
 
 #ifdef _WIN32
 namespace {
@@ -101,8 +105,16 @@ extern "C" const char* GameStatus_GetLevelName(enum level_e level) {
     }
 }
 
+extern "C" enum level_e GameStatus_GetDisplayLevel(int map_id) {
+    const enum level_e level = map_getLevel((enum map_e)map_id);
+    if (level == LEVEL_C_BOSS && !RomhackConfig_IsActive()) {
+        return LEVEL_6_LAIR;
+    }
+    return level;
+}
+
 extern "C" const char* GameStatus_GetMapLevelName(int map_id) {
-    enum level_e level = map_getLevel((enum map_e)map_id);
+    enum level_e level = GameStatus_GetDisplayLevel(map_id);
     for (int i = 0; i < 0xD; i++) {
         if (D_8036C58C[i].level_id == level) {
             return GameStatus_GetLevelName(level);
@@ -122,7 +134,7 @@ extern "C" const char* GameStatus_GetRomhackLevelName(enum level_e level) {
 
 extern "C" void GameStatus_GetLevelStats(int map_id, s32* noteVal, s32* noteMax, s32* jiggyVal, s32* jiggyMax,
                                          s32* hcVal, s32* hcMax) {
-    enum level_e level = map_getLevel((enum map_e)map_id);
+    enum level_e level = GameStatus_GetDisplayLevel(map_id);
 
     *noteVal = itemscore_noteScores_get(level);
     *jiggyVal = jiggyscore_leveltotal(level);
@@ -180,32 +192,71 @@ extern "C" enum level_e GameStatus_GetPauseTotalsPageLevel(s32 page) {
 }
 
 extern "C" u16 GameStatus_GetLevelTime(int map_id) {
-    return itemscore_timeScores_get(map_getLevel((enum map_e)map_id));
+    return itemscore_timeScores_get(GameStatus_GetDisplayLevel(map_id));
 }
 
-// Trim leading/trailing whitespace from a string into a static buffer.
-static const char* trimName(const char* name) {
-    static char buf[128];
+// Trim leading/trailing whitespace from a string.
+static std::string trimName(const char* name) {
     while (*name == ' ')
         name++;
     int len = (int)strlen(name);
     while (len > 0 && name[len - 1] == ' ')
         len--;
-    if (len >= (int)sizeof(buf))
-        len = (int)sizeof(buf) - 1;
-    memcpy(buf, name, len);
-    buf[len] = '\0';
-    return buf;
+    if (len >= 128)
+        len = 127;
+    return std::string(name, len);
 }
 
-extern "C" void GameStatus_SetWindowTitle(int map_id) {
-    enum level_e level = map_getLevel((enum map_e)map_id);
-    const char* levelName;
+static std::string ToProperCase(std::string name) {
+    if (std::any_of(name.begin(), name.end(), [](char c) { return c >= 'a' && c <= 'z'; })) {
+        return name;
+    }
+    bool inWord = false;
+    for (char& c : name) {
+        const bool isLetter = c >= 'A' && c <= 'Z';
+        if (isLetter && inWord) {
+            c += 'a' - 'A';
+        }
+        inWord = isLetter || static_cast<unsigned char>(c) >= 0x80 || (c == '\'' && inWord);
+    }
+    return name;
+}
+
+const char* GameStatus_GetAreaName(int map_id) {
+    if (map_id <= 0 || map_id >= MAP_NUM_MAPS) {
+        return "";
+    }
+    const MapNameEntry& entry = mapNames[map_id];
+    if (std::strncmp(entry.displayName, "CS ", 3) == 0 || std::strcmp(entry.shortName, "Unused") == 0) {
+        return "";
+    }
+    return entry.shortName;
+}
+
+GameStatusLocation GameStatus_GetLocation(int map_id) {
+    GameStatusLocation location{ .level = ToProperCase(trimName(GameStatus_GetMapLevelName(map_id))) };
+    if (RomhackConfig_IsActive()) {
+        return location;
+    }
+    std::string area = GameStatus_GetAreaName(map_id);
+    if (area.empty() || area == location.level) {
+        return location;
+    }
+    if (area.starts_with(location.level + ": ")) {
+        area.erase(0, location.level.size() + 2);
+    }
+    if (const size_t season = area.find(" ("); season != std::string::npos) {
+        area.erase(season);
+    }
+    location.area = area;
+    return location;
+}
+
+GameStatusTitleData GameStatus_GetTitleData(int map_id) {
+    enum level_e level = GameStatus_GetDisplayLevel(map_id);
     // Override the level name for file select
-    if (map_id == MAP_91_FILE_SELECT)
-        levelName = "FILE SELECT";
-    else
-        levelName = trimName(GameStatus_GetMapLevelName(map_id));
+    const std::string levelName =
+        map_id == MAP_91_FILE_SELECT ? "FILE SELECT" : trimName(GameStatus_GetMapLevelName(map_id));
 
     // Determine which stats to hide (mirrors pause menu totals screen logic)
     int hideCollLvl = RomhackConfig_GetHideCollectiblesLevel();
@@ -248,8 +299,28 @@ extern "C" void GameStatus_SetWindowTitle(int map_id) {
     else
         snprintf(tokenStr, sizeof(tokenStr), "--");
 
+    return { .levelName = levelName,
+             .notes = noteStr,
+             .jiggies = jiggyStr,
+             .honeycombs = hcStr,
+             .tokens = tokenStr,
+             .showStats = !isNonGameplay,
+             .showTime = !isNonGameplay && showNotes };
+}
+
+extern "C" int GameStatus_GetAnchorPlayers(void) {
+    const Anchor* anchor = Anchor::GetInstance();
+    if (anchor == nullptr || !anchor->isConnected) {
+        return 0;
+    }
+    return static_cast<int>(std::count_if(anchor->clients.begin(), anchor->clients.end(),
+                                          [](const auto& client) { return client.second.online; }));
+}
+
+static std::string GetWindowTitle(int map_id, int anchorPlayers) {
+    const GameStatusTitleData data = GameStatus_GetTitleData(map_id);
     char timeStr[16];
-    if (!isNonGameplay && showNotes) {
+    if (data.showTime) {
         u16 timeSec = GameStatus_GetLevelTime(map_id);
         int hours = timeSec / 3600;
         int minutes = (timeSec / 60) % 60;
@@ -259,25 +330,38 @@ extern "C" void GameStatus_SetWindowTitle(int map_id) {
         snprintf(timeStr, sizeof(timeStr), "--");
     }
 
+    char playerStr[24] = "";
+    if (anchorPlayers > 0) {
+        // Two people emoji
+        snprintf(playerStr, sizeof(playerStr), " [\xF0\x9F\x91\xA5%d]", anchorPlayers);
+    }
+
     char title[256];
     // Note, puzzle piece, honey pot, skull and stopwatch emoji, escaped since MSVC reads source as ANSI
     snprintf(title, sizeof(title),
              "Lighthouse - %s [\xF0\x9F\x8E\xB5%s] [\xF0\x9F\xA7\xA9%s] [\xF0\x9F\x8D\xAF%s] [\xF0\x9F\x92\x80%s] "
-             "[\xE2\x8F\xB1\xEF\xB8\x8F%s]",
-             levelName, noteStr, jiggyStr, hcStr, tokenStr, timeStr);
+             "[\xE2\x8F\xB1\xEF\xB8\x8F%s]%s",
+             data.levelName.c_str(), data.notes.c_str(), data.jiggies.c_str(), data.honeycombs.c_str(),
+             data.tokens.c_str(), timeStr, playerStr);
+
+    return title;
+}
+
+extern "C" void GameStatus_SetWindowTitle(int map_id, int anchorPlayers) {
+    const std::string title = GetWindowTitle(map_id, anchorPlayers);
 
 #ifdef _WIN32
     HWND hwnd = ResolveGameWindow();
     if (hwnd) {
         // SetWindowTextW passes through libultraship's ANSI gfx_sdl_wnd_proc, which turns emoji into question marks.
         wchar_t wideTitle[256];
-        MultiByteToWideChar(CP_UTF8, 0, title, -1, wideTitle, ARRAYSIZE(wideTitle));
+        MultiByteToWideChar(CP_UTF8, 0, title.c_str(), -1, wideTitle, ARRAYSIZE(wideTitle));
         DefWindowProcW(hwnd, WM_SETTEXT, 0, (LPARAM)wideTitle);
     }
 #else
     for (Uint32 id = 1; id <= 16; id++) {
         if (SDL_Window* window = SDL_GetWindowFromID(id)) {
-            SDL_SetWindowTitle(window, title);
+            SDL_SetWindowTitle(window, title.c_str());
             break;
         }
     }
@@ -285,13 +369,16 @@ extern "C" void GameStatus_SetWindowTitle(int map_id) {
 }
 
 static int sPendingTitleMap = 0;
+static int sPendingTitlePlayers = 0;
 
 void RegisterGameStatus_Init() {
     // Always on: the window title names the current map.
     COND_HOOK(OnMapLoad, EVENT_PRIORITY_LOW, true, [](IEvent* event) {
         OnMapLoad* ev = (OnMapLoad*)event;
         sPendingTitleMap = ev->nextMap;
-        Graphics_RunOnRenderThread([](void*) { GameStatus_SetWindowTitle(sPendingTitleMap); }, nullptr);
+        sPendingTitlePlayers = GameStatus_GetAnchorPlayers();
+        Graphics_RunOnRenderThread([](void*) { GameStatus_SetWindowTitle(sPendingTitleMap, sPendingTitlePlayers); },
+                                   nullptr);
     });
 }
 

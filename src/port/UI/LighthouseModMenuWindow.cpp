@@ -16,6 +16,7 @@
 #include <ship/resource/ResourceManager.h>
 #include <ship/resource/archive/ArchiveManager.h>
 #include <spdlog/spdlog.h>
+#include <SDL2/SDL.h>
 #include <zip.h>
 
 #include "LighthouseModMenuWindow.h"
@@ -652,6 +653,12 @@ void LighthouseModMenuWindow::DrawElement() {
         "Mods are currently not reloaded at runtime. Close and re-open Lighthouse for the changes to take effect.\n"
         "Drag ordering for the enabled list is available.\nMod priority is top to bottom. They override mods listed "
         "below them.");
+
+    ImGui::TextDisabled("Looking for mods? Find them on");
+    ImGui::SameLine();
+    if (ImGui::TextLink("GameBanana")) {
+        SDL_OpenURL("https://gamebanana.com/games/25172");
+    }
 
     DrawModManager("tableMods", [activeHack](const std::string& name) { return ShownInModMenu(name, activeHack); });
 }
