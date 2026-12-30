@@ -45,7 +45,7 @@ inline int32_t GetNotesPerItem(const int32_t* options) {
 struct State {
     std::bitset<ABILITY_13_1ST_NOTEDOOR + 1> abilities;
     int16_t jiggies = 0;
-    int16_t notes = 0;
+    int32_t notes = 0;
     int16_t notesPerItem = 1;
     int16_t tokens = 0;
     std::array<int8_t, LEVEL_D_CUTSCENE + 1> jinjos{};

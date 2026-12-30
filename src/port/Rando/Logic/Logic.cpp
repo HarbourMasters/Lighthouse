@@ -13,8 +13,8 @@ namespace Logic {
 constexpr uint32_t kFillAttempts = 20;
 constexpr size_t kItemRepairs = 4;
 constexpr uint32_t kLayoutFillAttempts = 100;
-constexpr size_t kLayoutRepairs = 40;
-constexpr uint32_t kLayoutSwaps = 200;
+constexpr size_t kLayoutRepairs = 200;
+constexpr uint32_t kLayoutSwaps = 100;
 constexpr uint32_t kAttemptsPerHalving = 10;
 constexpr int32_t kNoteDoorStep = 5;
 constexpr int32_t kNoteDoorLeast = 10;
@@ -145,6 +145,12 @@ void Shuffle(std::vector<RandoItemId>& items, std::mt19937& random) {
     }
 }
 
+static void SetLayout(State& state, const RandoSaveData& rando) {
+    std::copy(std::begin(rando.worldEntrances), std::end(rando.worldEntrances), state.worldEntrances.begin());
+    std::copy(std::begin(rando.worldPuzzles), std::end(rando.worldPuzzles), state.worldPuzzles.begin());
+    std::copy(std::begin(rando.switches), std::end(rando.switches), state.switches.begin());
+}
+
 State GetStartState(const RandoSaveData& rando) {
     State state;
     state.abilities = (uint32_t)rando.randoSaveOptions[RO_STARTING_ABILITIES];
@@ -153,9 +159,7 @@ State GetStartState(const RandoSaveData& rando) {
     state.abilities.set(ABILITY_13_1ST_NOTEDOOR);
     state.notesPerItem = (int16_t)GetNotesPerItem(rando.randoSaveOptions);
     std::copy(std::begin(rando.noteDoors), std::end(rando.noteDoors), state.noteDoors.begin());
-    std::copy(std::begin(rando.worldEntrances), std::end(rando.worldEntrances), state.worldEntrances.begin());
-    std::copy(std::begin(rando.worldPuzzles), std::end(rando.worldPuzzles), state.worldPuzzles.begin());
-    std::copy(std::begin(rando.switches), std::end(rando.switches), state.switches.begin());
+    SetLayout(state, rando);
     state.hasShuffledEntrances = rando.randoSaveOptions[RO_SHUFFLE_WORLD_ENTRANCES] != RO_GENERIC_OFF;
     return state;
 }
@@ -313,13 +317,9 @@ static void PlaceNoteDoors(RandoSaveData* rando, uint32_t attempt) {
     }
 }
 
-static bool IsBeatableOwning(const RandoSaveData& rando, const std::vector<RandoItemId>& items,
-                             const Placement& placement) {
+static bool IsBeatableOwning(State state, const RandoSaveData& rando, const Placement& placement) {
     static const std::bitset<RC_MAX> kEveryCheck = std::bitset<RC_MAX>().set();
-    State state = GetStartState(rando);
-    for (const RandoItemId item : items) {
-        Collect(state, item);
-    }
+    SetLayout(state, rando);
     return Sweep(state, placement, kEveryCheck).count() == RC_MAX - 1 && state.events[kGoalEvent];
 }
 
@@ -335,8 +335,17 @@ static void PlaceLayout(RandoSaveData* rando, uint32_t attempt, uint32_t swaps,
     if (!hasEntrances && !hasPuzzles && !hasSwitches) {
         return;
     }
+    State owned = GetStartState(*rando);
+    RandoItemId note = RI_UNKNOWN;
+    for (const RandoItemId item : itemPool) {
+        if (StaticData::Items[item].randoItemType == RITYPE_MUSIC_NOTE) {
+            note = item;
+        } else {
+            Collect(owned, item);
+        }
+    }
     for (const RandoCheckId check : checkPool) {
-        placement[check] = RI_UNKNOWN;
+        placement[check] = note;
     }
     const bool isGlitchless = rando->randoSaveOptions[RO_LOGIC] == RO_LOGIC_GLITCHLESS;
     std::mt19937 random(Hash(std::string(rando->seed) + " worlds") + attempt);
@@ -350,7 +359,7 @@ static void PlaceLayout(RandoSaveData* rando, uint32_t attempt, uint32_t swaps,
         int8_t& a = order[random() % count];
         int8_t& b = order[random() % count];
         std::swap(a, b);
-        if (isGlitchless && !IsBeatableOwning(*rando, itemPool, placement)) {
+        if (isGlitchless && !IsBeatableOwning(owned, *rando, placement)) {
             std::swap(a, b);
         }
     }
