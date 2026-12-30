@@ -39,7 +39,9 @@ void LighthouseMenu::AddMenuNetwork() {
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_DISCORD_PRESENCE)
         .RaceDisable(false)
-        .Options(UIWidgets::CheckboxOptions().Tooltip("Shows what you're playing on your Discord profile."));
+        .Options(UIWidgets::CheckboxOptions()
+                     .Tooltip("Shows what you're playing on your Discord profile.")
+                     .DefaultValue(true));
 
     static const struct {
         const char* name;
@@ -62,7 +64,7 @@ void LighthouseMenu::AddMenuNetwork() {
             .CVar(show.cVar)
             .RaceDisable(false)
             .PreFunc([needs = show.needs](WidgetInfo& info) {
-                if (!CVarGetInteger(CVAR_DISCORD_PRESENCE, 0)) {
+                if (!CVarGetInteger(CVAR_DISCORD_PRESENCE, 1)) {
                     info.options->disabled = true;
                     info.options->disabledTooltip = "Discord Rich Presence is off";
                 } else if (needs != nullptr && !CVarGetInteger(needs, 1)) {

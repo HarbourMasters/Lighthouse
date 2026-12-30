@@ -523,7 +523,7 @@ private:
 };
 
 void RegisterDiscordPresence() {
-    if (CVarGetInteger(CVAR_DISCORD_PRESENCE, 0)) {
+    if (CVarGetInteger(CVAR_DISCORD_PRESENCE, 1)) {
         DiscordPresenceClient::GetInstance().Start();
     } else {
         DiscordPresenceClient::GetInstance().Shutdown();
@@ -531,7 +531,7 @@ void RegisterDiscordPresence() {
 }
 
 void Update() {
-    if (CVarGetInteger(CVAR_DISCORD_PRESENCE, 0)) {
+    if (CVarGetInteger(CVAR_DISCORD_PRESENCE, 1)) {
         DiscordPresenceClient::GetInstance().Update();
     }
 }
