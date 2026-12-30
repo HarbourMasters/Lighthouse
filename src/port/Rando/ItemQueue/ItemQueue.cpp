@@ -76,6 +76,7 @@ struct Entry {
     RandoItemId outsideItem = RI_UNKNOWN;
     int32_t index = 0;
     bool isAnnounced = false;
+    bool isFromStart = false;
 };
 
 static std::deque<Entry> sQueue;
@@ -235,22 +236,22 @@ void SetCollected(RandoCheckId randoCheckId, bool collected) {
     }
 }
 
-static void AdoptItem(RandoCheckId randoCheckId) {
+static void AdoptItem(RandoCheckId randoCheckId, bool isFromStart) {
     if (RANDO_SAVE_CHECKS[randoCheckId].received || IsQueued(randoCheckId)) {
         return;
     }
     if (IsTrap(randoCheckId)) {
         SkipTrap(randoCheckId);
     } else {
-        sQueue.push_back({ randoCheckId, true });
+        sQueue.push_back({ .randoCheckId = randoCheckId, .isQuiet = true, .isFromStart = isFromStart });
     }
 }
 
-void AdoptCheck(RandoCheckId randoCheckId) {
+void AdoptCheck(RandoCheckId randoCheckId, bool isFromStart) {
     if (!IsPlaced(randoCheckId)) {
         return;
     }
-    AdoptItem(randoCheckId);
+    AdoptItem(randoCheckId, isFromStart);
     sIsAdopting = true;
     SetSpotCollected(randoCheckId, true);
     sIsAdopting = false;
@@ -309,7 +310,7 @@ void SetTeamChecks(const std::vector<uint8_t>& collected) {
             saved.eligible = collected[id / 8] >> (id % 8) & 1;
         }
         if (IsEligible(randoCheckId)) {
-            AdoptItem(randoCheckId);
+            AdoptItem(randoCheckId, false);
             continue;
         }
         std::erase_if(sQueue, [randoCheckId](const Entry& entry) { return entry.randoCheckId == randoCheckId; });
@@ -429,11 +430,11 @@ static void GiveStopNSwopItem(RandoItemType randoItemType) {
     }
 }
 
-static void NotifyItem(RandoCheckId randoCheckId, RandoItemId randoItemId, bool isBlocked) {
+static void NotifyItem(RandoCheckId randoCheckId, RandoItemId randoItemId, bool isBlocked, bool isFromStart) {
     const bool isOutside = randoCheckId == RC_UNKNOWN;
     const bool isFromJinjos = !isOutside && RANDO_SAVE_OPTIONS[RO_SHUFFLE_JINJOS] &&
                               randoCheckId == GetJinjoReward(StaticData::Checks[randoCheckId].levelId);
-    if (sIsQuiet || (!isOutside && !isFromJinjos && !IsShuffled(randoCheckId)) ||
+    if ((sIsQuiet && !isFromStart) || (!isOutside && !isFromJinjos && !IsShuffled(randoCheckId)) ||
         !CVarGetInteger(CVAR_RANDOMIZER_SETTING("RandoNotifications"), 1)) {
         return;
     }
@@ -547,7 +548,7 @@ static void GiveNext() {
     }
     const bool isWaiting = isTrap && (sQuietFrames < kQuietFrames || !Traps::Spring(randoItemId));
     if (!entry.isAnnounced) {
-        NotifyItem(randoCheckId, randoItemId, isTrap && !isWaiting && Traps::IsBlocked());
+        NotifyItem(randoCheckId, randoItemId, isTrap && !isWaiting && Traps::IsBlocked(), entry.isFromStart);
     }
     if (isWaiting && !isOutside) {
         sQueue.front().isAnnounced = true;

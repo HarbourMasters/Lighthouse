@@ -394,6 +394,8 @@ static bool HoldsOtherKind(RandoCheckId randoCheckId) {
 static bool IsSkipped(s32 textId) {
     switch (textId) {
         case ASSET_B51_DIALOG_BOTTLES_HOW_TO_EXIT_LEVEL:
+        case ASSET_F7F_DIALOG_BOTTLES_MM_ENTRANCE_BEFORE_OPENING_BEFORE_PODIUM:
+        case ASSET_F80_DIALOG_BOTTLES_MM_ENTRANCE_BEFORE_OPENING_AFTER_PODIUM:
         case kFirstNoteDoorText:
             return true;
         case kHighScoreText:

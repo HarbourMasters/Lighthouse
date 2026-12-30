@@ -31,29 +31,38 @@ enum NoteDoor {
 
 constexpr std::array<int16_t, RANDO_NOTE_DOORS> kNoteDoors = { 50, 180, 260, 350, 450, 640, 765, 810 };
 
+constexpr std::array<int8_t, RANDO_WORLDS> kWorldOrder = { 0, 1, 2, 3, 4, 5, 6, 7, 8 };
+constexpr std::array<int8_t, RANDO_SWITCHES> kSwitchOrder = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 };
+
 constexpr int32_t kNotesALevel = 100;
 
 // How many notes one note item is worth. Only shuffled notes are bundled.
 inline int32_t GetNotesPerItem(const int32_t* options) {
     const int32_t size = options[RO_NOTE_BUNDLE_SIZE];
-    return options[RO_SHUFFLE_MUSIC_NOTES] && size > 1 && kNotesALevel % size == 0 ? size : 1;
+    return options[RO_SHUFFLE_MUSIC_NOTES] && (size == 10 || size == 20) ? size : 1;
 }
 
 struct State {
     std::bitset<ABILITY_13_1ST_NOTEDOOR + 1> abilities;
     int16_t jiggies = 0;
-    int16_t notes = 0;
+    int32_t notes = 0;
     int16_t notesPerItem = 1;
     int16_t tokens = 0;
     std::array<int8_t, LEVEL_D_CUTSCENE + 1> jinjos{};
     std::bitset<TRANSFORM_7_WISHWASHY + 1> transformations;
     std::array<int16_t, RANDO_NOTE_DOORS> noteDoors = kNoteDoors;
+    std::array<int8_t, RANDO_WORLDS> worldEntrances = kWorldOrder;
+    std::array<int8_t, RANDO_WORLDS> worldPuzzles = kWorldOrder;
+    std::array<int8_t, RANDO_SWITCHES> switches = kSwitchOrder;
+    bool hasShuffledEntrances = false;
     std::bitset<RA_MAX> events;
     std::bitset<RR_MAX> regions;
     bool operator==(const State& other) const {
         return abilities == other.abilities && jiggies == other.jiggies && notes == other.notes &&
                tokens == other.tokens && jinjos == other.jinjos && transformations == other.transformations &&
-               noteDoors == other.noteDoors && events == other.events && regions == other.regions;
+               noteDoors == other.noteDoors && worldEntrances == other.worldEntrances &&
+               worldPuzzles == other.worldPuzzles && switches == other.switches &&
+               hasShuffledEntrances == other.hasShuffledEntrances && events == other.events && regions == other.regions;
     }
 };
 
@@ -152,7 +161,7 @@ void ApplyNoLogic(std::vector<RandoCheckId> checkPool, std::vector<RandoItemId> 
                   std::mt19937& random, bool movesAtMolehills);
 bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& checkPool,
                           std::vector<RandoItemId> itemPool, Placement& placement, std::mt19937& random,
-                          bool movesAtMolehills);
+                          bool movesAtMolehills, size_t maxRepairs);
 
 std::vector<std::string> Validate();
 } // namespace Logic

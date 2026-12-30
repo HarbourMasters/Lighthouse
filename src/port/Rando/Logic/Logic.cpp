@@ -11,6 +11,11 @@
 namespace Rando {
 namespace Logic {
 constexpr uint32_t kFillAttempts = 20;
+constexpr size_t kItemRepairs = 4;
+constexpr uint32_t kLayoutFillAttempts = 100;
+constexpr size_t kLayoutRepairs = 200;
+constexpr uint32_t kLayoutSwaps = 100;
+constexpr uint32_t kAttemptsPerHalving = 10;
 constexpr int32_t kNoteDoorStep = 5;
 constexpr int32_t kNoteDoorLeast = 10;
 constexpr int32_t kFirstNoteDoorMost = 130;
@@ -91,14 +96,18 @@ bool CanKillEnemy(const State& state, enum actor_e enemyType) {
 }
 
 bool CanOpenWorld(const State& state, enum level_e levelId) {
-    int32_t jiggies = 0;
-    for (const Picture& picture : kPictures) {
-        jiggies += picture.cost;
-        if (picture.levelId == levelId) {
-            return state.jiggies >= jiggies && state.events[picture.board];
-        }
+    int32_t puzzle = 0;
+    while (kPictures[puzzle].levelId != levelId) {
+        puzzle++;
     }
-    return false;
+    if (puzzle < RANDO_WORLDS) {
+        puzzle = state.worldPuzzles[puzzle];
+    }
+    int32_t jiggies = 0;
+    for (int32_t i = 0; i <= puzzle; i++) {
+        jiggies += kPictures[i].cost;
+    }
+    return state.jiggies >= jiggies && state.events[kPictures[puzzle].board];
 }
 
 bool CanUseTransformation(const State& state, enum transformation_e transId) {
@@ -136,13 +145,22 @@ void Shuffle(std::vector<RandoItemId>& items, std::mt19937& random) {
     }
 }
 
+static void SetLayout(State& state, const RandoSaveData& rando) {
+    std::copy(std::begin(rando.worldEntrances), std::end(rando.worldEntrances), state.worldEntrances.begin());
+    std::copy(std::begin(rando.worldPuzzles), std::end(rando.worldPuzzles), state.worldPuzzles.begin());
+    std::copy(std::begin(rando.switches), std::end(rando.switches), state.switches.begin());
+}
+
 State GetStartState(const RandoSaveData& rando) {
     State state;
     state.abilities = (uint32_t)rando.randoSaveOptions[RO_STARTING_ABILITIES];
+    state.abilities.set(ABILITY_3_CAMERA_CONTROL);
     state.abilities.set(ABILITY_A_HOLD_A_JUMP_HIGHER);
     state.abilities.set(ABILITY_13_1ST_NOTEDOOR);
     state.notesPerItem = (int16_t)GetNotesPerItem(rando.randoSaveOptions);
     std::copy(std::begin(rando.noteDoors), std::end(rando.noteDoors), state.noteDoors.begin());
+    SetLayout(state, rando);
+    state.hasShuffledEntrances = rando.randoSaveOptions[RO_SHUFFLE_WORLD_ENTRANCES] != RO_GENERIC_OFF;
     return state;
 }
 
@@ -177,6 +195,29 @@ void Collect(State& state, RandoItemId randoItemId) {
     }
 }
 
+static RandoRegionId GetDestination(const State& state, int32_t from, RandoRegionId to) {
+    for (int32_t door = 0; state.hasShuffledEntrances && door < RANDO_WORLDS; door++) {
+        const StaticData::RandoStaticWorld& entrance = StaticData::Worlds[door];
+        const StaticData::RandoStaticWorld& world = StaticData::Worlds[state.worldEntrances[door]];
+        if (from == entrance.lobbyRegion && to == entrance.entranceRegion) {
+            return world.entranceRegion;
+        }
+        if (from == world.entranceRegion && to == world.lobbyRegion) {
+            return entrance.lobbyRegion;
+        }
+    }
+    return to;
+}
+
+static RandoEventId GetSwitchAt(const State& state, RandoEventId event) {
+    for (int32_t place = 0; place < RANDO_SWITCHES; place++) {
+        if (StaticData::Switches[place].randoEventId == event) {
+            return StaticData::Switches[state.switches[place]].randoEventId;
+        }
+    }
+    return event;
+}
+
 std::bitset<RC_MAX> Sweep(State& state, const Placement& placement, const std::bitset<RC_MAX>& counted) {
     std::bitset<RC_MAX> reached;
     state.regions.set(kStartRegion);
@@ -188,14 +229,16 @@ std::bitset<RC_MAX> Sweep(State& state, const Placement& placement, const std::b
             }
             const Region& region = Regions[id];
             for (const ConnectionRule& connection : region.connections) {
-                if (!state.regions[connection.randoRegionId] && connection.rule(state)) {
-                    state.regions.set(connection.randoRegionId);
+                const RandoRegionId destination = GetDestination(state, id, connection.randoRegionId);
+                if (!state.regions[destination] && connection.rule(state)) {
+                    state.regions.set(destination);
                     changed = true;
                 }
             }
             for (const EventRule& event : region.events) {
-                if (!state.events[event.randoEventId] && event.rule(state)) {
-                    state.events.set(event.randoEventId);
+                const RandoEventId reached = GetSwitchAt(state, event.randoEventId);
+                if (!state.events[reached] && event.rule(state)) {
+                    state.events.set(reached);
                     changed = true;
                 }
             }
@@ -274,11 +317,63 @@ static void PlaceNoteDoors(RandoSaveData* rando, uint32_t attempt) {
     }
 }
 
+static bool IsBeatableOwning(State state, const RandoSaveData& rando, const Placement& placement) {
+    static const std::bitset<RC_MAX> kEveryCheck = std::bitset<RC_MAX>().set();
+    SetLayout(state, rando);
+    return Sweep(state, placement, kEveryCheck).count() == RC_MAX - 1 && state.events[kGoalEvent];
+}
+
+static void PlaceLayout(RandoSaveData* rando, uint32_t attempt, uint32_t swaps,
+                        const std::vector<RandoCheckId>& checkPool, const std::vector<RandoItemId>& itemPool,
+                        Placement placement) {
+    std::copy(kWorldOrder.begin(), kWorldOrder.end(), rando->worldEntrances);
+    std::copy(kWorldOrder.begin(), kWorldOrder.end(), rando->worldPuzzles);
+    std::copy(kSwitchOrder.begin(), kSwitchOrder.end(), rando->switches);
+    const bool hasEntrances = rando->randoSaveOptions[RO_SHUFFLE_WORLD_ENTRANCES];
+    const bool hasPuzzles = rando->randoSaveOptions[RO_SHUFFLE_WORLD_PUZZLES];
+    const bool hasSwitches = rando->randoSaveOptions[RO_SHUFFLE_SWITCHES];
+    if (!hasEntrances && !hasPuzzles && !hasSwitches) {
+        return;
+    }
+    State owned = GetStartState(*rando);
+    RandoItemId note = RI_UNKNOWN;
+    for (const RandoItemId item : itemPool) {
+        if (StaticData::Items[item].randoItemType == RITYPE_MUSIC_NOTE) {
+            note = item;
+        } else {
+            Collect(owned, item);
+        }
+    }
+    for (const RandoCheckId check : checkPool) {
+        placement[check] = note;
+    }
+    const bool isGlitchless = rando->randoSaveOptions[RO_LOGIC] == RO_LOGIC_GLITCHLESS;
+    std::mt19937 random(Hash(std::string(rando->seed) + " worlds") + attempt);
+    for (uint32_t swap = 0; swap < swaps; swap++) {
+        int8_t* order = rando->switches;
+        uint32_t count = RANDO_SWITCHES;
+        if (!hasSwitches || ((hasEntrances || hasPuzzles) && random() % 3 != 0)) {
+            order = hasEntrances && (!hasPuzzles || random() % 2 == 0) ? rando->worldEntrances : rando->worldPuzzles;
+            count = RANDO_WORLDS;
+        }
+        int8_t& a = order[random() % count];
+        int8_t& b = order[random() % count];
+        std::swap(a, b);
+        if (isGlitchless && !IsBeatableOwning(owned, *rando, placement)) {
+            std::swap(a, b);
+        }
+    }
+}
+
 void Generate(RandoSaveData* rando) {
     std::vector<RandoCheckId> checkPool;
     std::vector<RandoItemId> itemPool;
     GeneratePools(*rando, checkPool, itemPool);
     const bool movesAtMolehills = rando->randoSaveOptions[RO_SHUFFLE_MOLEHILLS] == RO_MOLEHILLS_BETWEEN_MOLEHILLS;
+    const bool shufflesLayout = rando->randoSaveOptions[RO_SHUFFLE_WORLD_ENTRANCES] ||
+                                rando->randoSaveOptions[RO_SHUFFLE_WORLD_PUZZLES] ||
+                                rando->randoSaveOptions[RO_SHUFFLE_SWITCHES];
+    const uint32_t attempts = shufflesLayout ? kLayoutFillAttempts : kFillAttempts;
 
     Placement vanilla{};
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
@@ -288,15 +383,19 @@ void Generate(RandoSaveData* rando) {
     if (rando->randoSaveOptions[RO_LOGIC] == RO_LOGIC_NO_LOGIC) {
         std::mt19937 random(Hash(rando->seed));
         PlaceNoteDoors(rando, 0);
+        PlaceLayout(rando, 0, kLayoutSwaps, checkPool, itemPool, vanilla);
         ApplyNoLogic(checkPool, itemPool, placement, random, movesAtMolehills);
     } else {
         bool placed = false;
-        for (uint32_t attempt = 0; attempt < kFillAttempts && !placed; attempt++) {
+        for (uint32_t attempt = 0; attempt < attempts && !placed; attempt++) {
             std::mt19937 random(Hash(rando->seed) + attempt);
             PlaceNoteDoors(rando, attempt);
+            const uint32_t swaps = shufflesLayout ? kLayoutSwaps >> (attempt / kAttemptsPerHalving) : 0;
+            PlaceLayout(rando, attempt, swaps, checkPool, itemPool, vanilla);
+            const size_t maxRepairs = swaps > 0 ? kLayoutRepairs : itemPool.size() * kItemRepairs;
             const State start = GetStartState(*rando);
             placement = vanilla;
-            placed = ApplyGlitchlessLogic(start, checkPool, itemPool, placement, random, movesAtMolehills);
+            placed = ApplyGlitchlessLogic(start, checkPool, itemPool, placement, random, movesAtMolehills, maxRepairs);
         }
         if (!placed) {
             throw std::runtime_error("The items couldn't be placed. Try another seed.");

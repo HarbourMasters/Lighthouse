@@ -3,8 +3,7 @@
 #include "port/Network/Anchor/JigsawPedestal.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Rando/Rando.h"
-
-#include <algorithm>
+#include "port/Rando/StaticData/StaticData.h"
 
 #include "functions.h"
 extern "C" {
@@ -205,15 +204,9 @@ static void JigsawPodiumDraw(IEvent* event) {
     }
 }
 
-// In the order of their seen flags (0x28-0x30) and open flags (FILEPROG_31_MM_OPEN on).
-constexpr s32 kLevelDoors[] = {
-    ACTOR_20E_MM_ENTRANCE_DOOR,  ACTOR_211_TTC_ENTRANCE_CHEST_LID, ACTOR_212_CC_ENTRANCE_BARS,
-    ACTOR_210_BGS_ENTRANCE_DOOR, ACTOR_235_FP_ENTRANCE_DOOR_LEFT,  ACTOR_226_GV_ENTRANCE,
-    ACTOR_228_MMM_ENTRANCE_DOOR, ACTOR_20F_RBB_ENTRANCE_DOOR,      ACTOR_234_CCW_ENTRANCE_DOOR,
-};
+// StaticData::Worlds is in the order of the doors' seen flags (0x28-0x30) and open flags (FILEPROG_31_MM_OPEN on).
 static enum file_progress_e LevelDoorOpenFlag(s32 actorId) {
-    const auto index = std::find(std::begin(kLevelDoors), std::end(kLevelDoors), actorId) - std::begin(kLevelDoors);
-    return (enum file_progress_e)(FILEPROG_31_MM_OPEN + index);
+    return (enum file_progress_e)(FILEPROG_31_MM_OPEN + Rando::StaticData::GetWorldByDoor(actorId));
 }
 
 // The dance's end (bsjig_notedoor_end) brings the music back.
@@ -252,7 +245,7 @@ void AnchorPuzzles_ReplayLairFlag(int32_t progressFlag) {
 
     // A level opened (its unnamed seen flags).
     if (progressFlag >= 0x28 && progressFlag <= 0x30) {
-        sLevelDoorReplay = kLevelDoors[progressFlag - 0x28];
+        sLevelDoorReplay = Rando::StaticData::Worlds[progressFlag - 0x28].doorActor;
         return;
     }
 

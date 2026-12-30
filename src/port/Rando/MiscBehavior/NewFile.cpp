@@ -96,7 +96,7 @@ static void RegisterNewFile_Init() {
             const std::bitset<RC_MAX> inReach = Logic::GetStartChecks(*SaveData(), LEVEL_B_SPIRAL_MOUNTAIN);
             for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
                 if (inReach[id]) {
-                    ItemQueue::AdoptCheck((RandoCheckId)id);
+                    ItemQueue::AdoptCheck((RandoCheckId)id, true);
                 }
             }
         }

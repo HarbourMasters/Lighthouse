@@ -5,6 +5,8 @@
 namespace Rando {
 namespace Logic {
 constexpr int32_t kMaxRun = 64;
+constexpr int32_t kMovesAWorld = 3;
+constexpr int32_t kMovesOutsideWorlds = 1;
 
 static const std::bitset<RC_MAX> kEveryCheck = std::bitset<RC_MAX>().set();
 
@@ -57,14 +59,36 @@ static std::bitset<RC_MAX> SweepOwning(const State& start, const std::vector<Ran
     return Sweep(state, placement, kEveryCheck);
 }
 
-static bool FitsCheck(RandoCheckId randoCheckId, RandoItemId randoItemId, bool movesAtMolehills) {
-    return !movesAtMolehills || (StaticData::Checks[randoCheckId].randoCheckType == RCTYPE_MOLEHILL) ==
-                                    (StaticData::Items[randoItemId].randoItemType == RITYPE_ABILITY);
+static bool IsMove(RandoItemId randoItemId) {
+    return StaticData::Items[randoItemId].randoItemType == RITYPE_ABILITY;
+}
+
+static std::array<int32_t, LEVEL_D_CUTSCENE + 1> GetRoomForMoves(const std::vector<RandoCheckId>& checkPool,
+                                                                 const Placement& placement, bool hasBundles) {
+    std::array<int32_t, LEVEL_D_CUTSCENE + 1> room;
+    room.fill(kMovesAWorld);
+    if (hasBundles) {
+        room[LEVEL_B_SPIRAL_MOUNTAIN] = kMovesOutsideWorlds;
+        room[LEVEL_6_LAIR] = kMovesOutsideWorlds;
+    }
+    for (const RandoCheckId check : checkPool) {
+        room[StaticData::Checks[check].levelId] -= IsMove(placement[check]);
+    }
+    return room;
+}
+
+static bool FitsCheck(RandoCheckId randoCheckId, RandoItemId randoItemId, bool movesAtMolehills,
+                      const Placement& placement, const std::array<int32_t, LEVEL_D_CUTSCENE + 1>& room) {
+    const StaticData::RandoStaticCheck& check = StaticData::Checks[randoCheckId];
+    if (movesAtMolehills) {
+        return (check.randoCheckType == RCTYPE_MOLEHILL) == IsMove(randoItemId);
+    }
+    return !IsMove(randoItemId) || room[check.levelId] + IsMove(placement[randoCheckId]) > 0;
 }
 
 bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& checkPool,
                           std::vector<RandoItemId> itemPool, Placement& placement, std::mt19937& random,
-                          bool movesAtMolehills) {
+                          bool movesAtMolehills, size_t maxRepairs) {
     for (const RandoCheckId check : checkPool) {
         placement[check] = RI_UNKNOWN;
     }
@@ -81,7 +105,6 @@ bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& c
     std::array<int32_t, RI_MAX> failed;
     failed.fill(kMaxRun + 1);
 
-    const size_t maxRepairs = itemPool.size() * 4;
     size_t repairs = 0;
     while (!itemPool.empty()) {
         const RandoItemId item = itemPool.back();
@@ -113,9 +136,12 @@ bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& c
             }
         }
         const std::bitset<RC_MAX>& reached = kind == 0 ? reachedOwningAll : reachedInRun;
+        const std::array<int32_t, LEVEL_D_CUTSCENE + 1> room =
+            GetRoomForMoves(checkPool, placement, start.notesPerItem > 1);
         std::vector<RandoCheckId> open;
         for (const RandoCheckId check : checkPool) {
-            if (placement[check] == RI_UNKNOWN && reached[check] && FitsCheck(check, item, movesAtMolehills)) {
+            if (placement[check] == RI_UNKNOWN && reached[check] &&
+                FitsCheck(check, item, movesAtMolehills, placement, room)) {
                 open.push_back(check);
             }
         }
@@ -123,7 +149,7 @@ bool ApplyGlitchlessLogic(const State& start, const std::vector<RandoCheckId>& c
             std::vector<RandoCheckId> filled;
             for (const RandoCheckId check : checkPool) {
                 if (placement[check] != RI_UNKNOWN && placement[check] != item &&
-                    FitsCheck(check, item, movesAtMolehills)) {
+                    FitsCheck(check, item, movesAtMolehills, placement, room)) {
                     filled.push_back(check);
                 }
             }

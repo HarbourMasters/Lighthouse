@@ -21,6 +21,9 @@ namespace Rando {
 namespace Spoiler {
 constexpr int32_t kVersion = 1;
 constexpr const char* kFileType = "LIGHTHOUSE_RANDO_SPOILER";
+constexpr const char* kLairSwitchNames[] = { "Click Clock Wood Puzzle", "Water Level 1",
+                                             "Shock Jump Pad",          "Pipes to Clanker's Cavern",
+                                             "Pipe to Brentilda",       "Bubblegloop Swamp Puzzle Grate" };
 static std::vector<std::string> sFiles;
 
 static fs::path Folder() {
@@ -48,6 +51,45 @@ static void CountsFromJSON(const json& j, uint16_t (&counts)[RI_MAX]) {
             throw std::runtime_error("This build doesn't have " + saved.key() + ".");
         }
         counts[item] = saved.value().get<uint16_t>();
+    }
+}
+
+static const char* GetPlaceName(int32_t place) {
+    return place < RANDO_WORLDS ? StaticData::Worlds[place].name : kLairSwitchNames[place - RANDO_WORLDS];
+}
+
+static int32_t GetPlaceByName(const std::string& name) {
+    const auto lairSwitch = std::find(std::begin(kLairSwitchNames), std::end(kLairSwitchNames), name);
+    if (lairSwitch != std::end(kLairSwitchNames)) {
+        return RANDO_WORLDS + (int32_t)(lairSwitch - std::begin(kLairSwitchNames));
+    }
+    const int32_t world = StaticData::GetWorldByName(name);
+    return world < RANDO_WORLDS ? world : RANDO_SWITCHES;
+}
+
+template <size_t N> static ordered_json OrderToJSON(const int8_t (&order)[N]) {
+    ordered_json j = ordered_json::object();
+    for (size_t place = 0; place < N; place++) {
+        j[GetPlaceName((int32_t)place)] = GetPlaceName(order[place]);
+    }
+    return j;
+}
+
+template <size_t N> static void OrderFromJSON(const json& j, const char* key, const char* kind, int8_t (&order)[N]) {
+    std::copy_n(Logic::kSwitchOrder.begin(), N, order);
+    if (!j.contains(key)) {
+        return;
+    }
+    for (const auto& saved : j.at(key).items()) {
+        const std::string held = saved.value().get<std::string>();
+        const size_t place = (size_t)GetPlaceByName(saved.key());
+        if (place >= N || (size_t)GetPlaceByName(held) >= N) {
+            throw std::runtime_error("This build doesn't have " + (place >= N ? saved.key() : held) + ".");
+        }
+        order[place] = (int8_t)GetPlaceByName(held);
+    }
+    if (!std::is_permutation(std::begin(order), std::end(order), Logic::kSwitchOrder.begin())) {
+        throw std::runtime_error(std::string("Its ") + kind + " don't match this build's.");
     }
 }
 
@@ -83,6 +125,9 @@ ordered_json ToJSON(const RandoSaveData& rando, bool withProgress) {
     j["seed"] = rando.seed;
     j["options"] = options;
     j["noteDoors"] = rando.noteDoors;
+    j["worldEntrances"] = OrderToJSON(rando.worldEntrances);
+    j["worldPuzzles"] = OrderToJSON(rando.worldPuzzles);
+    j["switches"] = OrderToJSON(rando.switches);
     j["checks"] = checks;
     if (withProgress && rando.nextOutsideIndex != 0) {
         j["outsideItems"] = CountsToJSON(rando.outsideItems);
@@ -120,6 +165,9 @@ void FromJSON(const json& j, RandoSaveData* rando) {
         throw std::runtime_error("Its note doors don't match this build's.");
     }
     std::copy(noteDoors.begin(), noteDoors.end(), rando->noteDoors);
+    OrderFromJSON(j, "worldEntrances", "worlds", rando->worldEntrances);
+    OrderFromJSON(j, "worldPuzzles", "worlds", rando->worldPuzzles);
+    OrderFromJSON(j, "switches", "switches", rando->switches);
     for (const auto& saved : j.at("checks").items()) {
         const RandoCheckId check = StaticData::GetCheckByKey(saved.key());
         const RandoItemId item = StaticData::GetItemByKey(saved.value().at("item").get<std::string>());

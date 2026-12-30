@@ -466,7 +466,8 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
                     if(player_movementGroup() == BSGROUP_1_INTR)
                         return;
-                    if(!mapSpecificFlags_get(0)){
+//                  if(!mapSpecificFlags_get(0)){
+                    if(EventSystem_Should(VB_PRESS_LAIR_PIPE_SWITCH, !mapSpecificFlags_get(0), marker)){
                         mapSpecificFlags_set(0, 1);
                         func_8030E6D4(SFX_90_SWITCH_PRESS);
                     }
@@ -477,7 +478,8 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
                     if(player_movementGroup() == BSGROUP_1_INTR)
                         return;
-                    if(!mapSpecificFlags_get(1)){
+//                  if(!mapSpecificFlags_get(1)){
+                    if(EventSystem_Should(VB_PRESS_LAIR_PIPE_SWITCH, !mapSpecificFlags_get(1), marker)){
                         mapSpecificFlags_set(1,1);
                         func_8030E6D4(SFX_90_SWITCH_PRESS);
                     }
@@ -488,7 +490,8 @@ void __baMarker_resolveCollision(Prop *other_prop){
                 if(plyr_hitbox_type == HITBOX_1_BEAK_BUSTER){
                     if(player_movementGroup() == BSGROUP_1_INTR)
                         return;
-                    if(!mapSpecificFlags_get(2)){
+//                  if(!mapSpecificFlags_get(2)){
+                    if(EventSystem_Should(VB_PRESS_LAIR_PIPE_SWITCH, !mapSpecificFlags_get(2), marker)){
                         mapSpecificFlags_set(2,1);
                         func_8030E6D4(SFX_90_SWITCH_PRESS);
                     }

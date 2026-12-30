@@ -96,6 +96,13 @@ uint32_t GetPlacementHash(const RandoSaveData& rando) {
     for (const int16_t cost : rando.noteDoors) {
         hash = (hash ^ (uint32_t)cost) * 16777619u;
     }
+    for (int32_t door = 0; door < RANDO_WORLDS; door++) {
+        hash = (hash ^ (uint32_t)rando.worldEntrances[door]) * 16777619u;
+        hash = (hash ^ (uint32_t)rando.worldPuzzles[door]) * 16777619u;
+    }
+    for (const int8_t standing : rando.switches) {
+        hash = (hash ^ (uint32_t)standing) * 16777619u;
+    }
     for (const RandoSaveCheck& check : rando.randoSaveChecks) {
         hash = (hash ^ (uint32_t)check.randoItemId) * 16777619u;
     }

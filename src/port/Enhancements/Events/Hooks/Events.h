@@ -486,16 +486,6 @@ typedef enum VBehaviorID {
     // - `*Actor` (Bottles)
     VB_PLAY_MOLEHILL_PAD_SOUND,
 
-    // Bottles unlocking Camera Control as he turns off the Spiral Mountain moves' first-use sounds: at the bridge,
-    // when his tutorial is turned down, and for the settings that skip it.
-    // #### `result`
-    // ```c
-    // true
-    // ```
-    // #### `args`
-    // - None
-    VB_SM_BOTTLES_UNLOCK_CAMERA_CONTROL,
-
     // Whether the three moves of Spiral Mountain's attack or jump tutorial are known. Bottles runs the tutorial
     // until they are.
     // #### `result`
@@ -1355,6 +1345,17 @@ typedef enum VBehaviorID {
     // - `*Actor` (the grate or pipe)
     VB_LAIR_GRATE_OR_PIPE_ALREADY_UP,
 
+    // A switch for the BGS puzzle grate or a CC lobby pipe pressed. A listener that returns false skips the press.
+    // #### `result`
+    // ```c
+    // !mapSpecificFlags_get(0)
+    // !mapSpecificFlags_get(1)
+    // !mapSpecificFlags_get(2)
+    // ```
+    // #### `args`
+    // - `*ActorMarker` (the switch)
+    VB_PRESS_LAIR_PIPE_SWITCH,
+
     // Lair water switch 3's drain starting as its countdown runs out. A listener that returns false keeps the water up.
     // #### `result`
     // ```c
@@ -1392,6 +1393,24 @@ typedef enum VBehaviorID {
     // #### `args`
     // - `*Actor` (the door)
     VB_LEVELDOOR_OPENING,
+
+    // A finished jigsaw picture setting the flag that opens its world's door.
+    // #### `result`
+    // ```c
+    // this->actorTypeSpecificField < 0xA
+    // ```
+    // #### `args`
+    // - `*Actor` (the picture)
+    VB_PICTURE_OPEN_LEVELDOOR,
+
+    // A level door set open as it loads, if its jigsaw picture is finished.
+    // #### `result`
+    // ```c
+    // !sp34 // VB_LEVELDOOR_OPENING's result
+    // ```
+    // #### `args`
+    // - `*Actor` (the door)
+    VB_LEVELDOOR_OPEN_FROM_PICTURE,
 
     // FP's witch switch pressed, which its lair door waits on.
     // #### `result`

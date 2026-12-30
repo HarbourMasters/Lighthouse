@@ -32,15 +32,13 @@ static const std::unordered_map<int32_t, const char*> kMolehillLabels = {
     { RO_MOLEHILLS_BETWEEN_MOLEHILLS, "Between Molehills" },
 };
 
-static constexpr int32_t kNoteBundleSizes[] = { 1, 5, 10, 20, 25, 50, 100 };
-static const std::vector<const char*> kNoteBundleLabels = { "Off",      "5 Notes",  "10 Notes", "20 Notes",
-                                                            "25 Notes", "50 Notes", "100 Notes" };
+static constexpr int32_t kNoteBundleSizes[] = { 1, 10, 20 };
+static const std::vector<const char*> kNoteBundleLabels = { "Off", "10 Notes", "20 Notes" };
 
 static const std::pair<enum ability_e, const char*> kStartingAbilities[] = {
     { ABILITY_0_BARGE, "Beak Barge" },
     { ABILITY_1_BEAK_BOMB, "Beak Bomb" },
     { ABILITY_2_BEAK_BUSTER, "Beak Buster" },
-    { ABILITY_3_CAMERA_CONTROL, "Camera Control" },
     { ABILITY_4_CLAW_SWIPE, "Claw Swipe" },
     { ABILITY_5_CLIMB, "Climb" },
     { ABILITY_6_EGGS, "Eggs" },
@@ -227,6 +225,21 @@ void LighthouseMenu::AddMenuRando() {
         .CVar(Rando::StaticData::Options[RO_SHUFFLE_NOTE_DOORS].cvar)
         .Options(
             CheckboxOptions().Tooltip("Gives each note door a different cost. The last one still needs 810 notes."));
+    AddWidget(path, "Shuffle Switches", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_SWITCHES].cvar)
+        .Options(CheckboxOptions().Tooltip(
+            "Shuffles the witch switches and six of the lair's switches among their fifteen spots."));
+    AddWidget(path, "Shuffle World Entrances", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_WORLD_ENTRANCES].cvar)
+        .Options(CheckboxOptions().Tooltip(
+            "Shuffles which world each entrance leads to. Transformations wear off at a world's "
+            "entrance, and skull pads in the lair cast the ones you own."));
+    AddWidget(path, "Shuffle World Puzzles", WIDGET_CVAR_CHECKBOX)
+        .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
+        .CVar(Rando::StaticData::Options[RO_SHUFFLE_WORLD_PUZZLES].cvar)
+        .Options(CheckboxOptions().Tooltip("Shuffles the jigsaw puzzle locations."));
 
     path.column = SECTION_COLUMN_2;
 

@@ -32,24 +32,30 @@ static const char* LevelOpenSeenFlagName(s16 flag) {
     return nullptr;
 }
 
+static enum level_e GetWitchSwitchPlace(int32_t world) {
+    for (int32_t place = 0; IS_RANDO && place < RANDO_SWITCHES; place++) {
+        if (Rando::SaveData()->switches[place] == world) {
+            return place < RANDO_WORLDS ? Rando::StaticData::Worlds[place].levelId : LEVEL_6_LAIR;
+        }
+    }
+    return Rando::StaticData::Worlds[world].levelId;
+}
+
 static const char* WitchSwitchLevelName(s16 flag) {
     static const enum level_e kWitchSwitchLevels[] = {
         LEVEL_1_MUMBOS_MOUNTAIN,  LEVEL_A_MAD_MONSTER_MANSION, LEVEL_2_TREASURE_TROVE_COVE,
         LEVEL_9_RUSTY_BUCKET_BAY, LEVEL_8_CLICK_CLOCK_WOOD,    LEVEL_5_FREEZEEZY_PEAK,
         LEVEL_3_CLANKERS_CAVERN,  LEVEL_4_BUBBLEGLOOP_SWAMP,   LEVEL_7_GOBIS_VALLEY,
     };
-    // The flag each switch's cutscene sets as it ends. A pressed switch sets its volatile flag again after a load
-    // (func_802D4AC0).
-    static const enum file_progress_e kWitchSwitchDone[] = {
-        FILEPROG_18_MM_WITCH_SWITCH_JIGGY_PRESSED,  FILEPROG_19_MMM_WITCH_SWITCH_JIGGY_PRESSED,
-        FILEPROG_1A_TTC_WITCH_SWITCH_JIGGY_PRESSED, FILEPROG_1C_RBB_WITCH_SWITCH_JIGGY_PRESSED,
-        FILEPROG_46_CCW_WITCH_SWITCH_JIGGY_PRESSED, FILEPROG_47_FP_WITCH_SWITCH_JIGGY_PRESSED,
-        FILEPROG_9A_CC_WITCH_SWITCH_PRESSED,        FILEPROG_9F_BGS_WITCH_SWITCH_JIGGY_PRESSED,
-        FILEPROG_A0_GV_WITCH_SWITCH_JIGGY_PRESSED,
-    };
     if (flag >= VOLATILE_FLAG_B6_WITCH_SWITCH_PRESSED_MM && flag <= VOLATILE_FLAG_BE_WITCH_SWITCH_PRESSED_GV) {
-        const s32 i = flag - VOLATILE_FLAG_B6_WITCH_SWITCH_PRESSED_MM;
-        return fileProgressFlag_get(kWitchSwitchDone[i]) ? nullptr : GameStatus_GetLevelName(kWitchSwitchLevels[i]);
+        const enum level_e level = kWitchSwitchLevels[flag - VOLATILE_FLAG_B6_WITCH_SWITCH_PRESSED_MM];
+        int32_t world = 0;
+        while (Rando::StaticData::Worlds[world].levelId != level) {
+            world++;
+        }
+        return fileProgressFlag_get(Rando::StaticData::Switches[world].sceneFlag)
+                   ? nullptr
+                   : GameStatus_GetLevelName(GetWitchSwitchPlace(world));
     }
     return nullptr;
 }

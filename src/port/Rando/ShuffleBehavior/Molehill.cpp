@@ -122,9 +122,6 @@ static void RegisterMolehill_Init() {
         *should = false;
     });
 
-    COND_VB_SHOULD(VB_SM_BOTTLES_UNLOCK_CAMERA_CONTROL, EVENT_PRIORITY_NORMAL,
-                   IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MOLEHILLS], { *should = false; });
-
     COND_VB_SHOULD(VB_GIVE_MOLEHILL_ITEMS, EVENT_PRIORITY_NORMAL, IS_RANDO, {
         if (GetMolehill(va_arg(args, Actor*)) != nullptr) {
             *should = false;
@@ -148,13 +145,16 @@ static void RegisterMolehill_Init() {
             *should = true;
         } else if (RANDO_SAVE_OPTIONS[RO_SHUFFLE_MOLEHILLS]) {
             *should = std::all_of(std::begin(kMolehills), std::end(kMolehills), [](const Molehill& molehill) {
-                return molehill.bottlesId > CH_SM_MOLE_ID_7_CLIMB || RANDO_SAVE_CHECKS[molehill.randoCheckId].eligible;
+                return molehill.bottlesId > CH_SM_MOLE_ID_7_CLIMB || !IsPlaced(molehill.randoCheckId) ||
+                       RANDO_SAVE_CHECKS[molehill.randoCheckId].eligible;
             });
         }
     });
 
     COND_VB_SHOULD(VB_LAIR_BOTTLES_LEVEL_MOVES, EVENT_PRIORITY_NORMAL,
-                   IS_RANDO && RANDO_SAVE_OPTIONS[RO_SHUFFLE_MOLEHILLS], { *should = false; });
+                   IS_RANDO &&
+                       (RANDO_SAVE_OPTIONS[RO_SHUFFLE_MOLEHILLS] || RANDO_SAVE_OPTIONS[RO_SHUFFLE_WORLD_ENTRANCES]),
+                   { *should = false; });
 
     COND_HOOK(OnDialogLoaded, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
         auto* ev = (OnDialogLoaded*)event;

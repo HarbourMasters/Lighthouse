@@ -41,6 +41,25 @@ struct RandoStaticSpot {
     int16_t position[3];
 };
 
+struct RandoStaticWorld {
+    const char* name;
+    level_e levelId;
+    RandoRegionId lobbyRegion;
+    RandoRegionId entranceRegion;
+    map_e lobbyMap;
+    int32_t lobbyExit;
+    map_e entranceMap;
+    int32_t entranceExit;
+    actor_e doorActor;
+};
+
+struct RandoStaticSwitch {
+    RandoEventId randoEventId;
+    actor_e actorId;
+    file_progress_e sceneFlag;
+    int32_t exit;
+};
+
 struct RandoStaticOption {
     RandoOptionId randoOptionId;
     const char* name;
@@ -51,6 +70,8 @@ struct RandoStaticOption {
 extern const RandoStaticCheck Checks[RC_MAX];
 extern const RandoStaticItem Items[RI_MAX];
 extern const RandoStaticOption Options[RO_MAX];
+extern const RandoStaticWorld Worlds[RANDO_WORLDS];
+extern const RandoStaticSwitch Switches[RANDO_SWITCHES];
 
 // Whether a file with these options shuffles a check.
 inline bool IsShuffledBy(const int32_t* options, RandoCheckId randoCheckId) {
@@ -78,6 +99,8 @@ RandoCheckId GetCheckByKey(std::string_view key);
 RandoItemId GetItemByKey(std::string_view key);
 std::string GetNameWithArticle(RandoItemId randoItemId);
 RandoOptionId GetOptionByName(std::string_view name);
+int32_t GetWorldByName(std::string_view name);
+int32_t GetWorldByDoor(int32_t actorId);
 
 } // namespace StaticData
 
