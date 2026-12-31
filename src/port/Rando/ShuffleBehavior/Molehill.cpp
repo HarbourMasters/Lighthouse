@@ -69,6 +69,17 @@ static const PadLine kPadLines[] = {
 static RandoCheckId sReplaced;
 static bool sReplacedLesson;
 
+// The check marker.c makes for the actor pads.
+static bool CanUsePad(enum ability_e ability, enum volatile_flags_e seenFlag, s32 textId) {
+    if (player_isAbilityUnlocked(ability)) {
+        return true;
+    }
+    if (!volatileFlag_getAndSet(seenFlag, 1)) {
+        gcdialog_showDialog(textId, 4, nullptr, nullptr, nullptr, nullptr);
+    }
+    return false;
+}
+
 static std::string GetReplacedLine(s32 textId) {
     const auto pad = std::find_if(std::begin(kPadLines), std::end(kPadLines),
                                   [textId](const PadLine& p) { return p.textId == textId; });
@@ -132,6 +143,16 @@ static void RegisterMolehill_Init() {
         if (GetMolehill(va_arg(args, Actor*)) != nullptr) {
             *should = false;
         }
+    });
+
+    COND_VB_SHOULD(VB_FLAG_ON_FLIGHT_PAD, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        *should =
+            CanUsePad(ABILITY_9_FLIGHT, VOLATILE_FLAG_D_HAS_SEEN_FLIGHT_PAD, ASSET_A25_DIALOG_FLY_DISC_DISCOVERED);
+    });
+
+    COND_VB_SHOULD(VB_FLAG_ON_SPRING_PAD, EVENT_PRIORITY_NORMAL, IS_RANDO, {
+        *should =
+            CanUsePad(ABILITY_D_SHOCK_JUMP, VOLATILE_FLAG_C_HAS_SEEN_SPRING_PAD, ASSET_A24_DIALOG_JUMP_PAD_DISCOVERED);
     });
 
     COND_VB_SHOULD(VB_SM_TUTORIAL_MOVES_LEARNED, EVENT_PRIORITY_NORMAL, IS_RANDO, {

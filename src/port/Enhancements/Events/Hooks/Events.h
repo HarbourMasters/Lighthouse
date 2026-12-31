@@ -486,6 +486,24 @@ typedef enum VBehaviorID {
     // - `*Actor` (Bottles)
     VB_PLAY_MOLEHILL_PAD_SOUND,
 
+    // Banjo on a flight pad that's part of a map's model, which the game lets him use without Flight.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_FLAG_ON_FLIGHT_PAD,
+
+    // Banjo on a shock spring pad that's part of a map's model, which the game lets him use without Shock Jump.
+    // #### `result`
+    // ```c
+    // true
+    // ```
+    // #### `args`
+    // - None
+    VB_FLAG_ON_SPRING_PAD,
+
     // Whether the three moves of Spiral Mountain's attack or jump tutorial are known. Bottles runs the tutorial
     // until they are.
     // #### `result`

@@ -910,10 +910,12 @@ void __baMarker_resolveCollision(Prop *other_prop){
         switch (tmp2)
         {
         case 0x2E8:
-            baflag_set(BA_FLAG_1_ON_FLIGHT_PAD); //on flight pad
+//          baflag_set(BA_FLAG_1_ON_FLIGHT_PAD); //on flight pad
+            if (EventSystem_Should(VB_FLAG_ON_FLIGHT_PAD, true)) baflag_set(BA_FLAG_1_ON_FLIGHT_PAD); //on flight pad
             break;
         case 0x2DD: //on shock spring pad
-            baflag_set(BA_FLAG_2_ON_SPRING_PAD);
+//          baflag_set(BA_FLAG_2_ON_SPRING_PAD);
+            if (EventSystem_Should(VB_FLAG_ON_SPRING_PAD, true)) baflag_set(BA_FLAG_2_ON_SPRING_PAD);
             break;
         default:
             func_80332790(tmp2);
