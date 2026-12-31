@@ -42,11 +42,14 @@
             },
             "B9E_BOSS_BOOM_BOX_MEET": {
                 "0.4": "MEIN SCHATZ IST GUT",
-                "0.6": "ER NIE ENTDECKT!"
+                "0.6": "ER NIE ENTDECKT: {name}!"
             },
             "BFF_BOGGY_MEET": {
                 "0.2": "HÄTTE {a}",
                 "0.3": "NICHT FUTTERN SOLLEN."
+            },
+            "C07_BOGGY_SLED_WALRUS_COMPLETE": {
+                "0.2": "NIMM {a} ALS BELOHNUNG. ICH SUCHE MIR EINEN SCHWÄCHEREN GEGNER."
             },
             "C0D_BOGGY_SLED_BEAR_COMPLETE": {
                 "0.1": "NIMM ZUR BELOHNUNG",

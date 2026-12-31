@@ -225,14 +225,55 @@
             "shock_jump_pad": "これは「ショック・ジャンプ」\nのための ジャンプだいです。\n{name}\nを みつけないと、\nまだ、つかうことはできません。"
         },
         "dialogs": {
+            "A18_TREASUREHUNT_FOLLOW_CLUES": {
+                "0.0": "{name}が",
+                "0.1": "ほしけりゃ バッテンを おえヨ。"
+            },
             "A78_GRABBA_MEET": {
                 "0.1": "{name}"
             },
             "AD5_MOTZAND_COMPLETE": {
                 "0.1": "このごほうびをやろう！"
             },
+            "B3B_CONGA_ORANGE_PAD_JIGGY": {
+                "0.0": "ウグー！ みつかった！ コンガの",
+                "0.1": "{name}！"
+            },
+            "B9E_BOSS_BOOM_BOX_MEET": {
+                "0.3": "{name}は",
+                "0.4": "かくした！ きさまには とれん！"
+            },
             "BFF_BOGGY_MEET": {
                 "0.1": "{name}"
+            },
+            "C07_BOGGY_SLED_WALRUS_COMPLETE": {
+                "0.3": "{name}を",
+                "0.4": "やるぜ！ おおきなからだの"
+            },
+            "C0D_BOGGY_SLED_BEAR_COMPLETE": {
+                "0.1": "{name}を",
+                "0.2": "あげよう。 こどもたちの"
+            },
+            "C81_YELLOW_FLIBBITS_MEET": {
+                "0.2": "{name}が",
+                "0.3": "めあてか！ みんなでやっちまえ！"
+            },
+            "C82_YELLOW_FLIBBITS_COMPLETE": {
+                "0.1": "{name}を"
+            },
+            "C84_YELLOW_FLIBBITS_MEET_AS_CROCODILE": {
+                "0.2": "{name}が",
+                "0.3": "めあてか！ みんなでやっちまえ！"
+            },
+            "CE1_ZUBBA_MEET_SPRING": {
+                "0.6": "{name}を",
+                "0.7": "まもっておるんでアリマス！"
+            },
+            "CE2_ZUBBA_MEET_SUMMER": {
+                "0.1": "ザバスぜんいん、かかれー！",
+                "0.2": "グランチルダさまの",
+                "0.3": "{name}を",
+                "0.4": "まもりぬくべし！"
             },
             "FA5_CHEATO_FIRST_SPELL": {
                 "0.1": "ほんである。いいものを",
