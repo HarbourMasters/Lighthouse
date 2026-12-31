@@ -161,6 +161,12 @@ static void LoadGameConfig() {
             *sConstants[constant.key] = constant.value;
         }
     }
+    // START_LEVEL_1 is the house door warp's map half, and wins where the two disagree
+    if (sStartLevel1 >= 0) {
+        const int dest =
+            sWarpExitBanjosHouse >= 0 ? sWarpExitBanjosHouse : (MAP_1_SM_SPIRAL_MOUNTAIN << 8) + WARP_SM_12_FROM_HOUSE;
+        sWarpExitBanjosHouse = (sStartLevel1 << 8) | (dest & 0xFF);
+    }
     for (const auto& entry : config.worldByMap) {
         sSceneRemaps[entry.map] = entry.level;
     }
@@ -436,13 +442,8 @@ extern "C" int RomhackConfig_GetWarpDest(int warp_index) {
 extern "C" int RomhackConfig_GetNamedWarpDest(int warp_id) {
     ROMHACK_GUARD_INT;
     s32 dest = -1;
-    if (warp_id == WARP_ID_SM_EXIT_BANJOS_HOUSE && (sWarpExitBanjosHouse >= 0 || sStartLevel1 >= 0)) {
-        dest =
-            sWarpExitBanjosHouse >= 0 ? sWarpExitBanjosHouse : (MAP_1_SM_SPIRAL_MOUNTAIN << 8) + WARP_SM_12_FROM_HOUSE;
-        // START_LEVEL_1 swaps the map and keeps the exit.
-        if (sStartLevel1 >= 0) {
-            dest = (sStartLevel1 << 8) | (dest & 0xFF);
-        }
+    if (warp_id == WARP_ID_SM_EXIT_BANJOS_HOUSE) {
+        dest = sWarpExitBanjosHouse;
     } else if (warp_id == WARP_ID_LAIR_ENTER_LAIR_FROM_SM_LEVEL) {
         dest = sWarpEnterLair;
     }
@@ -458,7 +459,6 @@ extern "C" void RomhackConfig_ClearNamedWarps(void) {
     LoadGameConfig();
     sWarpExitBanjosHouse = -1;
     sWarpEnterLair = -1;
-    sStartLevel1 = -1;
 }
 
 static MapSkyInfo sSkyOverride;

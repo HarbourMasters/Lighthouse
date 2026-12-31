@@ -60,6 +60,10 @@ extern "C" {
 // Furnace Fun active flag
 s32 getGameMode(void);
 
+extern f32 D_8037BFC0[3];
+extern f32 D_8037BFCC;
+extern f32 D_8037BFD0;
+
 int gPortResetPending = 0;
 
 bool IsDemoMode(void) {
@@ -144,6 +148,16 @@ int Ship_GetBootSequence(void) {
 
 int Ship_BootsUnloaded(void) {
     return Lighthouse::GetFrameHost() != nullptr;
+}
+
+// player_spawnAtMapExit's arrival point for exit 0x63. func_8028FCE8 otherwise fills it
+// from the player's position.
+void Ship_SetWarpDestination(const f32 position[3], f32 yaw, s32 exit) {
+    D_8037BFC0[0] = position[0];
+    D_8037BFC0[1] = position[1];
+    D_8037BFC0[2] = position[2];
+    D_8037BFCC = yaw;
+    D_8037BFD0 = (f32)exit;
 }
 
 float Ship_GetRumbleScale(void) {
