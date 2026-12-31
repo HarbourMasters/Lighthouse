@@ -6,6 +6,9 @@
  *
  *  A bundle of notes is named by its count, for both.
  *
+ *  {world}, {count} and {have} are filled by the caller. A world's name comes
+ *  from the language's "worlds", or else the game's.
+ *
  *  Another player's item is named by its label (HOOKSHOT FOR ALICE), left to
  *  the characters the dialog font draws.
  *
@@ -34,6 +37,7 @@
 #include <ship/resource/type/Json.h>
 #include <spdlog/fmt/fmt.h>
 #include <spdlog/spdlog.h>
+#include "port/GameStatus.h"
 #include "port/Localization/Language.h"
 #include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Rando.h"
@@ -96,6 +100,7 @@ struct Language {
     std::unordered_map<int32_t, std::vector<Line>> dialogs;
     std::unordered_map<std::string, std::string> sharedLines;
     std::unordered_map<std::string, std::unordered_map<std::string, std::string>> items;
+    std::unordered_map<std::string, std::string> worlds;
     std::unordered_map<std::string, std::string> glyphs;
     std::string lineStart;
 };
@@ -156,6 +161,9 @@ static Language ReadLanguage(const nlohmann::json& file, const std::string& path
     randomizer.at("shared_lines").get_to(language.sharedLines);
     if (randomizer.contains("items")) {
         randomizer.at("items").get_to(language.items);
+    }
+    if (randomizer.contains("worlds")) {
+        randomizer.at("worlds").get_to(language.worlds);
     }
     if (randomizer.contains("dialogs")) {
         for (const auto& [name, dialog] : randomizer.at("dialogs").items()) {
@@ -355,21 +363,33 @@ std::string ReplaceLines(const char* dialog, int32_t asset, RandoCheckId randoCh
     return MakeDialog(lines);
 }
 
-static std::string GetLine(const char* key, RandoItemId randoItemId, const std::string& label) {
+static std::string GetLine(const char* key, RandoItemId randoItemId, const std::string& label,
+                           const LineParts& parts = {}) {
     const Language& language = GetLanguage();
     const auto line = language.sharedLines.find(key);
     if (line == language.sharedLines.end()) {
         return "";
     }
-    return FillPlaceholders(language, ResourceMgr_GetLangString(line->second.c_str()), randoItemId, label);
+    std::string text = ResourceMgr_GetLangString(line->second.c_str());
+    for (const auto& [placeholder, part] : parts) {
+        Fill(text, placeholder, part);
+    }
+    return FillPlaceholders(language, text, randoItemId, label);
 }
 
-std::string GetSharedLine(const char* key, RandoItemId randoItemId) {
-    return GetLine(key, randoItemId, "");
+std::string GetSharedLine(const char* key, RandoItemId randoItemId, const LineParts& parts) {
+    return GetLine(key, randoItemId, "", parts);
 }
 
 std::string GetSharedLineForCheck(const char* key, RandoCheckId randoCheckId) {
     return GetLine(key, GetShownItem(randoCheckId), GetLabelForm(GetLanguage(), randoCheckId));
+}
+
+std::string GetWorldName(level_e levelId) {
+    const char* name = GameStatus_GetLevelName(levelId);
+    const Language& language = GetLanguage();
+    const auto world = language.worlds.find(name);
+    return world != language.worlds.end() ? world->second : ResourceMgr_GetLangString(name);
 }
 
 std::string MakeSpokenDialog(char speaker, const std::string& line) {

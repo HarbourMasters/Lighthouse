@@ -1,6 +1,6 @@
 # The randomizer's English strings, for a language pack's langinfo.yml.
 # Copy these under "strings:" and fill in the right-hand sides. A line left empty stays in English.
-# Keep {name}, {a}, {item}, {world}, {player} and {count} in your translation. You can move them.
+# Keep {name}, {a}, {item}, {world}, {player}, {count} and {have} in your translation. You can move them.
 strings:
   # Lines the randomizer adds. {name} is the item, {a} the item with its article.
   "HI GUYS! HERE'S YOUR {name}!": ""
@@ -8,6 +8,8 @@ strings:
   "ALREADY GAVE YOU {a} CHEATO DID. NO MORE HERE THERE IS!": ""
   "THIS IS A FLYING DISC, BUT YOU'LL HAVE TO FIND {name} BEFORE YOU CAN USE IT!": ""
   "BEAR NOT GOT {name}. FIND IT, THEN COME BACK!": ""
+  "BEAR NOT SEEN MUMBO IN {world} YET! FIND MUMBO FIRST!": ""
+  "MUMBO NEED {count} TOKENS! BEAR ONLY HAVE {have}!": ""
   "{count} NOTES": ""
   "THIS IS KAZOOIE'S SHOCK JUMP DISC, BUT YOU'LL HAVE TO FIND {name} BEFORE YOU CAN USE IT!": ""
 
@@ -56,6 +58,17 @@ strings:
   "SM": ""
   "TTC": ""
   "GL": ""
+
+  # The worlds' full names, for Mumbo's lines. Leave them out to keep them.
+  "MUMBO'S MOUNTAIN": ""
+  "TREASURE TROVE COVE": ""
+  "CLANKER'S CAVERN": ""
+  "BUBBLEGLOOP SWAMP": ""
+  "FREEZEEZY PEAK": ""
+  "GOBI'S VALLEY": ""
+  "MAD MONSTER MANSION": ""
+  "RUSTY BUCKET BAY": ""
+  "CLICK CLOCK WOOD": ""
 
   # Item names, alone and with their article.
   "AP FILLER ITEM": ""

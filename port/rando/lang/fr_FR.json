@@ -19,7 +19,9 @@
             "bottles_refresher": "JE T'AI DÉJÀ DONNÉ {a}! TROUVE UNE AUTRE TAUPINIÈRE!",
             "cheato_refresher": "DÉJÀ DONNÉ {a} CHEATO A. PLUS RIEN ICI IL N'Y A!",
             "flight_pad": "CECI EST UN TREMPLIN DE VOL. TROUVE {a} ET TU POURRAS L'UTILISER!",
+            "mumbo_price": "MUMBO VOULOIR {count} GRIS-GRIS! BANJO AVOIR SEULEMENT {have}!",
             "mumbo_unowned": "BANJO PAS AVOIR {a}. TOI TROUVER ET REVENIR!",
+            "mumbo_unseen": "BANJO PAS ENCORE VOIR MUMBO DANS {world}! TOI TROUVER MUMBO D'ABORD!",
             "note_bundle": "{count} NOTES",
             "player_item": "{item} POUR {player}",
             "shock_jump_pad": "CECI EST UN DISQUE DE SUPER SAUT. TROUVE {a} ET TU POURRAS L'UTILISER!"
@@ -561,6 +563,17 @@
                 "name": "PIÈGE ASSOMMANT",
                 "a": "UN PIÈGE ASSOMMANT"
             }
+        },
+        "worlds": {
+            "MUMBO'S MOUNTAIN": "LA MONTAGNE DE MUMBO",
+            "TREASURE TROVE COVE": "LA BAIE DU TRÉSOR",
+            "CLANKER'S CAVERN": "LA CAVERNE DE CLANKER",
+            "BUBBLEGLOOP SWAMP": "LE MARAIS MOISI",
+            "FREEZEEZY PEAK": "LE PIC POLAIRE",
+            "GOBI'S VALLEY": "LA VALLÉE DE GOBI",
+            "MAD MONSTER MANSION": "LE MANOIR DU MONSTRE MALSAIN",
+            "RUSTY BUCKET BAY": "LA BAIE DU RUSTY BUCKET",
+            "CLICK CLOCK WOOD": "LES BOIS CLIC-CLAC"
         }
     }
 }

@@ -9,6 +9,9 @@
  *  The lair crypt's Mumbo turns Banjo away until Mad Monster Mansion's skull
  *  is paid. His free pumpkin cast would collect that payment.
  *
+ *  Turned away before a skull is paid, Banjo is told the world it's in. Short
+ *  of tokens at a skull, he's told the running total.
+ *
  *  Mumbo's T. rex talk and his mistake are off. The mistake's second cast
  *  could leave Banjo a washing machine.
  *
@@ -29,6 +32,7 @@
 
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Rando/ItemQueue/ItemQueue.h"
+#include "port/Rando/Logic/Logic.h"
 #include "port/Rando/Rando.h"
 #include "port/Rando/RandoDialogs.h"
 #include "port/Rando/StaticData/StaticData.h"
@@ -75,6 +79,7 @@ static const LairPad kLairPads[] = {
 
 static f32 sRewardPosition[3] = { 0.0f, 500.0f, -95.0f };
 static RandoCheckId sReward;
+static RandoCheckId sUnpaid;
 static RandoItemId sMissing;
 static s32 sCast;
 static f32 sCameraLeft;
@@ -186,9 +191,12 @@ static bool CanCast() {
 static void TurnAway(RandoCheckId payment) {
     if (ItemQueue::IsEligible(payment)) {
         sMissing = StaticData::Checks[payment].randoItemId;
-        gcdialog_showDialog(ASSET_DAC_DIALOG_MUMBO_FAIL_TO_BUY, 0, nullptr, nullptr, nullptr, nullptr);
-        sMissing = RI_UNKNOWN;
+    } else {
+        sUnpaid = payment;
     }
+    gcdialog_showDialog(ASSET_DAC_DIALOG_MUMBO_FAIL_TO_BUY, 0, nullptr, nullptr, nullptr, nullptr);
+    sMissing = RI_UNKNOWN;
+    sUnpaid = RC_UNKNOWN;
     coMusicPlayer_playMusic(COMUSIC_2C_BUZZER, 22000);
 }
 
@@ -267,10 +275,18 @@ static void RegisterMumbo_Init() {
 
     COND_HOOK(OnDialogLoaded, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
         auto* ev = (OnDialogLoaded*)event;
-        if (ev->textId != ASSET_DAC_DIALOG_MUMBO_FAIL_TO_BUY || sMissing == RI_UNKNOWN) {
-            return;
+        std::string line;
+        if (ev->textId == ASSET_DAC_DIALOG_MUMBO_FAIL_TO_BUY && sUnpaid != RC_UNKNOWN) {
+            const std::string world = Dialogs::GetWorldName(StaticData::Checks[sUnpaid].levelId);
+            line = Dialogs::GetSharedLine("mumbo_unseen", RI_UNKNOWN, { { "{world}", world } });
+        } else if (ev->textId == ASSET_DAC_DIALOG_MUMBO_FAIL_TO_BUY && sMissing != RI_UNKNOWN) {
+            line = Dialogs::GetSharedLine("mumbo_unowned", sMissing);
+        } else if (ev->textId == ASSET_DAC_DIALOG_MUMBO_FAIL_TO_BUY ||
+                   ev->textId == ASSET_DAB_DIALOG_MUMBO_NOT_ENOUGH_TOKENS) {
+            const std::string price = std::to_string(Logic::GetTransformationCost((transformation_e)D_8037DDF0));
+            const std::string have = std::to_string(item_getCount(ITEM_1C_MUMBO_TOKEN));
+            line = Dialogs::GetSharedLine("mumbo_price", RI_UNKNOWN, { { "{count}", price }, { "{have}", have } });
         }
-        const std::string line = Dialogs::GetSharedLine("mumbo_unowned", sMissing);
         if (!line.empty()) {
             Dialogs::UseDialog(ev, Dialogs::MakeSpokenDialog(Dialogs::kMumboSpeaks, line));
         }

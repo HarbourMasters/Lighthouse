@@ -217,7 +217,9 @@
             "bottles_refresher": "{name}\nは もう あげましたよ！\nべつの モグラヅカを\nさがして ください。",
             "cheato_refresher": "{name}\nは もう わたしてある。\nここには もうなにもない！",
             "flight_pad": "これは、そらをとぶための\nジャンプだいです。\n{name}\nを みつけないと、\nまだ、つかうことはできません。",
+            "mumbo_price": "マジックドクロ\n{count}こ ひつよう。\nバンジョー {have}こ だけ。",
             "mumbo_unowned": "じゅもん ダメ。\n{name}\nひつよう。\nバンジョー さがしてこい。",
+            "mumbo_unseen": "{world}の\nマンボに まだ あってない。\nさきに マンボ さがしてこい。",
             "note_bundle": "オンプ{count}こ",
             "player_item": "{player}の {item}",
             "shock_jump_pad": "これは「ショック・ジャンプ」\nのための ジャンプだいです。\n{name}\nを みつけないと、\nまだ、つかうことはできません。"
@@ -737,6 +739,17 @@
                 "name": "しびれるワナ",
                 "a": "しびれるワナ"
             }
+        },
+        "worlds": {
+            "MUMBO'S MOUNTAIN": "マンボまうんてん",
+            "TREASURE TROVE COVE": "おたからザクザクびーち",
+            "CLANKER'S CAVERN": "クランカーの どうくつ",
+            "BUBBLEGLOOP SWAMP": "ブクゲコぬま",
+            "FREEZEEZY PEAK": "フローズンズンやま",
+            "GOBI'S VALLEY": "ゴビバレーさばく",
+            "MAD MONSTER MANSION": "マッドナイトまんしょん",
+            "RUSTY BUCKET BAY": "サビサビみなと",
+            "CLICK CLOCK WOOD": "カッチコッチな もり"
         }
     }
 }

@@ -4,6 +4,9 @@
  *
  *  The jiggy count shown at a picture is what that picture can still take. The
  *  game counts it down as pieces go in. Here it's set whenever it's shown.
+ *
+ *  Mumbo's price signs are left out. He says the running total instead
+ *  (ShuffleBehavior/Mumbo.cpp).
  */
 
 #include <algorithm>
@@ -71,6 +74,14 @@ static void RegisterSpending_Init() {
         auto* ev = (OnTransformationCost*)event;
         ev->result = Logic::GetTransformationCost((transformation_e)ev->transformation);
         event->Cancelled = true;
+    });
+
+    COND_HOOK(OnActorSpawn, EVENT_PRIORITY_NORMAL, IS_RANDO, [](IEvent* event) {
+        auto* ev = (OnActorSpawn*)event;
+        if (ev->actorId >= ACTOR_368_5_MUMBO_TOKEN_SIGN && ev->actorId <= ACTOR_36C_25_MUMBO_TOKEN_SIGN) {
+            ev->result = nullptr;
+            event->Cancelled = true;
+        }
     });
 }
 
