@@ -102,9 +102,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
         if (!(ffd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
             char* ext = PathFindExtensionA(ffd.cFileName);
 
-            // Check for any standard N64 rom file extensions.
-            if (ext != NULL &&
-                (strcmp(ext, ".z64") == 0) /* || (strcmp(ext, ".n64") == 0) || (strcmp(ext, ".v64") == 0)*/)
+            if (ext != NULL && strcmp(ext, ".z64") == 0)
                 roms.push_back(mSearchPath + "/" + ffd.cFileName);
         }
     } while (FindNextFileA(h, &ffd) != 0);
@@ -129,8 +127,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
 
             // Get the position of the extension character.
             char* ext = strrchr(dir->d_name, '.');
-            if (ext != NULL &&
-                (strcmp(ext, ".z64") == 0 /* || strcmp(ext, ".n64") == 0 || strcmp(ext, ".v64") == 0*/)) {
+            if (ext != NULL && strcmp(ext, ".z64") == 0) {
                 roms.push_back(fullPath);
             }
         }
@@ -141,8 +138,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
         if (file.is_directory()) {
             continue;
         }
-        if (/*(file.path().extension() == ".n64") || */(file.path().extension() == ".z64")/* ||
-            (file.path().extension() == ".v64")*/) {
+        if (file.path().extension() == ".z64") {
             roms.push_back((file.path().generic_string()));
         }
     }
