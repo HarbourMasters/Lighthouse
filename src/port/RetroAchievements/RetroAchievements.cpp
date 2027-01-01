@@ -769,9 +769,9 @@ std::string BuildUserAgent() {
 
 void Init() {
     sClient = rc_client_create(ReadMemory, ServerCall);
+    rc_client_set_hardcore_enabled(sClient, 0);
     rc_client_enable_logging(sClient, RC_CLIENT_LOG_LEVEL_ERROR, Log);
     rc_client_set_event_handler(sClient, HandleEvent);
-    rc_client_set_hardcore_enabled(sClient, 0);
     rc_client_set_allow_background_memory_reads(sClient, 0);
     HTTP::Init(BuildUserAgent());
     const char* user = std::getenv("SHIP_RA_USER");

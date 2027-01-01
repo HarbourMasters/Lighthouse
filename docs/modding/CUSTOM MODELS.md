@@ -47,12 +47,12 @@ torch pack <staging-folder> <name>.o2r o2r
 
 ## 3. Building a model
 
-[Fast64](https://github.com/HarbourMasters/fast64)'s HarbourMasters fork carries a **BK64** game mode that reads and writes the container from [#1](#1-the-model-container).
+Jiggy Industries' fork of [Fast64](https://github.com/JiggyIndustries/fast64) carries a **BK64** game mode that reads and writes the container from [#1](#1-the-model-container).
 
-Install the fork (zip the repo, then Blender's *Preferences -> Add-Ons -> Install*) and set the game to BK64 in the Fast64 tab. The model and animation tools appear in the 3D view sidebar under a BK64 tab. The plugin imports a model or skeleton from a resource family or a `.bin` - mesh, UVs, vertex colors, textures, materials, collision data and shapes, mesh lists, and the armature with its original bone ids - and exports the same back to either format. Animations go both ways too, matched by bone id, one action at a time or every action on the rig at once.
+Install the fork (download [`fast64_bk64.zip`](https://github.com/JiggyIndustries/fast64/releases/latest/download/fast64_bk64.zip), then Blender's *Preferences -> Add-Ons -> Install*) and set the game to BK64 in the Fast64 tab. The model and animation tools appear in the 3D view sidebar under a BK64 tab. The plugin imports a model or skeleton from a resource family or a `.bin` - mesh, UVs, vertex colors, textures, materials, collision data and shapes, mesh lists, and the armature with its original bone ids - and exports the same back to either format. Animations go both ways too, matched by bone id, one action at a time or every action on the rig at once.
 
 Import the original model first. The bone table arrives with its ids intact, and the animation scale comes with it, so the vanilla animations find the right limbs and move them the right distance. Fit your mesh to that armature, set Resource Path to the vanilla model's own path, export, and pack the export with `torch pack` as above, under `alt/`.
 
-The plugin's [own README](https://github.com/HarbourMasters/fast64/blob/main/fast64_internal/hm64/bk64/README.md) is the reference for the Blender side - materials and draw layers, the two rigging methods, geo nodes, collision, animated textures, and what doesn't survive a round trip.
+The plugin's [own README](https://github.com/JiggyIndustries/fast64/blob/main/fast64_internal/hm64/bk64/README.md) is the reference for the Blender side - materials and draw layers, the two rigging methods, geo nodes, collision, animated textures, and what doesn't survive a round trip.
 
 **Torch imports a model's geo layout and textures, not its mesh.** The `torch modding export` flow the [animation](CUSTOM%20ANIMATIONS.md) and [dialog](CUSTOM%20DIALOG.md) guides start from writes each model's `_GEO.yaml` and its textures as PNGs. The mesh comes through Blender, and Torch's only job there is `torch pack`.
