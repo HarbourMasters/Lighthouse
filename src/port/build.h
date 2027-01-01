@@ -20,7 +20,6 @@ extern const u8 gGitDirty;
 
 extern const char* const gContributors[];
 extern const int gContributorCount;
-extern const char gBuildTeam[];
 extern const char gBuildDate[];
 extern const char gBuildMakeOption[];
 #ifdef __cplusplus

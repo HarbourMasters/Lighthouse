@@ -9,6 +9,5 @@ const u16 gBuildVersionPatch = @CMAKE_PROJECT_VERSION_PATCH@;
 const char* const gContributors[] = { @GIT_CONTRIBUTORS@NULL };
 const int gContributorCount = sizeof(gContributors) / sizeof(gContributors[0]) - 1;
 
-const char gBuildTeam[] = "@PROJECT_TEAM@";
 const char gBuildDate[] = __DATE__ " " __TIME__;
 const char gBuildMakeOption[] = "";
