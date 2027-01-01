@@ -135,6 +135,13 @@ void CheckAndCreateModFolder() {
     } catch (std::filesystem::filesystem_error const&) { return; }
 }
 
+std::string RomErrorMessage(const std::string& file) {
+    return "File\n" + file +
+           "\nisn't a Banjo-Kazooie ROM that Lighthouse supports.\n\n"
+           "Lighthouse needs an unmodified US 1.0, US 1.1, PAL or Japanese ROM\n"
+           "in .z64 format. Romhacks are added from the Mod Menu once it's set up.";
+}
+
 bool AnyRomArchiveExists() {
     for (const auto& archive : kRomArchives) {
         if (std::filesystem::exists(Ship::Context::LocateFileAcrossAppDirs(archive, "bk"))) {
@@ -193,6 +200,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
     std::atomic<size_t> extractCount{ 0 }, totalExtract{ 0 };
     bool romLoaded = false;
     bool romResultReady = false;
+    bool offerBaserom = true;
 
     std::string installPath = Ship::Context::GetAppBundlePath();
     std::string file;
@@ -449,8 +457,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                     }
                 } else {
                     bool open = true;
-                    std::string msg = "File\n" + std::string(file) + "\nis not a ROM or does not match supported ROMs.";
-                    LighthouseGui::RegisterPopup("Lighthouse ROM Error", msg.c_str());
+                    LighthouseGui::RegisterPopup("Lighthouse ROM Error", RomErrorMessage(file));
                 }
 #else
                 extractStep = ES_VERIFY;
@@ -519,7 +526,12 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                                     break;
                                 }
                             }
-                            if (!baserom.empty() && extract.LoadRomFromPath(baserom)) {
+                            if (offerBaserom && !baserom.empty()) {
+                                offerBaserom = false;
+                                if (!extract.LoadRomFromPath(baserom) || !extract.ValidateChecksum()) {
+                                    LighthouseGui::RegisterPopup("Lighthouse ROM Error", RomErrorMessage(baserom));
+                                    continue;
+                                }
                                 extracting = true;
                                 extractStarted = true;
                                 file = extract.GetRomPath();
@@ -553,6 +565,11 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                         }
                         romResultReady = false;
                         if (!romLoaded) {
+                            promptStep = PS_FILE_CHECK;
+                            continue;
+                        }
+                        if (!extract.ValidateChecksum()) {
+                            LighthouseGui::RegisterPopup("Lighthouse ROM Error", RomErrorMessage(extract.GetRomPath()));
                             promptStep = PS_FILE_CHECK;
                             continue;
                         }

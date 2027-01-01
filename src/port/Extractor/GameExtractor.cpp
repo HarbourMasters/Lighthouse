@@ -183,15 +183,11 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
 }
 
 std::optional<std::string> GameExtractor::ValidateChecksum() const {
-    auto rom = std::make_unique<N64::Cartridge>(this->mGameData);
-    rom->Initialize();
-    auto hash = rom->GetHash();
-
-    if (mGameList.find(hash) == mGameList.end()) {
+    const auto game = mGameList.find(Companion::CalculateHash(this->mGameData));
+    if (game == mGameList.end()) {
         return std::nullopt;
     }
-
-    return mGameList[hash];
+    return game->second;
 }
 
 void GameExtractor::WritePortVersion() {
