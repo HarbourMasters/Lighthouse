@@ -453,7 +453,6 @@ void GameEngine::Destroy() {
         Instance->context->GetResourceManager()->UnloadResources("*");
     }
     Instance->context = nullptr;
-    // PortEnhancements_Exit();
     for (auto ptr : MemoryPool) {
         free(ptr);
     }

@@ -240,10 +240,6 @@ void PortEnhancements_Register() {
     REGISTER_EVENT(OnSnSItemState);
 }
 
-void PortEnhancements_Exit() {
-    // @port TODO
-}
-
 // Registration runs at boot or on the game thread, which also dispatches, so nothing here is locked.
 namespace {
 struct HookEvent {
