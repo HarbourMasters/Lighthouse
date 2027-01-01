@@ -41,4 +41,4 @@ Slop is low-quality code that reduces the maintainability of the project. It wil
 
 ### Launchers
 
-Lighthouse is a **non-profit** standalone release and does not require a third-party launcher to run. Releases are found in the [Releases](https://github.com/HarbourMasters/Lighthouse/releases) section. Third-party launchers will not be supported and we do not advise using them. Do not submit issues or pull requests referencing a third-party launcher. If you are paying a subscription for a third-party launcher to use Lighthouse, then you are being swindled.
+Lighthouse is a **non-profit** standalone release and does not require a third-party launcher to run. Releases are found in the [Releases](https://github.com/JiggyIndustries/Lighthouse/releases) section. Third-party launchers will not be supported and we do not advise using them. Do not submit issues or pull requests referencing a third-party launcher. If you are paying a subscription for a third-party launcher to use Lighthouse, then you are being swindled.

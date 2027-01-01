@@ -123,8 +123,8 @@ _Note: If you're using Visual Studio Code, the [CMake Tools plugin](https://mark
 
 ```bash
 # Clone the repo and enter the directory
-git clone https://github.com/HarbourMasters/lighthouse.git
-cd lighthouse
+git clone https://github.com/JiggyIndustries/Lighthouse.git
+cd Lighthouse
 
 # Clone the submodules
 git submodule update --init
@@ -175,8 +175,8 @@ _Note: If you're using Visual Studio Code, the [CMake Tools extension](https://m
 
 ```bash
 # Clone the repo
-git clone https://github.com/HarbourMasters/lighthouse.git
-cd lighthouse
+git clone https://github.com/JiggyIndustries/Lighthouse.git
+cd Lighthouse
 # Clone the submodule libultraship
 git submodule update --init
 
@@ -227,7 +227,7 @@ cmake --build build-android --target Lighthouse
 ```
 
 # Compatible Roms
-Any retail version. See [the readme](https://github.com/HarbourMasters/Lighthouse/blob/develop/README.md#1-verify-your-rom-dump)
+Any retail version. See [the readme](https://github.com/JiggyIndustries/Lighthouse/blob/develop/README.md#1-verify-your-rom-dump)
 
 ## Getting CI to work on your fork
 
