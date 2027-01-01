@@ -615,6 +615,7 @@ void audioManager_startThread(void) {
     }
 }
 
+// [port] Watchdog diagnostics
 OSMesgQueue *audioManager_getReplyMesgQueue(void) {
     return &audioManager.audioReplyMsgQ;
 }

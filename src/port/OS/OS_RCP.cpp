@@ -14,8 +14,8 @@ extern "C" {
 //
 // Nothing on PC obeys FREEZE, since there is no RDP to stall, but thread5 runs
 // its pipeline off that bit: it freezes after handing a frame over and clears
-// it on the next retrace, which is what keeps one frame in flight. Holding the
-// bit as real state lets that code run as written instead of being replaced.
+// it on the next retrace, which is what keeps one frame in flight. Keeping the
+// bit as real state means thread5 needs no port changes.
 
 namespace {
 std::atomic<uint32_t> sStatus{ 0 };

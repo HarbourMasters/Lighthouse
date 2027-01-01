@@ -51,7 +51,7 @@ void Ship_SetWarpDestination(const f32 position[3], f32 yaw, s32 exit);
 // Currently selected game number (0-2), set at file pick. -1 if none.
 extern s32 gSelectedGameNum;
 
-// True in the non-interactive demo modes
+// True in the non-interactive demo modes and the pause menu
 bool IsDemoMode(void);
 
 #ifdef __cplusplus

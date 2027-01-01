@@ -38,7 +38,8 @@ public:
     void FinishInit();
     void RunExtract(int argc, char* argv[]);
     // Render a GUI-only frame (no game tick). Used to keep the ImGui progress
-    // modal live while an inline mod extraction runs on a worker thread.
+    // modal live while an inline mod extraction runs on a worker thread, and
+    // the menu reachable while the game thread is stalled.
     void RenderGuiFrame() const;
 
     // Mod changes only bind at process start, so applying them needs a full

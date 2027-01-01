@@ -53,9 +53,8 @@ int OS_MesgSnapshotBlockedWaits(OS_BlockedWait* out, int max);
 // Raise a registered hardware event (VI retrace, SI done, RDP done).
 void OS_SendEventMesg(OSEvent event);
 
-// Raise an event ahead of whatever the recipient already has queued, the way
-// an interrupt preempts. Used for completions that must not be reordered
-// behind pending messages.
+// Raise an event ahead of whatever the recipient already has queued. Used for
+// completions that must not be reordered behind pending messages.
 void OS_JamEventMesg(OSEvent event);
 
 // The VI ticker starts with osCreateViManager; this stops it at shutdown.

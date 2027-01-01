@@ -7,8 +7,8 @@
 
 #include <libultraship/bridge/eventsbridge.h>
 
-// Grouped by the system that listens for them. Nothing depends on the numeric values --
-// every reference is by name at compile time and none are serialized -- so ids can be
+// Grouped by the system that listens for them. Nothing depends on the numeric values:
+// every reference is by name at compile time and none are serialized, so ids can be
 // added to the group they belong to rather than to the end.
 typedef enum VBehaviorID {
     // Return to Lair restoration, and the pause-menu adjustments

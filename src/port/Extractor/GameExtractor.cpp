@@ -66,8 +66,8 @@ bool GameExtractor::RunStandalone(std::string rom) {
     return LoadRomFromPath(rom) && ValidateChecksum().has_value();
 }
 
-// Load a ROM from disk into mGameData. The caller does the picking (asynchronously on the boot path —
-// see Engine.cpp PS_FIRST/PS_FIRST_WAIT), so this is just the read.
+// Load a ROM from disk into mGameData. The caller does the picking (asynchronously on the boot path,
+// see ExtractFlow.cpp's PS_FIRST and PS_FIRST_WAIT), so this is just the read.
 bool GameExtractor::LoadRomFromPath(const std::string& romPath) {
     if (!std::filesystem::exists(romPath)) {
         SPDLOG_ERROR("Failed to find ROM at path: {}", romPath);
@@ -301,7 +301,7 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
     bool promptCustomCode = rebuiltOverlay;
     if (!promptCustomCode && hasBlob) {
         if (const auto* entry = Lighthouse::LookupRomhackEntry(ccSha1)) {
-            // Known blob: the table's verdict beats the location heuristic — an
+            // Known blob: the table's verdict beats the location heuristic. An
             // isPorted=false row means analysis found real un-ported code even
             // inside a globalization-kind blob (e.g. Nostalgia 64).
             promptCustomCode = !entry->isPorted;
