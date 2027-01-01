@@ -69,10 +69,6 @@ void Anchor::SendPacket_UpdateTeamState() {
     if (!IsSaveLoaded() || !roomState.syncItemsAndFlags || !LocalGameMatchesRoom()) {
         return;
     }
-    // Nor during a character parade. It plays in an emptied game (gcparade_8031ABF8).
-    if (volatileFlag_get(VOLATILE_FLAG_1F_IN_CHARACTER_PARADE)) {
-        return;
-    }
     // Nor with our file before the team's catch-up has applied to it.
     if (!pendingTeamState.is_null()) {
         return;

@@ -133,6 +133,8 @@ private:
     std::vector<nlohmann::json> heldIncomingPackets;
     std::atomic<bool> isHoldingTeamState{ false };
     nlohmann::json pendingTeamState;
+    bool isInParadeGame = false;
+    bool isParadeSaveLoaded = false;
     std::unordered_map<uint32_t, DummyPlayer*> dummies;
 
     void FlushPendingJiggySpawns();

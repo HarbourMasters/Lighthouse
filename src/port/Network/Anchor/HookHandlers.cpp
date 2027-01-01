@@ -9,8 +9,10 @@
 #include "port/Rando/ItemQueue/ItemQueue.h"
 #include "port/Rando/Rando.h"
 #include "port/UI/Notification.h"
+#include <algorithm>
 #include <cstring>
 #include <unordered_set>
+#include <utility>
 
 #include "functions.h"
 extern "C" {
@@ -409,6 +411,8 @@ void Anchor::RegisterHooks() {
 
     COND_HOOK(OnGameStart, EVENT_PRIORITY_NORMAL, isConnected, [](IEvent* event) {
         auto* anchor = Anchor::GetInstance();
+        anchor->isInParadeGame = false;
+        anchor->isParadeSaveLoaded = false;
         anchor->hasCheckedRandoCompat = false;
         anchor->reloadMapOnTeamState = false;
         anchor->gameMismatchWithTeam = false;
@@ -418,6 +422,15 @@ void Anchor::RegisterHooks() {
             anchor->heldIncomingPackets.clear();
         }
         anchor->SendPacket_RequestTeamState(true);
+    });
+
+    // A parade's start, not its flag. A romhack might set the flag elsewhere.
+    COND_HOOK(LocalizeParade, EVENT_PRIORITY_NORMAL, true,
+              [](IEvent* event) { Anchor::GetInstance()->isInParadeGame = true; });
+
+    COND_HOOK(OnSaveLoad, EVENT_PRIORITY_NORMAL, true, [](IEvent* event) {
+        auto* anchor = Anchor::GetInstance();
+        anchor->isParadeSaveLoaded = anchor->isInParadeGame;
     });
 
     COND_HOOK(OnPlayerDraw, EVENT_PRIORITY_HIGH, true, [](IEvent* event) {
@@ -432,6 +445,13 @@ void Anchor::RegisterHooks() {
         PlayerColors_getLocal(&colors);
         if (std::memcmp(&colors, &anchor->sentColors, sizeof(colors)) != 0) {
             anchor->SendPacket_UpdateClientState();
+        }
+        if (std::exchange(anchor->isParadeSaveLoaded, false)) {
+            anchor->isInParadeGame = false;
+            std::stable_partition(
+                anchor->heldIncomingPackets.begin(), anchor->heldIncomingPackets.end(),
+                [](const nlohmann::json& packet) { return packet.value("type", "") != Anchor::REQUEST_TEAM_STATE; });
+            anchor->QueueAhead(anchor->heldIncomingPackets);
         }
         anchor->FlushPendingTeamState();
         anchor->ProcessIncomingPacketQueue();
