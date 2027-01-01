@@ -254,6 +254,7 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::string app
 
 bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<size_t>& totalAssets,
                                 std::string appShortName) {
+    sLastError.clear();
     if (!this->mGameData.empty() && (this->mGameData[0] == 0x37 || this->mGameData[0] == 0x40)) {
         sLastError =
             "This ROM is a byte-swapped (.v64) or little-endian (.n64) dump. Convert it to .z64 and try again.";

@@ -142,6 +142,21 @@ std::string RomErrorMessage(const std::string& file) {
            "in .z64 format. Romhacks are added from the Mod Menu once it's set up.";
 }
 
+std::string ExtractionFailedMessage() {
+    std::string wrapped = GameExtractor::sLastError;
+    const size_t wrapCol = 80;
+    size_t pos = 0;
+    while (pos + wrapCol < wrapped.size()) {
+        size_t breakAt = wrapped.rfind(' ', pos + wrapCol);
+        if (breakAt == std::string::npos || breakAt <= pos) {
+            breakAt = pos + wrapCol;
+        }
+        wrapped.insert(breakAt, "\n");
+        pos = breakAt + 1;
+    }
+    return "ROM extraction failed:\n\n" + wrapped + "\n\nCheck logs/Lighthouse.log for full details.";
+}
+
 bool AnyRomArchiveExists() {
     for (const auto& archive : kRomArchives) {
         if (std::filesystem::exists(Ship::Context::LocateFileAcrossAppDirs(archive, "bk"))) {
@@ -414,6 +429,11 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
             case ES_EXTRACT_ARGS: {
                 romArchive = nullptr;
 #if !defined(__SWITCH__) && !defined(__WIIU__)
+                if (!GameExtractor::sLastError.empty()) {
+                    LighthouseGui::RegisterPopup("Extraction Error", ExtractionFailedMessage());
+                    GameExtractor::sLastError.clear();
+                    break;
+                }
                 if (args.size() == 0) {
                     LighthouseGui::RegisterPopup(
                         "Run Lighthouse", "All files have been processed. Run Lighthouse?", "Yes", "No",
@@ -596,19 +616,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                     if (LighthouseGui::PopupsQueued() == 0) {
                         std::string errorMsg;
                         if (!GameExtractor::sLastError.empty()) {
-                            std::string wrapped = GameExtractor::sLastError;
-                            const size_t wrapCol = 80;
-                            size_t pos = 0;
-                            while (pos + wrapCol < wrapped.size()) {
-                                size_t breakAt = wrapped.rfind(' ', pos + wrapCol);
-                                if (breakAt == std::string::npos || breakAt <= pos) {
-                                    breakAt = pos + wrapCol;
-                                }
-                                wrapped.insert(breakAt, "\n");
-                                pos = breakAt + 1;
-                            }
-                            errorMsg = "ROM extraction failed:\n\n" + wrapped +
-                                       "\n\nCheck logs/Lighthouse.log for full details.";
+                            errorMsg = ExtractionFailedMessage();
                         } else {
                             errorMsg = "No ROM O2R file detected.\nPlease generate a ROM O2R and relaunch.";
                         }
