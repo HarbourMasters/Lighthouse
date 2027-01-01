@@ -424,6 +424,9 @@ void Anchor::RegisterHooks() {
         anchor->SendPacket_RequestTeamState(true);
     });
 
+    COND_HOOK(OnNewGame, EVENT_PRIORITY_NORMAL, isConnected,
+              [](IEvent* event) { Anchor::GetInstance()->isNewFileAwaitingTeamState = true; });
+
     // A parade's start, not its flag. A romhack might set the flag elsewhere.
     COND_HOOK(LocalizeParade, EVENT_PRIORITY_NORMAL, true,
               [](IEvent* event) { Anchor::GetInstance()->isInParadeGame = true; });

@@ -135,6 +135,7 @@ private:
     nlohmann::json pendingTeamState;
     bool isInParadeGame = false;
     bool isParadeSaveLoaded = false;
+    bool isNewFileAwaitingTeamState = false;
     std::unordered_map<uint32_t, DummyPlayer*> dummies;
 
     void FlushPendingJiggySpawns();

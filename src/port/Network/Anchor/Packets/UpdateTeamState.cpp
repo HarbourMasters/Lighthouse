@@ -13,6 +13,7 @@
 #include "port/Save/SaveManager.h"
 #include <algorithm>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "variables.h"
@@ -284,7 +285,9 @@ void Anchor::HandlePacket_UpdateTeamState(nlohmann::json& payload) {
         lastClearedTeamStateSig.clear();
     }
 
-    if (!payload.contains("confirmed") && payload.contains("state") && TeamStateDropsProgress(payload["state"])) {
+    const bool isNewFile = std::exchange(isNewFileAwaitingTeamState, false);
+    if (!payload.contains("confirmed") && payload.contains("state") && !isNewFile &&
+        TeamStateDropsProgress(payload["state"])) {
         heldTeamState = payload;
         if (!isHoldingTeamState.exchange(true)) {
             LighthouseGui::RegisterPopup(
