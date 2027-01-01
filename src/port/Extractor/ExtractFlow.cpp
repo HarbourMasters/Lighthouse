@@ -5,16 +5,8 @@
 #include <string>
 #include <vector>
 
-#if defined(__linux__) || defined(__APPLE__)
-#include <unistd.h>
-#include <cerrno>
-#include <cstring>
-#endif
-
 #include <libultraship/libultraship.h>
-#include <SDL2/SDL.h>
 #include <fast/Fast3dWindow.h>
-#include <ship/utils/StringHelper.h>
 #include "ship/window/gui/FileBrowserWindow.h"
 
 #include "port/build.h"
@@ -30,14 +22,11 @@
 #include <port/switch/SwitchImpl.h>
 #endif
 
-namespace fs = std::filesystem;
-
 namespace {
 
 typedef struct {
     uint16_t major;
     uint16_t minor;
-    uint16_t patch;
 } OTRVersion;
 
 OTRVersion ReadPortVersionFromOTR(std::string otrPath) {
@@ -52,7 +41,6 @@ OTRVersion ReadPortVersionFromOTR(std::string otrPath) {
             reader->SetEndianness(Ship::Endianness::Big);
             version.major = reader->ReadUInt16();
             version.minor = reader->ReadUInt16();
-            version.patch = reader->ReadUInt16();
             romArchive = archive;
         } else {
             SPDLOG_WARN("Failed to read portVersion file from O2R: {}", otrPath);
@@ -69,7 +57,7 @@ OTRVersion DetectOTRVersion(std::string fileName) {
 
     if (!std::filesystem::exists(otrPath)) {
         SPDLOG_WARN("O2R file not found at path: {}", otrPath);
-        return { INT16_MAX, INT16_MAX, INT16_MAX };
+        return { INT16_MAX, INT16_MAX };
     }
 
     return ReadPortVersionFromOTR(otrPath);
@@ -93,14 +81,12 @@ typedef enum PromptSteps {
     PS_FIRST,
     PS_FIRST_WAIT,
     PS_WAIT,
-    PS_NONE,
 } PromptSteps;
 
 typedef enum WindowsSteps {
     WS_TEMP,
     WS_PERMS,
     WS_ONEDRIVE,
-    WS_DONE,
 } WindowsSteps;
 
 bool IsSubpath(const std::filesystem::path& path, const std::filesystem::path& base) {
@@ -180,7 +166,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
         gui->GetMenu()->Hide();
     }
 
-    OTRVersion romArchiveVersion = { INT16_MAX, 0, 0 };
+    OTRVersion romArchiveVersion = { INT16_MAX, 0 };
     for (const auto& archive : kRomArchives) {
         OTRVersion ver = DetectOTRVersion(archive);
         if (ver.major != INT16_MAX) {
@@ -410,7 +396,6 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                                     exit(0);
                                 });
                         } else {
-                            windowsStep = WS_DONE;
                             if (args.size() > 0) {
                                 extractStep = ES_EXTRACT_ARGS;
                             } else {
@@ -419,8 +404,6 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                         }
                         continue;
                     }
-                    default:
-                        continue;
                 }
                 break;
             }
@@ -455,7 +438,6 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                 args.erase(args.begin());
                 extract = GameExtractor();
                 if (extract.RunStandalone(file)) {
-                    bool doExtract = true;
                     std::string archive = "bk.o2r";
                     if (std::filesystem::exists(Ship::Context::GetAppDirectoryPath("bk") + "/" + archive)) {
                         std::string msg = "Archive for current ROM, " + archive + ", already exists.\nExtract again?";
@@ -474,7 +456,6 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                         });
                     }
                 } else {
-                    bool open = true;
                     LighthouseGui::RegisterPopup("Lighthouse ROM Error", RomErrorMessage(file));
                 }
 #else
@@ -531,51 +512,41 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                         continue;
                     }
                     case PS_FIRST: {
-                        if (args.empty()) {
-                            // The names the build and the README use, not just baserom.us.z64.
-                            static const char* kRomNames[] = {
-                                "baserom.us.z64",     "baserom.z64",    "baserom.us.v10.z64",
-                                "baserom.us.v11.z64", "baserom.jp.z64", "baserom.pal.z64",
-                            };
-                            std::string baserom;
-                            for (const char* name : kRomNames) {
-                                std::string candidate = Ship::Context::GetPathRelativeToAppDirectory(name);
-                                if (std::filesystem::exists(candidate)) {
-                                    baserom = candidate;
-                                    break;
-                                }
+                        // The names the build and the README use, not just baserom.us.z64.
+                        static const char* kRomNames[] = {
+                            "baserom.us.z64",     "baserom.z64",    "baserom.us.v10.z64",
+                            "baserom.us.v11.z64", "baserom.jp.z64", "baserom.pal.z64",
+                        };
+                        std::string baserom;
+                        for (const char* name : kRomNames) {
+                            std::string candidate = Ship::Context::GetPathRelativeToAppDirectory(name);
+                            if (std::filesystem::exists(candidate)) {
+                                baserom = candidate;
+                                break;
                             }
-                            if (offerBaserom && !baserom.empty()) {
-                                offerBaserom = false;
-                                if (!extract.LoadRomFromPath(baserom) || !extract.ValidateChecksum()) {
-                                    LighthouseGui::RegisterPopup("Lighthouse ROM Error", RomErrorMessage(baserom));
-                                    continue;
-                                }
-                                extracting = true;
-                                extractStarted = true;
-                                file = extract.GetRomPath();
-                                (void)threadPool->submit_task([&]() -> void {
-                                    extract.GenerateOTR(extractCount, totalExtract, "bk");
-                                    extracting = false;
-                                });
+                        }
+                        if (offerBaserom && !baserom.empty()) {
+                            offerBaserom = false;
+                            if (!extract.LoadRomFromPath(baserom) || !extract.ValidateChecksum()) {
+                                LighthouseGui::RegisterPopup("Lighthouse ROM Error", RomErrorMessage(baserom));
                                 continue;
                             }
-                            romResultReady = false;
-                            romLoaded = false;
-                            extract.SelectGameFromUI([&](bool ok) {
-                                romLoaded = ok;
-                                romResultReady = true;
+                            extracting = true;
+                            extractStarted = true;
+                            file = extract.GetRomPath();
+                            (void)threadPool->submit_task([&]() -> void {
+                                extract.GenerateOTR(extractCount, totalExtract, "bk");
+                                extracting = false;
                             });
-                            promptStep = PS_FIRST_WAIT;
                             continue;
                         }
-                        extracting = true;
-                        extractStarted = true;
-                        file = extract.GetRomPath();
-                        (void)threadPool->submit_task([&]() -> void {
-                            extract.GenerateOTR(extractCount, totalExtract, "bk");
-                            extracting = false;
+                        romResultReady = false;
+                        romLoaded = false;
+                        extract.SelectGameFromUI([&](bool ok) {
+                            romLoaded = ok;
+                            romResultReady = true;
                         });
+                        promptStep = PS_FIRST_WAIT;
                         continue;
                     }
                     case PS_FIRST_WAIT: {
