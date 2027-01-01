@@ -487,8 +487,10 @@ void GameEngine::StartFrame() const {
     switch (dwScancode) {
         case KbScancode::LUS_KB_TAB: {
             // Toggle HD Assets
-            CVarSetInteger(CVAR_SETTING("Mods.AlternateAssets"),
-                           !CVarGetInteger(CVAR_SETTING("Mods.AlternateAssets"), 1));
+            if (CVarGetInteger(CVAR_SETTING("Mods.AlternateAssetsHotkey"), 1)) {
+                CVarSetInteger(CVAR_SETTING("Mods.AlternateAssets"),
+                               !CVarGetInteger(CVAR_SETTING("Mods.AlternateAssets"), 1));
+            }
             break;
         }
         case KbScancode::LUS_KB_F4: {
