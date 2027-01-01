@@ -72,7 +72,7 @@ constexpr const char* kThreadNonQueueWaits[WATCHDOG_NUM_THREADS] = {
     "OS_SiService -> ControlDeck",
     "Graphics_RunOnRenderThread sSvcCv handoff; AudioSync_Lock (gAudioLock); ProcessGfxCommands std::async waits; "
     "map-load I/O",
-    "sMesgMutex; a handler blocking in osSendMesg on a full queue",
+    "sMesgMutex; the timer mutex in osSetTimer and osStopTimer",
     "sMesgMutex",
     "func_8024F450 -> D_802816E8 wait; CALL_EVENT(OnControllerRead); CALL_EVENT(OnControllerUpdate)",
     "AudioSync_Lock (gAudioLock) in audioManager_handleFrameMsg",
@@ -156,7 +156,7 @@ QueueInfo DescribeQueue(OSMesgQueue* mq) {
     if (mq == thread5_getTaskQueue()) {
         return { true, "sThread5MesgQueue (graphics_thread.c)",
                  "thread5_sendTaskToQueue, osSetTimer cbs, viMgr_entry retrace, OS_SendEventMesg(SP/DP) from "
-                 "ServiceRcp" };
+                 "ServiceRcp, OS_JamEventMesg(SP) from osSpTaskYield and an audio task's osSpTaskStartGo" };
     }
     if (mq == thread5_getSyncQueue()) {
         return { true, "sThread5SyncMesgQueue (graphics_thread.c)",
