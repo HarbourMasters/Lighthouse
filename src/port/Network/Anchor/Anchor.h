@@ -133,6 +133,9 @@ private:
     std::vector<nlohmann::json> heldIncomingPackets;
     std::atomic<bool> isHoldingTeamState{ false };
     nlohmann::json pendingTeamState;
+    bool isInParadeGame = false;
+    bool isParadeSaveLoaded = false;
+    bool isNewFileAwaitingTeamState = false;
     std::unordered_map<uint32_t, DummyPlayer*> dummies;
 
     void FlushPendingJiggySpawns();
@@ -289,6 +292,7 @@ public:
     void ProcessIncomingPacketQueue();
     void SendJsonToRemote(nlohmann::json packet);
     bool IsSaveLoaded();
+    bool IsGoalReached();
     bool CanTeleportTo(uint32_t clientId);
     bool GetCurrentMapPlayers();
 

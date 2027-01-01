@@ -35,9 +35,9 @@ static f32 baseSpeed = 400.0f;
 
 namespace retention {
 
-bool systemActive() {
+bool systemActive(bool sharedInRando) {
     const ShipSaveData* ship = SaveManager_GetActiveShipData();
-    if (ship == nullptr || ship->fileType == FILE_TYPE_SAVE_RANDO) {
+    if (ship == nullptr || (ship->fileType == FILE_TYPE_SAVE_RANDO && !sharedInRando)) {
         return false;
     }
     return !func_802E4A08();

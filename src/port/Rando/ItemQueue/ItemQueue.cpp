@@ -261,6 +261,10 @@ bool IsGiving() {
     return sIsGiving;
 }
 
+bool IsGivingQuietly() {
+    return sIsGiving && sIsQuiet;
+}
+
 std::vector<uint8_t> GetTeamChecks() {
     std::vector<uint8_t> collected((RC_MAX + 7) / 8, 0);
     for (int32_t id = RC_UNKNOWN + 1; id < RC_MAX; id++) {
@@ -413,6 +417,13 @@ static void GiveJinjo(const StaticData::RandoStaticItem& item) {
     }
 }
 
+bool IsGoalReached() {
+    if (RANDO_SAVE_OPTIONS[RO_GAME_MODE] == RO_GAME_MODE_STOP_N_SWOP_HUNT) {
+        return GetReceivedCount(RITYPE_SNS_EGG, 0) + GetReceivedCount(RITYPE_ICE_KEY, 0) == kStopNSwopItems;
+    }
+    return fileProgressFlag_get(FILEPROG_FC_DEFEAT_GRUNTY);
+}
+
 static void GiveStopNSwopItem(RandoItemType randoItemType) {
     const int32_t eggs = GetReceivedCount(RITYPE_SNS_EGG, 0);
     if (!sIsQuiet) {
@@ -423,8 +434,7 @@ static void GiveStopNSwopItem(RandoItemType randoItemType) {
             func_80324DBC(2.5f, (enum asset_e)(ASSET_DB3_DIALOG_SNS_EGG_1_TEXT + eggs - 1), 0x20, 0, 0, 0, 0);
         }
     }
-    if (RANDO_SAVE_OPTIONS[RO_GAME_MODE] == RO_GAME_MODE_STOP_N_SWOP_HUNT &&
-        eggs + GetReceivedCount(RITYPE_ICE_KEY, 0) == kStopNSwopItems) {
+    if (RANDO_SAVE_OPTIONS[RO_GAME_MODE] == RO_GAME_MODE_STOP_N_SWOP_HUNT && IsGoalReached()) {
         gcparade_beginFinalParade();
         CALL_EVENT(OnRandoGoalReached);
     }

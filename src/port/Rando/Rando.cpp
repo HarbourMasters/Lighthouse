@@ -93,6 +93,10 @@ std::string GetLabelText(RandoCheckId randoCheckId, RandoItemId randoItemId) {
 
 uint32_t GetPlacementHash(const RandoSaveData& rando) {
     uint32_t hash = Hash(rando.seed);
+    // Files with one placement can still differ in these two options.
+    for (const RandoOptionId option : { RO_GAME_MODE, RO_STARTING_CONSUMABLES }) {
+        hash = (hash ^ (uint32_t)rando.randoSaveOptions[option]) * 16777619u;
+    }
     for (const int16_t cost : rando.noteDoors) {
         hash = (hash ^ (uint32_t)cost) * 16777619u;
     }

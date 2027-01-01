@@ -20,6 +20,8 @@ void SetCollected(RandoCheckId randoCheckId, bool collected);
 void AddTrap(RandoItemId randoItemId);
 void AdoptCheck(RandoCheckId randoCheckId, bool isFromStart = false);
 bool IsGiving();
+bool IsGivingQuietly();
+bool IsGoalReached();
 std::vector<uint8_t> GetTeamChecks();
 void SetTeamChecks(const std::vector<uint8_t>& collected);
 RandoCheckId GetCheckByCollectible(int32_t kind, int32_t id);

@@ -13,6 +13,7 @@
 #include "port/Save/SaveManager.h"
 #include <algorithm>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "variables.h"
@@ -67,10 +68,6 @@ void Anchor::SendPacket_UpdateTeamState() {
     // Don't overwrite the team's stored save with progress from a different game than the room is
     // running. This covers answering a teammate's request as well as our own saves.
     if (!IsSaveLoaded() || !roomState.syncItemsAndFlags || !LocalGameMatchesRoom()) {
-        return;
-    }
-    // Nor during a character parade. It plays in an emptied game (gcparade_8031ABF8).
-    if (volatileFlag_get(VOLATILE_FLAG_1F_IN_CHARACTER_PARADE)) {
         return;
     }
     // Nor with our file before the team's catch-up has applied to it.
@@ -288,7 +285,9 @@ void Anchor::HandlePacket_UpdateTeamState(nlohmann::json& payload) {
         lastClearedTeamStateSig.clear();
     }
 
-    if (!payload.contains("confirmed") && payload.contains("state") && TeamStateDropsProgress(payload["state"])) {
+    const bool isNewFile = std::exchange(isNewFileAwaitingTeamState, false);
+    if (!payload.contains("confirmed") && payload.contains("state") && !isNewFile &&
+        TeamStateDropsProgress(payload["state"])) {
         heldTeamState = payload;
         if (!isHoldingTeamState.exchange(true)) {
             LighthouseGui::RegisterPopup(

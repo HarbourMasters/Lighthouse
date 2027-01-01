@@ -32,7 +32,7 @@ nlohmann::json Anchor::PrepClientState() {
     if (IsSaveLoaded()) {
         payload["seed"] = (uint32_t)(IS_RANDO ? RANDO_SEED : 0);
         payload["isSaveLoaded"] = true;
-        payload["isGameComplete"] = false;
+        payload["isGameComplete"] = IsGoalReached();
         payload["map"] = gsworld_getMap();
         payload["exit"] = gsworld_getExit();
     } else {

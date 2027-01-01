@@ -77,6 +77,11 @@ void Anchor::OnConnected() {
         NoteRetention_SetForced(IsWorldSyncActive() ? 1 : 0);
         JinjoRetention_SetForced(IsWorldSyncActive() ? 1 : 0);
 
+        // A parade that reloaded while the connection was down is over.
+        if (isParadeSaveLoaded) {
+            isParadeSaveLoaded = false;
+            isInParadeGame = false;
+        }
         if (SendPacket_RequestTeamState()) {
             hasRequestedTeamState = true;
             reloadMapOnTeamState = true;
@@ -139,8 +144,10 @@ void Anchor::SendJsonToRemote(nlohmann::json payload) {
         return;
     }
 
-    if ((!roomState.syncItemsAndFlags || isHoldingTeamState || gameMismatchWithTeam) &&
-        !AllowedWithoutGameSync(payload.value("type", std::string()))) {
+    const std::string type = payload.value("type", std::string());
+    if ((!roomState.syncItemsAndFlags || isHoldingTeamState || (isInParadeGame && type != GAME_COMPLETE) ||
+         gameMismatchWithTeam) &&
+        !AllowedWithoutGameSync(type)) {
         return;
     }
 
@@ -209,7 +216,8 @@ void Anchor::ProcessIncomingPacketQueue() {
 
         // Kept back until the player picks between their file and the team save, or until a file-load catch-up has
         // applied, since the handlers drop what arrives before the save is in play.
-        if ((isHoldingTeamState || !pendingTeamState.is_null()) && !AllowedWithoutGameSync(packetType)) {
+        if ((isHoldingTeamState || (isInParadeGame && packetType != GAME_COMPLETE) || !pendingTeamState.is_null()) &&
+            !AllowedWithoutGameSync(packetType)) {
             heldIncomingPackets.push_back(std::move(payload));
             continue;
         }

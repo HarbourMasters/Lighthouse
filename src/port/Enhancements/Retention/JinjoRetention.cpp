@@ -10,6 +10,7 @@
 #include "port/Enhancements/Events/PortEnhancements.h"
 #include "port/Enhancements/Events/Hooks/Events.h"
 #include "port/Enhancements/Retention/Retention.h"
+#include "port/Rando/Rando.h"
 #include "port/Save/SaveManager.h"
 
 #include "enums.h"
@@ -23,7 +24,10 @@ static bool sForcedByAnchor = false;
 
 constexpr u8 kAllJinjos = 0x1F; // all five color bits collected
 
-using retention::systemActive;
+// An Anchor room shares the Jinjos a rando file doesn't shuffle.
+static bool systemActive() {
+    return retention::systemActive(sForcedByAnchor && IS_RANDO && !RANDO_SAVE_OPTIONS[RO_SHUFFLE_JINJOS]);
+}
 
 static bool applyEnabled() {
     return CVAR_VALUE;

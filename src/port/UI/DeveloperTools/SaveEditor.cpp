@@ -46,6 +46,13 @@ extern u8 sMumboTokenScore[16];
 extern ActorArray* suBaddieActorArray;
 }
 
+// In a co-op room, removing progress here and then saving would take it from the whole team.
+static UIWidgets::CheckboxOptions ProgressBox(bool isSet, UIWidgets::CheckboxOptions options = {}) {
+    options.disabled = isSet && Anchor::GetInstance()->IsWorldSyncActive();
+    options.disabledTooltip = "In a co-op room, progress can be added here but not removed.";
+    return options;
+}
+
 std::vector<std::string> warpCauldronList = {
     "Lower Pink Cauldron",
     "Upper Pink Cauldron",
@@ -122,7 +129,7 @@ void SaveEditor_DrawUnlocks() {
                 ImGui::PushID(i);
                 bool isUnlocked = player_isAbilityUnlocked((ability_e)i);
                 std::string abilName = "Unlock " + abilityNameList[i];
-                if (UIWidgets::Checkbox(abilName.c_str(), &isUnlocked)) {
+                if (UIWidgets::Checkbox(abilName.c_str(), &isUnlocked, ProgressBox(isUnlocked))) {
                     Lighthouse::RunOnGameThread([i] {
                         if (player_isAbilityUnlocked((ability_e)i)) {
                             ability_setLearned((ability_e)i, false);
@@ -141,7 +148,7 @@ void SaveEditor_DrawUnlocks() {
                 bool isUnlocked = fileProgressFlag_get((file_progress_e)i);
                 std::string worldName =
                     "Unlock " + std::string(GameStatus_GetLevelName((enum level_e)progressToLevelMap.at(i)));
-                if (UIWidgets::Checkbox(worldName.c_str(), &isUnlocked)) {
+                if (UIWidgets::Checkbox(worldName.c_str(), &isUnlocked, ProgressBox(isUnlocked))) {
                     Lighthouse::RunOnGameThread([i] {
                         if (fileProgressFlag_get((file_progress_e)i)) {
                             fileProgressFlag_set((file_progress_e)i, false);
@@ -170,7 +177,7 @@ void SaveEditor_DrawUnlocks() {
                 ImGui::PushID(i);
                 bool isUnlocked = fileProgressFlag_get((file_progress_e)i);
                 std::string cauldronName = "Unlock " + warpCauldronList[i - FILEPROG_49_PINK_CAULDRON_1_ACTIVE];
-                if (UIWidgets::Checkbox(cauldronName.c_str(), &isUnlocked)) {
+                if (UIWidgets::Checkbox(cauldronName.c_str(), &isUnlocked, ProgressBox(isUnlocked))) {
                     Lighthouse::RunOnGameThread([i] {
                         if (fileProgressFlag_get((file_progress_e)i)) {
                             fileProgressFlag_set((file_progress_e)i, false);
@@ -222,7 +229,7 @@ void SaveEditor_DrawGeneralTab() {
             }
             ImGui::EndTable();
         }
-        if (UIWidgets::Checkbox("Double Health", &dblHealthUnlocked)) {
+        if (UIWidgets::Checkbox("Double Health", &dblHealthUnlocked, ProgressBox(dblHealthUnlocked))) {
             Lighthouse::RunOnGameThread([] {
                 if (fileProgressFlag_get(FILEPROG_B9_DOUBLE_HEALTH)) {
                     fileProgressFlag_set(FILEPROG_B9_DOUBLE_HEALTH, false);
@@ -257,7 +264,7 @@ void SaveEditor_DrawGeneralTab() {
             ImGui::Text("%s", name.c_str());
             if (ImGui::BeginTable("PlayerAmmo", 2)) {
                 ImGui::TableNextColumn();
-                if (UIWidgets::Checkbox("Enable Cheato", &isCheato)) {
+                if (UIWidgets::Checkbox("Enable Cheato", &isCheato, ProgressBox(isCheato))) {
                     Lighthouse::RunOnGameThread([item = id, limit = value, cheatoValue] {
                         if (fileProgressFlag_get((file_progress_e)cheatoValue)) {
                             fileProgressFlag_set((file_progress_e)cheatoValue, false);
@@ -313,8 +320,9 @@ void SaveEditor_DrawProgressTab() {
 
                     ImGui::SameLine();
                     ImGui::BeginDisabled(rando != nullptr && rando->randoSaveOptions[RO_SHUFFLE_MUSIC_NOTES]);
-                    if (UIWidgets::Checkbox(noteLabel.c_str(), &hasAllNotes,
-                                            { .labelPosition = UIWidgets::LabelPositions::None })) {
+                    if (UIWidgets::Checkbox(
+                            noteLabel.c_str(), &hasAllNotes,
+                            ProgressBox(hasAllNotes, { .labelPosition = UIWidgets::LabelPositions::None }))) {
                         Lighthouse::RunOnGameThread([level, hasAllNotes] {
                             sItemscoreNoteScores[level] = hasAllNotes ? 100 : 0;
                             retention::setLevelNotesCollected(level, hasAllNotes);
@@ -332,10 +340,11 @@ void SaveEditor_DrawProgressTab() {
                         bool isCollected = SaveEditor_IsJiggyCollected((jiggy_e)i);
 
                         ImGui::SameLine();
-                        if (UIWidgets::Checkbox(labelStr.c_str(), &isCollected,
-                                                UIWidgets::CheckboxOptions()
-                                                    .LabelPosition(UIWidgets::LabelPositions::None)
-                                                    .Tooltip(SaveEditor_GetJiggyTooltip((jiggy_e)i)))) {
+                        if (UIWidgets::Checkbox(
+                                labelStr.c_str(), &isCollected,
+                                ProgressBox(isCollected, UIWidgets::CheckboxOptions()
+                                                             .LabelPosition(UIWidgets::LabelPositions::None)
+                                                             .Tooltip(SaveEditor_GetJiggyTooltip((jiggy_e)i))))) {
                             Lighthouse::RunOnGameThread([i, level] {
                                 int32_t curJiggyCount = item_getCount(ITEM_26_JIGGY_TOTAL);
                                 if (SaveEditor_IsJiggyCollected((jiggy_e)i)) {
@@ -385,10 +394,12 @@ void SaveEditor_DrawProgressTab() {
                         if (i == 1 || (i % 10) != 1) {
                             ImGui::SameLine();
                         }
-                        if (UIWidgets::Checkbox(labelStr.c_str(), &isCollected,
-                                                UIWidgets::CheckboxOptions()
-                                                    .LabelPosition(UIWidgets::LabelPositions::None)
-                                                    .Tooltip(SaveEditor_GetMumboTokenTooltip((mumbotoken_e)tokenId)))) {
+                        if (UIWidgets::Checkbox(
+                                labelStr.c_str(), &isCollected,
+                                ProgressBox(isCollected,
+                                            UIWidgets::CheckboxOptions()
+                                                .LabelPosition(UIWidgets::LabelPositions::None)
+                                                .Tooltip(SaveEditor_GetMumboTokenTooltip((mumbotoken_e)tokenId))))) {
                             Lighthouse::RunOnGameThread([tokenId] {
                                 int32_t curTokenCount = item_getCount(ITEM_1C_MUMBO_TOKEN);
                                 if (SaveEditor_IsMumboTokenCollected((mumbotoken_e)tokenId)) {
@@ -419,10 +430,12 @@ void SaveEditor_DrawProgressTab() {
                         bool isCollected = SaveEditor_IsHoneycombCollected((honeycomb_e)combId);
 
                         ImGui::SameLine();
-                        if (UIWidgets::Checkbox(labelStr.c_str(), &isCollected,
-                                                UIWidgets::CheckboxOptions()
-                                                    .LabelPosition(UIWidgets::LabelPositions::None)
-                                                    .Tooltip(SaveEditor_GetHoneycombTooltip((honeycomb_e)combId)))) {
+                        if (UIWidgets::Checkbox(
+                                labelStr.c_str(), &isCollected,
+                                ProgressBox(isCollected,
+                                            UIWidgets::CheckboxOptions()
+                                                .LabelPosition(UIWidgets::LabelPositions::None)
+                                                .Tooltip(SaveEditor_GetHoneycombTooltip((honeycomb_e)combId))))) {
                             Lighthouse::RunOnGameThread([combId] {
                                 SaveEditor_SetHoneycomb((honeycomb_e)combId,
                                                         !SaveEditor_IsHoneycombCollected((honeycomb_e)combId));
@@ -478,8 +491,9 @@ static void SaveEditor_DrawRandoTab(const RandoSaveData& rando) {
                 ImGui::PushID(id);
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
-                if (UIWidgets::Checkbox("##collected", &isCollected,
-                                        { .labelPosition = UIWidgets::LabelPositions::None })) {
+                if (UIWidgets::Checkbox(
+                        "##collected", &isCollected,
+                        ProgressBox(isCollected, { .labelPosition = UIWidgets::LabelPositions::None }))) {
                     Lighthouse::RunOnGameThread([id, isCollected] {
                         if (IS_RANDO) {
                             Rando::ItemQueue::SetCollected(id, isCollected);
@@ -490,8 +504,9 @@ static void SaveEditor_DrawRandoTab(const RandoSaveData& rando) {
                     });
                 }
                 ImGui::TableNextColumn();
-                if (UIWidgets::Checkbox("##received", &isReceived,
-                                        { .labelPosition = UIWidgets::LabelPositions::None })) {
+                if (UIWidgets::Checkbox(
+                        "##received", &isReceived,
+                        ProgressBox(isReceived, { .labelPosition = UIWidgets::LabelPositions::None }))) {
                     Lighthouse::RunOnGameThread([id, isReceived] {
                         if (IS_RANDO) {
                             RANDO_SAVE_CHECKS[id].received = isReceived;
