@@ -14,6 +14,9 @@ typedef enum {
 #include "ship/Context.h"
 #include "ship/window/gui/GameOverlay.h"
 
+// Torch sets its own log level and pattern while it extracts, and the extractor puts these back
+inline constexpr const char* kLogPattern = "[%H:%M:%S.%e] [%s:%#] [%l] %v";
+
 #ifndef IDYES
 #define IDYES 6
 #endif

@@ -381,6 +381,11 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
         }
     }
 
+    const spdlog::level::level_enum logLevel = spdlog::default_logger()->level();
+    const auto restoreLogging = [logLevel]() {
+        spdlog::set_level(logLevel);
+        spdlog::set_pattern(kLogPattern);
+    };
     sPhase = 1; // Parsing phase
     delete Companion::Instance;
     Companion::Instance = new Companion(this->mGameData, ArchiveType::O2R, false, assets_path, game_path);
@@ -395,6 +400,7 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
     try {
         Companion::Instance->Init(ExportType::Binary, assetCount, true);
     } catch (const std::exception& e) {
+        restoreLogging();
         SPDLOG_ERROR("Failed to process O2R: {}", e.what());
         sLastError = e.what();
         sStatusText.clear();
@@ -403,6 +409,8 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
         Companion::Instance = nullptr;
         return false;
     }
+
+    restoreLogging();
 
     // Record the produced archive path before tearing Companion down, so the
     // inline Mod Menu flow can enable exactly this file by name.
