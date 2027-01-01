@@ -63,53 +63,7 @@ std::unordered_map<std::string, std::string> mGameList = {
 };
 
 bool GameExtractor::RunStandalone(std::string rom) {
-    // Store both path and already-read data
-    std::string romPath;
-    std::vector<uint8_t> romData;
-
-    if (!std::filesystem::exists(rom)) {
-        return false;
-    }
-
-    std::ifstream inFile(rom, std::ios::binary);
-    if (!inFile.is_open()) {
-        SPDLOG_INFO("Failed to open ROM at path: {}, continuing", rom);
-        return false;
-    }
-
-    inFile.seekg(0, std::ios::end);
-    size_t fileSize = inFile.tellg();
-    inFile.seekg(0, std::ios::beg);
-
-    std::vector<uint8_t> data(fileSize);
-    if (!inFile.read(reinterpret_cast<char*>(data.data()), fileSize)) {
-        SPDLOG_INFO("Failed to read ROM at path: {}, continuing", rom);
-        return false;
-    }
-
-    inFile.close();
-    std::string hash = Companion::CalculateHash(data);
-
-    if (mGameList.find(hash) != mGameList.end()) {
-        romPath = rom;
-        romData = std::move(data);
-    }
-
-    // Load file if it is not already open
-    if (romData.empty()) {
-        std::ifstream inFile(romPath, std::ios::binary);
-        if (!inFile.is_open()) {
-            return false;
-        }
-
-        romData = std::vector<uint8_t>(std::istreambuf_iterator<char>(inFile), {});
-        inFile.close();
-    }
-
-    this->mGamePath = romPath;
-    this->mGameData = std::move(romData);
-
-    return true;
+    return LoadRomFromPath(rom) && ValidateChecksum().has_value();
 }
 
 // Load a ROM from disk into mGameData. The caller does the picking (asynchronously on the boot path —
