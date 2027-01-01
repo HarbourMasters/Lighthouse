@@ -25,11 +25,6 @@ static const std::vector<std::pair<int32_t, const char*>> logLevels = {
     { DEBUG_LOG_OFF, "Off" },
 };
 
-static const std::unordered_map<int32_t, const char*> language = {
-    { 0, "English" },
-    { 1, "Japanese" },
-};
-
 #ifdef _DEBUG
 DebugLogOption defaultLogLevel = DEBUG_LOG_DEBUG;
 #else

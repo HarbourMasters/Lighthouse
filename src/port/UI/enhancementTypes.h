@@ -7,12 +7,6 @@ typedef enum {
 } BootSequenceType;
 
 typedef enum {
-    LANGUAGE_ENG,
-    LANGUAGE_FRE,
-    LANGUAGE_GER,
-} LanguageType;
-
-typedef enum {
     TIMER_DISPLAY_NONE,
     TIMER_DISPLAY_RTA,
     TIMER_DISPLAY_IGT,
