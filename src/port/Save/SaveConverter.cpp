@@ -513,7 +513,7 @@ void PickAndImport(int slot, std::function<void(Result)> onComplete) {
     Lighthouse::PickFile(std::move(req), [slot, onComplete](std::optional<std::filesystem::path> path) {
         if (!path) {
             if (onComplete) {
-                onComplete({}); // cancelled
+                onComplete({}); // canceled
             }
             return;
         }
@@ -533,7 +533,7 @@ void PickAndExport(int slot, std::function<void(Result)> onComplete) {
     Lighthouse::PickFile(std::move(req), [slot, onComplete](std::optional<std::filesystem::path> path) {
         if (!path) {
             if (onComplete) {
-                onComplete({}); // cancelled
+                onComplete({}); // canceled
             }
             return;
         }

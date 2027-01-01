@@ -1109,7 +1109,7 @@ static void StartInlineRomExtraction(bool langPack) {
     auto extractor = std::make_shared<GameExtractor>();
     extractor->SelectGameFromUI([extractor, langPack](bool ok) {
         if (!ok) {
-            return; // cancelled or failed to load
+            return; // canceled or failed to load
         }
         if (langPack) {
             if (extractor->IsRomhack()) {

@@ -119,7 +119,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
 
             // Against the full path: a bare name would be resolved relative to the
             // working directory, so searching anywhere else stat'd the wrong file (or
-            // nothing) and left path uninitialised for the S_ISREG test below.
+            // nothing) and left path uninitialized for the S_ISREG test below.
             const std::string fullPath = mSearchPath + "/" + dir->d_name;
             if (stat(fullPath.c_str(), &path) != 0 || !S_ISREG(path.st_mode)) {
                 continue;
@@ -325,8 +325,8 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
             std::this_thread::sleep_for(std::chrono::milliseconds(33));
         }
         if (sCustomCodePromptResult.load() == 0) {
-            SPDLOG_INFO("[GameExtractor] User cancelled extraction at custom-code prompt.");
-            sLastError = "Extraction cancelled by user (custom-code romhack warning).";
+            SPDLOG_INFO("[GameExtractor] User canceled extraction at custom-code prompt.");
+            sLastError = "Extraction canceled by user (custom-code romhack warning).";
             sPhase = 0;
             return false;
         }

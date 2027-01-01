@@ -74,7 +74,7 @@ extern "C" int MirrorPatches_ShouldFlipPauseBg(void) {
 // --- Per-model counter-mirror for text-bearing objects ---
 
 // Counter-mirror for text-bearing models. Bakes a horizontal flip into the
-// mlMtx state so the projection's mirror is cancelled for this model's geometry,
+// mlMtx state so the projection's mirror is canceled for this model's geometry,
 // making text readable. Skips animated models (D_8038371C != NULL) because
 // bone transforms use G_MTX_LOAD which would lose the counter-mirror while
 // G_EX_INVERT_CULLING is cleared, causing bone geometry to be culled.

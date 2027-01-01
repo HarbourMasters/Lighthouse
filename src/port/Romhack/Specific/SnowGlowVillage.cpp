@@ -33,7 +33,7 @@ extern "C" {
 extern struct1Bs D_8036C560[];
 extern ActorInfo D_80394C70; // the unused {MARKER_29A_FF_PRIZE, 0x3C6, 0x34C} prize slot
 extern ActorInfo gChCubMoggy;
-extern u8 D_8036366C[]; // SNS egg collect-burst colours, 6 RGB triples
+extern u8 D_8036366C[]; // SNS egg collect-burst colors, 6 RGB triples
 extern SaveData gameFile_saveData[4];
 
 extern s32 D_80385F30[0x2C]; // item / score counters, indexed by enum item_e

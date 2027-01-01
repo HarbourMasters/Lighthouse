@@ -294,7 +294,7 @@ public:
 
     bool IsGlobalRoom();
 
-    // The single gate for every Anchor behaviour that touches the world. A presence-only
+    // The single gate for every Anchor behavior that touches the world. A presence-only
     // room (the global room, or a private room with "Sync Items & Flags" off) has to play
     // exactly like single player, so only dummy players are allowed past this.
     bool IsWorldSyncActive();

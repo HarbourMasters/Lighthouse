@@ -274,7 +274,7 @@ void LighthouseMenu::AddMenuSettings() {
                 [slot]() {
                     SaveConverter::PickAndImport(slot, [](SaveConverter::Result r) {
                         if (r.message.empty()) {
-                            return; // cancelled
+                            return; // canceled
                         }
                         LighthouseGui::mModalWindow->RegisterPopup(r.ok ? "Save Import Complete" : "Save Import Failed",
                                                                    r.message, "OK", "", nullptr, nullptr);
@@ -293,7 +293,7 @@ void LighthouseMenu::AddMenuSettings() {
             int slot = CVarGetInteger(CVAR_SETTING("SaveConvertSlot"), SaveConverter::kSlotAll);
             SaveConverter::PickAndExport(slot, [](SaveConverter::Result r) {
                 if (r.message.empty()) {
-                    return; // cancelled
+                    return; // canceled
                 }
                 LighthouseGui::mModalWindow->RegisterPopup(r.ok ? "Save Export Complete" : "Save Export Failed",
                                                            r.message, "OK", "", nullptr, nullptr);

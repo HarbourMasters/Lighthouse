@@ -60,10 +60,10 @@ const ImVec4 messageColor[]{
     { 0.0f, 0.85f, 0.55f, 1.0f }, // MESSAGE_INFO
     { 0.75f, 0.75f, 0.75f, 1.0f } // MESSAGE_GRAY_75
 };
-// Initialise update flags.
+// Initialize update flags.
 static bool update[3];
 
-// Initialise integer scale bounds.
+// Initialize integer scale bounds.
 static short max_integerScaleFactor = default_maxIntegerScaleFactor; // default value, which may or may not get
                                                                      // overridden depending on viewport res
 
@@ -333,7 +333,7 @@ void ResolutionCustomWidget(WidgetInfo& info) {
                         .Color(THEME_COLOR)
                         .DefaultValue(true))) {
 
-                // Initialise the (currently unused) "Exceed Bounds By" cvar if it's been changed.
+                // Initialize the (currently unused) "Exceed Bounds By" cvar if it's been changed.
                 if (CVarGetInteger(CVAR_PREFIX_ADVANCED_RESOLUTION ".IntegerScale.ExceedBoundsBy", 0)) {
                     CVarSetInteger(CVAR_PREFIX_ADVANCED_RESOLUTION ".IntegerScale.ExceedBoundsBy", 0);
                     Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
@@ -526,12 +526,12 @@ void RegisterResolutionWidgets() {
 
 void UpdateResolutionVars() {
     CommitPendingResolutionCVars();
-    // Initialise update flags.
+    // Initialize update flags.
     for (uint8_t i = 0; i < sizeof(update); i++) {
         update[i] = false;
     }
 
-    // Initialise integer scale bounds.
+    // Initialize integer scale bounds.
     short max_integerScaleFactor = default_maxIntegerScaleFactor; // default value, which may or may not get
     // overridden depending on viewport res
 

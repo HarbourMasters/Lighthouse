@@ -365,7 +365,7 @@ void Anchor::ClearDummies() {
     dummies.clear();
 }
 
-// Lets port hooks gate Anchor-only catch-up paths so single player keeps vanilla behaviour.
+// Lets port hooks gate Anchor-only catch-up paths so single player keeps vanilla behavior.
 bool Anchor_IsWorldSyncActive() {
     Anchor* anchor = Anchor::GetInstance();
     return anchor != nullptr && anchor->IsWorldSyncActive();
@@ -534,7 +534,7 @@ void Anchor::RegisterDummy(DummyPlayer* dummy, uint32_t clientID) {
     dummies.emplace(clientID, dummy);
 }
 
-// Pushes a client's chosen model colours onto their stand-in so the next draw picks them up.
+// Pushes a client's chosen model colors onto their stand-in so the next draw picks them up.
 void Anchor::ApplyClientCosmetics(uint32_t clientId) {
     if (!clients.contains(clientId)) {
         return;

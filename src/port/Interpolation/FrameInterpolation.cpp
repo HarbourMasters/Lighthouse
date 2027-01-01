@@ -476,7 +476,7 @@ void FrameInterpolation_RecordAnimVertices(void* dst, const void* vertices, int3
     d.ambiguousSig = false;
     d.pos.resize(static_cast<size_t>(count) * 3);
 
-    // Only ob[] moves; everything else in the Vtx (uv, colour/normal) is what
+    // Only ob[] moves; everything else in the Vtx (uv, color/normal) is what
     // the tick's own copy already put in dst.
     const Vtx* src = static_cast<const Vtx*>(vertices);
     for (int32_t i = 0; i < count; i++) {
