@@ -77,7 +77,6 @@ int sHoldFramesRemaining = 0;
 } // namespace
 
 std::shared_ptr<Fast::Fast3dWindow> lhFast3dWindow;
-bool portArchiveVersionMatch = false;
 std::string assets_path;
 std::shared_ptr<Ship::Archive> romArchive;
 
@@ -124,7 +123,6 @@ GameEngine::GameEngine() {
     SPDLOG_INFO("Starting Lighthouse version {} (Branch: {} | Commit: {})", (char*)gBuildVersion, (char*)gGitBranch,
                 (char*)gGitCommitHash);
     assets_path = Ship::Context::LocateFileAcrossAppDirs("lighthouse.o2r");
-    portArchiveVersionMatch = std::filesystem::exists(assets_path); // TODO: port archive versioning
 
     auto controlDeck = std::make_shared<LUS::ControlDeck>();
 
@@ -155,7 +153,7 @@ GameEngine::GameEngine() {
 
     LighthouseGui::SetupMenu();
 
-    if (portArchiveVersionMatch) {
+    if (std::filesystem::exists(assets_path)) {
         fontMono = CreateFontWithSize(16.0f, "fonts/Inconsolata-Regular.ttf");
         fontMonoLarger = CreateFontWithSize(20.0f, "fonts/Inconsolata-Regular.ttf");
         fontMonoLargest = CreateFontWithSize(24.0f, "fonts/Inconsolata-Regular.ttf");

@@ -297,7 +297,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
         }
         switch (extractStep) {
             case ES_PORT_ARCHIVE: {
-                if (portArchiveVersionMatch) {
+                if (std::filesystem::exists(assets_path)) {
 #ifdef _WIN32
                     extractStep = ES_WINDOWS;
 #elif (defined(__WIIU__) || defined(__SWITCH__))
@@ -320,9 +320,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                     msg = "Please extract the lighthouse.o2r from the Lighthouse download to your "
                           "folder.\n\nExiting...";
 #endif
-                    std::string title =
-                        !std::filesystem::exists(assets_path) ? "Missing lighthouse.o2r" : "lighthouse.o2r is outdated";
-                    LighthouseGui::RegisterPopup(title, msg, "OK", "", [&]() { exit(1); });
+                    LighthouseGui::RegisterPopup("Missing lighthouse.o2r", msg, "OK", "", [&]() { exit(1); });
                 }
                 continue;
             }
