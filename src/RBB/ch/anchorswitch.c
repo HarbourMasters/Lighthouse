@@ -3,6 +3,8 @@
 #include "functions.h"
 #include "variables.h"
 
+#include "anchorswitch.h"
+
 void chAnchorSwitch_update(Actor *this);
 
 /* .data */
@@ -11,12 +13,6 @@ ActorInfo chAnchorSwitch = {
     0x0, NULL,
     chAnchorSwitch_update, NULL, actor_draw,
     0, 0, 0.0f, 0
-};
-
-enum chanchorswitch_state_e {
-    CH_ANCHOR_SWITCH_STATE_0_NOT_INIT,
-    CH_ANCHOR_SWITCH_STATE_1_NOT_PRESSED,
-    CH_ANCHOR_SWITCH_STATE_2_PRESSED
 };
 
 /* .code */
