@@ -89,12 +89,6 @@ endif()
 execute_process(COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/config.yml" "${CMAKE_BINARY_DIR}/config.yml")
 execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${CMAKE_SOURCE_DIR}/assets/" "${CMAKE_BINARY_DIR}/assets/")
 
-if (MSVC)
-    set(CPP "${CMAKE_C_COMPILER}" "/EP")
-else()
-    set(CPP "${CMAKE_C_COMPILER}" "-E" "-P" "-Wno-trigraphs" "-x" "c")
-endif()
-
 if(IOS)
     set(PLATFORM "OS64")
     include(cmake/ios.toolchain.cmake)
