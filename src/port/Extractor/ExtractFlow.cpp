@@ -504,6 +504,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                                 "Yes", "No", [&]() { extractStep = ES_EXTRACT_ARGS; },
                                 [&]() {
                                     args.clear();
+                                    offerBaserom = false;
                                     promptStep = PS_FIRST;
                                 });
                         } else {
