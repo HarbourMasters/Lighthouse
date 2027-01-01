@@ -416,22 +416,12 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                     break;
                 }
                 if (args.size() == 0) {
-                    LighthouseGui::RegisterPopup(
-                        "Run Lighthouse", "All files have been processed. Run Lighthouse?", "Yes", "No",
-                        [&]() {
-                            if (!AnyRomArchiveExists()) {
-                                extractStep = ES_EXTRACT;
-                                promptStep = PS_FILE_CHECK;
-                            } else {
-                                extractStep = ES_VERIFY;
-                            }
-                        },
-                        [&]() {
-                            threadPool = nullptr;
-                            lhFast3dWindow = nullptr;
-                            context = nullptr;
-                            exit(0);
-                        });
+                    if (!AnyRomArchiveExists()) {
+                        extractStep = ES_EXTRACT;
+                        promptStep = PS_FILE_CHECK;
+                    } else {
+                        extractStep = ES_VERIFY;
+                    }
                     break;
                 }
                 file = args.at(0);
