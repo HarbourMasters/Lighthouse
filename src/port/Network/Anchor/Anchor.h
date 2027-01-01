@@ -72,6 +72,7 @@ bool ChallengeTimer_IsShowing();
 bool ChallengeTimer_IsOurs(s32 jiggyId);
 
 int32_t BreakObject_IsBroken(int32_t map, int32_t markerId, int32_t x, int32_t y, int32_t z);
+int32_t BreakObject_CountBroken(int32_t map, int32_t markerId);
 
 void CarryThrow_SetCarried(uint32_t clientId, int32_t markerId, float offset[3], float yawOffset);
 

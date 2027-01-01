@@ -53,6 +53,11 @@ void AnchorPuzzles_RegisterMadMonsterMansion(bool connected) {
                                  (s32)pot->position[1], (s32)pot->position[2])) {
             subaddie_set_state(pot, FLOWER_POT_STATE_2_FLOWERED);
             anctrl_setPlaybackType(pot->anctrl, ANIMCTRL_ONCE);
+            if (BreakObject_CountBroken((s32)gsworld_getMap(), MARKER_34_CEMETARY_POT) >= 5 &&
+                !jiggyscore_isSpawned(JIGGY_63_MMM_FLOWER_POTS)) {
+                f32 position[3] = { pot->position[0], pot->position[1] + 80.0f, pot->position[2] };
+                jiggy_spawn(JIGGY_63_MMM_FLOWER_POTS, position);
+            }
         }
     });
 

@@ -127,6 +127,12 @@ int32_t BreakObject_IsBroken(int32_t map, int32_t markerId, int32_t x, int32_t y
     return sBrokenObjects.count({ map, markerId, x, y, z }) != 0 ? 1 : 0;
 }
 
+int32_t BreakObject_CountBroken(int32_t map, int32_t markerId) {
+    return (int32_t)std::count_if(
+        sBrokenObjects.begin(), sBrokenObjects.end(),
+        [map, markerId](const std::array<int32_t, 5>& e) { return e[0] == map && e[1] == markerId; });
+}
+
 std::vector<int32_t> BreakObject_SnapshotBroken() {
     std::vector<int32_t> flat;
     flat.reserve(sBrokenObjects.size() * 5);
@@ -217,11 +223,7 @@ void RegisterBreakObject_Init() {
         if (!Anchor::GetInstance()->IsWorldSyncActive()) {
             return;
         }
-        const s32 map = (s32)gsworld_getMap();
-        const s32 flowered =
-            (s32)std::count_if(sBrokenObjects.begin(), sBrokenObjects.end(), [map](const std::array<int32_t, 5>& e) {
-                return e[0] == map && e[1] == MARKER_34_CEMETARY_POT;
-            });
+        const s32 flowered = BreakObject_CountBroken((s32)gsworld_getMap(), MARKER_34_CEMETARY_POT);
         *ev->remaining = ev->total - flowered + 1; // the caller takes this pot off
     });
 
