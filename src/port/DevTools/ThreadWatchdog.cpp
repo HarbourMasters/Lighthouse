@@ -11,6 +11,7 @@
 #include <SDL2/SDL_thread.h>
 
 #include "port/OS/OS.h"
+#include "port/build.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -50,9 +51,6 @@ int Graphics_RenderServicePending(void);
 int gsworld_getMap(void);
 int gsworld_getExit(void);
 int getGameMode(void);
-extern char gBuildVersion[];
-extern char gGitBranch[];
-extern char gGitCommitHash[];
 }
 
 namespace {
