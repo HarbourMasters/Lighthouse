@@ -30,6 +30,8 @@ public:
 #ifdef USE_RETROACHIEVEMENTS
     void WriteRetroAchievementsHash();
 #endif
+    // The asset Torch is on, for a progress window. Empty while no extraction runs.
+    static std::string GetCurrentAssetName();
     void SetDialogPack(bool enabled) {
         mDialogPack = enabled;
     }

@@ -1281,8 +1281,8 @@ void DrawInlineModExtraction() {
                 ImGui::Text("Done!");
             } else if (phase >= 1) {
                 ImGui::Text("Processing %s... (Step %d/2)", filename.c_str(), phase);
-                if (Companion::Instance != nullptr && !Companion::Instance->GetCurrentAssetName().empty()) {
-                    auto assetName = Companion::Instance->GetCurrentAssetName();
+                auto assetName = GameExtractor::GetCurrentAssetName();
+                if (!assetName.empty()) {
                     const float maxWidth = 600.0f - ImGui::GetStyle().WindowPadding.x * 2;
                     if (ImGui::CalcTextSize(assetName.c_str()).x > maxWidth) {
                         const std::string ellipsis = "...";

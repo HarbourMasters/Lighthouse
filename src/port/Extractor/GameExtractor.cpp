@@ -10,6 +10,7 @@
 #include <chrono>
 #include <cstdio>
 #include <fstream>
+#include <mutex>
 #include <thread>
 #include <unordered_map>
 
@@ -41,6 +42,19 @@ std::atomic<int> GameExtractor::sPhase{ 0 };
 std::atomic<bool> GameExtractor::sCustomCodePromptRequested{ false };
 std::atomic<bool> GameExtractor::sCustomCodePromptActive{ false };
 std::atomic<int> GameExtractor::sCustomCodePromptResult{ -1 };
+
+static std::mutex sCompanionMutex;
+
+static void SetCompanion(Companion* companion) {
+    std::lock_guard<std::mutex> lock(sCompanionMutex);
+    delete Companion::Instance;
+    Companion::Instance = companion;
+}
+
+std::string GameExtractor::GetCurrentAssetName() {
+    std::lock_guard<std::mutex> lock(sCompanionMutex);
+    return Companion::Instance != nullptr ? Companion::Instance->GetCurrentAssetName() : "";
+}
 
 std::unordered_map<std::string, std::string> mGameList = {
     { "1fe1632098865f639e22c11b9a81ee8f29c75d7a", "Banjo-Kazooie (U) (V1.0)" },
@@ -387,8 +401,7 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
         spdlog::set_pattern(kLogPattern);
     };
     sPhase = 1; // Parsing phase
-    delete Companion::Instance;
-    Companion::Instance = new Companion(this->mGameData, ArchiveType::O2R, false, assets_path, game_path);
+    SetCompanion(new Companion(this->mGameData, ArchiveType::O2R, false, assets_path, game_path));
     Companion::Instance->SetRomPath(this->mGamePath);
     Companion::Instance->SetAssetTotal(&totalAssets);
     Companion::Instance->SetPhaseCallback([](int phase) { sPhase = phase; });
@@ -405,8 +418,7 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
         sLastError = e.what();
         sStatusText.clear();
         sPhase = 0;
-        delete Companion::Instance;
-        Companion::Instance = nullptr;
+        SetCompanion(nullptr);
         return false;
     }
 
@@ -418,8 +430,7 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
 
     sPhase = 3;
     sStatusText = "Cleaning up...";
-    delete Companion::Instance;
-    Companion::Instance = nullptr;
+    SetCompanion(nullptr);
     sStatusText.clear();
     sPhase = 0;
     return true;
