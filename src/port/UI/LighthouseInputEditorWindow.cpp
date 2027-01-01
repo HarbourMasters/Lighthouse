@@ -93,8 +93,8 @@ void LighthouseInputEditorWindow::UpdateElement() {
 
 void LighthouseInputEditorWindow::DrawAnalogPreview(const char* label, ImVec2 stick, float deadzone, bool gyro) {
     ImGui::BeginChild(label, ImVec2(gyro ? SCALE_IMGUI_SIZE(78) : SCALE_IMGUI_SIZE(96), SCALE_IMGUI_SIZE(85)), false);
-    ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPos().x + gyro ? SCALE_IMGUI_SIZE(10) : SCALE_IMGUI_SIZE(18),
-                               ImGui::GetCursorPos().y + gyro ? SCALE_IMGUI_SIZE(10) : 0));
+    ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPos().x + (gyro ? SCALE_IMGUI_SIZE(10) : SCALE_IMGUI_SIZE(18)),
+                               ImGui::GetCursorPos().y + (gyro ? SCALE_IMGUI_SIZE(10) : 0)));
     ImDrawList* drawList = ImGui::GetWindowDrawList();
 
     const ImVec2 cursorScreenPosition = ImGui::GetCursorScreenPos();
