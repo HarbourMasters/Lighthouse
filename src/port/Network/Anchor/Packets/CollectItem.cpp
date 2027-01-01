@@ -105,6 +105,9 @@ void Anchor::HandlePacket_CollectItem(nlohmann::json& payload) {
                 if (id == JIGGY_5D_MMM_NAPPER) {
                     AnchorPuzzles_MarkNapperTeammateCollect();
                 }
+                if (id == JIGGY_42_GV_WATER_PYRAMID) {
+                    AnchorPuzzles_MarkWaterPyramidTeammateCollect();
+                }
             }
             break;
         case ANCHOR_COLLECTIBLE_HONEYCOMB:
