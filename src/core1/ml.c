@@ -340,7 +340,7 @@ f32 func_80256AB4(f32 x1, f32 y1, f32 x2, f32 y2)
     return 0;
 }
 
-//ml_vec3f_sin_of_angle_between_bk_vectors
+//ml_vec3f_sin_of_angle_between_vectors
 f32 func_80256B54(f32 vec1[3], f32 vec2[3])
 {
     f32 a = LENGTH_VEC3F(vec1);
