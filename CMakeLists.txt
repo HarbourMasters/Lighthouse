@@ -32,11 +32,35 @@ set(PROJECT_BUILD_NAME "Montauk ${PROJECT_PATCH_WORD}" CACHE STRING "" FORCE)
 
 # Get Git Information
 execute_process(
-    COMMAND git shortlog -sn --group=author --group=trailer:co-authored-by --since=2025-06-01 HEAD
+    COMMAND git log --since=2025-06-01 "--format=%x1e%aN%n%(trailers:key=Co-authored-by,valueonly)" HEAD
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    OUTPUT_VARIABLE GIT_SHORTLOG
-    OUTPUT_STRIP_TRAILING_WHITESPACE
+    OUTPUT_VARIABLE GIT_LOG
 )
+string(ASCII 30 GIT_COMMIT_SEPARATOR)
+string(REGEX REPLACE " *<[^>\n]*>" "" GIT_LOG "${GIT_LOG}")
+string(REPLACE "${GIT_COMMIT_SEPARATOR}" ";" GIT_COMMITS "${GIT_LOG}")
+set(GIT_NAMES "")
+foreach(commit IN LISTS GIT_COMMITS)
+    string(REPLACE "\n" ";" names "${commit}")
+    list(FILTER names EXCLUDE REGEX "^$")
+    list(REMOVE_DUPLICATES names)
+    list(APPEND GIT_NAMES ${names})
+endforeach()
+list(LENGTH GIT_NAMES GIT_NAME_TOTAL)
+set(GIT_UNIQUE_NAMES ${GIT_NAMES})
+list(REMOVE_DUPLICATES GIT_UNIQUE_NAMES)
+set(GIT_SHORTLOG "")
+foreach(name IN LISTS GIT_UNIQUE_NAMES)
+    set(others ${GIT_NAMES})
+    list(REMOVE_ITEM others "${name}")
+    list(LENGTH others rest)
+    math(EXPR count "${GIT_NAME_TOTAL} - ${rest}")
+    math(EXPR rank "1000000 - ${count}")
+    list(APPEND GIT_SHORTLOG "${rank} ${count}\t${name}")
+endforeach()
+list(SORT GIT_SHORTLOG)
+list(TRANSFORM GIT_SHORTLOG REPLACE "^[0-9]+ " "")
+list(JOIN GIT_SHORTLOG "\n" GIT_SHORTLOG)
 
 # Each "   426<tab>Name" line becomes a C string
 string(REPLACE "\\" "\\\\" GIT_CONTRIBUTORS "${GIT_SHORTLOG}")
