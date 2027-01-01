@@ -170,6 +170,11 @@ bool Anchor_ScopedFlagExcluded(s32 space, s32 index) {
          index == TTC_SPECIFIC_FLAG_7_NIPPER_FIRST_MEET_TEXT_SHOWN || index == 8 || index == 9 || index == 0xA)) {
         return true;
     }
+    // The Black Snippets' announcement and defeat (flags 0/1).
+    if (space == ANCHOR_FLAGSPACE_MAP_SPECIFIC && gsworld_getMap() == MAP_A_TTC_SANDCASTLE &&
+        (index == 0 || index == 1)) {
+        return true;
+    }
     // FP xmas tree star minigame (flags 2/3): per-player, kept local; result syncs via ANCHOR_PUZZLE_FP_TREE_ICE.
     if (space == ANCHOR_FLAGSPACE_MAP_SPECIFIC && gsworld_getMap() == MAP_27_FP_FREEZEEZY_PEAK &&
         (index == 2 || index == 3)) {
