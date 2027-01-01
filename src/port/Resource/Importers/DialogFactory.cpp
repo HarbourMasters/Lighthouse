@@ -38,12 +38,12 @@ std::string ReadSizedString(const std::shared_ptr<Ship::BinaryReader>& reader, u
     return out;
 }
 
-// Read one language block from Torch's o2r format (u32 counts, u8 cmd, u32 strlen, chars)
-// and reconstruct the ROM format (u8 count, u8 cmd, u8 strlen, chars)
+// Read one language block from Torch's O2R format (u32 counts, u8 cmd, u32 strlen, chars)
+// and reconstruct the ROM format (u8 count, u8 cmd, u8 strlen, chars).
 std::vector<uint8_t> ReadLangBlock(const std::shared_ptr<Ship::BinaryReader>& reader) {
     std::vector<uint8_t> block;
 
-    // Bottom entries
+    // Bottom entries.
     const uint32_t bottomCount = reader->ReadUInt32();
     block.push_back(static_cast<uint8_t>(bottomCount));
     for (uint32_t i = 0; i < bottomCount; i++) {
@@ -55,7 +55,7 @@ std::vector<uint8_t> ReadLangBlock(const std::shared_ptr<Ship::BinaryReader>& re
         AppendBytes(block, str.data(), str.size());
     }
 
-    // Top entries
+    // Top entries.
     const uint32_t topCount = reader->ReadUInt32();
     block.push_back(static_cast<uint8_t>(topCount));
     for (uint32_t i = 0; i < topCount; i++) {
@@ -159,7 +159,7 @@ ResourceFactoryBinaryBKDialogV0::ReadResource(std::shared_ptr<Ship::File> file,
         blocks.push_back(ReadLangBlock(reader));
     }
 
-    // Header is 1 byte + (langCount * 2) bytes for offset table
+    // Header is 1 byte + (langCount * 2) bytes for the offset table.
     const uint32_t slots = std::max(langCount, kMaxDialogLanguages);
     const uint32_t headerSize = 1 + slots * 2;
 

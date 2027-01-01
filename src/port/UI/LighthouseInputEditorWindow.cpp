@@ -34,10 +34,10 @@ void LighthouseInputEditorWindow::InitElement() {
     addButtonName(BTN_Z, "Z");
     addButtonName(BTN_R, "R");
     addButtonName(BTN_START, "Start");
-    addButtonName(BTN_DUP, "D-pad up");
-    addButtonName(BTN_DDOWN, "D-pad down");
-    addButtonName(BTN_DLEFT, "D-pad left");
-    addButtonName(BTN_DRIGHT, "D-pad right");
+    addButtonName(BTN_DUP, "D-Pad Up");
+    addButtonName(BTN_DDOWN, "D-Pad Down");
+    addButtonName(BTN_DLEFT, "D-Pad Left");
+    addButtonName(BTN_DRIGHT, "D-Pad Right");
     addButtonName(0, "None");
 }
 
@@ -93,8 +93,8 @@ void LighthouseInputEditorWindow::UpdateElement() {
 
 void LighthouseInputEditorWindow::DrawAnalogPreview(const char* label, ImVec2 stick, float deadzone, bool gyro) {
     ImGui::BeginChild(label, ImVec2(gyro ? SCALE_IMGUI_SIZE(78) : SCALE_IMGUI_SIZE(96), SCALE_IMGUI_SIZE(85)), false);
-    ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPos().x + gyro ? SCALE_IMGUI_SIZE(10) : SCALE_IMGUI_SIZE(18),
-                               ImGui::GetCursorPos().y + gyro ? SCALE_IMGUI_SIZE(10) : 0));
+    ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPos().x + (gyro ? SCALE_IMGUI_SIZE(10) : SCALE_IMGUI_SIZE(18)),
+                               ImGui::GetCursorPos().y + (gyro ? SCALE_IMGUI_SIZE(10) : 0)));
     ImDrawList* drawList = ImGui::GetWindowDrawList();
 
     const ImVec2 cursorScreenPosition = ImGui::GetCursorScreenPos();

@@ -18,7 +18,7 @@ f32 sViewportFOVy = VIEWPORT_FOVY_DEFAULT;
 f32 sViewportAspect = 1.35185182f;
 f32 sViewportNear = 30.0f;
 f32 sViewportFar = 4000.0f;
-f32 sViewportLookbk_vector[3];
+f32 sViewportLookVector[3];
 f32 sViewportPosition[3];
 f32 sViewportRotation[3];
 f32 sViewportUnused1; // debug?
@@ -44,7 +44,7 @@ f32 viewport_getDistance(f32 arg0[3]) {
 }
 
 void viewport_getLookVector(f32 arg0[3]) {
-    ml_vec3f_copy(arg0, sViewportLookbk_vector);
+    ml_vec3f_copy(arg0, sViewportLookVector);
 }
 
 void viewport_getPosition_vec3f(f32 arg0[3]) {
@@ -259,11 +259,11 @@ void viewport_update(void) {
     mlMtxRotPitch(sViewportRotation[0]);
     mlMtxGet((MtxF *)&sViewportMatrix);
 
-    sViewportLookbk_vector[0] = 0.0f;
-    sViewportLookbk_vector[1] = 0.0f;
-    sViewportLookbk_vector[2] = -1.0f;
+    sViewportLookVector[0] = 0.0f;
+    sViewportLookVector[1] = 0.0f;
+    sViewportLookVector[2] = -1.0f;
 
-    mlMtx_apply_vec3f(sViewportLookbk_vector, sViewportLookbk_vector);
+    mlMtx_apply_vec3f(sViewportLookVector, sViewportLookVector);
 }
 
 void viewport_getFrustumPlanes(f32 arg0[4], f32 arg1[4], f32 arg2[4], f32 arg3[4]) {
@@ -544,7 +544,7 @@ void viewport_restoreState(void) {
     viewport_setPosition_vec3f(sViewportBackupPosition);
     viewport_setRotation_vec3f(sViewportBackupRotation);
     viewport_setFrustumPlanes(sViewportBackupFrustumPlanes[0], sViewportBackupFrustumPlanes[1], sViewportBackupFrustumPlanes[2], sViewportBackupFrustumPlanes[3]);
-    ml_vec3f_copy(sViewportLookbk_vector, sViewportBackupLookVector);
+    ml_vec3f_copy(sViewportLookVector, sViewportBackupLookVector);
 
     for(i = 0; i < 4; i++){
         for(j = 0; j < 4; j++){

@@ -11,6 +11,7 @@
 #include <SDL2/SDL_thread.h>
 
 #include "port/OS/OS.h"
+#include "port/build.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -50,9 +51,6 @@ int Graphics_RenderServicePending(void);
 int gsworld_getMap(void);
 int gsworld_getExit(void);
 int getGameMode(void);
-extern char gBuildVersion[];
-extern char gGitBranch[];
-extern char gGitCommitHash[];
 }
 
 namespace {
@@ -72,7 +70,7 @@ constexpr const char* kThreadNonQueueWaits[WATCHDOG_NUM_THREADS] = {
     "OS_SiService -> ControlDeck",
     "Graphics_RunOnRenderThread sSvcCv handoff; AudioSync_Lock (gAudioLock); ProcessGfxCommands std::async waits; "
     "map-load I/O",
-    "sMesgMutex; a handler blocking in osSendMesg on a full queue",
+    "sMesgMutex; the timer mutex in osSetTimer and osStopTimer",
     "sMesgMutex",
     "func_8024F450 -> D_802816E8 wait; CALL_EVENT(OnControllerRead); CALL_EVENT(OnControllerUpdate)",
     "AudioSync_Lock (gAudioLock) in audioManager_handleFrameMsg",
@@ -147,59 +145,56 @@ std::string HumanDuration(std::chrono::milliseconds ms) {
 
 // A queue's name and its producers, so a blocked wait names the code to audit.
 struct QueueInfo {
-    bool known;
     const char* name;
     const char* fedBy;
 };
 
 QueueInfo DescribeQueue(OSMesgQueue* mq) {
     if (mq == thread5_getTaskQueue()) {
-        return { true, "sThread5MesgQueue (graphics_thread.c)",
+        return { "sThread5MesgQueue (graphics_thread.c)",
                  "thread5_sendTaskToQueue, osSetTimer cbs, viMgr_entry retrace, OS_SendEventMesg(SP/DP) from "
-                 "ServiceRcp" };
+                 "ServiceRcp, OS_JamEventMesg(SP) from osSpTaskYield and an audio task's osSpTaskStartGo" };
     }
     if (mq == thread5_getSyncQueue()) {
-        return { true, "sThread5SyncMesgQueue (graphics_thread.c)",
+        return { "sThread5SyncMesgQueue (graphics_thread.c)",
                  "thread5_handleSyncEvent/handleDPEvent/handleSPEvent/handleVIRetraceEvent; all need "
                  "sUnkFlag1==NO_TASK + gfx ring drained" };
     }
     if (mq == viMgr_getRetraceQueue()) {
-        return { true, "sMesgQueue1 (vimgr.c)", "OS_VI ticker via OS_EVENT_VI" };
+        return { "sMesgQueue1 (vimgr.c)", "OS_VI ticker via OS_EVENT_VI" };
     }
     if (mq == viMgr_getFrameTokenQueue()) {
-        return { true, "sMesgQueue2 (vimgr.c)",
+        return { "sMesgQueue2 (vimgr.c)",
                  "viMgr_func_8024BFAC <- thread5_handleDPEvent (needs sUnkFlag2 bit30), func_80253FE8" };
     }
     if (mq == viMgr_getTickRetraceQueue()) {
-        return { true, "sMesgQueue3 (vimgr.c)", "viMgr_entry" };
+        return { "sMesgQueue3 (vimgr.c)", "viMgr_entry" };
     }
     if (mq == si_getEventQueue()) {
-        return { true, "sSiEventQueue (joy.c)",
-                 "OS_EVENT_SI <- OS_SiService (window thread) after osContStartReadData" };
+        return { "sSiEventQueue (joy.c)", "OS_EVENT_SI <- OS_SiService (window thread) after osContStartReadData" };
     }
     if (mq == si_getReplyQueue()) {
-        return { true, "sSiReplyQueue (joy.c)", "joy_main when !sJoyBusy" };
+        return { "sSiReplyQueue (joy.c)", "joy_main when !sJoyBusy" };
     }
     if (mq == joy_getSiLockQueue()) {
-        return { true, "D_802816E8 (joy.c)", "func_8024F4AC via controller_func_8024F35C(0)" };
+        return { "D_802816E8 (joy.c)", "func_8024F4AC via controller_func_8024F35C(0)" };
     }
     if (mq == baMotor_getRetraceQueue()) {
-        return { true, "sbaMotorThreadMesgQ (bamotor.c)", "viMgr_entry retrace signal (NOBLOCK, so extras drop)" };
+        return { "sbaMotorThreadMesgQ (bamotor.c)", "viMgr_entry retrace signal (NOBLOCK, so extras drop)" };
     }
     if (mq == audioManager_getFrameMesgQueue()) {
-        return { true, "audioFrameMsgQ (audio_manager.c)",
+        return { "audioFrameMsgQ (audio_manager.c)",
                  "thread5_handleAudioTimerEvent (skipped while GameEngine_IsAudioHeld)" };
     }
     if (mq == audioManager_getReplyMesgQueue()) {
-        return { true, "audioReplyMsgQ (audio_manager.c)",
-                 "thread5_handleSPEvent when sUnkFlag1==UNKFLAG1_AUDIO_TASK" };
+        return { "audioReplyMsgQ (audio_manager.c)", "thread5_handleSPEvent when sUnkFlag1==UNKFLAG1_AUDIO_TASK" };
     }
     if (mq == core1_15B30_getTaskDataListLockQueue()) {
-        return { true, "sTaskDataListLockMesgQueue (display_list.c)",
+        return { "sTaskDataListLockMesgQueue (display_list.c)",
                  "core1_15B30_requestReleaseForTaskDataID: game tick (add F3DEX/L3DEX/Task7) and "
                  "audio-mgr (addAudioTaskData, under gAudioLock)" };
     }
-    return { false, "unmapped queue", "unknown" };
+    return { "unmapped queue", "unknown" };
 }
 
 // Repo source root, derived from this file's own build-time path so the check

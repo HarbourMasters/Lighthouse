@@ -67,7 +67,7 @@ extern "C" void OS_JoinDecompThreads(void) {
         } else {
             // Nothing safe left to do: it is still inside game code, so it cannot be
             // joined without hanging and cannot be killed without leaving locks held.
-            // Detaching restores the pre-existing behaviour for that one thread.
+            // Detaching restores the pre-existing behavior for that one thread.
             st.worker.detach();
         }
     }

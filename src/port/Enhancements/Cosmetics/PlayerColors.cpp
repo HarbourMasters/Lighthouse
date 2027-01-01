@@ -27,7 +27,7 @@ namespace {
 // Part tables
 //
 // Derived from the two player model bins: every CI4 texture and every distinct
-// vertex colour was attributed to a bone (via the geo layout) and to a body
+// vertex color was attributed to a bone (via the geo layout) and to a body
 // region, then grouped by part. Textures are listed per model because the
 // bins have different texture counts and orderings. The cutscene, sleeping and
 // concert models reuse the low-poly textures and the same vertex colors.
@@ -84,7 +84,7 @@ const s16 kConcertFeathers[] = { 9 };
 #define TEXTABLE(array) \
     { array, (s32)(sizeof(array) / sizeof((array)[0])) }
 
-// The backpack is shaded entirely by vertex colour. The only blue palettes in
+// The backpack is shaded entirely by vertex color. The only blue palettes in
 // the model belong to the eyes and Banjo's claws, which must stay put.
 const TextureTable kLowTextures[] = { TEXTABLE(kLowFur),  TEXTABLE(kLowShorts), TEXTABLE(kLowFeathers),
                                       TEXTABLE(kLowBeak), { nullptr, 0 },       TEXTABLE(kLowSkin) };

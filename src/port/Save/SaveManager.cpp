@@ -437,7 +437,7 @@ ordered_json Convert_SaveDataToJSON(SaveData* saveData, int32_t fileNum) {
     }
     ship["noteRetention"] = noteRetention;
 
-    // Jinjo retention (all files): sparse per-level collected colour bitmasks.
+    // Jinjo retention (all files): sparse per-level collected color bitmasks.
     ordered_json jinjoRetention = ordered_json::object();
     for (int l = 0; l < JINJO_RETENTION_LEVEL_SLOTS; l++) {
         if (!saveData->shipSaveData.jinjoRetention.collected[l]) {

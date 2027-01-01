@@ -10,6 +10,7 @@
 #include <chrono>
 #include <cstdio>
 #include <fstream>
+#include <mutex>
 #include <thread>
 #include <unordered_map>
 
@@ -34,7 +35,6 @@
 #include <rc_hash.h>
 #endif
 
-std::string GameExtractor::sStatusText;
 std::string GameExtractor::sLastError;
 std::string GameExtractor::sLastOutputPath;
 std::atomic<int> GameExtractor::sPhase{ 0 };
@@ -42,7 +42,20 @@ std::atomic<bool> GameExtractor::sCustomCodePromptRequested{ false };
 std::atomic<bool> GameExtractor::sCustomCodePromptActive{ false };
 std::atomic<int> GameExtractor::sCustomCodePromptResult{ -1 };
 
-std::unordered_map<std::string, std::string> mGameList = {
+static std::mutex sCompanionMutex;
+
+static void SetCompanion(Companion* companion) {
+    std::lock_guard<std::mutex> lock(sCompanionMutex);
+    delete Companion::Instance;
+    Companion::Instance = companion;
+}
+
+std::string GameExtractor::GetCurrentAssetName() {
+    std::lock_guard<std::mutex> lock(sCompanionMutex);
+    return Companion::Instance != nullptr ? Companion::Instance->GetCurrentAssetName() : "";
+}
+
+static const std::unordered_map<std::string, std::string> kBaseGames = {
     { "1fe1632098865f639e22c11b9a81ee8f29c75d7a", "Banjo-Kazooie (U) (V1.0)" },
     { "ded6ee166e740ad1bc810fd678a84b48e245ab80", "Banjo-Kazooie (U) (V1.1)" },
     { "bb359a75941df74bf7290212c89fbc6e2c5601fe", "Banjo-Kazooie (PAL)" },
@@ -50,57 +63,11 @@ std::unordered_map<std::string, std::string> mGameList = {
 };
 
 bool GameExtractor::RunStandalone(std::string rom) {
-    // Store both path and already-read data
-    std::string romPath;
-    std::vector<uint8_t> romData;
-
-    if (!std::filesystem::exists(rom)) {
-        return false;
-    }
-
-    std::ifstream inFile(rom, std::ios::binary);
-    if (!inFile.is_open()) {
-        SPDLOG_INFO("Failed to open ROM at path: {}, continuing", rom);
-        return false;
-    }
-
-    inFile.seekg(0, std::ios::end);
-    size_t fileSize = inFile.tellg();
-    inFile.seekg(0, std::ios::beg);
-
-    std::vector<uint8_t> data(fileSize);
-    if (!inFile.read(reinterpret_cast<char*>(data.data()), fileSize)) {
-        SPDLOG_INFO("Failed to read ROM at path: {}, continuing", rom);
-        return false;
-    }
-
-    inFile.close();
-    std::string hash = Companion::CalculateHash(data);
-
-    if (mGameList.find(hash) != mGameList.end()) {
-        romPath = rom;
-        romData = std::move(data);
-    }
-
-    // Load file if it is not already open
-    if (romData.empty()) {
-        std::ifstream inFile(romPath, std::ios::binary);
-        if (!inFile.is_open()) {
-            return false;
-        }
-
-        romData = std::vector<uint8_t>(std::istreambuf_iterator<char>(inFile), {});
-        inFile.close();
-    }
-
-    this->mGamePath = romPath;
-    this->mGameData = std::move(romData);
-
-    return true;
+    return LoadRomFromPath(rom) && ValidateChecksum().has_value();
 }
 
-// Load a ROM from disk into mGameData. The caller does the picking (asynchronously on the boot path —
-// see Engine.cpp PS_FIRST/PS_FIRST_WAIT), so this is just the read.
+// Load a ROM from disk into mGameData. The caller does the picking (asynchronously on the boot path,
+// see ExtractFlow.cpp's PS_FIRST and PS_FIRST_WAIT), so this is just the read.
 bool GameExtractor::LoadRomFromPath(const std::string& romPath) {
     if (!std::filesystem::exists(romPath)) {
         SPDLOG_ERROR("Failed to find ROM at path: {}", romPath);
@@ -135,9 +102,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
         if (!(ffd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
             char* ext = PathFindExtensionA(ffd.cFileName);
 
-            // Check for any standard N64 rom file extensions.
-            if (ext != NULL &&
-                (strcmp(ext, ".z64") == 0) /* || (strcmp(ext, ".n64") == 0) || (strcmp(ext, ".v64") == 0)*/)
+            if (ext != NULL && strcmp(ext, ".z64") == 0)
                 roms.push_back(mSearchPath + "/" + ffd.cFileName);
         }
     } while (FindNextFileA(h, &ffd) != 0);
@@ -154,7 +119,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
 
             // Against the full path: a bare name would be resolved relative to the
             // working directory, so searching anywhere else stat'd the wrong file (or
-            // nothing) and left path uninitialised for the S_ISREG test below.
+            // nothing) and left path uninitialized for the S_ISREG test below.
             const std::string fullPath = mSearchPath + "/" + dir->d_name;
             if (stat(fullPath.c_str(), &path) != 0 || !S_ISREG(path.st_mode)) {
                 continue;
@@ -162,8 +127,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
 
             // Get the position of the extension character.
             char* ext = strrchr(dir->d_name, '.');
-            if (ext != NULL &&
-                (strcmp(ext, ".z64") == 0 /* || strcmp(ext, ".n64") == 0 || strcmp(ext, ".v64") == 0*/)) {
+            if (ext != NULL && strcmp(ext, ".z64") == 0) {
                 roms.push_back(fullPath);
             }
         }
@@ -174,8 +138,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
         if (file.is_directory()) {
             continue;
         }
-        if (/*(file.path().extension() == ".n64") || */(file.path().extension() == ".z64")/* ||
-            (file.path().extension() == ".v64")*/) {
+        if (file.path().extension() == ".z64") {
             roms.push_back((file.path().generic_string()));
         }
     }
@@ -183,15 +146,11 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
 }
 
 std::optional<std::string> GameExtractor::ValidateChecksum() const {
-    auto rom = std::make_unique<N64::Cartridge>(this->mGameData);
-    rom->Initialize();
-    auto hash = rom->GetHash();
-
-    if (mGameList.find(hash) == mGameList.end()) {
+    const auto game = kBaseGames.find(Companion::CalculateHash(this->mGameData));
+    if (game == kBaseGames.end()) {
         return std::nullopt;
     }
-
-    return mGameList[hash];
+    return game->second;
 }
 
 void GameExtractor::WritePortVersion() {
@@ -246,22 +205,12 @@ bool GameExtractor::IsRomhack() const {
     return !mGameData.empty() && BK64::IsRomhack(mGameData);
 }
 
-bool GameExtractor::GenerateOTR(std::string appShortName) {
-    std::atomic<size_t> assetCount{ 0 };
-    return GenerateOTR(assetCount, appShortName);
-}
-
-bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::string appShortName) {
-    std::atomic<size_t> unused{ 0 };
-    return GenerateOTR(assetCount, unused, appShortName);
-}
-
 bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<size_t>& totalAssets,
                                 std::string appShortName) {
+    sLastError.clear();
     if (!this->mGameData.empty() && (this->mGameData[0] == 0x37 || this->mGameData[0] == 0x40)) {
         sLastError =
             "This ROM is a byte-swapped (.v64) or little-endian (.n64) dump. Convert it to .z64 and try again.";
-        sStatusText.clear();
         sPhase = 0;
         return false;
     }
@@ -352,7 +301,7 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
     bool promptCustomCode = rebuiltOverlay;
     if (!promptCustomCode && hasBlob) {
         if (const auto* entry = Lighthouse::LookupRomhackEntry(ccSha1)) {
-            // Known blob: the table's verdict beats the location heuristic — an
+            // Known blob: the table's verdict beats the location heuristic. An
             // isPorted=false row means analysis found real un-ported code even
             // inside a globalization-kind blob (e.g. Nostalgia 64).
             promptCustomCode = !entry->isPorted;
@@ -376,17 +325,20 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
             std::this_thread::sleep_for(std::chrono::milliseconds(33));
         }
         if (sCustomCodePromptResult.load() == 0) {
-            SPDLOG_INFO("[GameExtractor] User cancelled extraction at custom-code prompt.");
-            sLastError = "Extraction cancelled by user (custom-code romhack warning).";
-            sStatusText.clear();
+            SPDLOG_INFO("[GameExtractor] User canceled extraction at custom-code prompt.");
+            sLastError = "Extraction canceled by user (custom-code romhack warning).";
             sPhase = 0;
             return false;
         }
     }
 
+    const spdlog::level::level_enum logLevel = spdlog::default_logger()->level();
+    const auto restoreLogging = [logLevel]() {
+        spdlog::set_level(logLevel);
+        spdlog::set_pattern(kLogPattern);
+    };
     sPhase = 1; // Parsing phase
-    delete Companion::Instance;
-    Companion::Instance = new Companion(this->mGameData, ArchiveType::O2R, false, assets_path, game_path);
+    SetCompanion(new Companion(this->mGameData, ArchiveType::O2R, false, assets_path, game_path));
     Companion::Instance->SetRomPath(this->mGamePath);
     Companion::Instance->SetAssetTotal(&totalAssets);
     Companion::Instance->SetPhaseCallback([](int phase) { sPhase = phase; });
@@ -398,50 +350,76 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
     try {
         Companion::Instance->Init(ExportType::Binary, assetCount, true);
     } catch (const std::exception& e) {
+        restoreLogging();
         SPDLOG_ERROR("Failed to process O2R: {}", e.what());
         sLastError = e.what();
-        sStatusText.clear();
         sPhase = 0;
-        delete Companion::Instance;
-        Companion::Instance = nullptr;
+        SetCompanion(nullptr);
         return false;
     }
+
+    restoreLogging();
 
     // Record the produced archive path before tearing Companion down, so the
     // inline Mod Menu flow can enable exactly this file by name.
     sLastOutputPath = Companion::Instance->GetOutputPath();
 
     sPhase = 3;
-    sStatusText = "Cleaning up...";
-    delete Companion::Instance;
-    Companion::Instance = nullptr;
-    sStatusText.clear();
+    SetCompanion(nullptr);
     sPhase = 0;
     return true;
 }
 #else
-static bool GameExtractor::GenAssetFile() {
-    return false;
+std::string GameExtractor::sLastError;
+std::string GameExtractor::sLastOutputPath;
+std::atomic<int> GameExtractor::sPhase{ 0 };
+std::atomic<bool> GameExtractor::sCustomCodePromptRequested{ false };
+std::atomic<bool> GameExtractor::sCustomCodePromptActive{ false };
+std::atomic<int> GameExtractor::sCustomCodePromptResult{ -1 };
+
+std::string GameExtractor::GetCurrentAssetName() {
+    return "";
 }
 
-std::optional<std::string> GameExtractor::ValidateChecksum() const {
-    return std::nullopt;
+bool GameExtractor::RunStandalone(std::string rom) {
+    return false;
 }
 
 bool GameExtractor::LoadRomFromPath(const std::string& romPath) {
     return false;
 }
 
+void GameExtractor::SetSearchPath(const std::string& path) {
+    mSearchPath = path;
+}
+
 void GameExtractor::GetRoms(std::vector<std::string>& roms) {
     // None
 }
 
-bool GameExtractor::GenerateOTR() {
-    return false;
+std::optional<std::string> GameExtractor::ValidateChecksum() const {
+    return std::nullopt;
 }
 
 void GameExtractor::WritePortVersion() {
     // None
+}
+
+std::string GameExtractor::GetRomPath() {
+    return mGamePath.generic_string();
+}
+
+std::string GameExtractor::GetRegionSlug() const {
+    return "";
+}
+
+bool GameExtractor::IsRomhack() const {
+    return false;
+}
+
+bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<size_t>& totalAssets,
+                                std::string appShortName) {
+    return false;
 }
 #endif
 

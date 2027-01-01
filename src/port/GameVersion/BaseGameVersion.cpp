@@ -128,7 +128,7 @@ BKVersion GetBaseVersion() {
         sResolved = true;
         SPDLOG_INFO("[BaseGameVersion] Base bk.o2r is {}", VersionName(sVersion));
     }
-    return sVersion; // unstamped or unrecognised: stay on the v1.0 default and retry
+    return sVersion; // unstamped or unrecognized: stay on the v1.0 default and retry
 }
 
 bool ClassifyArchiveVersion(uint32_t rawVersion, BKVersion& out) {

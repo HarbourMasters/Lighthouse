@@ -5,16 +5,8 @@
 #include <string>
 #include <vector>
 
-#if defined(__linux__) || defined(__APPLE__)
-#include <unistd.h>
-#include <cerrno>
-#include <cstring>
-#endif
-
 #include <libultraship/libultraship.h>
-#include <SDL2/SDL.h>
 #include <fast/Fast3dWindow.h>
-#include <ship/utils/StringHelper.h>
 #include "ship/window/gui/FileBrowserWindow.h"
 
 #include "port/build.h"
@@ -30,14 +22,11 @@
 #include <port/switch/SwitchImpl.h>
 #endif
 
-namespace fs = std::filesystem;
-
 namespace {
 
 typedef struct {
     uint16_t major;
     uint16_t minor;
-    uint16_t patch;
 } OTRVersion;
 
 OTRVersion ReadPortVersionFromOTR(std::string otrPath) {
@@ -52,7 +41,6 @@ OTRVersion ReadPortVersionFromOTR(std::string otrPath) {
             reader->SetEndianness(Ship::Endianness::Big);
             version.major = reader->ReadUInt16();
             version.minor = reader->ReadUInt16();
-            version.patch = reader->ReadUInt16();
             romArchive = archive;
         } else {
             SPDLOG_WARN("Failed to read portVersion file from O2R: {}", otrPath);
@@ -69,7 +57,7 @@ OTRVersion DetectOTRVersion(std::string fileName) {
 
     if (!std::filesystem::exists(otrPath)) {
         SPDLOG_WARN("O2R file not found at path: {}", otrPath);
-        return { INT16_MAX, INT16_MAX, INT16_MAX };
+        return { INT16_MAX, INT16_MAX };
     }
 
     return ReadPortVersionFromOTR(otrPath);
@@ -93,14 +81,12 @@ typedef enum PromptSteps {
     PS_FIRST,
     PS_FIRST_WAIT,
     PS_WAIT,
-    PS_NONE,
 } PromptSteps;
 
 typedef enum WindowsSteps {
     WS_TEMP,
     WS_PERMS,
     WS_ONEDRIVE,
-    WS_DONE,
 } WindowsSteps;
 
 bool IsSubpath(const std::filesystem::path& path, const std::filesystem::path& base) {
@@ -135,6 +121,28 @@ void CheckAndCreateModFolder() {
     } catch (std::filesystem::filesystem_error const&) { return; }
 }
 
+std::string RomErrorMessage(const std::string& file) {
+    return "File\n" + file +
+           "\nisn't a Banjo-Kazooie ROM that Lighthouse supports.\n\n"
+           "Lighthouse needs an unmodified US 1.0, US 1.1, PAL or Japanese ROM\n"
+           "in .z64 format. Romhacks are added from the Mod Menu once it's set up.";
+}
+
+std::string ExtractionFailedMessage() {
+    std::string wrapped = GameExtractor::sLastError;
+    const size_t wrapCol = 80;
+    size_t pos = 0;
+    while (pos + wrapCol < wrapped.size()) {
+        size_t breakAt = wrapped.rfind(' ', pos + wrapCol);
+        if (breakAt == std::string::npos || breakAt <= pos) {
+            breakAt = pos + wrapCol;
+        }
+        wrapped.insert(breakAt, "\n");
+        pos = breakAt + 1;
+    }
+    return "ROM extraction failed:\n\n" + wrapped + "\n\nCheck logs/Lighthouse.log for full details.";
+}
+
 bool AnyRomArchiveExists() {
     for (const auto& archive : kRomArchives) {
         if (std::filesystem::exists(Ship::Context::LocateFileAcrossAppDirs(archive, "bk"))) {
@@ -158,7 +166,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
         gui->GetMenu()->Hide();
     }
 
-    OTRVersion romArchiveVersion = { INT16_MAX, 0, 0 };
+    OTRVersion romArchiveVersion = { INT16_MAX, 0 };
     for (const auto& archive : kRomArchives) {
         OTRVersion ver = DetectOTRVersion(archive);
         if (ver.major != INT16_MAX) {
@@ -193,6 +201,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
     std::atomic<size_t> extractCount{ 0 }, totalExtract{ 0 };
     bool romLoaded = false;
     bool romResultReady = false;
+    bool offerBaserom = true;
 
     std::string installPath = Ship::Context::GetAppBundlePath();
     std::string file;
@@ -217,8 +226,8 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
     if (!std::filesystem::exists(Ship::Context::LocateFileAcrossAppDirs("/assets"))) {
         LighthouseGui::RegisterPopup(
             "Extractor assets not found",
-            "No O2R files found. Missing 'assets/' folder needed to generate O2R file.\nPlease "
-            "re-extract them from the download or.\n\nExiting...",
+            "The 'assets' folder, needed to extract your ROM, is missing.\nPlease extract it again from the "
+            "Lighthouse download.\n\nExiting...",
             "OK", "", [&]() {
                 lhFast3dWindow = nullptr;
                 context = nullptr;
@@ -274,7 +283,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
         }
         switch (extractStep) {
             case ES_PORT_ARCHIVE: {
-                if (portArchiveVersionMatch) {
+                if (std::filesystem::exists(assets_path)) {
 #ifdef _WIN32
                     extractStep = ES_WINDOWS;
 #elif (defined(__WIIU__) || defined(__SWITCH__))
@@ -297,9 +306,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                     msg = "Please extract the lighthouse.o2r from the Lighthouse download to your "
                           "folder.\n\nExiting...";
 #endif
-                    std::string title =
-                        !std::filesystem::exists(assets_path) ? "Missing lighthouse.o2r" : "lighthouse.o2r is outdated";
-                    LighthouseGui::RegisterPopup(title, msg, "OK", "", [&]() { exit(1); });
+                    LighthouseGui::RegisterPopup("Missing lighthouse.o2r", msg, "OK", "", [&]() { exit(1); });
                 }
                 continue;
             }
@@ -389,7 +396,6 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                                     exit(0);
                                 });
                         } else {
-                            windowsStep = WS_DONE;
                             if (args.size() > 0) {
                                 extractStep = ES_EXTRACT_ARGS;
                             } else {
@@ -398,38 +404,30 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                         }
                         continue;
                     }
-                    default:
-                        continue;
                 }
                 break;
             }
             case ES_EXTRACT_ARGS: {
                 romArchive = nullptr;
 #if !defined(__SWITCH__) && !defined(__WIIU__)
+                if (!GameExtractor::sLastError.empty()) {
+                    LighthouseGui::RegisterPopup("Extraction Error", ExtractionFailedMessage());
+                    GameExtractor::sLastError.clear();
+                    break;
+                }
                 if (args.size() == 0) {
-                    LighthouseGui::RegisterPopup(
-                        "Run Lighthouse", "All files have been processed. Run Lighthouse?", "Yes", "No",
-                        [&]() {
-                            if (!AnyRomArchiveExists()) {
-                                extractStep = ES_EXTRACT;
-                                promptStep = PS_FILE_CHECK;
-                            } else {
-                                extractStep = ES_VERIFY;
-                            }
-                        },
-                        [&]() {
-                            threadPool = nullptr;
-                            lhFast3dWindow = nullptr;
-                            context = nullptr;
-                            exit(0);
-                        });
+                    if (!AnyRomArchiveExists()) {
+                        extractStep = ES_EXTRACT;
+                        promptStep = PS_FILE_CHECK;
+                    } else {
+                        extractStep = ES_VERIFY;
+                    }
                     break;
                 }
                 file = args.at(0);
                 args.erase(args.begin());
                 extract = GameExtractor();
                 if (extract.RunStandalone(file)) {
-                    bool doExtract = true;
                     std::string archive = "bk.o2r";
                     if (std::filesystem::exists(Ship::Context::GetAppDirectoryPath("bk") + "/" + archive)) {
                         std::string msg = "Archive for current ROM, " + archive + ", already exists.\nExtract again?";
@@ -448,9 +446,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                         });
                     }
                 } else {
-                    bool open = true;
-                    std::string msg = "File\n" + std::string(file) + "\nis not a ROM or does not match supported ROMs.";
-                    LighthouseGui::RegisterPopup("Lighthouse ROM Error", msg.c_str());
+                    LighthouseGui::RegisterPopup("Lighthouse ROM Error", RomErrorMessage(file));
                 }
 #else
                 extractStep = ES_VERIFY;
@@ -497,6 +493,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                                 "Yes", "No", [&]() { extractStep = ES_EXTRACT_ARGS; },
                                 [&]() {
                                     args.clear();
+                                    offerBaserom = false;
                                     promptStep = PS_FIRST;
                                 });
                         } else {
@@ -505,46 +502,41 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                         continue;
                     }
                     case PS_FIRST: {
-                        if (args.empty()) {
-                            // The names the build and the README use, not just baserom.us.z64.
-                            static const char* kRomNames[] = {
-                                "baserom.us.z64",     "baserom.z64",    "baserom.us.v10.z64",
-                                "baserom.us.v11.z64", "baserom.jp.z64", "baserom.pal.z64",
-                            };
-                            std::string baserom;
-                            for (const char* name : kRomNames) {
-                                std::string candidate = Ship::Context::GetPathRelativeToAppDirectory(name);
-                                if (std::filesystem::exists(candidate)) {
-                                    baserom = candidate;
-                                    break;
-                                }
+                        // The names the build and the README use, not just baserom.us.z64.
+                        static const char* kRomNames[] = {
+                            "baserom.us.z64",     "baserom.z64",    "baserom.us.v10.z64",
+                            "baserom.us.v11.z64", "baserom.jp.z64", "baserom.pal.z64",
+                        };
+                        std::string baserom;
+                        for (const char* name : kRomNames) {
+                            std::string candidate = Ship::Context::GetPathRelativeToAppDirectory(name);
+                            if (std::filesystem::exists(candidate)) {
+                                baserom = candidate;
+                                break;
                             }
-                            if (!baserom.empty() && extract.LoadRomFromPath(baserom)) {
-                                extracting = true;
-                                extractStarted = true;
-                                file = extract.GetRomPath();
-                                (void)threadPool->submit_task([&]() -> void {
-                                    extract.GenerateOTR(extractCount, totalExtract, "bk");
-                                    extracting = false;
-                                });
+                        }
+                        if (offerBaserom && !baserom.empty()) {
+                            offerBaserom = false;
+                            if (!extract.LoadRomFromPath(baserom) || !extract.ValidateChecksum()) {
+                                LighthouseGui::RegisterPopup("Lighthouse ROM Error", RomErrorMessage(baserom));
                                 continue;
                             }
-                            romResultReady = false;
-                            romLoaded = false;
-                            extract.SelectGameFromUI([&](bool ok) {
-                                romLoaded = ok;
-                                romResultReady = true;
+                            extracting = true;
+                            extractStarted = true;
+                            file = extract.GetRomPath();
+                            (void)threadPool->submit_task([&]() -> void {
+                                extract.GenerateOTR(extractCount, totalExtract, "bk");
+                                extracting = false;
                             });
-                            promptStep = PS_FIRST_WAIT;
                             continue;
                         }
-                        extracting = true;
-                        extractStarted = true;
-                        file = extract.GetRomPath();
-                        (void)threadPool->submit_task([&]() -> void {
-                            extract.GenerateOTR(extractCount, totalExtract, "bk");
-                            extracting = false;
+                        romResultReady = false;
+                        romLoaded = false;
+                        extract.SelectGameFromUI([&](bool ok) {
+                            romLoaded = ok;
+                            romResultReady = true;
                         });
+                        promptStep = PS_FIRST_WAIT;
                         continue;
                     }
                     case PS_FIRST_WAIT: {
@@ -553,6 +545,11 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                         }
                         romResultReady = false;
                         if (!romLoaded) {
+                            promptStep = PS_FILE_CHECK;
+                            continue;
+                        }
+                        if (!extract.ValidateChecksum()) {
+                            LighthouseGui::RegisterPopup("Lighthouse ROM Error", RomErrorMessage(extract.GetRomPath()));
                             promptStep = PS_FILE_CHECK;
                             continue;
                         }
@@ -578,19 +575,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                     if (LighthouseGui::PopupsQueued() == 0) {
                         std::string errorMsg;
                         if (!GameExtractor::sLastError.empty()) {
-                            std::string wrapped = GameExtractor::sLastError;
-                            const size_t wrapCol = 80;
-                            size_t pos = 0;
-                            while (pos + wrapCol < wrapped.size()) {
-                                size_t breakAt = wrapped.rfind(' ', pos + wrapCol);
-                                if (breakAt == std::string::npos || breakAt <= pos) {
-                                    breakAt = pos + wrapCol;
-                                }
-                                wrapped.insert(breakAt, "\n");
-                                pos = breakAt + 1;
-                            }
-                            errorMsg = "ROM extraction failed:\n\n" + wrapped +
-                                       "\n\nCheck logs/Lighthouse.log for full details.";
+                            errorMsg = ExtractionFailedMessage();
                         } else {
                             errorMsg = "No ROM O2R file detected.\nPlease generate a ROM O2R and relaunch.";
                         }
@@ -618,13 +603,13 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
             exit(0);
         }
         wnd->HandleEvents();
+        if (!wnd->IsFrameReady()) {
+            continue;
+        }
         UIWidgets::Colors themeColor =
             static_cast<UIWidgets::Colors>(CVarGetInteger(CVAR_SETTING("Menu.Theme"), UIWidgets::kDefaultTheme));
         ImGui::PushStyleColor(ImGuiCol_TitleBgActive, UIWidgets::ColorValues.at(themeColor));
         ImGui::PushStyleColor(ImGuiCol_ModalWindowDimBg, UIWidgets::ColorValues.at(UIWidgets::Colors::DarkGray));
-        if (!wnd->IsFrameReady()) {
-            continue;
-        }
         gui->StartDraw();
         lhFast3dWindow->StartFrame();
         lhFast3dWindow->RunGuiOnly();
@@ -659,8 +644,8 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                     ImGui::Text("Done!");
                 } else if (phase >= 1) {
                     ImGui::Text("Processing %s... (Step %d/2)", filename.c_str(), phase);
-                    if (Companion::Instance != nullptr && !Companion::Instance->GetCurrentAssetName().empty()) {
-                        auto assetName = Companion::Instance->GetCurrentAssetName();
+                    auto assetName = GameExtractor::GetCurrentAssetName();
+                    if (!assetName.empty()) {
                         float maxWidth = 600.0f - ImGui::GetStyle().WindowPadding.x * 2;
                         ImVec2 textSize = ImGui::CalcTextSize(assetName.c_str());
                         if (textSize.x > maxWidth) {

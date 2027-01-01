@@ -32,11 +32,11 @@ ResourceFactoryBinaryBKAnimationV0::ReadResource(std::shared_ptr<Ship::File> fil
 
         // Struct declares unk0_15:12 first, unk0_3:4 second.
 #if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-        // BE: first field at MSB → unk0_15 at bits 15:4, unk0_3 at bits 3:0
+        // BE: the first field takes the high bits, so unk0_15 is bits 15:4 and unk0_3 bits 3:0.
         const uint16_t fileBitField =
             (static_cast<uint16_t>(boneIndex & 0x0FFF) << 4) | static_cast<uint16_t>(transformType & 0x000F);
 #else
-        // LE: first field at LSB → unk0_15 at bits 11:0, unk0_3 at bits 15:12
+        // LE: the first field takes the low bits, so unk0_15 is bits 11:0 and unk0_3 bits 15:12.
         const uint16_t fileBitField =
             (static_cast<uint16_t>(transformType & 0x000F) << 12) | static_cast<uint16_t>(boneIndex & 0x0FFF);
 #endif
@@ -51,11 +51,11 @@ ResourceFactoryBinaryBKAnimationV0::ReadResource(std::shared_ptr<Ship::File> fil
 
             // Struct declares unk0_15:1 first, unk0_14:1 second, unk0_13:14 third.
 #if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-            // BE: first field at MSB → unk0_15 at bit 15, unk0_14 at bit 14, unk0_13 at bits 13:0
+            // BE: the first field takes the high bits, so unk0_15 is bit 15, unk0_14 bit 14 and unk0_13 bits 13:0.
             const uint16_t dataBitField =
                 (static_cast<uint16_t>(bit15 & 1) << 15) | (static_cast<uint16_t>(bit14 & 1) << 14) | (unk13 & 0x3FFF);
 #else
-            // LE: first field at LSB → unk0_15 at bit 0, unk0_14 at bit 1, unk0_13 at bits 15:2
+            // LE: the first field takes the low bits, so unk0_15 is bit 0, unk0_14 bit 1 and unk0_13 bits 15:2.
             const uint16_t dataBitField =
                 ((unk13 & 0x3FFF) << 2) | (static_cast<uint16_t>(bit14 & 1) << 1) | static_cast<uint16_t>(bit15 & 1);
 #endif

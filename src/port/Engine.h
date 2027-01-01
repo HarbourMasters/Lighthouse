@@ -14,12 +14,8 @@ typedef enum {
 #include "ship/Context.h"
 #include "ship/window/gui/GameOverlay.h"
 
-#ifndef IDYES
-#define IDYES 6
-#endif
-#ifndef IDNO
-#define IDNO 7
-#endif
+// Torch sets its own log level and pattern while it extracts, and the extractor puts these back
+inline constexpr const char* kLogPattern = "[%H:%M:%S.%e] [%s:%#] [%l] %v";
 
 class GameEngine {
 public:
@@ -42,7 +38,8 @@ public:
     void FinishInit();
     void RunExtract(int argc, char* argv[]);
     // Render a GUI-only frame (no game tick). Used to keep the ImGui progress
-    // modal live while an inline mod extraction runs on a worker thread.
+    // modal live while an inline mod extraction runs on a worker thread, and
+    // the menu reachable while the game thread is stalled.
     void RenderGuiFrame() const;
 
     // Mod changes only bind at process start, so applying them needs a full

@@ -1496,7 +1496,7 @@ void MapperWindow::DrawSessionPrompt() {
 
     if (cancel) {
         EndSession(false);
-        mStatusMessage = "Mapping cancelled; nothing was changed.";
+        mStatusMessage = "Mapping canceled; nothing was changed.";
     } else if (back) {
         mSession.GoBack();
     } else if (skip) {

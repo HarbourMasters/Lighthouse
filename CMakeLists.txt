@@ -29,7 +29,6 @@ math(EXPR PATCH_INDEX "${PROJECT_VERSION_PATCH}")
 list(GET NATO_PHONETIC_ALPHABET ${PATCH_INDEX} PROJECT_PATCH_WORD)
 
 set(PROJECT_BUILD_NAME "Montauk ${PROJECT_PATCH_WORD}" CACHE STRING "" FORCE)
-#set(PROJECT_TEAM "SonicDcer & Lywx" CACHE STRING "" FORCE)
 
 # Get Git Information
 execute_process(
@@ -88,12 +87,6 @@ endif()
 
 execute_process(COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/config.yml" "${CMAKE_BINARY_DIR}/config.yml")
 execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${CMAKE_SOURCE_DIR}/assets/" "${CMAKE_BINARY_DIR}/assets/")
-
-if (MSVC)
-    set(CPP "${CMAKE_C_COMPILER}" "/EP")
-else()
-    set(CPP "${CMAKE_C_COMPILER}" "-E" "-P" "-Wno-trigraphs" "-x" "c")
-endif()
 
 if(IOS)
     set(PLATFORM "OS64")
@@ -370,34 +363,8 @@ include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}/src
   ${CMAKE_CURRENT_BINARY_DIR}
   ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/include
-  #${CMAKE_CURRENT_SOURCE_DIR}/include/2.0L
-  #${CMAKE_CURRENT_SOURCE_DIR}/include/2.0L/PR
   ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/include/libultraship
   ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/log
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/debug
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/menu
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/utils
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/utils/binarytools
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/config
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/resource
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/resource/type
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/resource/factory
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/audio
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/window
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/window/gui
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/config
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/public
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/public/libultra
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/public/bridge
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/extern
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/extern/tinyxml2
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/libultraship/Lib/
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/libultraship/Lib/libjpeg/include/
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/libultraship/Lib/spdlog/include/
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/graphic/Fast3D/U64/PR
-  ${CMAKE_CURRENT_SOURCE_DIR}/libultraship/src/graphic
-  #${CMAKE_CURRENT_SOURCE_DIR}/port
   ${SDL2_INCLUDE_DIRS}
   ${GLEW_INCLUDE_DIRS}
   ${dr_libs_SOURCE_DIR}
@@ -428,19 +395,6 @@ endif()
 add_subdirectory(libultraship ${CMAKE_CURRENT_BINARY_DIR}/libultraship)
 add_dependencies(${PROJECT_NAME} libultraship)
 target_link_libraries(${PROJECT_NAME} PRIVATE libultraship)
-
-# /fsanitize=address is incompatible with /ZI (Edit and Continue), downgrade to /Zi.
-if(ENABLE_ASAN AND MSVC)
-    foreach(_asan_target prism torch)
-        if(TARGET ${_asan_target})
-            get_target_property(_opts ${_asan_target} COMPILE_OPTIONS)
-            if(_opts)
-                list(TRANSFORM _opts REPLACE "^/ZI$" "/Zi")
-                set_property(TARGET ${_asan_target} PROPERTY COMPILE_OPTIONS ${_opts})
-            endif()
-        endif()
-    endforeach()
-endif()
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     target_compile_definitions(${PROJECT_NAME} PRIVATE
@@ -586,11 +540,24 @@ option(BUILD_NAUDIO "Build with NAudio support" OFF)
 add_subdirectory(Torch)
 target_link_libraries(${PROJECT_NAME} PRIVATE torch "${ADDITIONAL_LIBRARY_DEPENDENCIES}")
 
+# /fsanitize=address is incompatible with /ZI (Edit and Continue), downgrade to /Zi.
+if(ENABLE_ASAN AND MSVC)
+    foreach(_asan_target prism torch)
+        if(TARGET ${_asan_target})
+            get_target_property(_opts ${_asan_target} COMPILE_OPTIONS)
+            if(_opts)
+                list(TRANSFORM _opts REPLACE "^/ZI$" "/Zi")
+                set_property(TARGET ${_asan_target} PROPERTY COMPILE_OPTIONS ${_opts})
+            endif()
+        endif()
+    endforeach()
+endif()
+
 if(CMAKE_SYSTEM_NAME MATCHES "NintendoSwitch")
 
 nx_generate_nacp(${PROJECT_NAME}.nacp
    NAME "${PROJECT_NAME}"
-   AUTHOR "${PROJECT_TEAM}"
+   AUTHOR "${PROJECT_NAME}"
    VERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}"
 )
 

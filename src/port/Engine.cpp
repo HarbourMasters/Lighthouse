@@ -1,7 +1,6 @@
 #include "Engine.h"
 #include <algorithm>
 #include <filesystem>
-#include <fstream>
 #if defined(__linux__) || defined(__APPLE__)
 #include <unistd.h>
 #include <cerrno>
@@ -24,7 +23,6 @@
 #include <ship/controller/controldevice/controller/mapping/ControllerDefaultMappings.h>
 #include <ship/resource/factory/BlobFactory.h>
 #include <ship/resource/type/Blob.h>
-#include <ship/utils/StringHelper.h>
 #include <ship/window/gui/Fonts.h>
 #include <ship/window/gui/resource/Font.h>
 
@@ -77,14 +75,11 @@ int sHoldFramesRemaining = 0;
 } // namespace
 
 std::shared_ptr<Fast::Fast3dWindow> lhFast3dWindow;
-bool portArchiveVersionMatch = false;
 std::string assets_path;
 std::shared_ptr<Ship::Archive> romArchive;
 
 int32_t previousImGuiScaleIndex = -1;
 float previousImGuiScale = defaultImGuiScale;
-
-namespace fs = std::filesystem;
 
 extern "C" {
 
@@ -92,7 +87,6 @@ extern "C" {
 extern s32 D_80275610;
 
 bool prevAltAssets = false;
-// bool gEnableGammaBoost = true;
 }
 
 std::vector<uint8_t*> MemoryPool;
@@ -110,8 +104,20 @@ GameEngine::GameEngine() {
 
     this->context->InitConfiguration();
     this->context->InitConsoleVariables();
+
+    // Before extraction, so a first launch's extraction is in the log
+#if (_DEBUG)
+    auto defaultLogLevel = spdlog::level::debug;
+#else
+    auto defaultLogLevel = spdlog::level::info;
+#endif
+    auto logLevel =
+        static_cast<spdlog::level::level_enum>(CVarGetInteger(CVAR_DEVELOPER_TOOLS("LogLevel"), defaultLogLevel));
+    this->context->InitLogging(logLevel, logLevel);
+    Ship::Context::GetRawInstance()->GetLogger()->set_pattern(kLogPattern);
+    SPDLOG_INFO("Starting Lighthouse version {} (Branch: {} | Commit: {})", (char*)gBuildVersion, (char*)gGitBranch,
+                (char*)gGitCommitHash);
     assets_path = Ship::Context::LocateFileAcrossAppDirs("lighthouse.o2r");
-    portArchiveVersionMatch = std::filesystem::exists(assets_path); // TODO: port archive versioning
 
     auto controlDeck = std::make_shared<LUS::ControlDeck>();
 
@@ -142,7 +148,7 @@ GameEngine::GameEngine() {
 
     LighthouseGui::SetupMenu();
 
-    if (portArchiveVersionMatch) {
+    if (std::filesystem::exists(assets_path)) {
         fontMono = CreateFontWithSize(16.0f, "fonts/Inconsolata-Regular.ttf");
         fontMonoLarger = CreateFontWithSize(20.0f, "fonts/Inconsolata-Regular.ttf");
         fontMonoLargest = CreateFontWithSize(24.0f, "fonts/Inconsolata-Regular.ttf");
@@ -311,17 +317,6 @@ void GameEngine::FinishInit() {
         ResourceHelpers_BuildOverlayRepoints();
     }
 
-#if (_DEBUG)
-    auto defaultLogLevel = spdlog::level::debug;
-#else
-    auto defaultLogLevel = spdlog::level::info;
-#endif
-    auto logLevel =
-        static_cast<spdlog::level::level_enum>(CVarGetInteger(CVAR_DEVELOPER_TOOLS("LogLevel"), defaultLogLevel));
-    context->InitLogging(logLevel, logLevel);
-    Ship::Context::GetRawInstance()->GetLogger()->set_pattern("[%H:%M:%S.%e] [%s:%#] [%l] %v");
-    SPDLOG_INFO("Starting Lighthouse version {} (Branch: {} | Commit: {})", (char*)gBuildVersion, (char*)gGitBranch,
-                (char*)gGitCommitHash);
     Lighthouse::FlushLaunchHackLog();
 
     context->InitFileDropMgr();
@@ -354,8 +349,6 @@ void GameEngine::FinishInit() {
         MaybeShowModConflictPopup();
         MaybeShowOutdatedArchivesPopup();
     }
-    // Instance->LoadDictionary();
-    // Instance->LoadPlayerAnims();
 #if defined(__SWITCH__) || defined(__WIIU__)
     CVarRegisterInteger(CVAR_IMGUI_CONTROLLER_NAV, 1); // always enable controller nav on switch/wii u
 #endif
@@ -418,7 +411,6 @@ void GameEngine::ScaleImGui() {
 void GameEngine::Create(int argc, char* argv[]) {
     Lighthouse::ParseLaunchArgs(argc, argv);
     const auto instance = Instance = new GameEngine();
-    // DisplayListPatch::Run();
     // BK renders at 292x216, not the standard 320x240.
     GfxSetNativeDimensions(292, 216);
     instance->RunExtract(argc, argv);
@@ -461,7 +453,6 @@ void GameEngine::Destroy() {
         Instance->context->GetResourceManager()->UnloadResources("*");
     }
     Instance->context = nullptr;
-    // PortEnhancements_Exit();
     for (auto ptr : MemoryPool) {
         free(ptr);
     }
@@ -487,8 +478,10 @@ void GameEngine::StartFrame() const {
     switch (dwScancode) {
         case KbScancode::LUS_KB_TAB: {
             // Toggle HD Assets
-            CVarSetInteger(CVAR_SETTING("Mods.AlternateAssets"),
-                           !CVarGetInteger(CVAR_SETTING("Mods.AlternateAssets"), 1));
+            if (CVarGetInteger(CVAR_SETTING("Mods.AlternateAssetsHotkey"), 1)) {
+                CVarSetInteger(CVAR_SETTING("Mods.AlternateAssets"),
+                               !CVarGetInteger(CVAR_SETTING("Mods.AlternateAssets"), 1));
+            }
             break;
         }
         case KbScancode::LUS_KB_F4: {
@@ -596,10 +589,6 @@ Fast::Interpreter* GameEngine_GetInterpreter() {
 extern "C" float GameEngine_GetAspectRatio() {
     auto interpreter = GameEngine_GetInterpreter();
     return interpreter->mCurDimensions.aspect_ratio;
-}
-
-extern "C" uint32_t GameEngine_GetGameVersion() {
-    return 0x00000001;
 }
 
 static float OTRDimensionFromEdge(float v, float aspectRatio, bool fromRight) {

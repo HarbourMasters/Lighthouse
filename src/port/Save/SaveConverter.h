@@ -27,7 +27,7 @@ Result ImportFromRawEeprom(const std::string& srcPath, int slot = kSlotAll);
 Result ExportToRecompBin(const std::string& dstPath, int slot = kSlotAll);
 
 // Open the file picker, then import/export on the chosen path. onComplete runs when done; an empty
-// Result.message means the user cancelled.
+// Result.message means the user canceled.
 void PickAndImport(int slot, std::function<void(Result)> onComplete);
 void PickAndExport(int slot, std::function<void(Result)> onComplete);
 
