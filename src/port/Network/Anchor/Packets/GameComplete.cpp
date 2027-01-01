@@ -1,18 +1,17 @@
 #include "port/Network/Anchor/Anchor.h"
 #include <nlohmann/json.hpp>
 #include <libultraship/libultraship.h>
+#include "port/Rando/ItemQueue/ItemQueue.h"
+#include "port/Rando/Rando.h"
 #include "port/UI/Notification.h"
-
-const std::string gameCompleteMessages[] = {
-    "killed Ganon",           "saved Zelda",         "proved their Courage",
-    "collected the Triforce", "is the Hero of Time", "proved Mido wrong",
-};
 
 /**
  * GAME_COMPLETE
- *
- * unimplemented
  */
+
+bool Anchor::IsGoalReached() {
+    return IS_RANDO ? Rando::ItemQueue::IsGoalReached() : fileProgressFlag_get(FILEPROG_FC_DEFEAT_GRUNTY) != 0;
+}
 
 void Anchor::SendPacket_GameComplete() {
     if (!IsSaveLoaded()) {
@@ -21,6 +20,7 @@ void Anchor::SendPacket_GameComplete() {
 
     nlohmann::json payload;
     payload["type"] = GAME_COMPLETE;
+    payload["hunt"] = IS_RANDO && RANDO_SAVE_OPTIONS[RO_GAME_MODE] == RO_GAME_MODE_STOP_N_SWOP_HUNT;
 
     SendJsonToRemote(payload);
 }
@@ -34,8 +34,11 @@ void Anchor::HandlePacket_GameComplete(nlohmann::json& payload) {
     AnchorClient& anchorClient = clients[clientId];
     anchorClient.isGameComplete = true;
 
-    // Notification::Emit({
-    //     .prefix = IsGlobalRoom() ? "Someone" : anchorClient.name,
-    //     .message = ShipUtils::RandomElement(gameCompleteMessages),
-    // });
+    const bool isHunt = payload.value("hunt", false);
+    if (ShouldShowNotifications() && (isHunt || !(IsSaveLoaded() && IsGoalReached()))) {
+        Notification::Emit({
+            .prefix = GetClientName(clientId),
+            .message = isHunt ? "found all seven Stop 'N' Swop items" : "beat Gruntilda",
+        });
+    }
 }

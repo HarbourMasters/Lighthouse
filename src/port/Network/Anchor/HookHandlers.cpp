@@ -822,6 +822,18 @@ void Anchor::RegisterHooks() {
         Anchor::GetInstance()->SendPacket_SetCheckStatus(reinterpret_cast<OnRandoCheckCollected*>(event)->randoCheckId);
     });
 
+    COND_HOOK(OnRandoGoalReached, EVENT_PRIORITY_NORMAL, isConnected, [](IEvent* event) {
+        if (!Rando::ItemQueue::IsGivingQuietly()) {
+            Anchor::GetInstance()->SendPacket_GameComplete();
+        }
+    });
+
+    COND_HOOK(OnGruntyJinjonatorComplete, EVENT_PRIORITY_NORMAL, isConnected, [](IEvent* event) {
+        if (!IS_RANDO) {
+            Anchor::GetInstance()->SendPacket_GameComplete();
+        }
+    });
+
     COND_HOOK(OnJiggySpawned, EVENT_PRIORITY_NORMAL, isConnected, [](IEvent* event) {
         auto* anchor = Anchor::GetInstance();
         if (!anchor->IsSaveLoaded() || !anchor->roomState.syncItemsAndFlags || anchor->isApplyingRemote) {

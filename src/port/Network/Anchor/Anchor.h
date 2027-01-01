@@ -292,6 +292,7 @@ public:
     void ProcessIncomingPacketQueue();
     void SendJsonToRemote(nlohmann::json packet);
     bool IsSaveLoaded();
+    bool IsGoalReached();
     bool CanTeleportTo(uint32_t clientId);
     bool GetCurrentMapPlayers();
 
