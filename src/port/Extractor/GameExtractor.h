@@ -10,7 +10,6 @@
 
 class GameExtractor {
 public:
-    static bool GenAssetFile();
     std::optional<std::string> ValidateChecksum() const;
     bool RunStandalone(std::string rom);
     bool LoadRomFromPath(const std::string& romPath);
@@ -23,8 +22,6 @@ public:
     std::string GetRomPath();
     std::string GetRegionSlug() const;
     bool IsRomhack() const;
-    bool GenerateOTR(std::string appShortName = "");
-    bool GenerateOTR(std::atomic<size_t>& assetCount, std::string appShortName = "");
     bool GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<size_t>& totalAssets, std::string appShortName = "");
     void WritePortVersion();
 #ifdef USE_RETROACHIEVEMENTS
@@ -35,7 +32,6 @@ public:
     void SetDialogPack(bool enabled) {
         mDialogPack = enabled;
     }
-    static std::string sStatusText;
     static std::string sLastError;
     // Full path of the o2r produced by the last successful GenerateOTR (e.g.
     // <dest>/mods/<slug>.o2r). The inline Mod Menu flow reads this to enable

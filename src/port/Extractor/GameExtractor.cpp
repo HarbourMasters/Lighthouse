@@ -35,7 +35,6 @@
 #include <rc_hash.h>
 #endif
 
-std::string GameExtractor::sStatusText;
 std::string GameExtractor::sLastError;
 std::string GameExtractor::sLastOutputPath;
 std::atomic<int> GameExtractor::sPhase{ 0 };
@@ -256,23 +255,12 @@ bool GameExtractor::IsRomhack() const {
     return !mGameData.empty() && BK64::IsRomhack(mGameData);
 }
 
-bool GameExtractor::GenerateOTR(std::string appShortName) {
-    std::atomic<size_t> assetCount{ 0 };
-    return GenerateOTR(assetCount, appShortName);
-}
-
-bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::string appShortName) {
-    std::atomic<size_t> unused{ 0 };
-    return GenerateOTR(assetCount, unused, appShortName);
-}
-
 bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<size_t>& totalAssets,
                                 std::string appShortName) {
     sLastError.clear();
     if (!this->mGameData.empty() && (this->mGameData[0] == 0x37 || this->mGameData[0] == 0x40)) {
         sLastError =
             "This ROM is a byte-swapped (.v64) or little-endian (.n64) dump. Convert it to .z64 and try again.";
-        sStatusText.clear();
         sPhase = 0;
         return false;
     }
@@ -389,7 +377,6 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
         if (sCustomCodePromptResult.load() == 0) {
             SPDLOG_INFO("[GameExtractor] User cancelled extraction at custom-code prompt.");
             sLastError = "Extraction cancelled by user (custom-code romhack warning).";
-            sStatusText.clear();
             sPhase = 0;
             return false;
         }
@@ -416,7 +403,6 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
         restoreLogging();
         SPDLOG_ERROR("Failed to process O2R: {}", e.what());
         sLastError = e.what();
-        sStatusText.clear();
         sPhase = 0;
         SetCompanion(nullptr);
         return false;
@@ -429,17 +415,11 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
     sLastOutputPath = Companion::Instance->GetOutputPath();
 
     sPhase = 3;
-    sStatusText = "Cleaning up...";
     SetCompanion(nullptr);
-    sStatusText.clear();
     sPhase = 0;
     return true;
 }
 #else
-static bool GameExtractor::GenAssetFile() {
-    return false;
-}
-
 std::optional<std::string> GameExtractor::ValidateChecksum() const {
     return std::nullopt;
 }
