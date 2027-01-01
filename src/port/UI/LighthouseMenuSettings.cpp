@@ -199,7 +199,7 @@ void LighthouseMenu::AddMenuSettings() {
             Ship::Context::GetRawInstance()->GetWindow()->SetForceCursorVisibility(
                 CVarGetInteger(CVAR_SETTING("CursorVisibility"), 0));
         })
-        .Options(CheckboxOptions().Tooltip("Makes the cursor always visible, even in full screen."));
+        .Options(CheckboxOptions().Tooltip("Makes the cursor always visible, even in fullscreen."));
 #endif
     AddWidget(path, "Search In Sidebar", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
@@ -414,7 +414,7 @@ void LighthouseMenu::AddMenuSettings() {
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .RaceDisable(false)
         .Callback([](WidgetInfo& info) { Ship::Context::GetRawInstance()->GetWindow()->ToggleFullscreen(); })
-        .Options(ButtonOptions().Tooltip("Toggles Fullscreen On/Off."));
+        .Options(ButtonOptions().Tooltip("Toggles fullscreen on and off."));
     AddWidget(path, "Internal Resolution", WIDGET_CVAR_SLIDER_FLOAT)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_INTERNAL_RESOLUTION)
@@ -485,7 +485,7 @@ void LighthouseMenu::AddMenuSettings() {
     AddWidget(path, "Renderer API (Needs reload)", WIDGET_VIDEO_BACKEND)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .RaceDisable(false);
-    AddWidget(path, "Enable Vsync", WIDGET_CVAR_CHECKBOX)
+    AddWidget(path, "Enable VSync", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_VSYNC_ENABLED)
         .RaceDisable(false)
@@ -500,7 +500,7 @@ void LighthouseMenu::AddMenuSettings() {
         .PreFunc([](WidgetInfo& info) {
             info.isHidden = mLighthouseMenu->disabledMap.at(DISABLE_FOR_NO_WINDOWED_FULLSCREEN).active;
         })
-        .Options(CheckboxOptions().Tooltip("Enables Windowed Fullscreen Mode."));
+        .Options(CheckboxOptions().Tooltip("Enables windowed fullscreen."));
     AddWidget(path, "Allow multi-windows", WIDGET_CVAR_CHECKBOX)
         .OverrideFor(SAFE_FOR_RETROACHIEVEMENTS)
         .CVar(CVAR_ENABLE_MULTI_VIEWPORTS)
@@ -599,7 +599,7 @@ void LighthouseMenu::AddMenuSettings() {
                      .Tooltip("Applies a preset gamepad layout (asks to confirm first).\n"
                               "Retro: Traditional N64 controls.\n"
                               "Modern: Xbox Live Arcade controls.\n"
-                              "Pocket: D-Pad friendly controls.\n\n"
+                              "Pocket: D-pad-friendly controls.\n\n"
                               "Applying a scheme overwrites the gamepad bindings; you can still customize "
                               "them afterwards in the bindings window.")
                      .ComboMap(controlSchemeLabels)

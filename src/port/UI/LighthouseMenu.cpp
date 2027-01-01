@@ -114,7 +114,7 @@ void LighthouseMenu::InitElement() {
           { [](disabledInfo& info) -> bool {
                return !Ship::Context::GetRawInstance()->GetWindow()->SupportsWindowedFullscreen();
            },
-            "Windowed Fullscreen not supported" } },
+            "Windowed fullscreen not supported" } },
         { DISABLE_FOR_NO_MULTI_VIEWPORT,
           { [](disabledInfo& info) -> bool {
                return !Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SupportsViewports();
