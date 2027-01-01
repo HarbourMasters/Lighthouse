@@ -54,6 +54,17 @@ static int32_t teamSmashCount() {
     return count;
 }
 
+// All six huts of the level smashed, and none of them read the jiggy's count.
+static bool jiggyLost() {
+    int32_t level = (int32_t)map_getLevel(gsworld_getMap());
+    for (const auto& [key, loot] : sHuts) {
+        if (loot >= 5 && (int32_t)map_getLevel((enum map_e)key[0]) == level) {
+            return false;
+        }
+    }
+    return teamSmashCount() >= 6;
+}
+
 static void dropRecordedBundle(Actor* hut, int32_t loot, bool fullBundle) {
     const bool mm = hut->modelCacheIndex == ACTOR_9_MM_HUT;
     if (loot < 0 || loot >= 5) {
@@ -153,7 +164,16 @@ void Anchor::HandlePacket_HutSmash(nlohmann::json& payload) {
     s32 loot = payload.at("loot").get<s32>();
     s32 map = payload.at("map").get<s32>();
 
-    sHuts.emplace(std::array<int32_t, 4>{ map, x, y, z }, loot);
+    if (!sHuts.emplace(std::array<int32_t, 4>{ map, x, y, z }, loot).second) {
+        return;
+    }
+    // Two smashes that crossed read the same count.
+    if (IsWorldSyncActive() && map == (s32)gsworld_getMap() &&
+        map_getLevel((enum map_e)map) == LEVEL_1_MUMBOS_MOUNTAIN && jiggyLost() &&
+        !jiggyscore_isSpawned(JIGGY_5_MM_HUTS)) {
+        f32 pos[3] = { (f32)x, (f32)y + 125.0f, (f32)z };
+        jiggy_spawn(JIGGY_5_MM_HUTS, pos);
+    }
 }
 
 std::vector<int32_t> HutSmash_Snapshot() {
