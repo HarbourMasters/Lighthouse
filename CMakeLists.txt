@@ -397,19 +397,6 @@ add_subdirectory(libultraship ${CMAKE_CURRENT_BINARY_DIR}/libultraship)
 add_dependencies(${PROJECT_NAME} libultraship)
 target_link_libraries(${PROJECT_NAME} PRIVATE libultraship)
 
-# /fsanitize=address is incompatible with /ZI (Edit and Continue), downgrade to /Zi.
-if(ENABLE_ASAN AND MSVC)
-    foreach(_asan_target prism torch)
-        if(TARGET ${_asan_target})
-            get_target_property(_opts ${_asan_target} COMPILE_OPTIONS)
-            if(_opts)
-                list(TRANSFORM _opts REPLACE "^/ZI$" "/Zi")
-                set_property(TARGET ${_asan_target} PROPERTY COMPILE_OPTIONS ${_opts})
-            endif()
-        endif()
-    endforeach()
-endif()
-
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     target_compile_definitions(${PROJECT_NAME} PRIVATE
         "$<$<CONFIG:Debug>:"
@@ -553,6 +540,19 @@ option(BUILD_MARIO_ARTIST "Build with Mario Artist support" OFF)
 option(BUILD_NAUDIO "Build with NAudio support" OFF)
 add_subdirectory(Torch)
 target_link_libraries(${PROJECT_NAME} PRIVATE torch "${ADDITIONAL_LIBRARY_DEPENDENCIES}")
+
+# /fsanitize=address is incompatible with /ZI (Edit and Continue), downgrade to /Zi.
+if(ENABLE_ASAN AND MSVC)
+    foreach(_asan_target prism torch)
+        if(TARGET ${_asan_target})
+            get_target_property(_opts ${_asan_target} COMPILE_OPTIONS)
+            if(_opts)
+                list(TRANSFORM _opts REPLACE "^/ZI$" "/Zi")
+                set_property(TARGET ${_asan_target} PROPERTY COMPILE_OPTIONS ${_opts})
+            endif()
+        endif()
+    endforeach()
+endif()
 
 if(CMAKE_SYSTEM_NAME MATCHES "NintendoSwitch")
 
