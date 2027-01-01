@@ -23,6 +23,7 @@ void __chScarfSled_setState(Actor* self, s32 next_state);
 bool __chSmBottles_isAnySpiralMountainAbilityLearned(void);
 bool __chAttackTutorial_areLearnableAbilitiesUnlocked(void);
 extern enum honeycomb_e D_8037DDC0; // honeycomb.c: pending uid for the next spawned honeycomb
+extern u8 D_8037DDF0;               // mumbo.c: the transformation this skull's Mumbo casts
 }
 
 // The honeycomb is out, or spawned and yet to take its uid.
@@ -935,6 +936,17 @@ void Anchor::RegisterHooks() {
         auto ev = reinterpret_cast<OnTimedJiggyExpired*>(event);
         SpawnJiggy_Remove(ev->jiggyId);
         Anchor::GetInstance()->SendPacket_JiggyExpired((s16)ev->jiggyId);
+    });
+
+    // A teammate's payment that lands after Mumbo has loaded clears his price. A randomizer file doesn't spend tokens.
+    COND_ID_HOOK(ShouldActorUpdate, ACTOR_7_MUMBO, EVENT_PRIORITY_NORMAL, isConnected, [](IEvent* event) {
+        Actor* mumbo = ((ShouldActorUpdate*)event)->actor;
+        if (!IS_RANDO && mumbo->volatile_initialized && mumbo->unk38_31 != 0 && D_8037DDF0 != TRANSFORM_7_WISHWASHY &&
+            fileProgressFlag_get(
+                (enum file_progress_e)(FILEPROG_90_PAID_TERMITE_COST + D_8037DDF0 - TRANSFORM_2_TERMITE))) {
+            mumbo->unk38_31 = 0;
+            mumbo->unk38_0 = true;
+        }
     });
 
     COND_HOOK(OnSaveFileSave, EVENT_PRIORITY_NORMAL, isConnected,
