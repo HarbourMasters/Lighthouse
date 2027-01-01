@@ -50,6 +50,7 @@ public:
 private:
     fs::path mGamePath;
     std::vector<uint8_t> mGameData;
+    std::string mGameHash;
     std::string mSearchPath;
     bool mDialogPack = false;
 };
