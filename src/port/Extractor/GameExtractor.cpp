@@ -166,7 +166,7 @@ void GameExtractor::WritePortVersion() {
 
 #ifdef USE_RETROACHIEVEMENTS
 void GameExtractor::WriteRetroAchievementsHash() {
-    // The base game always counts as US 1.0
+    // The base game always counts as US 1.0, since every region runs US 1.0's code
     if (!IsRomhack()) {
         return;
     }
