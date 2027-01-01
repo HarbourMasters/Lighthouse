@@ -93,8 +93,8 @@ void CarrySync_RestoreCollected(const std::vector<int32_t>& flat);
 void CarrySync_ClearForLevel(int32_t levelId);
 
 namespace retention {
-// False during demos, Bottles bonus games, and rando files.
-bool systemActive();
+// False during demos, Bottles bonus games, and rando files, unless sharedInRando.
+bool systemActive(bool sharedInRando = false);
 void setLevelNotesCollected(int32_t level, bool collected);
 } // namespace retention
 #endif

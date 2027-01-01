@@ -15,6 +15,7 @@
 #include "port/Enhancements/Retention/Retention.h"
 #include "port/Save/SaveConverter.h"
 #include "port/Save/SaveManager.h"
+#include "port/Rando/Rando.h"
 #include "port/Romhack/RomhackConfig.h"
 
 #include <cstring>
@@ -84,7 +85,10 @@ int64_t noteKey(int32_t mapId, int32_t noteIndex) {
     return ((int64_t)mapId << 32) | (uint32_t)noteIndex;
 }
 
-using retention::systemActive;
+// An Anchor room shares the notes a rando file doesn't shuffle.
+bool systemActive() {
+    return retention::systemActive(sForcedByAnchor && IS_RANDO && !RANDO_SAVE_OPTIONS[RO_SHUFFLE_MUSIC_NOTES]);
+}
 
 // Level whose note count is waiting to be seeded; -1 when nothing is pending.
 int32_t sPendingSeedLevel = -1;
@@ -234,7 +238,8 @@ extern "C" void NoteRetention_RequestReseed(void) {
 // Retention numbers a map's notes from 0 as they spawn.
 void retention::setLevelNotesCollected(int32_t level, bool collected) {
     NoteRetentionSaveData* s = store();
-    if (s == nullptr || !systemActive()) {
+    // This file's systemActive, not retention's.
+    if (s == nullptr || !::systemActive()) {
         return;
     }
     for (const SaveConverter::NoteMapDef& map : SaveConverter::NoteMaps()) {
