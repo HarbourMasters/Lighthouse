@@ -1,7 +1,6 @@
 #include "Engine.h"
 #include <algorithm>
 #include <filesystem>
-#include <fstream>
 #if defined(__linux__) || defined(__APPLE__)
 #include <unistd.h>
 #include <cerrno>
@@ -24,7 +23,6 @@
 #include <ship/controller/controldevice/controller/mapping/ControllerDefaultMappings.h>
 #include <ship/resource/factory/BlobFactory.h>
 #include <ship/resource/type/Blob.h>
-#include <ship/utils/StringHelper.h>
 #include <ship/window/gui/Fonts.h>
 #include <ship/window/gui/resource/Font.h>
 
@@ -83,15 +81,12 @@ std::shared_ptr<Ship::Archive> romArchive;
 int32_t previousImGuiScaleIndex = -1;
 float previousImGuiScale = defaultImGuiScale;
 
-namespace fs = std::filesystem;
-
 extern "C" {
 
 // Reset support
 extern s32 D_80275610;
 
 bool prevAltAssets = false;
-// bool gEnableGammaBoost = true;
 }
 
 std::vector<uint8_t*> MemoryPool;
@@ -354,8 +349,6 @@ void GameEngine::FinishInit() {
         MaybeShowModConflictPopup();
         MaybeShowOutdatedArchivesPopup();
     }
-    // Instance->LoadDictionary();
-    // Instance->LoadPlayerAnims();
 #if defined(__SWITCH__) || defined(__WIIU__)
     CVarRegisterInteger(CVAR_IMGUI_CONTROLLER_NAV, 1); // always enable controller nav on switch/wii u
 #endif
@@ -418,7 +411,6 @@ void GameEngine::ScaleImGui() {
 void GameEngine::Create(int argc, char* argv[]) {
     Lighthouse::ParseLaunchArgs(argc, argv);
     const auto instance = Instance = new GameEngine();
-    // DisplayListPatch::Run();
     // BK renders at 292x216, not the standard 320x240.
     GfxSetNativeDimensions(292, 216);
     instance->RunExtract(argc, argv);
@@ -598,10 +590,6 @@ Fast::Interpreter* GameEngine_GetInterpreter() {
 extern "C" float GameEngine_GetAspectRatio() {
     auto interpreter = GameEngine_GetInterpreter();
     return interpreter->mCurDimensions.aspect_ratio;
-}
-
-extern "C" uint32_t GameEngine_GetGameVersion() {
-    return 0x00000001;
 }
 
 static float OTRDimensionFromEdge(float v, float aspectRatio, bool fromRight) {
