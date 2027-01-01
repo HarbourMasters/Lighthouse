@@ -240,8 +240,8 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
     if (!std::filesystem::exists(Ship::Context::LocateFileAcrossAppDirs("/assets"))) {
         LighthouseGui::RegisterPopup(
             "Extractor assets not found",
-            "No O2R files found. Missing 'assets/' folder needed to generate O2R file.\nPlease "
-            "re-extract them from the download or.\n\nExiting...",
+            "The 'assets' folder, needed to extract your ROM, is missing.\nPlease extract it again from the "
+            "Lighthouse download.\n\nExiting...",
             "OK", "", [&]() {
                 lhFast3dWindow = nullptr;
                 context = nullptr;
