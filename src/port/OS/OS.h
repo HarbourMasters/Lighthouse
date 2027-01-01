@@ -51,7 +51,7 @@ typedef struct OS_BlockedWait {
 int OS_MesgSnapshotBlockedWaits(OS_BlockedWait* out, int max);
 
 // Raise a registered hardware event (VI retrace, SI done, RDP done).
-void OS_SendEventMesg(OSEvent event);
+int OS_SendEventMesg(OSEvent event);
 
 // Raise an event ahead of whatever the recipient already has queued. Used for
 // completions that must not be reordered behind pending messages.

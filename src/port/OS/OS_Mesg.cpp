@@ -205,18 +205,18 @@ int OS_MesgSnapshotBlockedWaits(OS_BlockedWait* out, int max) {
 
 // Raise a hardware event. Nothing interrupts on PC, so whoever stands in for a
 // piece of hardware calls this when the real one would have fired.
-void OS_SendEventMesg(OSEvent event) {
+int OS_SendEventMesg(OSEvent event) {
     OSMesgQueue* mq = nullptr;
     OSMesg msg = {};
     {
         std::lock_guard<std::mutex> lock(sMesgMutex);
         if (event >= OS_NUM_EVENTS || __osEventStateTab[event].queue == nullptr) {
-            return;
+            return 0;
         }
         mq = __osEventStateTab[event].queue;
         msg = __osEventStateTab[event].msg;
     }
-    osSendMesg(mq, msg, OS_MESG_NOBLOCK);
+    return osSendMesg(mq, msg, OS_MESG_NOBLOCK);
 }
 
 // Same, but the message goes to the front of the queue. An interrupt landed
