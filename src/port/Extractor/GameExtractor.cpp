@@ -55,7 +55,7 @@ std::string GameExtractor::GetCurrentAssetName() {
     return Companion::Instance != nullptr ? Companion::Instance->GetCurrentAssetName() : "";
 }
 
-std::unordered_map<std::string, std::string> mGameList = {
+static const std::unordered_map<std::string, std::string> kBaseGames = {
     { "1fe1632098865f639e22c11b9a81ee8f29c75d7a", "Banjo-Kazooie (U) (V1.0)" },
     { "ded6ee166e740ad1bc810fd678a84b48e245ab80", "Banjo-Kazooie (U) (V1.1)" },
     { "bb359a75941df74bf7290212c89fbc6e2c5601fe", "Banjo-Kazooie (PAL)" },
@@ -150,8 +150,8 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
 }
 
 std::optional<std::string> GameExtractor::ValidateChecksum() const {
-    const auto game = mGameList.find(Companion::CalculateHash(this->mGameData));
-    if (game == mGameList.end()) {
+    const auto game = kBaseGames.find(Companion::CalculateHash(this->mGameData));
+    if (game == kBaseGames.end()) {
         return std::nullopt;
     }
     return game->second;
