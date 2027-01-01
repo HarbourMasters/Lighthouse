@@ -232,9 +232,31 @@ bool IsTimedTask(void* dlStart) {
 bool sTaskReleased = true;
 bool sReleaseDeferred = false;
 
+int sUndeliveredDp = 0;
+int sUndeliveredSp = 0;
+
+bool DeliverTaskDone() {
+    for (; sUndeliveredDp > 0; sUndeliveredDp--) {
+        if (OS_SendEventMesg(OS_EVENT_DP) != 0) {
+            return false;
+        }
+    }
+    for (; sUndeliveredSp > 0; sUndeliveredSp--) {
+        if (OS_SendEventMesg(OS_EVENT_SP) != 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool TaskDonePending() {
+    return sReleaseDeferred || sUndeliveredDp > 0 || sUndeliveredSp > 0;
+}
+
 void SendTaskDone() {
-    OS_SendEventMesg(OS_EVENT_DP);
-    OS_SendEventMesg(OS_EVENT_SP);
+    sUndeliveredDp++;
+    sUndeliveredSp++;
+    DeliverTaskDone();
 }
 } // namespace
 
@@ -259,6 +281,9 @@ namespace {
 // goes out. DP has to lead: SP frees thread5 to start the next task, and starting
 // one overwrites the flags the frame's swap token gates on.
 int ServiceRcp() {
+    if (!DeliverTaskDone()) {
+        return 0;
+    }
     if (sReleaseDeferred) {
         if (osDpGetStatus() & DPC_STATUS_FREEZE) {
             return 0;
@@ -285,7 +310,7 @@ int ServiceRcp() {
 }
 
 void ParkGame() {
-    while ((OS_SpPeekPendingTask() != nullptr || sReleaseDeferred) && WindowIsRunning()) {
+    while ((OS_SpPeekPendingTask() != nullptr || TaskDonePending()) && WindowIsRunning()) {
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
         ThreadWatchdog_Beat(WATCHDOG_GAME_TICK);
     }
@@ -530,7 +555,7 @@ int SDL_main(int argc, char* argv[]) {
         DrainRenderService();
         if (sHost != nullptr) {
             sHost->Poll();
-            if (sParked.load() && sHost->WantsFrame() && OS_SpPeekPendingTask() == nullptr && !sReleaseDeferred) {
+            if (sParked.load() && sHost->WantsFrame() && OS_SpPeekPendingTask() == nullptr && !TaskDonePending()) {
                 sHost->Frame();
                 continue;
             }

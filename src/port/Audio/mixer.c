@@ -576,10 +576,12 @@ void aEnvMixerImpl(uint8_t flags, ENVMIX_STATE state, int16_t rvol) {
         int16_t* outptr[4];
 
         for (int j = 0; j < 2; ++j) {
-            t[j] += rate[j];
-            if ((rate[j] <= 0 && t[j] <= tgt[j]) || (rate[j] > 0 && t[j] >= tgt[j])) {
+            const int64_t next = (int64_t)t[j] + rate[j];
+            if ((rate[j] <= 0 && next <= tgt[j]) || (rate[j] > 0 && next >= tgt[j])) {
                 t[j] = tgt[j];
                 rate[j] = 0;
+            } else {
+                t[j] = (int32_t)next;
             }
             vol[j] = t[j] >> 16;
         }

@@ -710,7 +710,7 @@ ResourceFactoryBinaryModelV0::ReadResource(std::shared_ptr<Ship::File> file,
             int32_t loads[4] = {};
             for (uint32_t i = 0; i < dlCount; i++) {
                 const uint32_t seg = (rawDLWords[i * 2 + 1] >> 24) & 0xFF;
-                if ((rawDLWords[i * 2] >> 24) != 0xFD || seg < 0x0B || seg > 0x0F || !loadsPixels(i)) {
+                if ((rawDLWords[i * 2] >> 24) != 0xFD || seg < 0x0C || seg > 0x0F || !loadsPixels(i)) {
                     continue;
                 }
                 auto& slot = animSlots[0x0F - seg];
@@ -759,7 +759,7 @@ ResourceFactoryBinaryModelV0::ReadResource(std::shared_ptr<Ship::File> file,
                 AppendValue<uintptr_t>(out, w1);
                 continue;
             }
-            if (opcode == 0xFD && ((w1 >> 24) & 0xFF) >= 0x0B && ((w1 >> 24) & 0xFF) <= 0x0F) {
+            if (opcode == 0xFD && ((w1 >> 24) & 0xFF) >= 0x0C && ((w1 >> 24) & 0xFF) <= 0x0F) {
                 const uint32_t slot = 0x0F - (uint32_t)((w1 >> 24) & 0xFF);
                 if (animSlots[slot].texIndex >= 0 && (uint32_t)(w1 & 0x00FFFFFF) == animSlots[slot].pixelOffset) {
                     w1 = ((uintptr_t)(BkAnimTextureAlt::kHdSegmentBase + slot) << 24) | (w1 & 0x00FFFFFF);

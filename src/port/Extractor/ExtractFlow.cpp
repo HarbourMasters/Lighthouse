@@ -445,6 +445,12 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                             extracting = false;
                         });
                     }
+                } else if (extract.IsRomhack()) {
+                    extracting = true;
+                    (void)threadPool->submit_task([&]() -> void {
+                        extract.GenerateOTR(extractCount, totalExtract, "bk");
+                        extracting = false;
+                    });
                 } else {
                     LighthouseGui::RegisterPopup("Lighthouse ROM Error", RomErrorMessage(file));
                 }

@@ -74,16 +74,19 @@ bool GameExtractor::LoadRomFromPath(const std::string& romPath) {
         return false;
     }
 
-    std::ifstream inFile(romPath, std::ios::binary);
+    std::ifstream inFile(romPath, std::ios::binary | std::ios::ate);
     if (!inFile.is_open()) {
         return false;
     }
 
-    std::vector<uint8_t> romData(std::istreambuf_iterator<char>(inFile), {});
+    std::vector<uint8_t> romData(static_cast<size_t>(inFile.tellg()));
+    inFile.seekg(0);
+    inFile.read(reinterpret_cast<char*>(romData.data()), romData.size());
     inFile.close();
 
     this->mGamePath = romPath;
     this->mGameData = std::move(romData);
+    this->mGameHash = Companion::CalculateHash(this->mGameData);
 
     return true;
 }
@@ -146,7 +149,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
 }
 
 std::optional<std::string> GameExtractor::ValidateChecksum() const {
-    const auto game = kBaseGames.find(Companion::CalculateHash(this->mGameData));
+    const auto game = kBaseGames.find(this->mGameHash);
     if (game == kBaseGames.end()) {
         return std::nullopt;
     }
@@ -188,7 +191,7 @@ std::string GameExtractor::GetRegionSlug() const {
         return "";
     }
     auto cart = std::make_unique<N64::Cartridge>(this->mGameData);
-    cart->Initialize();
+    cart->Initialize(this->mGameHash);
     switch (cart->GetCountry()) {
         case N64::CountryCode::NorthAmerica:
             return "us";
@@ -225,11 +228,10 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
         auto configPath = fs::path(assets_path) / "config.yml";
         if (fs::exists(configPath)) {
             YAML::Node config = YAML::LoadFile(configPath.generic_string());
-            std::string hash = Companion::CalculateHash(this->mGameData);
-            if (!config[hash]) {
-                BK64::TrySynthesizeRomConfig(config, hash, this->mGamePath, this->mGameData);
+            if (!config[this->mGameHash]) {
+                BK64::TrySynthesizeRomConfig(config, this->mGameHash, this->mGamePath, this->mGameData);
             }
-            auto rom = config[hash];
+            auto rom = config[this->mGameHash];
             if (rom && rom["path"]) {
                 auto assetDir = (fs::path(assets_path) / rom["path"].as<std::string>()).generic_string();
                 for (const auto& entry : std::filesystem::recursive_directory_iterator(assetDir)) {
@@ -340,6 +342,7 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
     sPhase = 1; // Parsing phase
     SetCompanion(new Companion(this->mGameData, ArchiveType::O2R, false, assets_path, game_path));
     Companion::Instance->SetRomPath(this->mGamePath);
+    Companion::Instance->SetRomHash(this->mGameHash);
     Companion::Instance->SetAssetTotal(&totalAssets);
     Companion::Instance->SetPhaseCallback([](int phase) { sPhase = phase; });
     Companion::Instance->GetConfig().dialogPack = this->mDialogPack;
