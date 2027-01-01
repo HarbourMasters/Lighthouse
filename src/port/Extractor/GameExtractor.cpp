@@ -374,24 +374,56 @@ bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<siz
     return true;
 }
 #else
-std::optional<std::string> GameExtractor::ValidateChecksum() const {
-    return std::nullopt;
+std::string GameExtractor::sLastError;
+std::string GameExtractor::sLastOutputPath;
+std::atomic<int> GameExtractor::sPhase{ 0 };
+std::atomic<bool> GameExtractor::sCustomCodePromptRequested{ false };
+std::atomic<bool> GameExtractor::sCustomCodePromptActive{ false };
+std::atomic<int> GameExtractor::sCustomCodePromptResult{ -1 };
+
+std::string GameExtractor::GetCurrentAssetName() {
+    return "";
+}
+
+bool GameExtractor::RunStandalone(std::string rom) {
+    return false;
 }
 
 bool GameExtractor::LoadRomFromPath(const std::string& romPath) {
     return false;
 }
 
+void GameExtractor::SetSearchPath(const std::string& path) {
+    mSearchPath = path;
+}
+
 void GameExtractor::GetRoms(std::vector<std::string>& roms) {
     // None
 }
 
-bool GameExtractor::GenerateOTR() {
-    return false;
+std::optional<std::string> GameExtractor::ValidateChecksum() const {
+    return std::nullopt;
 }
 
 void GameExtractor::WritePortVersion() {
     // None
+}
+
+std::string GameExtractor::GetRomPath() {
+    return mGamePath.generic_string();
+}
+
+std::string GameExtractor::GetRegionSlug() const {
+    return "";
+}
+
+bool GameExtractor::IsRomhack() const {
+    return false;
+}
+
+bool GameExtractor::GenerateOTR(std::atomic<size_t>& assetCount, std::atomic<size_t>& totalAssets,
+                                std::string appShortName) {
+    return false;
 }
 #endif
 
