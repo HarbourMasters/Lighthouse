@@ -1037,7 +1037,7 @@ s32 glspline_fireWaypoint(Actor *arg0, Union_glspline *arg1, SplineList *arg2){
                     arg0->unk1C[1] = 0.0f;
                 }
                 if (arg1->t0.unkC.bit21 == 1){
-                    func_803110F8(arg1->t0.unkC.bit20, arg1->t0.unk10.t7.bit7, arg1->t0.unk4.t7.bit15, arg1->t0.unk4.t7.bit7, func_803422AC);
+                    gcdialog_showPathDialog(arg1->t0.unkC.bit20, arg1->t0.unk10.t7.bit7, arg1->t0.unk4.t7.bit15, arg1->t0.unk4.t7.bit7, func_803422AC);
                 }
                 if ((arg1->t0.unkC.bit23 == 1) || (arg1->t0.unkC.bit23 == 2)){
                     sLandOnWaypoints = arg1->t0.unkC.bit23 - 1;

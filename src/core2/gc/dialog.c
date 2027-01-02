@@ -790,7 +790,8 @@ void loadAndCreateDialogs(s32 text_id, s32 arg1, ActorMarker *marker, void(*call
     //L803109EC
 }
 
-void func_80310A5C(s32 next_state, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+// func_80310A5C
+void gcdialog_setZoomboxParams(s32 next_state, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 i;
     f32 box_background_animation_duration = 0.4f;
 
@@ -806,15 +807,15 @@ void func_80310B1C(s32 text_id, s32 arg1, ActorMarker *marker, void(*callback)(A
 
     // Is the player at the final boss and is the text not an entering quote?
     if (gsworld_getMap() == MAP_90_GL_BATTLEMENTS && ASSET_10EC_DIALOG_FINALBOSS_ENTERING_6 < text_id) {
-        func_80310A5C(3, 4, 0x1e, arg1 & 2, arg1 & 0x80);
+        gcdialog_setZoomboxParams(3, 4, 0x1e, arg1 & 2, arg1 & 0x80);
 		return;
     }
 
-    func_80310A5C(5, 2, 0xF, arg1 & 2, arg1 & 0x80);
+    gcdialog_setZoomboxParams(5, 2, 0xF, arg1 & 2, arg1 & 0x80);
 }
 
 void func_80310BB4(s32 next_state, s32 arg1, s32 arg2) {
-    func_80310A5C(arg1, arg2, next_state, g_Dialog.unk128_31 & 2, g_Dialog.unk128_31 & 0x80);
+    gcdialog_setZoomboxParams(arg1, arg2, next_state, g_Dialog.unk128_31 & 2, g_Dialog.unk128_31 & 0x80);
 }
 
 void updateDialogYPositions(void) {
@@ -874,7 +875,7 @@ void func_80310D2C(void) {
 
 #if VERSION == VERSION_PAL
             if (sp24->unk24) {
-                func_80310A5C(sp24->unk26, sp24->unk25, sp24->unk24, sp24->unk2 & 2, sp24->unk2 & 0x80);
+                gcdialog_setZoomboxParams(sp24->unk26, sp24->unk25, sp24->unk24, sp24->unk2 & 2, sp24->unk2 & 0x80);
             }
 #endif
             
@@ -946,11 +947,12 @@ void func_80310D2C(void) {
     }
 }
 
-int func_803110F8(s32 next_state, s32 arg1, s32 arg2, s32 arg3, s32 (*arg4)(ActorMarker *, enum asset_e, s32)) {
+// func_803110F8
+int gcdialog_showPathDialog(s32 next_state, s32 arg1, s32 arg2, s32 arg3, s32 (*arg4)(ActorMarker *, enum asset_e, s32)) {
     func_8025A55C(15000, 300, 2);
 #if VERSION != VERSION_PAL
     gcdialog_showDialogConditional(next_state + ASSET_E57_DIALOG_UNKNOWN, 0x84, NULL, NULL, NULL, NULL, (s32(*)(ActorMarker *, s32, s32))arg4);
-    func_80310A5C(arg2, arg3, arg1, 0, 0);
+    gcdialog_setZoomboxParams(arg2, arg3, arg1, 0, 0);
 #else
     if (gcdialog_showDialogConditional(next_state + 0xA81, 0x84, NULL, NULL, NULL, NULL, arg4) != 1) {
         s32 idx = g_Dialog.unk12C_11 + g_Dialog.unk12C_15 - 1;
@@ -961,7 +963,7 @@ int func_803110F8(s32 next_state, s32 arg1, s32 arg2, s32 arg3, s32 (*arg4)(Acto
         g_Dialog.unk148[idx].unk25 = arg3;
         g_Dialog.unk148[idx].unk26 = arg2;
     } else {
-        func_80310A5C(arg2, arg3, arg1, 0, 0);
+        gcdialog_setZoomboxParams(arg2, arg3, arg1, 0, 0);
     }
 #endif
     return 1;
