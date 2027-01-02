@@ -41,23 +41,13 @@ f32 INITIAL_CAMERA_POSITIONS[3][3] = {
     {110.0f, 340.0f, 110.0f},
     {-413.333313f, 353.333313f, -234.305511f}
 };
+/*
 #if VERSION != VERSION_PAL
-u8 *D_80365DF4[] = {
-    "USE THE CONTROL STICK TO SELECT A GAME.",
-    NULL,
-    NULL,
-};
-u8 *D_80365DF8[] = {
-    "PRESS A TO PLAY THE GAME OR Z TO ERASE IT!",
-    NULL,
-    NULL,
-};
-u8 *D_80365DFC[] = {
-    "ARE YOU SURE? PRESS A TO CONFIRM, OR B TO CANCEL.",
-    NULL,
-    NULL,
-};
+u8 *CONTROL_STICK_INSTRUCTIONS = "USE THE CONTROL STICK TO SELECT A GAME.";
+u8 *ERASE_INSTRUCTIONS = "PRESS A TO PLAY THE GAME OR Z TO ERASE IT!";
+u8 *ERASE_CONFIRMATION = "ARE YOU SURE? PRESS A TO CONFIRM, OR B TO CANCEL";
 #else
+*/
 u8 *CONTROL_STICK_INSTRUCTIONS[3] = {
     "USE THE CONTROL STICK TO SELECT A GAME.",
     "SbLECTIONNEZ UN FICHIER _ L'AIDE DU STICK.",
@@ -73,7 +63,7 @@ u8 *ERASE_CONFIRMATION[3] = {
     "dTES-VOUS SiR? APPUYEZ SUR A POUR CONFIRMER OU SUR B POUR ANNULER.",
     "SICHER? DR]CKE A, UM ZU BEST[TIGEN, ODER B, UM ZU WIDERRUFEN."
 };
-#endif
+//#endif
 s32 gameNumber = -1;
 f32 INITIAL_CAMERA_TARGETS[3][3] = {
     {-435.0f,      278.0f,  -159.0f},
@@ -222,14 +212,6 @@ void setGameInformationZoombox(s32 gamenum){
     u8 * sp20[2];
     static u8 upperTextLine[0x40];
     static u8 lowerTextLine[0x40];
-    static u8 *sGamePrefix[]  = { "GAME ",    "FICHIER ", "SPIEL " };
-    static u8 *sTimeLabel[]   = { ": TIME ",  ": TEMPS ", ": ZEIT " };
-    static u8 *sJigsawLabel[] = { " JIGSAW",  " PI" "\x63" "CE",  " PUZZLETEIL" };
-    static u8 *sJigsawPlural[] = { "S", "S", "E" };
-    static u8 *sNoteLabel[]   = { " NOTE",    " NOTE",    " NOTE" };
-    static u8 *sNotePlural[]  = { "S", "S", "N" };
-    static u8 *sEmptyLabel[]  = { ": EMPTY",  ": VIDE",   ": LEER" };
-    s32 lang = code94620_func_8031B5B0();
 
     debugScoreStates();
     gameNumber = gamenum;
@@ -240,15 +222,17 @@ void setGameInformationZoombox(s32 gamenum){
         D_8037DCCE[gamenum] = (itemscore_timeScores_get(LEVEL_6_LAIR)) ? 1 : 0;
 
         bk_strcpy(upperTextLine, "");
+/*
 #if VERSION != VERSION_PAL
-        bk_strcat(upperTextLine, sGamePrefix[lang]);
+        bk_strcat(upperTextLine, "GAME ");
 #else
+*/
         switch (code94620_func_8031B5B0()) {
             case 1: bk_strcat(upperTextLine, "FICHIER "); break;
             case 2: bk_strcat(upperTextLine, "SPIEL "); break;
             default: bk_strcat(upperTextLine, "GAME "); break;
         }
-#endif
+//#endif
         switch(gamenum){
             case CH_GAME_SELECT_SAVEFILE_0_BED: //L802C4820
                 bk_strIToA(upperTextLine, 1);
@@ -260,27 +244,31 @@ void setGameInformationZoombox(s32 gamenum){
                 bk_strIToA(upperTextLine, 2);
                 break;
         }//L802C4858
+/*
 #if VERSION != VERSION_PAL
-        bk_strcat(upperTextLine, sTimeLabel[lang]);
+        bk_strcat(upperTextLine, ": TIME ");
 #else
+*/
         switch (code94620_func_8031B5B0()) {
             case 1: bk_strcat(upperTextLine, ": TEMPS "); break;
             case 2: bk_strcat(upperTextLine, ": ZEIT "); break;
             default: bk_strcat(upperTextLine, ": TIME "); break;
         }
-#endif
+//#endif
         bk_strcat(upperTextLine, gcpausemenu_TimeToA(itemscore_timeScores_getTotal()));
         bk_strcat(upperTextLine, ",");
         bk_strcat(upperTextLine, "");
 
         bk_strcpy(lowerTextLine, "");
         bk_strIToA(lowerTextLine, jiggyscore_total());
+/*
 #if VERSION != VERSION_PAL
-        bk_strcat(lowerTextLine, sJigsawLabel[lang]);
-        if(jiggyscore_total() != 1){
-            bk_strcat(lowerTextLine, sJigsawPlural[lang]);
+        bk_strcat(lowerTextLine, " JIGSAW");
+        if (jiggyscore_total() != 1) {
+            bk_strcat(lowerTextLine, "S");
         }
 #else
+*/
         switch (code94620_func_8031B5B0()) {
             case 1: bk_strcat(lowerTextLine, " PIcCE"); break;
             case 2: bk_strcat(lowerTextLine, " PUZZLETEIL"); break;
@@ -290,16 +278,17 @@ void setGameInformationZoombox(s32 gamenum){
             if (code94620_func_8031B5B0() == 2) bk_strcat(lowerTextLine, "E");
             else bk_strcat(lowerTextLine, "S");
         }
-#endif
+//#endif
         bk_strcat(lowerTextLine, ", ");
         bk_strIToA(lowerTextLine, itemscore_noteScores_getTotal());
+/*
 #if VERSION != VERSION_PAL
-        bk_strcat(lowerTextLine, sNoteLabel[lang]);
-        if(itemscore_noteScores_getTotal() != 1){
-//          bk_strcat(lowerTextLine, "S");
-            bk_strcat(lowerTextLine, sNotePlural[lang]);
+        bk_strcat(lowerTextLine, " NOTE");
+        if (itemscore_noteScores_getTotal() != 1) {
+            bk_strcat(lowerTextLine, "S");
         }
 #else
+*/
         switch (code94620_func_8031B5B0()) {
             case 1: bk_strcat(lowerTextLine, " NOTE"); break;
             case 2: bk_strcat(lowerTextLine, " NOTE"); break;
@@ -309,22 +298,24 @@ void setGameInformationZoombox(s32 gamenum){
             if (code94620_func_8031B5B0() == 2) bk_strcat(lowerTextLine, "N");
             else bk_strcat(lowerTextLine, "S");
         }
-#endif
+//#endif
         bk_strcat(lowerTextLine, ".");
         bk_strcat(lowerTextLine, "");
     }//L802C49AC
     else{
         D_8037DCCE[gamenum] = 0;
         bk_strcpy(upperTextLine, "");
+/*
 #if VERSION != VERSION_PAL
-        bk_strcat(upperTextLine, sGamePrefix[lang]);
+        bk_strcat(upperTextLine, "GAME ");
 #else
+*/
         switch (code94620_func_8031B5B0()) {
             case 1: bk_strcat(upperTextLine, "FICHIER "); break;
             case 2: bk_strcat(upperTextLine, "SPIEL "); break;
             default: bk_strcat(upperTextLine, "GAME "); break;
         }
-#endif
+//#endif
         switch (gamenum){
             case CH_GAME_SELECT_SAVEFILE_0_BED:
                 bk_strIToA(upperTextLine, 1);
@@ -336,15 +327,17 @@ void setGameInformationZoombox(s32 gamenum){
                 bk_strIToA(upperTextLine, 2);
                 break;
         }//L802C4A40
+/*
 #if VERSION != VERSION_PAL
-        bk_strcat(upperTextLine, sEmptyLabel[lang]);
+        bk_strcat(upperTextLine, ": EMPTY");
 #else
+*/
         switch (code94620_func_8031B5B0()) {
             case 1: bk_strcat(upperTextLine, ": VIDE"); break;
             case 2: bk_strcat(upperTextLine, ": LEER"); break;
             default: bk_strcat(upperTextLine, ": EMPTY"); break;
         }
-#endif
+//#endif
         bk_strcpy(lowerTextLine, "");
     }//L802C4A68
 
@@ -576,11 +569,13 @@ void gameSelect_update(Actor *this){
                         if(gameFile_isNotEmpty(game_number)){
                             func_8031877C(chGameSelectTopZoombox);
                             CALL_CANCELLABLE_EVENT(LocalizeFileSelectPrompt, 1, chGameSelectTopZoombox) {
+/*
 #if VERSION != VERSION_PAL
-                                func_803183A4(chGameSelectTopZoombox, D_80365DFC[code94620_func_8031B5B0()]);
+                                func_803183A4(chGameSelectTopZoombox, (&ERASE_CONFIRMATION)[code94620_func_8031B5B0()]);
 #else
+*/
                                 func_803183A4(chGameSelectTopZoombox, ERASE_CONFIRMATION[code94620_func_8031B5B0()]);
-#endif
+//#endif
                             }
                             isTopTextNotFinishedDisplaying = 1;
                             subaddie_set_state(this, 5);
@@ -715,13 +710,15 @@ void gameSelect_update(Actor *this){
 
 void gameSelect_initAndUpdate(Actor * this){
     int i = code94620_func_8031B5B0();
+/*
 #if VERSION != VERSION_PAL
-    selectInstructions.controlInstruction = D_80365DF4[i];
-    selectInstructions.eraseInstruction = D_80365DF8[i];
+    selectInstructions.controlInstruction = (&CONTROL_STICK_INSTRUCTIONS)[i];
+    selectInstructions.eraseInstruction = (&ERASE_INSTRUCTIONS)[i];
 #else
+*/
     selectInstructions.controlInstruction = CONTROL_STICK_INSTRUCTIONS[i];
     selectInstructions.eraseInstruction = ERASE_INSTRUCTIONS[i];
-#endif
+//#endif
 
     if(!this->initialized){
         gameFile_8033CE40();

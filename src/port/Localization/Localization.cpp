@@ -23,9 +23,9 @@ int gczoombox_setStrings(void* zb, int str_cnt, char** str_ptrs);
 int func_803183A4(void* zoombox, char* str); // set a single zoombox string (erase-confirm prompt)
 void setGameInformationZoombox(int gamenum); // decomp: (re)assemble the file info zoombox
 extern void* chGameSelectTopZoombox;         // GcZoombox*
-extern u8* D_80365DF4[];                     // top instruction line 0, indexed by language
-extern u8* D_80365DF8[];                     // top instruction line 1, indexed by language
-extern u8* D_80365DFC[];                     // erase-confirm prompt, indexed by language
+extern u8* CONTROL_STICK_INSTRUCTIONS[];     // top instruction line 0, indexed by language
+extern u8* ERASE_INSTRUCTIONS[];             // top instruction line 1, indexed by language
+extern u8* ERASE_CONFIRMATION[];             // erase-confirm prompt, indexed by language
 int code94620_func_8031B5B0(void);           // current dialog-language index (0=EN,1=FR,2=DE)
 int func_8031877C(void* zoombox);            // clear a zoombox's strings before re-setting
 int levelSpecificFlags_get(int i);
@@ -438,16 +438,17 @@ static bool SetJpFileSelectEraseConfirm(void* zoombox) {
 }
 
 // File Select (language pack): swap the two top-instruction lines and the erase-confirm
-// prompt for the active pack's translations, keyed on the English originals (D_80365DF4/
-// DF8/DFC slot 0). Each line independently falls back to English when the pack omits it.
+// prompt for the active pack's translations, keyed on the English originals (slot 0 of
+// CONTROL_STICK_INSTRUCTIONS, ERASE_INSTRUCTIONS and ERASE_CONFIRMATION). Each line
+// independently falls back to English when the pack omits it.
 // Inert unless a pack with `strings:` overrides is active, so base US/PAL is untouched.
 static bool SetPackFileSelectInstructions(void* zoombox) {
     if (!ResourceMgr_HasLangStrings()) {
         return false;
     }
     static char* lines[2];
-    lines[0] = (char*)ResourceMgr_GetLangString((const char*)D_80365DF4[0]);
-    lines[1] = (char*)ResourceMgr_GetLangString((const char*)D_80365DF8[0]);
+    lines[0] = (char*)ResourceMgr_GetLangString((const char*)CONTROL_STICK_INSTRUCTIONS[0]);
+    lines[1] = (char*)ResourceMgr_GetLangString((const char*)ERASE_INSTRUCTIONS[0]);
     gczoombox_setStrings(zoombox, 2, lines);
     return true;
 }
@@ -456,7 +457,7 @@ static bool SetPackFileSelectEraseConfirm(void* zoombox) {
     if (!ResourceMgr_HasLangStrings()) {
         return false;
     }
-    func_803183A4(zoombox, (char*)ResourceMgr_GetLangString((const char*)D_80365DFC[0]));
+    func_803183A4(zoombox, (char*)ResourceMgr_GetLangString((const char*)ERASE_CONFIRMATION[0]));
     return true;
 }
 
@@ -527,16 +528,6 @@ static void LocalizeParadeTable(int paradeId, void** table, uint8_t* count) {
 
 // Event listeners
 static void RegisterLocalizedText() {
-    // File select, translations taken direct from PAL
-    D_80365DF4[1] = (u8*)"S"
-                         "\x62"
-                         "LECTIONNEZ UN FICHIER _ L'AIDE DU STICK.";
-    D_80365DF4[2] = (u8*)"W[HLE MIT DEM 3D-STICK";
-    D_80365DF8[1] = (u8*)"APPUYEZ SUR A POUR JOUER OU SUR Z POUR EFFACER!";
-    D_80365DF8[2] = (u8*)"EIN SPIEL AUS. DR]CKE A, UM ZU SPIELEN, ODER DEN Z-TRIGGER, UM DEN SPIELSTAND ZU L\\SCHEN!";
-    D_80365DFC[1] = (u8*)"dTES-VOUS SiR? APPUYEZ SUR A POUR CONFIRMER OU SUR B POUR ANNULER.";
-    D_80365DFC[2] = (u8*)"SICHER? DR]CKE A, UM ZU BEST[TIGEN, ODER B, UM ZU WIDERRUFEN.";
-
     // Drive the JP dialog-font slot off the language generation, at a safe
     // between-frames point: load slot 2 when Japanese becomes active. On switch
     // away it stays loaded, since JP text already on screen keeps drawing from it.
@@ -677,8 +668,8 @@ static void RegisterLocalizedText() {
                 !SetPackFileSelectInstructions(chGameSelectTopZoombox)) {
                 int lang = code94620_func_8031B5B0();
                 char* lines[2];
-                lines[0] = (char*)D_80365DF4[lang];
-                lines[1] = (char*)D_80365DF8[lang];
+                lines[0] = (char*)CONTROL_STICK_INSTRUCTIONS[lang];
+                lines[1] = (char*)ERASE_INSTRUCTIONS[lang];
                 gczoombox_setStrings(chGameSelectTopZoombox, 2, lines);
             }
         }
