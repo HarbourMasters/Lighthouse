@@ -77,6 +77,24 @@ enum gcpausemenu_menu_e {
 };
 
 /* .data */
+#if VERSION == VERSION_PAL
+char *D_8036C960_pal[5][3] = {
+    {"RETURN TO GAME",   "CONTINUER",           "ZUR]CK ZUM SPIEL"},
+    {"VIEW TOTALS",      "STATISTIQUES",        "STATISTIK"},
+    {"SAVE AND QUIT",    "SAUVER ET QUITTER",   "SICHERN UND ENDE"},
+    {"ARE YOU SURE?",    "dTES-VOUS SiR?",      "SICHER?"},
+    {"A - YES, B - NO",  "A - OUI, B - NON",    "A - JA, B - NEIN"}
+};
+#endif
+
+#if VERSION == VERSION_PAL
+struct1As D_8036C4E0[4] = {
+    {0.0f, 0.0f, NULL,                      55, ZOOMBOX_SPRITE_4_BANJO_PAUSE, 0},
+    {0.3f, 0.0f, NULL,                    -100, ZOOMBOX_SPRITE_4_BANJO_PAUSE, 0},
+    {0.1f, 0.0f, NULL,                      90, ZOOMBOX_SPRITE_6_JIGGY_PAUSE, 0},
+    {0.2f, 0.0f, NULL,                     125, ZOOMBOX_SPRITE_7_TOOTY_PAUSE, 0},
+};
+#else
 struct1As D_8036C4E0[4] = {
     // [port] The pause menu strings here match the ones used in Localization.cpp
     // as lookup keys. If modified here, also modify there to keep localization working.
@@ -85,6 +103,7 @@ struct1As D_8036C4E0[4] = {
     {0.1f, 0.0f, "VIEW TOTALS",            90, ZOOMBOX_SPRITE_6_JIGGY_PAUSE, 0},
     {0.2f, 0.0f, "SAVE AND QUIT",         125, ZOOMBOX_SPRITE_7_TOOTY_PAUSE, 0},
 };
+#endif
 
 // String literals are read-only on modern compilers; use mutable char arrays instead.
 static u8 D_8036C520_str0[32] = "cc999 / 999cc";
@@ -128,6 +147,40 @@ struct1Cs_1 D_8036C58C[0xD] = {
     {LEVEL_8_CLICK_CLOCK_WOOD,    0x30, "CLICK CLOCK WOOD"},
     {0,                           0x48, "STOP 'N' SWOP"}
 };
+
+#if VERSION == VERSION_PAL
+struct1Cs_1 D_8036CAB0_pal[0xD] = {
+    {0,                           0x50, "SCORE TOTAL"},
+    {LEVEL_B_SPIRAL_MOUNTAIN,     0x30, "MONTAGNE PERCHEE"},
+    {LEVEL_6_LAIR,                0x2E, "REPERE DE GRUNTILDA"},
+    {LEVEL_1_MUMBOS_MOUNTAIN,     0x1E, "MONTAGNE DE MUMBO"},
+    {LEVEL_2_TREASURE_TROVE_COVE, 0x42, "BAIE DU TRESOR"},
+    {LEVEL_3_CLANKERS_CAVERN,     0x2E, "CAVERNE DE CLANKER"},
+    {LEVEL_4_BUBBLEGLOOP_SWAMP,   0x46, "MARAIS MOISI"},
+    {LEVEL_5_FREEZEEZY_PEAK,      0x50, "PIC POLAIRE"},
+    {LEVEL_7_GOBIS_VALLEY,        0x46, "VALLEE DE GOBI"},
+    {LEVEL_A_MAD_MONSTER_MANSION, 0x18, "MANOIR DU MONSTRE"},
+    {LEVEL_9_RUSTY_BUCKET_BAY,    0x1E, "BAIE DU RUSTY BUCKET"},
+    {LEVEL_8_CLICK_CLOCK_WOOD,    0x46, "BOIS CLIC-CLAC"},
+    {0,                           0x48, "STOP 'N' SWOP"}
+};
+
+struct1Cs_1 D_8036CB18_pal[0xD] = {
+    {0,                           0x3C, "GESAMTSTATISTIK"},
+    {LEVEL_B_SPIRAL_MOUNTAIN,     0x3A, "SPIRAL MOUNTAIN"},
+    {LEVEL_6_LAIR,                0x3C, "GRUNTILDAS REICH"},
+    {LEVEL_1_MUMBOS_MOUNTAIN,     0x25, "MUMBO'S MOUNTAIN"},
+    {LEVEL_2_TREASURE_TROVE_COVE, 0x1B, "TREASURE TROVE COVE"},
+    {LEVEL_3_CLANKERS_CAVERN,     0x34, "CLANKER'S CAVERN"},
+    {LEVEL_4_BUBBLEGLOOP_SWAMP,   0x23, "BUBBLEGLOOP SWAMP"},
+    {LEVEL_5_FREEZEEZY_PEAK,      0x48, "FREEZEEZY PEAK"},
+    {LEVEL_7_GOBIS_VALLEY,        0x4E, "GOBI'S VALLEY"},
+    {LEVEL_A_MAD_MONSTER_MANSION, 0x12, "MAD MONSTER MANSION"},
+    {LEVEL_9_RUSTY_BUCKET_BAY,    0x32, "RUSTY BUCKET BAY"},
+    {LEVEL_8_CLICK_CLOCK_WOOD,    0x30, "CLICK CLOCK WOOD"},
+    {0,                           0x48, "STOP 'N' SWOP"}
+};
+#endif
 
 s8 D_8036C5F4[] = {1, 1, 1, 1, 0xb, 0x8, 0x6, 0x4, 0x3, 0x2, -1, -1, 0};
 u8 D_8036C604[0x7] = {ITEM_14_HEALTH, ITEM_26_JIGGY_TOTAL, ITEM_25_MUMBO_TOKEN_TOTAL, ITEM_10_GOLD_FEATHER, ITEM_F_RED_FEATHER, ITEM_D_EGGS, ITEM_C_NOTE};
@@ -196,8 +249,17 @@ struct {
     u32         return_to_lair_disabled: 1;
     u32         pad70_28: 29;
 } D_80383010;
+#if VERSION == VERSION_PAL
+struct1Cs_1 *D_80383A64_pal;
+#endif
 s32 D_80383084;
-char D_80383088[0x18];
+char D_80383088[16];
+
+#if VERSION == VERSION_PAL
+#define gcpausemenu_LevelTable D_80383A64_pal
+#else
+#define gcpausemenu_LevelTable D_8036C58C
+#endif
 
 /* public */
 void gcpausemenu_zoombox_callback(s32, s32);
@@ -517,20 +579,20 @@ void gcPauseMenu_setState(enum gcpausemenu_state_e next_state) {
             }
 
             if (D_80383010.selection) {
-                gcpausemenu_printLevelTotals(D_8036C58C[D_80383010.selection].level_id);
+                gcpausemenu_printLevelTotals(gcpausemenu_LevelTable[D_80383010.selection].level_id);
             }
             else {
                 gcpausemenu_printTotals();
             }
 
             for (i = 0; i < 4; i++) {//L80312420
-                if (D_8036C58C[D_80383010.selection].level_id == 6) {
+                if (gcpausemenu_LevelTable[D_80383010.selection].level_id == 6) {
 //                  gczoombox_highlight(D_80383010.zoombox[i], (!(i == 0) && !(i == 2)));
-                    gczoombox_highlight(D_80383010.zoombox[i], EventSystem_Should(VB_PAUSEMENU_ROW_VISIBLE, (!(i == 0) && !(i == 2)), D_8036C58C[D_80383010.selection].level_id, i));
+                    gczoombox_highlight(D_80383010.zoombox[i], EventSystem_Should(VB_PAUSEMENU_ROW_VISIBLE, (!(i == 0) && !(i == 2)), gcpausemenu_LevelTable[D_80383010.selection].level_id, i));
                 }
-                else if (D_8036C58C[D_80383010.selection].level_id == 0xB) {
+                else if (gcpausemenu_LevelTable[D_80383010.selection].level_id == 0xB) {
 //                  gczoombox_highlight(D_80383010.zoombox[i], (!(i == 0) && !(i == 1)));
-                    gczoombox_highlight(D_80383010.zoombox[i], EventSystem_Should(VB_PAUSEMENU_ROW_VISIBLE, (!(i == 0) && !(i == 1)), D_8036C58C[D_80383010.selection].level_id, i));
+                    gczoombox_highlight(D_80383010.zoombox[i], EventSystem_Should(VB_PAUSEMENU_ROW_VISIBLE, (!(i == 0) && !(i == 1)), gcpausemenu_LevelTable[D_80383010.selection].level_id, i));
                 }
                 else {
 //                  gczoombox_highlight(D_80383010.zoombox[i], 1);
@@ -598,7 +660,7 @@ void gcPauseMenu_setState(enum gcpausemenu_state_e next_state) {
             }
 
             if (D_80383010.selection) {
-                gcpausemenu_printLevelTotals(D_8036C58C[D_80383010.selection].level_id);
+                gcpausemenu_printLevelTotals(gcpausemenu_LevelTable[D_80383010.selection].level_id);
             }
             else {
                 gcpausemenu_printTotals();
@@ -606,13 +668,13 @@ void gcPauseMenu_setState(enum gcpausemenu_state_e next_state) {
 
             for (i = 0; i < 4; i++) {//L803126D8
                 //L80312764
-                if (D_8036C58C[D_80383010.selection].level_id == 6) {
+                if (gcpausemenu_LevelTable[D_80383010.selection].level_id == 6) {
 //                  gczoombox_highlight(D_80383010.zoombox[i], !((i == 0) || (i == 2)));
-                    gczoombox_highlight(D_80383010.zoombox[i], EventSystem_Should(VB_PAUSEMENU_ROW_VISIBLE, !((i == 0) || (i == 2)), D_8036C58C[D_80383010.selection].level_id, i));
+                    gczoombox_highlight(D_80383010.zoombox[i], EventSystem_Should(VB_PAUSEMENU_ROW_VISIBLE, !((i == 0) || (i == 2)), gcpausemenu_LevelTable[D_80383010.selection].level_id, i));
                 }
-                else if (D_8036C58C[D_80383010.selection].level_id == 0xB) {//L80312728
+                else if (gcpausemenu_LevelTable[D_80383010.selection].level_id == 0xB) {//L80312728
 //                  gczoombox_highlight(D_80383010.zoombox[i], (!(i == 0) && !(i == 1)));
-                    gczoombox_highlight(D_80383010.zoombox[i], EventSystem_Should(VB_PAUSEMENU_ROW_VISIBLE, (!(i == 0) && !(i == 1)), D_8036C58C[D_80383010.selection].level_id, i));
+                    gczoombox_highlight(D_80383010.zoombox[i], EventSystem_Should(VB_PAUSEMENU_ROW_VISIBLE, (!(i == 0) && !(i == 1)), gcpausemenu_LevelTable[D_80383010.selection].level_id, i));
                 }
                 else {
 //                  gczoombox_highlight(D_80383010.zoombox[i], 1);
@@ -746,7 +808,7 @@ s32 gcpausemenu_initLargestPageIndex(void) {
     }
 
     for (i = 1; i < 12; i++) {
-        if (itemscore_timeScores_get(D_8036C58C[i].level_id) != 0) {
+        if (itemscore_timeScores_get(gcpausemenu_LevelTable[i].level_id) != 0) {
             largest_page_index = i;
         }
     }
@@ -783,6 +845,26 @@ void gcpausemenu_init(void) {
     sp38 = sns_get_item_state(1, 0);
     D_80383010.sns_items = sp38 + sp34 + sp30 + sp2C + sp28 + sp24 + sns_get_item_state(7, 0);
     CALL_EVENT(OnPauseSnsItems, &D_80383010.sns_items); // [port]
+
+#if VERSION == VERSION_PAL
+    D_8036C4E0[0].str = D_8036C960_pal[0][code94620_func_8031B5B0()];
+    D_8036C4E0[1].str = D_8036C960_pal[0][code94620_func_8031B5B0()];
+    D_8036C4E0[2].str = D_8036C960_pal[1][code94620_func_8031B5B0()];
+    D_8036C4E0[3].str = D_8036C960_pal[2][code94620_func_8031B5B0()];
+
+    switch (code94620_func_8031B5B0()) {
+        case 1:
+            D_80383A64_pal = D_8036CAB0_pal;
+            break;
+        case 2:
+            D_80383A64_pal = D_8036CB18_pal;
+            break;
+        default:
+            D_80383A64_pal = D_8036C58C;
+            break;
+    }
+#endif
+
     D_80383010.return_to_lair_disabled = gcpausemenu_initReturnToLair();
     gcdialog_incrementYPositionModifier();
     gcpausemenu_zoomboxes_initMainMenu();
@@ -850,11 +932,10 @@ void gcpausemenu_80312E80(struct1As *arg0, s32 arg1) {
 }
 
 void gcpausemenu_printTotalsHeader(s32 page_id) {
-    struct1Cs_1 *v0 = D_8036C58C + page_id;
-    s32 nameX = v0->x; // [port]
-    u8 *name = v0->string; // [port]
+    s32 nameX = gcpausemenu_LevelTable[page_id].x; // [port]
+    u8 *name = gcpausemenu_LevelTable[page_id].string; // [port]
     CALL_EVENT(OnPauseLevelName, page_id, &nameX, &name); // [port]
-//  print_bold_overlapping(v0->x, D_80383010.unk8, -1.05f, v0->string);
+//  print_bold_overlapping(gcpausemenu_LevelTable[page_id].x, D_80383010.unk8, -1.05f, gcpausemenu_LevelTable[page_id].string);
     if(EventSystem_Should(VB_PAUSEMENU_PRINT_LEVEL_NAME, true, page_id)) print_bold_overlapping(nameX, D_80383010.unk8, -1.05f, name);
 }
 
@@ -897,7 +978,7 @@ void gcpausemenu_setNextPage(s32 increment) {
         if ((D_80383010.sns_items != 0) && (D_80383010.page == 12)) {
             break;
         }
-    } while ((D_80383010.page != 0) && itemscore_timeScores_get(D_8036C58C[D_80383010.page].level_id) == 0);
+    } while ((D_80383010.page != 0) && itemscore_timeScores_get(gcpausemenu_LevelTable[D_80383010.page].level_id) == 0);
 
 //  gcPauseMenu_setState(D_80383010.page == 12 ? PAUSE_STATE_A_TOTALS_CLOSING : PAUSE_STATE_C_PAGE_CLOSING);
     gcPauseMenu_setState(EventSystem_Should(VB_PAUSEMENU_SNS_PAGE, D_80383010.page == 12) ? PAUSE_STATE_A_TOTALS_CLOSING : PAUSE_STATE_C_PAGE_CLOSING);
@@ -1152,10 +1233,14 @@ s32 gcPauseMenu_update(void) {
                 }
                 D_80383010.unk3_6 ^= 1;
                 gczoombox_maximize(D_80383010.zoombox[D_80383010.selection]);
+#if VERSION == VERSION_PAL
+                if (D_8036C4E0[D_80383010.selection].unkF = func_803183A4(D_80383010.zoombox[D_80383010.selection], (D_80383010.unk3_6) ? D_8036C960_pal[3][code94620_func_8031B5B0()] : D_8036C960_pal[4][code94620_func_8031B5B0()])) {
+#else
                 const char *confirm = (D_80383010.unk3_6) ? "ARE YOU SURE?" : "A - YES, B - NO";
                 CALL_EVENT(LocalizeUiString, &confirm);
 //              if (D_8036C4E0[D_80383010.selection].unkF = func_803183A4(D_80383010.zoombox[D_80383010.selection], (D_80383010.unk3_6) ? "ARE YOU SURE?" : "A - YES, B - NO")) {
                 if (D_8036C4E0[D_80383010.selection].unkF = func_803183A4(D_80383010.zoombox[D_80383010.selection], (u8 *) confirm)) {
+#endif
                     D_80383010.unkC = 0.0;
                 }
             }//L80313AF4

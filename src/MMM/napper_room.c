@@ -55,7 +55,7 @@ void func_803895B0(s32 arg0) {
 }
 
 void func_803895D8(ActorMarker *caller, enum asset_e text_id, s32 arg2) {
-    if (text_id == VER_SELECT(ASSET_AD7_DIALOG_NAPPER_AWAKE, 0x949, 0, 0)) {
+    if (text_id == ASSET_AD7_DIALOG_NAPPER_AWAKE) {
         s32 sfx = SFX_3F5_UNKNOWN; // [port]
         CALL_EVENT(OnNapperWakeSfx, &sfx); // [port]
 //      timed_playSfx(0.1f, SFX_3F5_UNKNOWN, 1.0f, 30000);
@@ -90,12 +90,12 @@ void func_8038966C(void){
         Actor *napper = actorArray_findActorFromActorId(ACTOR_39_NAPPER); // [port]
 //      func_80324E38(0.0f, 3);
 //      timed_setStaticCameraToNode(0.2f, 1);
-//      func_80324DBC(0.2f, VER_SELECT(ASSET_AD9_DIALOG_NAPPER_COMPLETE, 0x94B, 0, 0), 6, NULL, NULL, func_803895D8, NULL);
+//      func_80324DBC(0.2f, ASSET_AD9_DIALOG_NAPPER_COMPLETE, 6, NULL, NULL, func_803895D8, NULL);
         if(EventSystem_Should(VB_PLAY_PUZZLE_CUTSCENE, true, napper)){
             func_80324E38(0.0f, 3);
             timed_setStaticCameraToNode(0.2f, 1);
         }
-        if(EventSystem_Should(VB_PLAY_PUZZLE_DIALOG, true, napper)) func_80324DBC(0.2f, VER_SELECT(ASSET_AD9_DIALOG_NAPPER_COMPLETE, 0x94B, 0, 0), 6, NULL, NULL, func_803895D8, NULL);
+        if(EventSystem_Should(VB_PLAY_PUZZLE_DIALOG, true, napper)) func_80324DBC(0.2f, ASSET_AD9_DIALOG_NAPPER_COMPLETE, 6, NULL, NULL, func_803895D8, NULL);
     }//L80389700
 
     if(MMM_D_8038C4E0.unk1 != 1) 
@@ -122,7 +122,7 @@ void func_8038966C(void){
             if (!levelSpecificFlags_get(LEVEL_FLAG_1B_MMM_UNKNOWN)) {
                 func_80324E38(0.0f, 3);
                 timed_setStaticCameraToNode(0.0f, 0);
-                func_80324DBC(0.0f, VER_SELECT(ASSET_AD7_DIALOG_NAPPER_AWAKE, 0x949, 0, 0), 6, NULL, NULL, func_803895D8, NULL);
+                func_80324DBC(0.0f, ASSET_AD7_DIALOG_NAPPER_AWAKE, 6, NULL, NULL, func_803895D8, NULL);
                 levelSpecificFlags_set(LEVEL_FLAG_1B_MMM_UNKNOWN, TRUE);
             }
         }

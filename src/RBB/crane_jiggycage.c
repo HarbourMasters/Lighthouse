@@ -202,10 +202,10 @@ void chCageUpSwitch_setState(Actor *this, s32 next_state){
 
     if(next_state == CH_CAGE_UP_SWITCH_STATE_3_TIMED_RAISED_CAGE){
 //      item_set(ITEM_6_HOURGLASS, 1);
-//      item_set(ITEM_0_HOURGLASS_TIMER, VER_SELECT(0x3bf, 0x31f, 0, 0));
-        if (EventSystem_Should(VB_RBB_CRANE_HOURGLASS_START, true, VER_SELECT(0x3bf, 0x31f, 0, 0))) {
+//      item_set(ITEM_0_HOURGLASS_TIMER, SECONDS_TO_FRAMES(16) - 1);
+        if (EventSystem_Should(VB_RBB_CRANE_HOURGLASS_START, true, SECONDS_TO_FRAMES(16) - 1)) {
             item_set(ITEM_6_HOURGLASS, 1);
-            item_set(ITEM_0_HOURGLASS_TIMER, VER_SELECT(0x3bf, 0x31f, 0, 0));
+            item_set(ITEM_0_HOURGLASS_TIMER, SECONDS_TO_FRAMES(16) - 1);
         }
     }
 

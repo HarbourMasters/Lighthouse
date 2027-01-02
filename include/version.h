@@ -46,8 +46,10 @@
 
 #if VERSION == VERSION_PAL
 #define FRAMERATE 50
+#define NUM_LANGUAGES 3
 #else
 #define FRAMERATE 60
+#define NUM_LANGUAGES 1
 #endif
 
 // [port] Marker only, not used at runtime

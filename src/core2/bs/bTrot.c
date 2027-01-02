@@ -10,23 +10,27 @@
 #include "core2/yaw.h"
 
 /* .data */
-f32 D_80364A90 = 30.0f;
-f32 D_80364A94 = 700.0f;
-f32 D_80364A98 = 80.0f;
-f32 D_80364A9C = 1000.0f;
-f32 D_80364AA0 = 300.0f;
-f32 D_80364AA4 = 0.56f;
-f32 D_80364AA8 = 0.34f;
-f32 D_80364AAC = 0.51f;
-f32 D_80364AB0 = 0.29f;
-f32 D_80364AB4 = 0.8f;
-f32 D_80364AB8 = 0.7f;
-f32 D_80364ABC = 693.5f;
-f32 D_80364AC0 = -1200.0f;
+f32 D_80364A80 = 30.0f;
+f32 D_80364A84 = 300.0f;
+f32 D_80364A88 = 1.2f;
+f32 D_80364A8C = 0.3f;
+f32 gBsbTrotMinWalkVelocity = 30.0f;
+f32 gBsbTrotMaxWalkVelocity = 700.0f;
+f32 gBsbTrotMinTurboVelocity = 80.0f;
+f32 gBsbTrotMaxTurboVelocity = 1000.0f;
+f32 gBsbTrotMaxTrudgeVelocity = 300.0f; // max velocity on dangerous ground
+f32 gBsbTrotSlowestWalkDuration = 0.56f;
+f32 gBsbTrotFastestWalkDuration = 0.34f;
+f32 gBsbTrotSlowestTurboDuration = 0.51f;
+f32 gBsbTrotFastestTurboDuration = 0.29f;
+f32 gBsbTrotSlowestTrudgeDuration = 0.8f;
+f32 gBsbTrotFastestTrudgeDuration = 0.7f;
+f32 gBsbTrotInitialJumpVelocity = 693.5f;
+f32 gBsbTrotGravity = -1200.0f; // jump gravity
 
 /* .bss */
-f32 D_8037D3A0;
-u8  D_8037D3A4;
+f32 D_8037D3A0; /* timer for jumps while sliding? */
+u8  D_8037D3A4; /* jump state? */
 
 void func_802A87C0(void){
     if(stateTimer_isActive(STATE_TIMER_3_TURBO_TALON))
@@ -54,49 +58,49 @@ void func_802A8850(void){
 
 f32 bsbtrot_getMaxTargetVelocity(void){
     if(player_isOnDangerousGround())
-        return D_80364AA0;
+        return gBsbTrotMaxTrudgeVelocity;
 
     if(stateTimer_isActive(STATE_TIMER_3_TURBO_TALON))
-        return D_80364A9C;
+        return gBsbTrotMaxTurboVelocity;
 
-    return D_80364A94;
+    return gBsbTrotMaxWalkVelocity;
 }
 
 f32 bsbtrot_getMinTargetVelocity(void){
 
     if(stateTimer_isActive(STATE_TIMER_3_TURBO_TALON))
-        return D_80364A98;
+        return gBsbTrotMinTurboVelocity;
 
-    return D_80364A90;
+    return gBsbTrotMinWalkVelocity;
 }
 
 f32 bsbtrot_getFastestDuration(void){
     if(player_isOnDangerousGround())
-        return D_80364AB8;
+        return gBsbTrotFastestTrudgeDuration;
 
     if(stateTimer_isActive(STATE_TIMER_3_TURBO_TALON))
-        return D_80364AB0;
+        return gBsbTrotFastestTurboDuration;
 
-    return D_80364AA8;
+    return gBsbTrotFastestWalkDuration;
 }
 
 f32 bsbtrot_getSlowestDuration(void){
     if(player_isOnDangerousGround())
-        return D_80364AB4;
+        return gBsbTrotSlowestTrudgeDuration;
 
     if(stateTimer_isActive(STATE_TIMER_3_TURBO_TALON))
-        return D_80364AAC;
+        return gBsbTrotSlowestTurboDuration;
 
-    return D_80364AA4;
+    return gBsbTrotSlowestWalkDuration;
 }
 
 void bsbtrot_walkUpdateTargetVelocity(void){
-    f32 sp24 = bastick_getZonePosition();
+    f32 zone_pos = bastick_getZonePosition();
     if(!bastick_getZone()){
         baphysics_set_target_horizontal_velocity(0.0f);
     }
     else{
-        baphysics_set_target_horizontal_velocity(ml_interpolate_f(sp24, bsbtrot_getMinTargetVelocity(), bsbtrot_getMaxTargetVelocity()));
+        baphysics_set_target_horizontal_velocity(ml_interpolate_f(zone_pos, bsbtrot_getMinTargetVelocity(), bsbtrot_getMaxTargetVelocity()));
     }
 
 }
@@ -365,8 +369,8 @@ void bsbtrot_jump_init(void){
     baphysics_set_target_yaw(yaw_getIdeal());
     bsbtrot_walkUpdateTargetVelocity();
     baphysics_set_horizontal_velocity(yaw_getIdeal(), baphysics_get_target_horizontal_velocity());
-    baphysics_set_vertical_velocity(D_80364ABC);
-    baphysics_set_gravity(D_80364AC0);
+    baphysics_set_vertical_velocity(gBsbTrotInitialJumpVelocity);
+    baphysics_set_gravity(gBsbTrotGravity);
     sfxsource_playHighPriority(SFX_48_KAZOOIE_RUUH);
     D_8037D3A4 = 0;
 }
