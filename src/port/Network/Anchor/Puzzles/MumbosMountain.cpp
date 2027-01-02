@@ -88,6 +88,12 @@ void AnchorPuzzles_RegisterMumbosMountain(bool connected) {
             BreakObject_IsBroken((s32)gsworld_getMap(), (s32)pad->marker->id, (s32)pad->position[0],
                                  (s32)pad->position[1], (s32)pad->position[2])) {
             pad->state = ORANGE_PAD_STATE_HIT;
+            if (actorArray_findClosestActorFromActorId(pad->position, ACTOR_57_ORANGE_PAD, ORANGE_PAD_STATE_HIT,
+                                                       NULL) == NULL &&
+                !jiggyscore_isSpawned(JIGGY_8_MM_ORANGE_PADS)) {
+                f32 position[3] = { pad->position[0], pad->position[1] + 50.0f, pad->position[2] };
+                jiggy_spawn(JIGGY_8_MM_ORANGE_PADS, position);
+            }
         }
     });
 }

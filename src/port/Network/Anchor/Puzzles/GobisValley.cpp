@@ -72,6 +72,21 @@ static void JinxyHeadUpdate(IEvent* event) {
     }
 }
 
+// A teammate took the water pyramid's jiggy while we're inside: we go back in where we stood.
+static bool sPyramidTeammateCollect = false;
+static bool sPyramidReturning = false;
+static f32 sPyramidReturn[3];
+static f32 sPyramidReturnYaw;
+
+void AnchorPuzzles_MarkWaterPyramidTeammateCollect() {
+    sPyramidTeammateCollect = true;
+}
+
+static bool PyramidReturning(s32 exit) {
+    return sPyramidReturning && gsworld_getMap() == MAP_15_GV_WATER_PYRAMID &&
+           exit == WARP_GV_WATER_PYRAMID_1_RETURN_TO_JIGGY;
+}
+
 void AnchorPuzzles_RegisterGobisValley(bool connected) {
     COND_ID_HOOK(ShouldActorUpdate, ACTOR_147_ANCIENT_ONE, EVENT_PRIORITY_NORMAL, connected, [](IEvent* event) {
         auto* ev = (ShouldActorUpdate*)event;
@@ -219,6 +234,40 @@ void AnchorPuzzles_RegisterGobisValley(bool connected) {
         const s32 door = va_arg(args, s32);
         if (door >= GV_DOOR_CAM_SUN && door <= GV_DOOR_CAM_KAZOOIE && Anchor_WasMapFlagSetRemotely(kDoorFlag[door]) &&
             !item_empty(ITEM_6_HOURGLASS)) {
+            *should = false;
+        }
+    });
+
+    // Always on, so a drain that ends after the connection drops still brings us back where we stood.
+    COND_HOOK(OnMapLoad, EVENT_PRIORITY_NORMAL, true, [](IEvent* event) {
+        auto* ev = (OnMapLoad*)event;
+        if (sPyramidTeammateCollect && ev->prevMap == MAP_15_GV_WATER_PYRAMID &&
+            ev->nextMap == MAP_12_GV_GOBIS_VALLEY) {
+            player_getPosition(sPyramidReturn);
+            sPyramidReturnYaw = player_getYaw();
+            sPyramidReturning = true;
+        } else if (ev->nextMap != MAP_15_GV_WATER_PYRAMID || ev->exit != WARP_GV_WATER_PYRAMID_1_RETURN_TO_JIGGY) {
+            sPyramidReturning = false;
+        }
+        sPyramidTeammateCollect = false;
+    });
+    // We left while the water was still high.
+    COND_VB_SHOULD(VB_PLAYER_EXIT_POSITION, EVENT_PRIORITY_NORMAL, true, {
+        const s32 exit = va_arg(args, s32);
+        s32* position = va_arg(args, s32*);
+        if (PyramidReturning(exit)) {
+            position[0] = (s32)sPyramidReturn[0];
+            position[1] = (s32)mapModel_getFloorY(sPyramidReturn);
+            position[2] = (s32)sPyramidReturn[2];
+            *should = true;
+        }
+    });
+    COND_VB_SHOULD(VB_PLAYER_EXIT_YAW, EVENT_PRIORITY_NORMAL, true, {
+        const s32 exit = va_arg(args, s32);
+        s32* yaw = va_arg(args, s32*);
+        if (PyramidReturning(exit)) {
+            sPyramidReturning = false;
+            *yaw = (s32)sPyramidReturnYaw;
             *should = false;
         }
     });

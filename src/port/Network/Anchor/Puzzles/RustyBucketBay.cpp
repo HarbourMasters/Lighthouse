@@ -4,6 +4,7 @@
 
 #include "functions.h"
 extern "C" {
+#include "RBB/ch/anchorswitch.h"
 #include "RBB/ch/bossboombox.h"
 #include "RBB/ch/enginefanswitch.h"
 #include "RBB/ch/propellorswitch.h"
@@ -193,6 +194,17 @@ void AnchorPuzzles_RegisterRustyBucketBay(bool connected) {
                 button->state = CH_RBB_GREEN_PROPELLER_SWITCH_STATE_2_PRESSED;
             }
         });
+
+    // A teammate freed Snorkel: our anchor switch shows pressed.
+    COND_ID_HOOK(ShouldActorUpdate, ACTOR_1C7_ANCHOR_SWITCH, EVENT_PRIORITY_NORMAL, connected, [](IEvent* event) {
+        Actor* button = ((ShouldActorUpdate*)event)->actor;
+        if (button->volatile_initialized && button->state == CH_ANCHOR_SWITCH_STATE_1_NOT_PRESSED &&
+            jiggyscore_isSpawned(JIGGY_53_RBB_SNORKEL)) {
+            actor_collisionOff(button);
+            button->position_y -= 35.0f;
+            button->state = CH_ANCHOR_SWITCH_STATE_2_PRESSED;
+        }
+    });
 
     // A teammate's whistle code spawned the jiggy: ours stops listening.
     COND_ID_HOOK(ShouldActorUpdate, ACTOR_1C5_WHISTLE_CTRL, EVENT_PRIORITY_NORMAL, connected, [](IEvent* event) {

@@ -38,7 +38,8 @@ void Anchor::HandlePacket_SetAbility(nlohmann::json& payload) {
     // A remote unlock just completed the SM tutorial set while we're standing in Spiral
     // Mountain with a pre-completion world. Apply the completion state live, the state the
     // molehills' setup derives from abilities at map load.
-    if (value && (s32)gsworld_getMap() == MAP_1_SM_SPIRAL_MOUNTAIN &&
+    const enum map_e map = gsworld_getMap();
+    if (value && map_getLevel(map) == LEVEL_B_SPIRAL_MOUNTAIN && map != MAP_8C_SM_BANJOS_HOUSE &&
         !mapSpecificFlags_get(SM_SPECIFIC_FLAG_3_ALL_SM_ABILITIES_LEARNED) &&
         chmole_learnedAllSpiralMountainAbilities()) {
         mapSpecificFlags_set(SM_SPECIFIC_FLAG_1_TALKED_TO_BOTTLES, true);

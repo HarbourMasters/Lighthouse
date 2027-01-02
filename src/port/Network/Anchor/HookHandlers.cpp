@@ -23,6 +23,7 @@ void __chScarfSled_setState(Actor* self, s32 next_state);
 bool __chSmBottles_isAnySpiralMountainAbilityLearned(void);
 bool __chAttackTutorial_areLearnableAbilitiesUnlocked(void);
 extern enum honeycomb_e D_8037DDC0; // honeycomb.c: pending uid for the next spawned honeycomb
+extern u8 D_8037DDF0;               // mumbo.c: the transformation this skull's Mumbo casts
 }
 
 // The honeycomb is out, or spawned and yet to take its uid.
@@ -168,6 +169,11 @@ bool Anchor_ScopedFlagExcluded(s32 space, s32 index) {
     if (space == ANCHOR_FLAGSPACE_MAP_SPECIFIC && gsworld_getMap() == MAP_7_TTC_TREASURE_TROVE_COVE &&
         (index == TTC_SPECIFIC_FLAG_5_CLAM_FIRST_MEET_TEXT_SHOWN ||
          index == TTC_SPECIFIC_FLAG_7_NIPPER_FIRST_MEET_TEXT_SHOWN || index == 8 || index == 9 || index == 0xA)) {
+        return true;
+    }
+    // The Black Snippets' announcement and defeat (flags 0/1).
+    if (space == ANCHOR_FLAGSPACE_MAP_SPECIFIC && gsworld_getMap() == MAP_A_TTC_SANDCASTLE &&
+        (index == 0 || index == 1)) {
         return true;
     }
     // FP xmas tree star minigame (flags 2/3): per-player, kept local; result syncs via ANCHOR_PUZZLE_FP_TREE_ICE.
@@ -930,6 +936,17 @@ void Anchor::RegisterHooks() {
         auto ev = reinterpret_cast<OnTimedJiggyExpired*>(event);
         SpawnJiggy_Remove(ev->jiggyId);
         Anchor::GetInstance()->SendPacket_JiggyExpired((s16)ev->jiggyId);
+    });
+
+    // A teammate's payment that lands after Mumbo has loaded clears his price. A randomizer file doesn't spend tokens.
+    COND_ID_HOOK(ShouldActorUpdate, ACTOR_7_MUMBO, EVENT_PRIORITY_NORMAL, isConnected, [](IEvent* event) {
+        Actor* mumbo = ((ShouldActorUpdate*)event)->actor;
+        if (!IS_RANDO && mumbo->volatile_initialized && mumbo->unk38_31 != 0 && D_8037DDF0 != TRANSFORM_7_WISHWASHY &&
+            fileProgressFlag_get(
+                (enum file_progress_e)(FILEPROG_90_PAID_TERMITE_COST + D_8037DDF0 - TRANSFORM_2_TERMITE))) {
+            mumbo->unk38_31 = 0;
+            mumbo->unk38_0 = true;
+        }
     });
 
     COND_HOOK(OnSaveFileSave, EVENT_PRIORITY_NORMAL, isConnected,

@@ -4,14 +4,7 @@
 #include "functions.h"
 #include "variables.h"
 
-
-
-typedef struct{
-    ActorMarker *jiggyMarker;
-    s32 spawnedZubbaCount;
-    s32 zubbasDefeated;
-    f32 unkC; // time related
-}ActorLocal_CCW_160;
+#include "zubbahoneylump.h"
 
 void chZubbaFight_setState(Actor *this, s32 next_state);
 void chZubbaFight_update(Actor *this);
@@ -22,14 +15,6 @@ ActorInfo chZubbaHoneyLump = {
     0x0, NULL,
     chZubbaFight_update, NULL, actor_draw,
     0, 0, 0.0f, 0
-};
-
-enum chZubbaFight_State_e {
-    CH_ZUBBA_FIGHT_STATE_0_NOT_INIT,
-    CH_ZUBBA_FIGHT_STATE_1_IDLE,
-    CH_ZUBBA_FIGHT_STATE_2_DIALOG,
-    CH_ZUBBA_FIGHT_STATE_3_FIGHT,
-    CH_ZUBBA_FIGHT_STATE_4_FIGHT_COMPLETE
 };
 
 #define NUM_OF_ZUBBAS_TO_DEFEAT    10

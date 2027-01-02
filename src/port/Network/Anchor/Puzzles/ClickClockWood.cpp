@@ -12,6 +12,7 @@ extern "C" {
 #include "CCW/ch/gnawtyboulder.h"
 #include "CCW/ch/outsideautumnnabnut.h"
 #include "CCW/ch/seasonswitchdoors.h"
+#include "CCW/ch/zubbahoneylump.h"
 #include "CCW/eyrie_baby.h"
 
 void chAutumnOutsideNabnut_setState(Actor* self, s32 next_state);
@@ -226,6 +227,23 @@ void AnchorPuzzles_RegisterClickClockWood(bool connected) {
 
     COND_ID_HOOK(ShouldActorUpdate, ACTOR_298_ZUBBA_DOOR_SUMMER, EVENT_PRIORITY_NORMAL, connected, ZubbaDoorUpdate);
     COND_ID_HOOK(ShouldActorUpdate, ACTOR_29A_ZUBBA_DOOR_AUTUMN, EVENT_PRIORITY_NORMAL, connected, ZubbaDoorUpdate);
+
+    // A teammate took the Zubbas' jiggy: the lump lets go of its marker, which another actor may hold now.
+    COND_ID_HOOK(ShouldActorUpdate, ACTOR_299_ZUBBA_HONEY_LUMP, EVENT_PRIORITY_NORMAL, connected, [](IEvent* event) {
+        auto* ev = (ShouldActorUpdate*)event;
+        Actor* lump = ev->actor;
+        auto* local = (ActorLocal_CCW_160*)&lump->local;
+        if (!lump->volatile_initialized || local->jiggyMarker == NULL || (uintptr_t)local->jiggyMarker == 1 ||
+            !jiggyscore_isCollected(JIGGY_4C_CCW_ZUBBAS)) {
+            return;
+        }
+        local->jiggyMarker = NULL;
+        // Set-up despawns an idle lump once the jiggy is collected.
+        if (lump->state == CH_ZUBBA_FIGHT_STATE_1_IDLE) {
+            marker_despawn(lump->marker);
+            *ev->should = false;
+        }
+    });
 
     // A teammate opened the whipcrack room: ours opens too, not just when it next spawns.
     COND_ID_HOOK(ShouldActorUpdate, ACTOR_2E7_WHIPCRACK_ROOM_DOOR, EVENT_PRIORITY_NORMAL, connected, [](IEvent* event) {
