@@ -155,7 +155,7 @@ void chGnawtySummer_update(Actor *this) {
     
     if (this->state == CH_GNAWTY_SUMMER_STATE_3_RUNNING) {
         actor_update_func_80326224(this);
-        if (0.99 < (f64) this->unk48) {
+        if (0.99 < (f64) this->pathFraction) {
             chGnawtySummer_setState(this, CH_GNAWTY_SUMMER_STATE_4_DESPAWN);
         }
     }

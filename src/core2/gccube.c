@@ -1296,17 +1296,17 @@ Actor * actor_spawnWithYawOnPath_s32(enum actor_e arg0, s32 position[3], s32 yaw
         tmp = cubeList_findNextPathPoint(arg3);
         if(tmp != NULL){
             nodeprop_getPosition_s32(tmp, sp34);
-            actor->unk44_14 = func_80341D5C(position, sp34);
+            actor->pathIndex = glspline_findPathWithSegment_s32(position, sp34);
         }
         else{
-            actor->unk44_14 = func_80341C78(position);
+            actor->pathIndex = glspline_findPathWithKnotAt_s32(position);
         }
-        if(!(actor->unk44_14  < 0)){
+        if(!(actor->pathIndex  < 0)){
             sp28[0] = (f32)position[0];
             sp28[1] = (f32)position[1];
             sp28[2] = (f32)position[2];
-            actor->unk48 = func_803243D0(func_80342038(actor->unk44_14), sp28);
-            actor->marker->unk2C_2 = true;
+            actor->pathFraction = func_803243D0(func_80342038(actor->pathIndex), sp28);
+            actor->marker->onPath = true;
         }
     }
     return actor;

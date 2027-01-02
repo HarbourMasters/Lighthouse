@@ -784,7 +784,7 @@ void Collider_Update(Actor* self) {
     }
     std::memcpy(self->position, moneybags->position, sizeof(self->position));
     self->pitch = moneybags->pitch;
-    self->unk6C = moneybags->unk6C;
+    self->pitch_ideal = moneybags->pitch_ideal;
     self->yaw = moneybags->yaw;
     self->yaw_ideal = moneybags->yaw_ideal;
     self->roll = moneybags->roll;

@@ -240,7 +240,7 @@ static void __chBlubber_updateFunc(Actor *this){
 
 static void __chBlubber_update2Func(Actor *this){
     func_80343DEC(this);
-    if(0.99 <= this->unk48){
+    if(0.99 <= this->pathFraction){
 //      func_8028F918(0);
 //      timed_exitStaticCamera(0.0f);
         if(EventSystem_Should(VB_PLAY_PUZZLE_CUTSCENE, true, this)){

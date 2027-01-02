@@ -127,7 +127,7 @@ void __chScarfSled_func_80386630(Actor *this){
         player_setIdealRotation(sp64);
     }//L80386724
 
-    if(1.0 == this->unk48){
+    if(1.0 == this->pathFraction){
 //      mapSpecificFlags_set(1, true);
         if(EventSystem_Should(VB_FP_SCARF_SLED_RIDER, true, this)) mapSpecificFlags_set(1, true);
 //      FUNC_8030E624(SFX_103_FLOTSAM_DEATH, 1.0f, 30000);

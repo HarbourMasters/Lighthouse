@@ -138,7 +138,7 @@ typedef struct actorMarker_s{
     u32         actrArrayIdx:11; //unk2C
     u32         pitch:9;
     u32         roll:9;
-    u32         unk2C_2:1;
+    u32         onPath:1;
     u32         unk2C_1:1;
     u32         collidable:1;
     ActorFreeFunc actorFreeFunc;
@@ -203,11 +203,11 @@ typedef struct actor_s{
     u32 enemyArea:7;
     u32 unk10_18:6;
     u32 unk10_12:4; // number of defeated enemies in SM attack tutorial
-    u32 unk10_8:1;
-    u32 unk10_7:1;
-    u32 unk10_6:2;
-    u32 unk10_4:1;
-    u32 unk10_3:2;
+    u32 yawFromWaypoint:1;
+    u32 pitchFromWaypoint:1;
+    u32 pathAnimMode:2;
+    u32 facesPlayer:1;
+    u32 turnSpeed:2;
     u32 unk10_1:1;
     u32 is_bundle:1;
     AnimCtrl *anctrl;
@@ -216,8 +216,8 @@ typedef struct actor_s{
     f32 actor_specific_1_f; //used in cheggs
     TUPLE(f32, velocity);
     u32  unk38_31:10; // hit count for jinjo base in fight
-    u32  unk38_21:9;
-    u32  unk38_13:9;
+    u32  blendYawTo:9;
+    u32  blendYawFrom:9;
     u32  stored_anctrl_playbackType_:3; //anctrlPlaybackType
     u32  unk38_0:1;
     u32 unk3C;
@@ -225,13 +225,13 @@ typedef struct actor_s{
     u32 unk44_31:8; // sfxsource idx
 //  u32 modelCacheIndex:10; //modelCacheIndex
     u32 modelCacheIndex:11; // [port] fits romhack actor ids up to 0x7FF, with unk44_0's bit
-    s32 unk44_14:10;
+    s32 pathIndex:10;
     u32 despawn_flag:1;
     u32 unk44_2:1; // is set, when actors created inside Cube?
-    u32 unk44_1:1; // only used by blubber?
+    u32 pathHeadingSet:1; // only used by blubber?
 //  u32 unk44_0:1; // unused
-    f32 unk48; //used in chlmonkey (chimpy)
-    f32 unk4C;
+    f32 pathFraction; //used in chlmonkey (chimpy)
+    f32 pathSpeed;
     /* 0x50 */ f32 yaw; //0x50
     f32 unk54; //0x54
     u32 anctrl_asset_id: 15; // animation asset id (enum asset_id)
@@ -243,11 +243,11 @@ typedef struct actor_s{
     f32 lifetime_value; // actor lifetime?
     f32 yaw_ideal; //0x64
     f32 pitch;//0x68
-    f32 unk6C;
-    f32 unk70;
-    f32 unk74;
-    u32 unk78_31:9;
-    u32 unk78_22:9;
+    f32 pitch_ideal;
+    f32 blendStart;
+    f32 blendEnd;
+    u32 blendPitchFrom:9;
+    u32 blendPitchTo:9;
     u32 secondaryId:12; //default_spawn_yaw?
     u32 stored_anctrl_forwards:1; //animCtrlDirection
     u32 stored_anctrl_smoothTransistion:1; //animCtrlSmoothTransition
@@ -275,7 +275,7 @@ typedef struct actor_s{
     u32 unkF4_27:1; //saved marker->propPtr->unk8_2
     u32 unkF4_26:1; //saved marker->unk2C_1
     u32 stored_marker_collidable:1; //saved marker->collidable
-    u32 unkF4_24:2;
+    u32 blendFlags:2;
     u32 unkF4_22:1;
     u32 initialized:1; //unkF4_21;
     u32 unkF4_20:12;
@@ -306,7 +306,7 @@ typedef struct actor_s{
     void (* unk130)(struct actor_s *);
     bk_vector(AnSeqElement) **unk134; //bk_vector<AnSeqElement> //saved marker->dieFunc
     u32 unk138_31:1;
-    u32 unk138_30:1;
+    u32 autoTurnSpeed:1;
     u32 unk138_29:1;
     u32 unk138_28:1;
     u32 unk138_27:2;
@@ -320,10 +320,10 @@ typedef struct actor_s{
     u32 unk138_9:1;
     u32 unk138_8:1; // set to one by ACTOR_FLAG_UNKNOWN_18, which no actor seems to use
     u32 unk138_7:4;
-    u32 unk138_3:4;
+    u32 pathMusicCue:4;
     ActorFreeFunc backupFreeFunc; // saved marker->actorFreeFunc
-    f32 unk140;
-    f32 unk144;
+    f32 blendSpeedFrom;
+    f32 blendSpeedTo;
     SkeletalAnimation *unk148;
     void *unk14C[2];
     // void *unk150;

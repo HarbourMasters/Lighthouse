@@ -153,7 +153,7 @@ void ActorHooks_EnableHumanoidBaddies() {
         const bool hood = baddie->actor_info->modelId == ASSET_52C_MODEL_GRUBLIN_HOOD;
         *should = false;
         // The byte vanilla packs unk10_12 into, read one bit low: twice the yaw count, plus unk10_8
-        baddie->unk10_12 = ((local->yaw << 1) | baddie->unk10_8) & 0xF;
+        baddie->unk10_12 = ((local->yaw << 1) | baddie->yawFromWaypoint) & 0xF;
         if (hood) {
             subaddie_set_state_with_direction(baddie, 4, 2.8f, 1);
         } else {

@@ -187,8 +187,8 @@ void subaddie_set_state_with_direction(Actor * actor, s32 myAnimId, f32 anim_sta
 
 // --- core2/spline_pathfollow.c ---
 struct56s *func_80342038(s32 indx);
-struct56s *func_80341EF0(f32 arg0[3]);
-struct56s *func_80341F64(s32 arg0);
+struct56s *glspline_getPathWithKnotAt(f32 arg0[3]);
+struct56s *glspline_getPathFromActorId(s32 arg0);
 struct56s *func_80343F00(s32 indx, f32 arg1[3]);
 
 // --- core2/collision/polydetect.c ---
@@ -2365,12 +2365,12 @@ void func_803151D0(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 
 // --- core2/spline_pathfollow.c ---
 void func_80344040(Actor *self);
-int func_80343D50(Actor *self, s32 arg1, s32 arg2, s32 arg3);
-s32 func_80341C78(s32 arg0[3]);
-s32 func_80341D5C(s32 arg0[3], s32 arg1[3]);
-s32 func_80341F2C(s32 arg0);
-s32 func_80343654(Actor *self);
-void func_803411B0(void);
+int glspline_updateActor(Actor *self, s32 arg1, s32 arg2, s32 arg3);
+s32 glspline_findPathWithKnotAt_s32(s32 arg0[3]);
+s32 glspline_findPathWithSegment_s32(s32 arg0[3], s32 arg1[3]);
+s32 glspline_findPathFromActorId(s32 arg0);
+s32 glspline_getHeadingFlags(Actor *self);
+void glspline_buildPaths(void);
 void func_80341A54(void);
 void glspline_defrag(void);
 
@@ -2996,7 +2996,7 @@ void sfxInstruments_func_8033543C(Struct81s *arg0);
 void func_8033F7F0(u8 indx, Gfx **gfx, Mtx **mtx, Vtx **vtx);
 
 // --- core2/spline_pathfollow.c ---
-s32 func_80341EC4(f32 arg0[3]);
+s32 glspline_findPathWithKnotAt(f32 arg0[3]);
 
 // --- core2/vtx/normalset.c ---
 void func_8034CF6C(void *arg0);

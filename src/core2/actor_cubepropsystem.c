@@ -1366,7 +1366,7 @@ ActorMarker * marker_init(s32 *pos, MarkerDrawFunc draw_func, int arg2, int mark
     marker->yaw = 0;
     marker->pitch =  0;
     marker->roll = 0;
-    marker->unk2C_2 = 0;
+    marker->onPath = 0;
     marker->unk2C_1 = 0;
     marker->collidable = true;
     marker->unk3E_0 = 0; 

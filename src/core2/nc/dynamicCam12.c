@@ -258,7 +258,7 @@ void func_802C16CC(s32 arg0) {
                 ml_vec3f_copy(D_8037DBE0.unkC, camera_position);
                 D_8037DBE0.unk18 = 0.0f;
                 D_8037DBE0.unk28 = sp38;
-                D_8037DBE0.unk0 = func_80341EC4(player_or_node_position);
+                D_8037DBE0.unk0 = glspline_findPathWithKnotAt(player_or_node_position);
                 D_8037DBE0.unk8 = func_803243D0(func_802C0EC0(), camera_position);
                 D_8037DBE0.unk8 = func_802453DC(func_802C0EC0(), D_8037DBE0.unk8, camera_position, baMarker_8028D694() | 0x1E0000);
                 D_8037DBE0.unk2C = 1;

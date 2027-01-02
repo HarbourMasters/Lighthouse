@@ -64,7 +64,7 @@ Actor *func_80388740(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx){
             || this->state == 6
             || this->state == 8
         ){
-            if(this->unk4C != 0.0f && (globalTimer_getTime() & 1)){
+            if(this->pathSpeed != 0.0f && (globalTimer_getTime() & 1)){
                 if(-2.0 < this->roll){
                     vec3fArray_get_vec3f(func_80329934(), 6, sp2C);
                     particleEmitter_setPosition(local->unk0, sp2C);
@@ -290,7 +290,7 @@ void func_803890DC(Actor *this, u8 arg1){
         : (dyaw < -180.0f) ? 360.0f + dyaw 
         : dyaw;
 
-    this->roll += (2.0*dyaw)*(this->unk4C / f16);
+    this->roll += (2.0*dyaw)*(this->pathSpeed / f16);
 
     this->roll = (26.0f < this->roll)  ?  26.0f
                : (this->roll < -26.0f) ? -26.0f
@@ -336,24 +336,24 @@ void func_803893E4(Actor *this, f32 arg1, u8 arg2){
 
     func_80343DEC(this);
     if(this->state == 7){
-        this->unk4C += ((f32)D_80392F20[1] - this->position_y)*0.02;
+        this->pathSpeed += ((f32)D_80392F20[1] - this->position_y)*0.02;
     }
     else{
-        this->unk4C += ((f32)D_80392F20[1] - this->position_y)*0.03 + sp28*maSlalom_compareBoggyToPlayer(this->position);
+        this->pathSpeed += ((f32)D_80392F20[1] - this->position_y)*0.03 + sp28*maSlalom_compareBoggyToPlayer(this->position);
     }
 
-    if(this->unk4C < sp30){
-        this->unk4C = sp30;
+    if(this->pathSpeed < sp30){
+        this->pathSpeed = sp30;
     }
-    if(sp2C < this->unk4C){
-        this->unk4C = sp2C;
+    if(sp2C < this->pathSpeed){
+        this->pathSpeed = sp2C;
     }
 
     if((u8)arg2 == 2 && player_movementGroup() != BSGROUP_6_TURBO_TALON_TRAINERS){
-        this->unk4C = 1200.0f;
+        this->pathSpeed = 1200.0f;
     }
 
-    local->unk8 = ((this->unk4C - sp30)/(sp2C - sp30))*(0.6000000000000001) + 0.7;
+    local->unk8 = ((this->pathSpeed - sp30)/(sp2C - sp30))*(0.6000000000000001) + 0.7;
     func_803890DC(this, (u8)(arg2));
 }
 
@@ -423,17 +423,17 @@ void func_803896FC(Actor *this){
         SPAWNQUEUE_ADD_0(func_803895E0);
         if(jiggyscore_isCollected(JIGGY_30_FP_BOGGY_2)){
             local->unk19 = 2;
-            this->unk4C = 900.0f;
+            this->pathSpeed = 900.0f;
         }
         else if(jiggyscore_isSpawned(JIGGY_30_FP_BOGGY_2)){
             local->unk19 = 1;
             this->unk38_31 = 2;
-            this->unk4C = 600.0f;
+            this->pathSpeed = 600.0f;
             subaddie_set_state_with_direction(this, 11, 0.0001f, 1);
         }
         else{
             local->unk19  = 1;
-            this->unk4C = 600.0f;
+            this->pathSpeed = 600.0f;
             mapSpecificFlags_set(4, true);
         }
     }//L803898CC
@@ -533,11 +533,11 @@ void func_803896FC(Actor *this){
 
         case 8:// L80389D84
             func_80343DEC(this);
-            if(this->unk4C < 740.0f){
-                this->unk4C += 10.0f;
+            if(this->pathSpeed < 740.0f){
+                this->pathSpeed += 10.0f;
             }
-            else if(740.0f < this->unk4C) {
-                this->unk4C -= 10.0f;
+            else if(740.0f < this->pathSpeed) {
+                this->pathSpeed -= 10.0f;
             }
             func_803890DC(this, local->unk19);
             func_80388F90(this);
@@ -549,7 +549,7 @@ void func_803896FC(Actor *this){
 
         case 9:// L80389E48
             func_803893E4(this, sp58, local->unk19);
-            if(this->unk48 < 0.99999999999){
+            if(this->pathFraction < 0.99999999999){
                 func_80388F90(this);
             }
             if(actor_animationIsAt(this, 0.9999f)){
@@ -559,7 +559,7 @@ void func_803896FC(Actor *this){
 
         case 10:// L80389EB4
             func_803893E4(this, sp58, local->unk19);
-            if(this->unk48 < 0.99999999999){
+            if(this->pathFraction < 0.99999999999){
                 func_80388F90(this);
             }
 

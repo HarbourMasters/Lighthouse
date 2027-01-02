@@ -56,7 +56,7 @@ void func_803876A4(Actor *this){
 void func_803876F8(Actor *this){
     this->marker->propPtr->unk8_3 = false;
     subaddie_set_state_with_direction(this, 5, 0.0001f, 1);
-    this->unk48 = 0.0f;
+    this->pathFraction = 0.0f;
     func_80343DEC(this);
 }
 
@@ -66,7 +66,7 @@ void func_80387754(ActorMarker *this_marker, ActorMarker *other_marker){}
 
 void func_80387760(ActorMarker *marker){
     Actor *other = func_80328230(ACTOR_C8_BOGGY_2, D_80391BD4, D_80391BE0);
-    other->unk4C = 1.0f;
+    other->pathSpeed = 1.0f;
     func_80343DEC(other);
 }
 
@@ -194,7 +194,7 @@ void func_8038794C(Actor *this){
             func_80343DEC(this);
 //          func_8028FC8C(this->position);
             if(EventSystem_Should(VB_PLAY_PUZZLE_CUTSCENE, true, this)) func_8028FC8C(this->position);
-            if(0.99 <= this->unk48){
+            if(0.99 <= this->pathFraction){
                 if(EventSystem_Should(VB_PLAY_PUZZLE_CUTSCENE, true, this)){
                     func_8028F918(0);
                     func_80324CD8(0.0f);

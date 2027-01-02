@@ -193,12 +193,12 @@ void func_8038E4DC(Actor *this){
     func_802D3D74(this);
     if(!this->initialized){
         this->initialized = true;
-        this->unk1C[0] = this->unk48;
+        this->unk1C[0] = this->pathFraction;
     }
     if(!this->volatile_initialized){
         this->volatile_initialized = true;
         if(gsworld_getExit() == 3){
-            if(0.65 < this->unk48 && this->unk48 < 0.95){
+            if(0.65 < this->pathFraction && this->pathFraction < 0.95){
                 func_80343E20(0x6a, 0x7ff8, 0.32842f, 0x34);
             }
         }
@@ -212,9 +212,9 @@ void func_8038E4DC(Actor *this){
     
     if(!mapSpecificFlags_get(3)) return;
     
-    sp24 = this->unk48;
+    sp24 = this->pathFraction;
     func_8038E430(this);
-    if(this->unk48 < sp24){
+    if(this->pathFraction < sp24){
         mapSpecificFlags_set(3, false);
         mapSpecificFlags_set(4, false);
     }

@@ -378,7 +378,7 @@ void chPurpleTeehee_update(Actor *this){
         case CH_PURPLE_TEEHEE_STATE_6_DIE: //L8035BFD4
             if(func_8035BC5C(this, 0, -7)){
                 this->unk58_0 = false;
-                this->unk48 = 0.0f;
+                this->pathFraction = 0.0f;
                 func_80343DEC(this);
                 if(this->unk38_0){
                     marker_despawn(this->marker);

@@ -115,7 +115,7 @@ void func_8038B900(Actor *this){
 
         if(this->state == CH_SNORKEL_STATE_3_DESPAWN){
             actor_update_func_80326224(this);
-            if(0.99 < this->unk48){   
+            if(0.99 < this->pathFraction){   
                 mapSpecificFlags_set(RBB_MAIN_SPECIFIC_FLAG_4_ANCHOR_LIFTING, false);
                 marker_despawn(this->marker);
             }

@@ -286,7 +286,7 @@ void gsworld_set(enum map_e map, s32 exit, bool reload) {
     func_8030C740();
     gcdialog_init();
     mapSpecificFlags_clearAll();
-    func_803411B0();
+    glspline_buildPaths();
     spawnQueue_reset();
     leveloverlay_initCallback_NotFP();
     player_spawnAtMapExit();

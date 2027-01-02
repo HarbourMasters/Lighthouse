@@ -190,7 +190,7 @@ void func_80350174(void) {
 
     
     for(i = 0x31; i < 0x36; i++){
-        if (func_80341F64(i))
+        if (glspline_getPathFromActorId(i))
              break;
     }
     if(i >= 0x36){
@@ -207,7 +207,7 @@ void func_80350174(void) {
     D_80386150.unk18 = D_80386150.unk14;
     D_80386150.unk1C = (Struct_core2_C89C0_0 *)((uintptr_t)D_80386150.unk14 + 2*sizeof(Struct_core2_C89C0_0));
     for(i = 0x31; i < 0x36; i++){
-        temp_v0_3 = func_80341F2C(i);
+        temp_v0_3 = glspline_findPathFromActorId(i);
         if (temp_v0_3 >= 0)
              func_8034FDA0(temp_v0_3);
     }

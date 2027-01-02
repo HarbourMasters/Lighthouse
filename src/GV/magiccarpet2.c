@@ -47,7 +47,7 @@ Actor *chmagiccarpet2_draw(ActorMarker *this_marker, Gfx **gfx, Mtx **mtx, Vtx *
         this = actor_draw(this_marker, gfx, mtx, vtx);
         
         if( this->unk54 == 0.0f
-            && this->unk48 != this->unk1C[1]
+            && this->pathFraction != this->unk1C[1]
             && this_marker->unk14_21
             && subaddie_playerIsWithinSphereAndActive(this, 3000)
         ){
@@ -92,7 +92,7 @@ void chmagiccarpet2_update(Actor *this){
     if(this->partnerActor)
         sp24 = subaddie_getLinkedActor(this);
 
-    this->unk1C[1] = this->unk48;
+    this->unk1C[1] = this->pathFraction;
 
     switch(code7FF0_getMagicCarpetState(this, CHMAGICCARPET2_STATE_3_UNK))
     {

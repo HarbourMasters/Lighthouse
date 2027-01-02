@@ -56,7 +56,7 @@ void func_80323240(struct56s *arg0, f32 arg1, f32 arg2[3]){
     else if(1.0f < arg1)
         arg1 = 1.0f;
 
-    func_80341180(arg1, arg0->unk0, 3, arg0->unk8[0], arg2);
+    func_80341180(arg1, arg0->knotCount, 3, arg0->knots[0], arg2);
 }
 
 f32 func_803232AC(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4) {
@@ -92,15 +92,15 @@ f32 func_803233F8(struct56s *arg0) {
 
     var_f22 = 0.005f;
     var_f24 = 0.0f;
-    temp_s0 = arg0->unk0;
-    var_a0 = arg0->unk8[0];
+    temp_s0 = arg0->knotCount;
+    var_a0 = arg0->knots[0];
     do{
         temp_f26 = var_f24;
         var_f24 = func_803232AC(var_a0, 0.0f, 1.0f, temp_s0, var_f22);
         var_f22 *= 0.75;
     }
     while((2e-05 < var_f22) && (mlAbsF(var_f24 - temp_f26) > 0.5));
-    arg0->unk4 = (s32) var_f24;
+    arg0->length = (s32) var_f24;
     return var_f24;
 }
 
@@ -108,8 +108,8 @@ f32 func_803234FC(struct56s *arg0, f32 arg1, f32 arg2) {
     s32 var_a3;
     f32 *var_a0;
 
-    var_a3 = arg0->unk0;
-    var_a0 = arg0->unk8[0];
+    var_a3 = arg0->knotCount;
+    var_a0 = arg0->knots[0];
     return func_803232AC(var_a0, arg1, arg2, var_a3, 0.0001f);
 }
 
@@ -118,8 +118,8 @@ f32 func_80323540(struct56s *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 *var_a0;
     f32 temp_f8;
 
-    var_a3 = arg0->unk0;
-    var_a0 = arg0->unk8[0];
+    var_a3 = arg0->knotCount;
+    var_a0 = arg0->knots[0];
     temp_f8 = (arg2 - arg1) / arg3;
     return func_803232AC(var_a0, arg1, arg2, var_a3, temp_f8);
 }
@@ -130,8 +130,8 @@ f32 func_8032358C(struct56s *arg0, f32 arg1[3]) {
     f32 (*i_ptr)[3];
     f32 (*end)[3];
 
-    count = arg0->unk0;
-    i_ptr = arg0->unk8;
+    count = arg0->knotCount;
+    i_ptr = arg0->knots;
     end = i_ptr + count;
     for( i = 0; i_ptr != end; i_ptr++, i++){
         if( ((*i_ptr)[0] == arg1[0]) && ((*i_ptr)[1] == arg1[1]) && ((*i_ptr)[2] == arg1[2])) {
@@ -148,8 +148,8 @@ f32 func_803237E8(struct56s *arg0) {
     f32 (*i_ptr)[3];
     f32 (*end)[3];
 
-    count = arg0->unk0;
-    i_ptr = arg0->unk8;
+    count = arg0->knotCount;
+    i_ptr = arg0->knots;
     end = i_ptr + count - 1;
     for( i = 0; i_ptr != end; i_ptr++, i++){
         if( ((*i_ptr)[0] == (*end)[0]) && ((*i_ptr)[1] == (*end)[1]) && ((*i_ptr)[2] == (*end)[2])) {
@@ -265,8 +265,8 @@ f32 func_80323F74(struct56s * arg0, f32 arg1, f32 arg2) {
     f32 *sp28;
     f32 dt, advance, result;
 
-    sp2C = arg0->unk0;
-    sp28 = arg0->unk8[0];
+    sp2C = arg0->knotCount;
+    sp28 = arg0->knots[0];
     dt = time_getDelta();
     advance = dt * arg2;
     result = func_80323A48(sp28, sp2C, arg1, advance, func_803237E8(arg0));
@@ -292,8 +292,8 @@ f32 func_80323FDC(struct56s *arg0, f32 arg1, f32 arg2, s32 *arg3) {
 f32 func_80324078(struct56s *arg0, f32 arg1, f32 arg2) {
     s32 sp24;
 
-    sp24 = arg0->unk0;
-    return func_80323A48(arg0->unk8[0], sp24, arg1, (f32) (arg2 * (1.0/30.0)), func_803237E8(arg0));
+    sp24 = arg0->knotCount;
+    return func_80323A48(arg0->knots[0], sp24, arg1, (f32) (arg2 * (1.0/30.0)), func_803237E8(arg0));
 }
 
 f32 func_803240E0(struct56s *arg0, f32 arg1, f32 arg2, bool *arg3) {
@@ -319,8 +319,8 @@ void func_8032417C(struct56s *arg0, f32 arg1, f32 arg2[3], f32 arg3[3]) {
     f32 sp50[3];
     f32 sp44[3];
 
-    sp64 = arg0->unk0;
-    sp60 = arg0->unk8[0];
+    sp64 = arg0->knotCount;
+    sp60 = arg0->knots[0];
 
     if ((arg1 + 0.0001) >= 1.0) {
         arg1 -= 0.0001;

@@ -186,10 +186,10 @@ void chjiggy_update(Actor *this) {
                         break;
 
                     case JIGGY_36_LAIR_TTC_WITCH_SWITCH:
-                        this->unk44_14 = func_80341F2C(0x20A);
-                        this->unk48 = 0.0f;
-                        this->unk4C = 300.0f;
-                        this->marker->unk2C_2 = 1;
+                        this->pathIndex = glspline_findPathFromActorId(0x20A);
+                        this->pathFraction = 0.0f;
+                        this->pathSpeed = 300.0f;
+                        this->marker->onPath = 1;
                         this->unk54 = 0.0f;
                         func_80343DEC(this);
                         chjiggy_updateRotation(this);

@@ -68,10 +68,10 @@ void func_802CD8C0(Actor *this){
         }
     }//L802CDA00
 
-    if(func_80343D50(this, func_80343654(this) + 1, 20, 20)){
+    if(glspline_updateActor(this, glspline_getHeadingFlags(this) + 1, 20, 20)){
         func_802CDAC4(this);
-        if(1.0 == this->unk48){
-            this->marker->unk2C_2 = 0;
+        if(1.0 == this->pathFraction){
+            this->marker->onPath = 0;
             if(*(s32*)this->unkBC)
                 func_8028F918(0);
             if(gsworld_getMap() == MAP_8E_GL_FURNACE_FUN){
