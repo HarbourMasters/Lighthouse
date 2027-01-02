@@ -86,6 +86,8 @@ void Ship_RefuseGameStart(Actor* actor, s32 gameNumber) {
     coMusicPlayer_playMusic(COMUSIC_2C_BUZZER, 22000);
     if (gameNumber == 0) { // CH_GAME_SELECT_SAVEFILE_0_BED
         func_802C75A0(actor, 1);
+        func_802C74F4(actor, 0, 1.0f);
+        func_802C74F4(actor, 1, 1.0f);
     }
     const bool chair = gameNumber == 1; // CH_GAME_SELECT_SAVEFILE_1_GAMING_CHAIR
     if (EventSystem_Should(VB_GAMESELECT_FILE_EXTRAS, chair, actor)) {
