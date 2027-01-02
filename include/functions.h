@@ -1290,6 +1290,7 @@ void func_80290108(void);
 // --- core2/ba/ba_eyemouth_data.c ---
 void func_802C7318(Actor *actor);
 void func_802C7478(Actor *actor);
+void func_802C74F4(Actor *actor, s32 arg1, f32 arg2);
 void func_802C75A0(Actor *actor, s32 arg1);
 void func_802C79C4(void);
 
