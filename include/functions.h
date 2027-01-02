@@ -85,7 +85,6 @@ NodeProp *codeA5BC0_getPropNodeAtIndex(Cube *cube, s32 prop_index);
 ActorMarker *func_8032FBE4(f32 *pos, MarkerDrawFunc arg1, int arg2, enum asset_e model_id);
 ActorMarker *marker_init(s32 *pos, MarkerDrawFunc draw_func, int arg2, int marker_id, int arg4);
 BKModelBin *  func_80330DE4(ActorMarker *marker);
-BKModelBin *marker_loadModelBin(ActorMarker *marker);
 BKVertexList *func_80330C74(Actor *actor);
 Prop *func_8032F528(void);
 void marker_callCollisionFunc(ActorMarker *, ActorMarker *, enum marker_collision_func_type_e);
@@ -403,7 +402,6 @@ void func_8030DFF0(u8, s32);
 void func_8030E04C(u8, f32, f32, f32);
 void func_8030E0FC(u8, f32, f32, f32);
 void sfxSource_func_8030E2C4(u8);
-void sfxSource_func_8030E2C4(u8 indx);
 void func_8030E4E4(enum sfx_e uid);
 void gcsfx_playAtSampleRate(enum sfx_e uid, s32 sample_rate);
 void gcsfx_play(enum sfx_e uid);
@@ -617,7 +615,6 @@ void CC_func_80387D4C(void);
 
 // OS function prototypes
 extern uintptr_t osVirtualToPhysical(void *addr);
-extern void *osPhysicalToVirtual(uintptr_t addr);
 
 // GBI function prototypes
 void gSPSegment(void* value, int segNum, uintptr_t target);
@@ -690,12 +687,9 @@ void maClankerRings_update(void);
 int CC_func_80388CA0(void);
 void maClanker_raiseClankerCutscene(void);
 void maClanker_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
-void CC_func_80388F4C(void);
 void func_80388B4C(f32 arg0[3]);
 void func_80388B78(f32 arg0[3], f32 arg1[3]);
 void func_80388BBC(f32 arg0[3], f32 arg1[3]);
-void func_80388CB4(void);
-void func_80388D54(void);
 void maClanker_playScrewNoise(s32 arg0);
 void maClanker_defrag(void);
 void maClanker_release(void);
@@ -799,8 +793,6 @@ void func_80386608(void);
 
 // --- GV/gv_helpers.c ---
 s32 func_8038E178(void);
-s32 func_8038E184(void);
-void func_8038E140(void);
 void func_8038E18C(void);
 
 // --- GV/matchinggame.c ---
@@ -1116,7 +1108,6 @@ void cube_free(Cube *cube);
 void cube_sortAbsolute(Cube *cube);
 void cube_sortRelative(Cube *cube);
 void func_8032D3A8(void);
-void func_8032D3D8(Gfx **gdl, Mtx **mptr, Vtx **vptr);
 void core2_A5BC0_drawScreenOverlayMarkers(Gfx **gdl, Mtx **mptr, Vtx **vptr);
 void func_8032E070(void);
 void func_8032EE2C(s32 arg0[3], s32 arg1, s32 arg2);
@@ -1199,8 +1190,6 @@ void func_80361DC4(Actor *self);
 void func_80361E10(Actor *self);
 void func_80361E9C(Actor *self);
 void func_80361EE0(Actor *self);
-
-// --- core2/anim/animtexturecache.c ---
 
 // --- core2/anim/bonetransformlist.c ---
 void boneTransformList_getBoneScale(BoneTransformList *self, s32 bone_id, f32 scale[3]);
@@ -1415,9 +1404,6 @@ void func_8028E84C(f32 arg0[3]);
 void func_8028E964(f32 pos[3]);
 void func_8028E9C4(s32 arg0, f32 arg1[3]);
 void func_8028EF28(f32 arg0[3]);
-void func_8028F010(enum actor_e actor_id);
-void func_8028F030(enum actor_e actor_id);
-void func_8028F050(enum actor_e actor_id);
 void func_8028F784(bool arg0);
 void func_8028F7C8(bool arg0);
 void func_8028F7F4(s32 arg0, s32 arg1);
@@ -1475,9 +1461,6 @@ void baModel_update(void);
 void baModel_updateModel(void);
 
 // --- core2/ba/playermodel.c ---
-s32 func_802985F0(void);
-void func_802986D0(void);
-void func_80298700(void);
 void playerModel_set(void);
 void playerModel_free(void);
 enum asset_e playerModel_get(void);
@@ -2064,10 +2047,6 @@ void func_80344C80(void);
 void func_80344E7C(u8 index, f32 dst[3]);
 void func_803451B0(u8 index, f32 arg1[3]);
 
-// --- core2/crc_bootvalidation.c ---
-void func_80356714(void);
-void codeCF5F0_forgetAllAbilitiesExceptClawSwipeIfChecksumsFail(void);
-
 // --- GV/ch/mummum.c ---
 void func_8035D490(ActorMarker *marker);
 void func_8035D4F0(ActorMarker *marker, s32 arg1);
@@ -2352,12 +2331,6 @@ void sky_free(void);
 void sky_reset(void);
 void sky_update(void);
 
-// --- (data declarations - origin unknown) ---
-void func_8030C180(void);
-void func_8030C1A0(void);
-void func_8030C204(void);
-void func_8030C2D4(Gfx **gdl, Mtx **mptr, Vtx **vptr);
-
 // --- core2/displaylist_init.c ---
 void func_80315084(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 void func_80315110(Gfx **gfx, Mtx **mtx, Vtx **vtx);
@@ -2423,10 +2396,6 @@ void mapModel_xlu_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 
 // --- core2/map/mapsavestate.c ---
 int game_is_frozen(void);
-
-// --- core2/map/gsworld.c ---
-
-// --- core2/map/mapspecificflags.c ---
 
 // --- core2/map/list.c ---
 void core2_12F30_getPlayerTint(s32 arg0[3]);
@@ -2783,8 +2752,6 @@ void func_802FBDFC(void);
 // --- core2/scorequeue/queue_major_items.c ---
 bool func_802FC390(void);
 
-// --- core2/spline_bezier.c ---
-
 // --- core2/fx/commonParticle.c ---
 s32 func_8033E8AC(void);
 u8 func_8033E93C(void);
@@ -2972,8 +2939,6 @@ Actor *__bundle_spawnFromFirstActor(enum bundle_e bundle_id, Actor *actor);
 // --- FP/ch/twinklybox.c ---
 bool func_8038DD14(void);
 
-// --- SM/version_compat.c ---
-
 // --- GV/crc.c ---
 void code3B10_checkGVChecksums(void);
 
@@ -3089,8 +3054,6 @@ void baModel_80292158(f32);
 
 // --- core2/ba/physics.c ---
 f32  get_slope_timer(void);
-
-// --- core2/ba/playerposition.c ---
 
 // --- core2/ba/ba_recoil.c ---
 f32  get_turbo_duration(void);
@@ -3316,8 +3279,6 @@ s16 func_8034C50C(Struct70s *arg0);
 // --- GV/gv_helpers.c ---
 void rubeeEggPot_addedEggToPot(void);
 s32 rubeeEggPot_getEggGoal(void);
-
-// --- core2/frame/auxbuffer.c ---
 
 // --- core2/actor_cubepropsystem.c ---
 void core2_A5BC0_drawUnknownMarkers(Gfx **gfx, Mtx **mtx, Vtx **vtx);
