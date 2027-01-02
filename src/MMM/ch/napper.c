@@ -226,7 +226,7 @@ void chnapper_update(Actor *this){
 
     if(this->state == 4){
         actor_update_func_80326224(this);
-        if(0.99 <= this->unk48)
+        if(0.99 <= this->pathFraction)
             marker_despawn(this->marker);
     }
 }

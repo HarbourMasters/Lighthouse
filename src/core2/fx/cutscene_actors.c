@@ -130,7 +130,7 @@ void func_802E07E0(Actor *this) {
     }
 
     func_80326244(this);
-    if (this->unk48 == 1.0) {
+    if (this->pathFraction == 1.0) {
         marker_despawn(this->marker);
         return;
     }

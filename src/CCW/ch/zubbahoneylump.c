@@ -27,7 +27,7 @@ void chZubbaFight_jiggy(ActorMarker *marker){
 
     this = marker_getActor(marker);
     local = (ActorLocal_CCW_160 *)&this->local;
-    this->unk124_11 = 2;
+    this->alphaMode = ACTOR_ALPHA_MODE_2_FADE_OUT;
     this->alpha_124_19 = 0xFF;
     if (local->jiggyMarker != NULL) {
         actor_collisionOn(marker_getActor(local->jiggyMarker));

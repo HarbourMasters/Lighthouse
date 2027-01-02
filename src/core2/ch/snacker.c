@@ -228,7 +228,7 @@ void chsnacker_update(Actor *this) {
         case 3: //802E13AC
             func_803297FC(this, &sp44, &sp40);
             this->yaw_ideal = sp40;
-            this->unk6C = func_802E10F0(sp44);
+            this->pitch_ideal = func_802E10F0(sp44);
             subaddie_turnToYaw(this, 4.0f);
             func_80328FF0(this, 3.0f);
             if (func_80329480(this)) {
@@ -240,7 +240,7 @@ void chsnacker_update(Actor *this) {
         case 4: //802E1424
             func_803297FC(this, &sp44, &sp40);
             this->yaw_ideal = sp40;
-            this->unk6C = func_802E10F0(sp44);
+            this->pitch_ideal = func_802E10F0(sp44);
             subaddie_turnToYaw(this, this->actor_specific_1_f / 2);
             func_80328FF0(this, this->actor_specific_1_f / 2);
             this->actor_specific_1_f = MIN(50.0, this->actor_specific_1_f + dt);

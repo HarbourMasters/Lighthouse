@@ -201,7 +201,7 @@ void chAutumnOutsideNabnut_update(Actor *this) {
         actor_update_func_80326224(this);
 //      func_8028FC8C(this->position);
         if (EventSystem_Should(VB_PLAY_PUZZLE_CUTSCENE, true, this)) func_8028FC8C(this->position);
-        if (0.99 < this->unk48) {
+        if (0.99 < this->pathFraction) {
             chAutumnOutsideNabnut_setState(this, CH_AUTUMN_OUTDOOR_NABNUT_STATE_6_DESPAWN);
         }
     }

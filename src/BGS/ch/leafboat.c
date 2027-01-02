@@ -95,7 +95,7 @@ void chLeafBoat_update(Actor *this){
     this->roll  = local->unk60[2];
     switch(this->state){
         case CH_LEAF_BOAT_STATE_1_UNK:
-            if(this->marker->unk2C_2)
+            if(this->marker->onPath)
                 actor_update_func_80326224(this);
             this->marker->propPtr->unk8_3 = 1;
             this->unk1C[0] = 1.0f;
@@ -106,7 +106,7 @@ void chLeafBoat_update(Actor *this){
             break;
 
         case CH_LEAF_BOAT_STATE_2_UNK:
-            if(this->marker->unk2C_2)
+            if(this->marker->onPath)
                 actor_update_func_80326224(this);
                 
             this->marker->propPtr->unk8_3 = 1;
@@ -125,7 +125,7 @@ void chLeafBoat_update(Actor *this){
 
             break;
         case CH_LEAF_BOAT_STATE_3_UNK:
-            if (this->marker->unk2C_2) {
+            if (this->marker->onPath) {
                 actor_update_func_80326224(this);
             }
             this->marker->propPtr->unk8_3 = false;

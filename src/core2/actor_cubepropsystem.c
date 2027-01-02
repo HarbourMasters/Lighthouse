@@ -23,8 +23,8 @@ extern f32 vtxList_getGlobalNorm(BKVertexList *);
 extern bool func_80340020(Struct83s *, f32[3], f32[3], f32, f32 *, BKVertexList *, f32[3], f32[3]);
 extern void func_80340200(Struct83s *, f32[3], f32[3], f32, f32[3], s16[3], BKVertexList *, f32[3]);
 extern s32 bkmodelunk14list_func_802EBAE0(BKModelUnk14List *arg0, f32 position[3], f32 rotation[3], f32 scale, f32 arg4[3], AnimMtxList *arg5, f32 arg6[3], f32 arg7, f32 arg8[3]);
-extern NodeProp *func_803080C8(s32 arg0);
-extern Cube *func_80308224(void);
+extern NodeProp *cubeList_findNodePropByNumber(s32 arg0);
+extern Cube *cubeList_getFoundNodeCube(void);
 extern Cube *func_8030364C(void);
 extern Cube *cubeList_GetCubeAtPosition_s32(s32 position[3]);
 
@@ -554,7 +554,8 @@ s32 func_8032D9C0(Cube *cube, Prop* prop){
     return 0;
 }
 
-void func_8032DB2C(Cube *cube, NodeProp *arg1) {
+// func_8032DB2C
+void cube_removeNode(Cube *cube, NodeProp *arg1) {
     s32 sp24;
 
     if(cube->prop1Cnt == 0)
@@ -579,13 +580,14 @@ void func_8032DB2C(Cube *cube, NodeProp *arg1) {
     }
 }
 
-void func_8032DC70(s32 arg0) {
+// func_8032DC70
+void cubeList_removeNodeByNumber(s32 arg0) {
     NodeProp *sp1C;
     s32 temp_v0;
 
-    sp1C = func_803080C8(arg0);
+    sp1C = cubeList_findNodePropByNumber(arg0);
     if (sp1C != NULL) {
-        func_8032DB2C(func_80308224(), sp1C);
+        cube_removeNode(cubeList_getFoundNodeCube(), sp1C);
     }
 }
 
@@ -1277,7 +1279,7 @@ void func_8032F470(s32 *pos, ActorMarker *arg1){
     }
 
     if(arg1->unk2C_1)
-        func_80307CA0(arg1);
+        cubeList_touchNodesAroundMarker(arg1);
 }
 
 Prop *func_8032F528(void){
@@ -1364,7 +1366,7 @@ ActorMarker * marker_init(s32 *pos, MarkerDrawFunc draw_func, int arg2, int mark
     marker->yaw = 0;
     marker->pitch =  0;
     marker->roll = 0;
-    marker->unk2C_2 = 0;
+    marker->onPath = 0;
     marker->unk2C_1 = 0;
     marker->collidable = true;
     marker->unk3E_0 = 0; 
@@ -1527,7 +1529,7 @@ void cube_spawnActors(Cube *cube) {
                 position[0] = (s32) i_prop->position_x;
                 position[1] = (s32) i_prop->position_y;
                 position[2] = (s32) i_prop->position_z;
-                actor = func_803055E0(i_prop->actorId, position, i_prop->yaw, i_prop->unk10_31, i_prop->unk10_19);
+                actor = actor_spawnWithYawOnPath_s32(i_prop->actorId, position, i_prop->yaw, i_prop->unk10_31, i_prop->unk10_19);
                 if (actor != NULL) {
                     actor->secondaryId = i_prop->unk10_31;
                     actor->actorTypeSpecificField = i_prop->selector_or_radius;
@@ -1541,7 +1543,8 @@ void cube_spawnActors(Cube *cube) {
 }
 
 // init "special" cubes?
-void func_803303B8(Cube *cube) {
+// func_803303B8
+void cube_collectZones(Cube *cube) {
     s32 position[3];
     NodeProp *last_node_prop_ptr;
     NodeProp *current_node_ptr;
@@ -1554,17 +1557,17 @@ void func_803303B8(Cube *cube) {
                 position[0] = (s32) current_node_ptr->position_x;
                 position[1] = (s32) current_node_ptr->position_y;
                 position[2] = (s32) current_node_ptr->position_z;
-                func_803065E4(current_node_ptr->actorId, position, current_node_ptr->selector_or_radius, current_node_ptr->unk10_31, current_node_ptr->pad10_7);
+                enemyAreas_addCylinder(current_node_ptr->actorId, position, current_node_ptr->selector_or_radius, current_node_ptr->unk10_31, current_node_ptr->pad10_7);
             } else if (current_node_ptr->category == PROP_1_CATEGORY_9_CAMERA_TRIGGER) {
                 position[0] = (s32) current_node_ptr->position_x;
                 position[1] = (s32) current_node_ptr->position_y;
                 position[2] = (s32) current_node_ptr->position_z;
-                func_8030688C(current_node_ptr->actorId, position, current_node_ptr->selector_or_radius, current_node_ptr->unk10_0);
+                cameraZones_addCylinder(current_node_ptr->actorId, position, current_node_ptr->selector_or_radius, current_node_ptr->unk10_0);
             } else if (current_node_ptr->category == PROP_1_CATEGORY_A_FLAG) {
                 position[0] = (s32) current_node_ptr->position_x;
                 position[1] = (s32) current_node_ptr->position_y;
                 position[2] = (s32) current_node_ptr->position_z;
-                func_80306AA8(current_node_ptr->actorId, position, current_node_ptr->selector_or_radius);
+                collectibleZones_addCylinder(current_node_ptr->actorId, position, current_node_ptr->selector_or_radius);
             }
             current_node_ptr++;
         }
@@ -1853,13 +1856,13 @@ s32 codeA5BC0_getPositionAndSelectorOrRadius(void *arg0_, s32 arg1[3]){
 }
 
 // is used to set global timer time?
-void codeA5BC0_setNodePropUnkC(NodeProp *arg0, s32 arg1){
+void codeA5BC0_setNodePropLastTouched(NodeProp *arg0, s32 arg1){
     // writes unkC_31 / unkC_22
     *(s32*)((uintptr_t)arg0 + 0xC) = arg1;
 }
 
 // is used to retrieve global timer time?
-s32 codeA5BC0_getNodePropUnkC(NodeProp *arg0){
+s32 codeA5BC0_getNodePropLastTouched(NodeProp *arg0){
     // reads unkC_31 / unkC_22
     return *(s32*)((uintptr_t)arg0 + 0xC);
 }

@@ -32,7 +32,7 @@ Actor *func_8038A7A0(ActorMarker *this_marker, Gfx **gfx, Mtx **mtx, Vtx **vtx){
     
     if( this->velocity_y != 0.0f
         && this_marker->unk14_21
-        && this->unk48 != this->unk1C[2]
+        && this->pathFraction != this->unk1C[2]
     ){
         commonParticle_add(this->marker, 5, func_80329904);
         commonParticle_new(0xa, this->marker->unk14_21);
@@ -87,7 +87,7 @@ void GV_func_8038A9C0(Actor *this){
         actor_collisionOff(this);
         SPAWNQUEUE_ADD_1(func_8038A8CC, (uintptr_t)this->marker);
         sp24 = subaddie_getLinkedActor(this);
-        this->unk1C[1] = this->unk48;
+        this->unk1C[1] = this->pathFraction;
         this->pitch = 0.0f;
         this->yaw = 90.0f;
     }
@@ -97,11 +97,11 @@ void GV_func_8038A9C0(Actor *this){
 
     if(this->velocity_y != 0.0f){
         func_80343DEC(this);
-        if(this->unk48 < this->unk1C[1]){
+        if(this->pathFraction < this->unk1C[1]){
             this->velocity_y = 0.0f;
         }
         this->unk1C[2] = this->unk1C[1];
-        this->unk1C[1] = this->unk48;
+        this->unk1C[1] = this->pathFraction;
         if(this->partnerActor != NULL && sp24 != NULL && this->partnerActor->id == MARKER_AF_MAGIC_CARPET_SHADOW){
             sp24->unk1C[0] = func_8038A860(sp24, this);
         }

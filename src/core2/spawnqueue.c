@@ -215,7 +215,7 @@ void spawnQueue_reset(void) {
     }
 
     func_80305D38(); 
-    func_803062D0();
+    cubeList_buildZones();
     func_80325F8C();
 
     spawnableActorList_new();

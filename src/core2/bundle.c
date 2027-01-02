@@ -213,8 +213,8 @@ bool func_802C939C(Actor *actor, f32 arg1[3], f32 arg2[3], f32 arg3[3], bool arg
 
 
     if (bundle->flags & 0x80) {
-        if (actor->unk10_25 != 0) {
-            if (func_80307258(arg2, actor->unk10_25 - 1, actor->unk10_18 - 1) == -1) {
+        if (actor->enemyArea != 0) {
+            if (enemyAreas_findCylinderAt(arg2, actor->enemyArea - 1, actor->unk10_18 - 1) == -1) {
                 ml_vec3f_diff_copy(arg3, arg2, arg1);
                 ml_vec3f_normalize(arg3);
                 ml_vec3f_copy(arg2, arg1);

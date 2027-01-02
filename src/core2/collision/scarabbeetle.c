@@ -205,7 +205,7 @@ Actor *chScarabBeetle_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx)
     if (this->state == 0) {
         return this;
     }
-    this->unk124_11 = 1;
+    this->alphaMode = ACTOR_ALPHA_MODE_1_FADE_IN;
     if (this->state == 7) {
         this->alpha_124_19 = (1.0f - local->unk2C)*255.0f;
     } else {
@@ -344,7 +344,7 @@ void chScarabBeetle_update(Actor *this) {
             sfxSource_func_8030E2C4(local->sfxsourceIdx);
         }
     }
-    if (this->unk10_25) {
+    if (this->enemyArea) {
         if (ml_timer_update(&local->unk28, sp88)) {
             next_state = 2;
         }

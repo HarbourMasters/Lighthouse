@@ -150,15 +150,15 @@ void chlmonkey_update(Actor *this) {
                 func_80343DEC(this);
                 actor_loopAnimation(this);
 
-                if (0.19 <= this->unk48) {
+                if (0.19 <= this->pathFraction) {
                     mapSpecificFlags_set(MM_SPECIFIC_FLAG_0_CHIMPY_STUMP_RAISED, true);
                 }
 
-                if (0.24 <= this->unk48) {
+                if (0.24 <= this->pathFraction) {
                     mapSpecificFlags_set(MM_SPECIFIC_FLAG_3_CHIMPY_HAS_LEFT, true);
                 }
 
-                if (0.99 <= this->unk48) {
+                if (0.99 <= this->pathFraction) {
                     marker_despawn(this->marker);
                 }
                 break;

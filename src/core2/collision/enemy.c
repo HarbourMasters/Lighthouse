@@ -247,7 +247,7 @@ Actor *func_802CCA7C(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx) {
     if (this->state == 0) {
         return this;
     }
-    this->unk124_11 = 1;
+    this->alphaMode = ACTOR_ALPHA_MODE_1_FADE_IN;
     if (this->state == 7) {
         this->alpha_124_19 = (1.0f - local->unk2C) * 255.0f;
     } else {
@@ -363,7 +363,7 @@ void func_802CCC5C(Actor *this) {
                 }
             }
         }
-        if (this->unk10_25 != 0) {
+        if (this->enemyArea != 0) {
             if (ml_timer_update(&local->unk28, spB8) != 0) {
                 spBC = 2;
             }

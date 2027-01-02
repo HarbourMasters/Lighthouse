@@ -87,7 +87,7 @@ constexpr std::pair<u8, u8> kMapWarps[] = {
     { 0x0B, 0x21 }, { 0x0B, 0x22 }, { 0x0A, 0x07 }, { 0x12, 0x15 }, { 0x15, 0x12 },
 };
 
-// Node categories (func_80334448, func_803303B8)
+// Node categories (warpDispatch_touchNode, cube_collectZones)
 constexpr s32 kCategoryWarp = 3;
 constexpr s32 kCategoryActor = 6;
 constexpr s32 kCategoryEnemyBoundary = 7;
@@ -128,8 +128,8 @@ bool RomhackTokens_Touch(const Circle& a, const Circle& b) {
     return dx * dx + dz * dz < reach * reach;
 }
 
-// func_80306AA8's groups. __code7AF80_concatElementsAndRemoveEmpty merges touching groups of one id, but only on maps
-// with an enemy boundary
+// collectibleZones_addCylinder's groups. __code7AF80_concatElementsAndRemoveEmpty merges touching groups of one id, but
+// only on maps with an enemy boundary
 std::vector<FlagGroup> RomhackTokens_GroupFlags(const std::vector<FlagGroup>& flags, bool enemyBoundary) {
     std::vector<FlagGroup> groups;
     for (const FlagGroup& flag : flags) {
@@ -208,7 +208,7 @@ void RomhackTokens_RecordSetup(const char* path, const BK64::MapData& data) {
     sSetups[(s32)asset - kSetupAssetBase] = std::move(nodes);
 }
 
-// func_80307164 and func_802E0A90: the first flag group with a circle around the token
+// collectibleZones_findAt and func_802E0A90: the first flag group with a circle around the token
 std::set<s32> RomhackTokens_TokenIds(s32 map, const SetupNodes& nodes) {
     std::set<s32> ids;
     for (std::array<s32, 3> position : nodes.tokens) {

@@ -224,7 +224,7 @@ void chGobiCCW_update(Actor *this) {
 
     if (this->state == CH_CCW_GOBI_STATE_6_RUN_AWAY) {
         actor_update_func_80326224(this);
-        if (0.99 < (f64) this->unk48) {
+        if (0.99 < (f64) this->pathFraction) {
             chCCWGobi_setState(this, CH_CCW_GOBI_STATE_7_DESPAWN);
         }
     }

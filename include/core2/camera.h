@@ -1,5 +1,13 @@
 #ifndef _CAMERA_H_
 #define _CAMERA_H_
+
+enum ncCameraNodeType {
+    NC_CAMERA_NODE_TYPE_0_UNK,
+    NC_CAMERA_NODE_TYPE_1_PIVOT,  // "fixed position" in internal editor
+    NC_CAMERA_NODE_TYPE_2_STATIC,
+    NC_CAMERA_NODE_TYPE_3_ZOOM,   // "dolly to Banjo" in internal editor
+    NC_CAMERA_NODE_TYPE_4_RANDOM
+};
 #include <ultratypes.h>
 #include <core2/file.h>
 

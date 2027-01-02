@@ -70,7 +70,7 @@ u8 D_8036E578 = 0;
 u8 D_8036E57C = 0;
 f32 D_8036E580[3] = {0.0f, -8.0f, 0.0f};
 f32 D_8036E58C[3] = {0.0f, -16.0f, 0.0f};
-f32 D_8036E598[4] = {1000.f, 20.0f, 10.5f, 1.0f};
+f32 sTurnSpeedDivisors[4] = {1000.f, 20.0f, 10.5f, 1.0f};
 
 
 
@@ -265,7 +265,7 @@ Actor *fxTouchSparkle_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx)
     }
 /*
     codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
-    if (this->unk124_11 != 0) {
+    if (this->alphaMode != ACTOR_ALPHA_MODE_0_OPAQUE) {
         func_803382FC(this->alpha_124_19);
         codeAEDA0_setSpriteDrawMode(0xC);
     } else if (codeBD100_getSpriteType(sp3C) & 0xB00) {
@@ -280,7 +280,7 @@ Actor *fxTouchSparkle_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx)
 */
     if (EventSystem_Should(VB_DRAW_ACTOR_MODEL, true, marker, gfx, mtx, vtx)) {
         codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
-        if (this->unk124_11 != 0) {
+        if (this->alphaMode != ACTOR_ALPHA_MODE_0_OPAQUE) {
             func_803382FC(this->alpha_124_19);
             codeAEDA0_setSpriteDrawMode(0xC);
         } else if (codeBD100_getSpriteType(sp3C) & 0xB00) {
@@ -319,7 +319,7 @@ Actor *func_80325AE0(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx) {
         this->position[2] -= D_8036E58C[2];
     }
     codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
-    if (this->unk124_11 != 0) {
+    if (this->alphaMode != ACTOR_ALPHA_MODE_0_OPAQUE) {
         func_803382FC(this->alpha_124_19);
         codeAEDA0_setSpriteDrawMode(0xC);
     } else if (codeBD100_getSpriteType(sp40) & 0xB00) {
@@ -356,7 +356,7 @@ Actor *func_80325CAC(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx) {
     viewport_getRotation_vec3f(rotation);
     rotation[2] += this->roll;
     codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
-    if (this->unk124_11 != 0) {
+    if (this->alphaMode != ACTOR_ALPHA_MODE_0_OPAQUE) {
         func_803382FC(this->alpha_124_19);
         codeAEDA0_setSpriteDrawMode(0xC);
     } else if ((codeBD100_getSpriteType(sp40) & 0xB00) != 0) {
@@ -500,55 +500,56 @@ s32 func_8032627C(Actor *this){
 }
 
 void actor_setOpacity(Actor *this, s32 alpha){
-    this->unk124_11 = 3; //blend mode?
+    this->alphaMode = ACTOR_ALPHA_MODE_3_FIXED;
     this->alpha_124_19 = alpha;
 }
 
 void func_803262B8(Actor *this){
-    this->unk124_11 = 0;
+    this->alphaMode = ACTOR_ALPHA_MODE_0_OPAQUE;
     this->alpha_124_19 = 0xff;
 }
 
 void func_803262E4(Actor *this){
     this->alpha_124_19 = 0;
-    this->unk124_11 = 1;
+    this->alphaMode = ACTOR_ALPHA_MODE_1_FADE_IN;
 }
 
 void func_80326310(Actor *this){
-    this->unk124_11 = 2;
+    this->alphaMode = ACTOR_ALPHA_MODE_2_FADE_OUT;
 }
 
-void func_80326324(Actor *this) {
-    if (this->marker->unk2C_2) {
+// func_80326324
+void actor_updateFade(Actor *this) {
+    if (this->marker->onPath) {
         this->unk1C[1] += time_getDelta();
         if (this->unk1C[0] < this->unk1C[1]) {
             this->unk1C[1] = this->unk1C[0];
         }
-        switch (this->unk124_11) {                  /* switch 1; irregular */
-            case 1:                                 /* switch 1 */
+        switch (this->alphaMode) {                  /* switch 1; irregular */
+            case ACTOR_ALPHA_MODE_1_FADE_IN:                                 /* switch 1 */
                 this->alpha_124_19 = (this->unk1C[0] != 0.0f) ? (s32)(255.0f *(this->unk1C[1] / this->unk1C[0])) : 0xFF;
                 if (255.0 == this->alpha_124_19) {
-                    this->unk124_11 = 0;
+                    this->alphaMode = ACTOR_ALPHA_MODE_0_OPAQUE;
                 }
                 break;
 
-            case 2:                                 /* switch 1 */
+            case ACTOR_ALPHA_MODE_2_FADE_OUT:                                 /* switch 1 */
                 this->alpha_124_19 = (this->unk1C[0] != 0.0f) ? (0xFF - (s32) ((this->unk1C[1] / this->unk1C[0]) * 255.0f)) : 0;
                 if (this->alpha_124_19 == 0) {
-                    this->unk124_11 = 0;
+                    this->alphaMode = ACTOR_ALPHA_MODE_0_OPAQUE;
                 }
                 break;
         }
     } else {
-        switch (this->unk124_11) {                        /* irregular */
-            case 1:
+        switch (this->alphaMode) {                        /* irregular */
+            case ACTOR_ALPHA_MODE_1_FADE_IN:
                 this->alpha_124_19 = MIN(255.0,this->alpha_124_19 + 7.0);
                 if (255.0 == this->alpha_124_19) {
-                    this->unk124_11 = 0;
+                    this->alphaMode = ACTOR_ALPHA_MODE_0_OPAQUE;
                 }
                 break;
 
-            case 2:
+            case ACTOR_ALPHA_MODE_2_FADE_OUT:
                 this->alpha_124_19 = MAX(0.0, this->alpha_124_19 - 7.0);
                 if (this->alpha_124_19 == 0) {
                     marker_despawn(this->marker);
@@ -559,7 +560,7 @@ void func_80326324(Actor *this) {
 }
 
 void func_80326894(Actor *this){
-    func_80326324(this);
+    actor_updateFade(this);
 }
 
 void func_803268B4(void) {
@@ -590,7 +591,7 @@ void func_803268B4(void) {
                     }
                 }
                 if (!actor->despawn_flag) {
-                    if (marker->unk2C_2) {
+                    if (marker->onPath) {
 //                      marker->actorUpdate2Func(actor);
                         if (EventSystem_ShouldActorUpdate(actor)) marker->actorUpdate2Func(actor);
                         // [port] Update may have spawned actors, reallocating the array; re-fetch the slot.
@@ -630,8 +631,8 @@ void func_803268B4(void) {
                     rotation[1] = (s32) actor->yaw;
                     rotation[2] = (s32) actor->roll;
                     func_8032F6A4(position, marker, rotation);
-                    if (actor->unk124_11) {
-                        func_80326324(actor);
+                    if (actor->alphaMode) {
+                        actor_updateFade(actor);
                     }
                     if (actor->unk148) {
                         if (!actor->despawn_flag) {
@@ -843,7 +844,7 @@ Actor *actor_new(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags){
     suLastBaddie = &suBaddieActorArray->data[suBaddieActorArray->cnt - 1];
 
     suLastBaddie->actor_info = actorInfo;
-    suLastBaddie->unk10_25 = 0;
+    suLastBaddie->enemyArea = 0;
     suLastBaddie->unk10_18 = 0;
     suLastBaddie->state = actorInfo->startAnimation;
     suLastBaddie->position_x = (f32)pos_x;
@@ -854,7 +855,7 @@ Actor *actor_new(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags){
     suLastBaddie->yaw_ideal = (f32) yaw;
     suLastBaddie->pitch = 0.0f;
     suLastBaddie->roll = 0.0f;
-    suLastBaddie->unk6C = 0.0f;
+    suLastBaddie->pitch_ideal = 0.0f;
     suLastBaddie->actor_specific_1_f = 0.0f;
     suLastBaddie->unk10_12 = 0;
     suLastBaddie->unk38_0 = 0;
@@ -863,9 +864,9 @@ Actor *actor_new(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags){
     suLastBaddie->unk40 = 0;
     suLastBaddie->unk44_31 = 0;
     suLastBaddie->despawn_flag = 0;
-    suLastBaddie->unk44_14 = -1;
-    suLastBaddie->unk48 = 0.0f;
-    suLastBaddie->unk4C = 100.0f;
+    suLastBaddie->pathIndex = -1;
+    suLastBaddie->pathFraction = 0.0f;
+    suLastBaddie->pathSpeed = 100.0f;
     suLastBaddie->unk10_1 = 1;
     suLastBaddie->unkF4_30 = 0;
     suLastBaddie->unkF4_29 = 0;
@@ -880,27 +881,27 @@ Actor *actor_new(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags){
 #if VERSION != VERSION_USA_1_0
     suLastBaddie->unk3C = flags;
 #endif
-    suLastBaddie->unk10_3 = -1;
-    suLastBaddie->unk10_4 = 0;
-    suLastBaddie->unk10_8 = 0;
-    suLastBaddie->unk10_7 = 0;
-    suLastBaddie->unk10_6 = 0;
+    suLastBaddie->turnSpeed = -1;
+    suLastBaddie->facesPlayer = 0;
+    suLastBaddie->yawFromWaypoint = 0;
+    suLastBaddie->pitchFromWaypoint = 0;
+    suLastBaddie->pathAnimMode = 0;
     suLastBaddie->unk54 = 0.0f;
     suLastBaddie->anctrl_asset_id = 0;
     suLastBaddie->unk5C = 0.0f;
     suLastBaddie->unkF4_31 = 0;
-    suLastBaddie->unk138_30 = 0;
-    suLastBaddie->unk138_3 = 0;
-    suLastBaddie->unk38_21 = 0;
-    suLastBaddie->unk38_13 = 0;
-    suLastBaddie->unk78_22 = 0;
-    suLastBaddie->unk78_31 = 0;
-    suLastBaddie->unk74 = 0.0f;
-    suLastBaddie->unk70 = 0.0f;
-    suLastBaddie->unkF4_24 = 0;
-    suLastBaddie->unk140 = 0.0f;
-    suLastBaddie->unk144 = 0.0f;
-    suLastBaddie->unk44_1 = 0;
+    suLastBaddie->autoTurnSpeed = 0;
+    suLastBaddie->pathMusicCue = 0;
+    suLastBaddie->blendYawTo = 0;
+    suLastBaddie->blendYawFrom = 0;
+    suLastBaddie->blendPitchTo = 0;
+    suLastBaddie->blendPitchFrom = 0;
+    suLastBaddie->blendEnd = 0.0f;
+    suLastBaddie->blendStart = 0.0f;
+    suLastBaddie->blendFlags = 0;
+    suLastBaddie->blendSpeedFrom = 0.0f;
+    suLastBaddie->blendSpeedTo = 0.0f;
+    suLastBaddie->pathHeadingSet = 0;
 //  suLastBaddie->unk44_0 = 0;
     suLastBaddie->initialized = false;
     suLastBaddie->volatile_initialized = false;
@@ -968,7 +969,7 @@ Actor *actor_new(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags){
             anctrl_start(suLastBaddie->anctrl, "subaddie.c", VER_SELECT(0x4A5, 0x4A6, 0, 0));
         }
     }//L80327BA8
-    suLastBaddie->unk124_11 = 0;
+    suLastBaddie->alphaMode = ACTOR_ALPHA_MODE_0_OPAQUE;
     suLastBaddie->alpha_124_19 = 0xff;
     suLastBaddie->depth_mode = MODEL_RENDER_DEPTH_FULL;
     suLastBaddie->unk124_0 = suLastBaddie->unk138_31 = 1;
@@ -980,14 +981,14 @@ Actor *actor_new(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags){
         ((s32 *)suLastBaddie->unkBC)[i] = 0;
     }
     if(flags & ACTOR_FLAG_UNKNOWN_0){
-        suLastBaddie->unk10_25 = func_80306DDC(position) + 1;
-        if(suLastBaddie->unk10_25 == 0){
-            suLastBaddie->unk10_25 = 0;
+        suLastBaddie->enemyArea = enemyAreas_findAt(position) + 1;
+        if(suLastBaddie->enemyArea == 0){
+            suLastBaddie->enemyArea = 0;
         }else{
             sp44[0] = (f32)position[0];
             sp44[1] = (f32)position[1];
             sp44[2] = (f32)position[2];
-            suLastBaddie->unk10_18 = func_80307258(sp44, suLastBaddie->unk10_25 - 1, 0) + 1;
+            suLastBaddie->unk10_18 = enemyAreas_findCylinderAt(sp44, suLastBaddie->enemyArea - 1, 0) + 1;
         }
     }//L80327D30
 
@@ -1156,7 +1157,7 @@ Actor *func_80328230(enum actor_e id, f32 pos[3], f32 rot[3]){
     for(i = 0; i < 3; i++){
         sp30[i] = (s32)pos[i];
     }
-    actor = func_803055E0(id, sp30, (f32) rot[1], 0, 0);
+    actor = actor_spawnWithYawOnPath_s32(id, sp30, (f32) rot[1], 0, 0);
     actor->pitch = rot[0];
     return actor;
 }
@@ -1437,7 +1438,7 @@ void func_80328CA8(Actor *this, s32 angle) {
     while (fixedAngle >= 360) {
         fixedAngle -= 360;
     }
-    this->unk6C = fixedAngle;
+    this->pitch_ideal = fixedAngle;
 }
 
 void func_80328CEC(Actor * this, s32 arg1, s32 min, s32 max){
@@ -1449,10 +1450,11 @@ void func_80328CEC(Actor * this, s32 arg1, s32 min, s32 max){
 }
 
 f32 func_80328DAC(Actor *this){
-    return D_8036E598[this->unk10_3];
+    return sTurnSpeedDivisors[this->turnSpeed];
 }
 
-f32 func_80328DCC(Actor *this, f32 angle, f32 angle_ideal, s32 arg3) {
+// func_80328DCC
+f32 subaddie_turnAngleToward(Actor *this, f32 angle, f32 angle_ideal, s32 arg3) {
     f32 var_f2;
     s32 var_t16;
 
@@ -1468,7 +1470,7 @@ f32 func_80328DCC(Actor *this, f32 angle, f32 angle_ideal, s32 arg3) {
         var_f2 += 360.0f;
     }
 
-    if ((this->marker->id != 0x12) && (this->marker->unk2C_2 == 1) && ((var_f2 >= 50.0f) || (var_f2 < -50.0f))) {
+    if ((this->marker->id != 0x12) && (this->marker->onPath == 1) && ((var_f2 >= 50.0f) || (var_f2 < -50.0f))) {
         return angle_ideal;
     }
     var_f2 = var_f2 / func_80328DAC(this);
@@ -1486,11 +1488,11 @@ f32 func_80328DCC(Actor *this, f32 angle, f32 angle_ideal, s32 arg3) {
 }
 
 void subaddie_turnToYaw(Actor *this, f32 arg1){
-    this->yaw = func_80328DCC(this, this->yaw, this->yaw_ideal, (s32)arg1);
+    this->yaw = subaddie_turnAngleToward(this, this->yaw, this->yaw_ideal, (s32)arg1);
 }
 
 void func_80328FF0(Actor *arg0, f32 arg1) {
-    arg0->pitch = func_80328DCC(arg0, arg0->pitch, arg0->unk6C, (s32) arg1);
+    arg0->pitch = subaddie_turnAngleToward(arg0, arg0->pitch, arg0->pitch_ideal, (s32) arg1);
 }
 
 int func_80329030(Actor *arg0, s32 arg1) {
@@ -1504,14 +1506,14 @@ s32 func_80329054(Actor *arg0, s32 arg1) {
 bool func_80329078(Actor *this, s32 arg1, s32 arg2){
     f32 sp1C[3];
 
-    if(this->unk10_25 == 0)
+    if(this->enemyArea == 0)
         return true;
 
     sp1C[0] = this->position[0];
     sp1C[1] = this->position[1];
     sp1C[2] = this->position[2];
     func_80328478(sp1C, arg1, arg2);
-    if(func_80307258(sp1C, this->unk10_25 - 1, this->unk10_18 - 1) == -1){
+    if(enemyAreas_findCylinderAt(sp1C, this->enemyArea - 1, this->unk10_18 - 1) == -1){
         return false;
     }
     return true;
@@ -1537,8 +1539,8 @@ bool func_80329140(Actor *this, s32 arg1, s32 arg2){
 }
 
 int func_80329210(Actor * arg0, f32 (* arg1)[3]){
-    return arg0->unk10_25 < 1
-        || func_80307258(*arg1, arg0->unk10_25 - 1, arg0->unk10_18-1) != -1;
+    return arg0->enemyArea < 1
+        || enemyAreas_findCylinderAt(*arg1, arg0->enemyArea - 1, arg0->unk10_18-1) != -1;
 }
 
 bool func_80329260(Actor *this, f32 p1[3]){
@@ -1555,12 +1557,12 @@ bool func_80329260(Actor *this, f32 p1[3]){
 
 bool func_803292E0(Actor *this){
     f32 player_position[3];
-    if(this->unk10_25 == 0){
+    if(this->enemyArea == 0){
         return 1;
     }
 
     playerPosition_get(player_position);
-    return func_80307258(player_position, this->unk10_25 - 1, this->unk10_18 - 1) != -1;
+    return enemyAreas_findCylinderAt(player_position, this->enemyArea - 1, this->unk10_18 - 1) != -1;
 }
 
 bool func_80329354(Actor *this){
@@ -1573,12 +1575,12 @@ bool func_80329354(Actor *this){
 bool func_80329384(Actor *this, f32 arg1){
     f32 sp1C[3];
 
-    if(this->unk10_25 == 0)
+    if(this->enemyArea == 0)
         return true;
 
     playerPosition_get(sp1C);
 
-    return func_80307258(sp1C, this->unk10_25 - 1, this->unk10_18 - 1) != -1
+    return enemyAreas_findCylinderAt(sp1C, this->enemyArea - 1, this->unk10_18 - 1) != -1
         && (sp1C[1] < (this->position[1] + arg1))
         && ((this->position[1] - arg1) < sp1C[1]);
 }
@@ -1586,7 +1588,7 @@ bool func_80329384(Actor *this, f32 arg1){
 bool func_8032944C(Actor *this){
     s32 v1;
     
-    v1 = this->pitch - this->unk6C;
+    v1 = this->pitch - this->pitch_ideal;
     return ((-3 <= v1) && (v1 <= 3));
 }
 
@@ -1790,7 +1792,7 @@ void func_80329B68(Actor *this){
 void actor_copy(Actor *dst, Actor *src){
     dst->marker = src->marker;
     dst->anctrl = src->anctrl;
-    dst->unk44_14 = src->unk44_14;
+    dst->pathIndex = src->pathIndex;
     dst->unk148 = src->unk148;
     dst->unk14C[0] = src->unk14C[0];
     dst->unk14C[1] = src->unk14C[1];
@@ -1989,13 +1991,13 @@ void func_8032A6A8(Actor *arg0) {
     f32 var_f0, var_f2;
     Actor *i_actor;
 
-    if (arg0->unk44_14 != -1) {
+    if (arg0->pathIndex != -1) {
         var_f0 = 1.0f;
 
         for (i_actor = &suBaddieActorArray->data[0]; i_actor < &suBaddieActorArray->data[suBaddieActorArray->cnt]; i_actor++) {
-            if ((arg0->unk44_14 == i_actor->unk44_14) && (arg0 != i_actor)) {
-                var_f2 = i_actor->unk48;
-                if ((var_f2 <= var_f0) && (arg0->unk48 <= var_f2)) {
+            if ((arg0->pathIndex == i_actor->pathIndex) && (arg0 != i_actor)) {
+                var_f2 = i_actor->pathFraction;
+                if ((var_f2 <= var_f0) && (arg0->pathFraction <= var_f2)) {
                     if (i_actor->secondaryId != 0) {
                         arg0->unk124_31 = i_actor->secondaryId;
                         var_f0 = var_f2;
@@ -2032,7 +2034,7 @@ void func_8032A82C(Actor *arg0, s32 arg1) {
     if (sp24 != NULL) {
         sp1C->unkC = nodeProp_getYaw(sp24);
         nodeprop_getPosition(sp24, sp1C->unk0);
-        sp1C->unkE = func_80341EC4(sp1C->unk0);
+        sp1C->unkE = glspline_findPathWithKnotAt(sp1C->unk0);
     }
 }
 
@@ -2044,20 +2046,20 @@ void func_8032A88C(Actor *arg0) {
     subaddie_turnToYaw(arg0, 6.0f);
     func_80329030(arg0, 0);
     if ((((arg0->position[0] - sp20->unk0[0]) * (arg0->position[0] - sp20->unk0[0])) + ((arg0->position[2] - sp20->unk0[2]) * (arg0->position[2] - sp20->unk0[2]))) <= 144.0f) {
-        arg0->unk44_14 = sp20->unkE;
-        arg0->unk48 = 0.0f;
-        arg0->marker->unk2C_2 = true;
+        arg0->pathIndex = sp20->unkE;
+        arg0->pathFraction = 0.0f;
+        arg0->marker->onPath = true;
     }
 }
 
 // only called by blubber
 void func_8032A95C(Actor *arg0, s32 arg1, s32 arg2) {
     func_80343F00(arg1, arg0->position);
-    arg0->unk44_14 = arg1;
-    arg0->unk48 = 0.0f;
-    arg0->marker->unk2C_2 = true;
-    arg0->unk44_1 = true;
-    arg0->unk10_3 = 0;
+    arg0->pathIndex = arg1;
+    arg0->pathFraction = 0.0f;
+    arg0->marker->onPath = true;
+    arg0->pathHeadingSet = true;
+    arg0->turnSpeed = 0;
 }
 
 bool func_8032A9E4(s32 arg0, s32 arg1, s32 arg2) {
@@ -2450,7 +2452,7 @@ void func_8032BC18(Actor *this){
 }
 
 void func_8032BC3C(Actor *this, f32 arg1){
-    this->unk48 = arg1;
+    this->pathFraction = arg1;
     func_80344040(this);
 }
 

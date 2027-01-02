@@ -480,9 +480,9 @@ typedef struct{
 
 
 typedef struct{
-    s32 unk0;
-    s32 unk4;
-    f32 unk8[0][3];
+    s32 knotCount;
+    s32 length;
+    f32 knots[0][3];
 } struct56s;
 
 // [port] Bitfield packed as (aaaa bbcc cdde eeff) from MSB to LSB.

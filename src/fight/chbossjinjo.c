@@ -370,7 +370,7 @@ void chBossJinjo_update2(Actor *this) {
                 chbossjinjo_func_8038C79C(this);
             }
 
-            if (0.98 < this->unk48) {
+            if (0.98 < this->pathFraction) {
                 gcsfx_playWithPitch(0x3ee, randf2(1.0f, 1.15f), 32000);
                 timed_playSfx(0.1f, 0x416, 0.6f, 32000);
                 marker_despawn(this->marker);

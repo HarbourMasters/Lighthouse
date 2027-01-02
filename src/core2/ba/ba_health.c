@@ -19,8 +19,9 @@ void func_80290220(void){
     playerPosition_get(D_8037C020);
 }
 
-void func_8029026C(s32 arg0, s32 arg1){
-    func_80303F6C(arg0, arg1);
+// func_8029026C
+void bacamera_setZonesEnabled(s32 arg0, s32 arg1){
+    cameraZones_setEnabled(arg0, arg1);
 }
 
 void func_8029028C(bool arg0){
@@ -43,7 +44,7 @@ void func_80290298(void) {
     if (player_movementGroup() == BSGROUP_A_FLYING) {
         D_8037C018 = -1;
     }
-    else if (func_803077FC(D_8037C020, &D_8037C010, &D_8037C014, 0x12C, sp30)) {
+    else if (cameraZones_findCached(D_8037C020, &D_8037C010, &D_8037C014, 0x12C, sp30)) {
         D_8037C018 = func_80306D40(D_8037C010);
     }
     else{
@@ -51,6 +52,7 @@ void func_80290298(void) {
     }
 }
 
-s32 func_802903CC(void){
+// func_802903CC
+s32 bacamera_getZoneCameraId(void){
     return D_8037C018;
 }

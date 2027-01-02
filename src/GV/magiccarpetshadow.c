@@ -40,7 +40,7 @@ Actor *chMagicCarpetShadow_draw(ActorMarker *this_marker, Gfx **gfx, Mtx **mtx, 
 void chMagicCarpetShadow_update(Actor *this){
     if(!this->initialized){
         this->initialized = true;
-        this->unk124_11 = 3;
+        this->alphaMode = ACTOR_ALPHA_MODE_3_FIXED;
         this->unk1C[2] = 1.0f;
         this->velocity[0] = 0.0f;
         actor_collisionOff(this);

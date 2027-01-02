@@ -12,6 +12,7 @@ static void __ncCameraNodeList_removeNode(int camera_node_index);
 s32 ncCameraNodeList_nodeIsValid(int camera_node_index);
 static void __ncCameraNodeList_setCameraNodeType(int camera_node_index, s32 type);
 
+/*
 enum ncCameraNodeType {
     NC_CAMERA_NODE_TYPE_0_UNK,
     NC_CAMERA_NODE_TYPE_1_PIVOT,  // "fixed position" in internal editor
@@ -19,6 +20,7 @@ enum ncCameraNodeType {
     NC_CAMERA_NODE_TYPE_3_ZOOM,   // "dolly to Banjo" in internal editor
     NC_CAMERA_NODE_TYPE_4_RANDOM
 };
+*/
 
 #define CAMERA_NODE_START_INDICATOR   0x01
 #define CAMERA_INFO_START_INDICATOR   0x02

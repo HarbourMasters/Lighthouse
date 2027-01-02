@@ -84,7 +84,7 @@ void func_80392700(Actor *this) {
         subaddie_turnToYaw(this, 12.0f);
         if (func_80329480(this) != 0) {
             subaddie_set_state_with_direction(this, 5, 0.0f, 1);
-            this->marker->unk2C_2 = true;
+            this->marker->onPath = true;
         }
     }
     this->unk58_0 = !gcquiz_isNotInInitialState();
@@ -96,8 +96,8 @@ void func_80392918(Actor *this) {
         if (fileProgressFlag_get(FILEPROG_F4_ENTER_FF_CUTSCENE) && (player_getExitId() == 2)) {
             mapSpecificFlags_set(4, 1);
         }
-        this->unk4C = 400.0f;
-        this->marker->unk2C_2 = false;
+        this->pathSpeed = 400.0f;
+        this->marker->onPath = false;
         this->volatile_initialized = true;
         if (fileProgressFlag_get(FILEPROG_A6_FURNACE_FUN_COMPLETE)) {
             marker_despawn(this->marker);
@@ -105,18 +105,18 @@ void func_80392918(Actor *this) {
         return;
     }
     actor_update_func_80326224(this);
-    if ((this->unk48 > 0.5) && !this->has_met_before) {
+    if ((this->pathFraction > 0.5) && !this->has_met_before) {
         this->has_met_before = true;
         ncStaticCamera_setToNode(0x1E);
     }
-    if ((0.999 < this->unk48) && !this->unk38_0) {
+    if ((0.999 < this->pathFraction) && !this->unk38_0) {
         comusic_8025AB44(COMUSIC_A8_KLUNGO_BY_FALLEN_GRUNTY, 0, 2000);
         func_8025AABC(0xA8);
         this->unk38_0 = true;
         mapSpecificFlags_set(7, true);
         mapSpecificFlags_set(5, true);
     }
-    if (this->unk48 == 1.0) {
+    if (this->pathFraction == 1.0) {
         marker_despawn(this->marker);
     }
 

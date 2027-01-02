@@ -283,9 +283,9 @@ static bool __chVegetables_func_80387FA8(Actor* this, sChVegetable* local, s32 y
     f32 sp24[3];
     f32 sp18[3];
 
-    // [port] Spawning outside every enemy zone leaves unk10_25 at 0, and func_80307258
-    // would index D_8036A9BC[-1].
-    if (this->unk10_25 == 0)
+    // [port] Spawning outside every enemy zone leaves enemyArea at 0, and enemyAreas_findCylinderAt
+    // would index sEnemyAreas[-1].
+    if (this->enemyArea == 0)
         return true;
 
     sp18[0] = arg3;
@@ -297,7 +297,7 @@ static bool __chVegetables_func_80387FA8(Actor* this, sChVegetable* local, s32 y
     sp24[1] = sp18[1] + local->unk0_y;
     sp24[2] = sp18[2] + local->unk0_z;
 
-    if (func_80307258(sp24, this->unk10_25 - 1, this->unk10_18 - 1) == -1)
+    if (enemyAreas_findCylinderAt(sp24, this->enemyArea - 1, this->unk10_18 - 1) == -1)
         return false;
     else
         return true;

@@ -65,7 +65,7 @@ static bool __chClam_updateFuncTarget(Actor *this, f32 arg1) {
     if( (red_feather_dist < egg_dist) 
         && (red_feather_dist < 16000.0f) 
         && (egg != 0)
-        && func_80307258(egg->position, this->unk10_25 - 1, this->unk10_18 - 1) != -1
+        && enemyAreas_findCylinderAt(egg->position, this->enemyArea - 1, this->unk10_18 - 1) != -1
     ) {
             TUPLE_COPY(target_position, egg->position)
             phi_f2 = red_feather_dist;
@@ -74,7 +74,7 @@ static bool __chClam_updateFuncTarget(Actor *this, f32 arg1) {
         (egg_dist < red_feather_dist) 
         && (egg_dist < 16000.0f) 
         && (red_feather != 0)
-        && func_80307258(red_feather->position, this->unk10_25 - 1, this->unk10_18 - 1) != -1
+        && enemyAreas_findCylinderAt(red_feather->position, this->enemyArea - 1, this->unk10_18 - 1) != -1
     ){
             TUPLE_COPY(target_position, red_feather->position)
             phi_f2 = egg_dist;
@@ -104,7 +104,7 @@ static bool __chClam_rotateTowardTarget(Actor *this, s32 arg1) {
     s32 position;
     s32 sp2C;
 
-    if(this->unk10_25 == 0) return false;
+    if(this->enemyArea == 0) return false;
 
 
     anctrl_setDuration(this->anctrl, 1.0f);

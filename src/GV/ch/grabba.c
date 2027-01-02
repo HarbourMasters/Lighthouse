@@ -86,11 +86,11 @@ s32 func_8038BAA4(Actor *jiggy){
     sp18[0] = (s32)jiggy->position_x;
     sp18[1] = (s32)jiggy->position_y;
     sp18[2] = (s32)jiggy->position_z;
-    tmp_v0 = func_80307164(sp18);
+    tmp_v0 = collectibleZones_findAt(sp18);
     if( tmp_v0 < 0) 
         return 0;
     else
-        return func_80306DBC(tmp_v0) + 1;
+        return collectibleZones_getId(tmp_v0) + 1;
     
 }
 

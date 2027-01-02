@@ -97,7 +97,7 @@ void chCutsceneAdultEyrie_update(Actor *this) {
             mapSpecificFlags_set(CCW_WINTER_SPECIFIC_FLAG_6_CUTSCENE_EEYRIE_ADULT, false);
             chCutsceneAdultEyrie_setNextState(this, CH_CUTSCENE_ADULT_EYRIE_STATE_3_UNK);
         }
-        if (0.99 < this->unk48) {
+        if (0.99 < this->pathFraction) {
             chCutsceneAdultEyrie_setNextState(this, CH_CUTSCENE_ADULT_EYRIE_STATE_4_UNK);
         }
     }
