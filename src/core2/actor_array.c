@@ -265,7 +265,7 @@ Actor *fxTouchSparkle_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx)
     }
 /*
     codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
-    if (this->unk124_11 != 0) {
+    if (this->alphaMode != ACTOR_ALPHA_MODE_0_OPAQUE) {
         func_803382FC(this->alpha_124_19);
         codeAEDA0_setSpriteDrawMode(0xC);
     } else if (codeBD100_getSpriteType(sp3C) & 0xB00) {
@@ -280,7 +280,7 @@ Actor *fxTouchSparkle_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx)
 */
     if (EventSystem_Should(VB_DRAW_ACTOR_MODEL, true, marker, gfx, mtx, vtx)) {
         codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
-        if (this->unk124_11 != 0) {
+        if (this->alphaMode != ACTOR_ALPHA_MODE_0_OPAQUE) {
             func_803382FC(this->alpha_124_19);
             codeAEDA0_setSpriteDrawMode(0xC);
         } else if (codeBD100_getSpriteType(sp3C) & 0xB00) {
@@ -319,7 +319,7 @@ Actor *func_80325AE0(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx) {
         this->position[2] -= D_8036E58C[2];
     }
     codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
-    if (this->unk124_11 != 0) {
+    if (this->alphaMode != ACTOR_ALPHA_MODE_0_OPAQUE) {
         func_803382FC(this->alpha_124_19);
         codeAEDA0_setSpriteDrawMode(0xC);
     } else if (codeBD100_getSpriteType(sp40) & 0xB00) {
@@ -356,7 +356,7 @@ Actor *func_80325CAC(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx) {
     viewport_getRotation_vec3f(rotation);
     rotation[2] += this->roll;
     codeAEDA0_setPrimaryColorRGB(0xFF, 0xFF, 0xFF);
-    if (this->unk124_11 != 0) {
+    if (this->alphaMode != ACTOR_ALPHA_MODE_0_OPAQUE) {
         func_803382FC(this->alpha_124_19);
         codeAEDA0_setSpriteDrawMode(0xC);
     } else if ((codeBD100_getSpriteType(sp40) & 0xB00) != 0) {
@@ -500,55 +500,56 @@ s32 func_8032627C(Actor *this){
 }
 
 void actor_setOpacity(Actor *this, s32 alpha){
-    this->unk124_11 = 3; //blend mode?
+    this->alphaMode = ACTOR_ALPHA_MODE_3_FIXED;
     this->alpha_124_19 = alpha;
 }
 
 void func_803262B8(Actor *this){
-    this->unk124_11 = 0;
+    this->alphaMode = ACTOR_ALPHA_MODE_0_OPAQUE;
     this->alpha_124_19 = 0xff;
 }
 
 void func_803262E4(Actor *this){
     this->alpha_124_19 = 0;
-    this->unk124_11 = 1;
+    this->alphaMode = ACTOR_ALPHA_MODE_1_FADE_IN;
 }
 
 void func_80326310(Actor *this){
-    this->unk124_11 = 2;
+    this->alphaMode = ACTOR_ALPHA_MODE_2_FADE_OUT;
 }
 
-void func_80326324(Actor *this) {
+// func_80326324
+void actor_updateFade(Actor *this) {
     if (this->marker->onPath) {
         this->unk1C[1] += time_getDelta();
         if (this->unk1C[0] < this->unk1C[1]) {
             this->unk1C[1] = this->unk1C[0];
         }
-        switch (this->unk124_11) {                  /* switch 1; irregular */
-            case 1:                                 /* switch 1 */
+        switch (this->alphaMode) {                  /* switch 1; irregular */
+            case ACTOR_ALPHA_MODE_1_FADE_IN:                                 /* switch 1 */
                 this->alpha_124_19 = (this->unk1C[0] != 0.0f) ? (s32)(255.0f *(this->unk1C[1] / this->unk1C[0])) : 0xFF;
                 if (255.0 == this->alpha_124_19) {
-                    this->unk124_11 = 0;
+                    this->alphaMode = ACTOR_ALPHA_MODE_0_OPAQUE;
                 }
                 break;
 
-            case 2:                                 /* switch 1 */
+            case ACTOR_ALPHA_MODE_2_FADE_OUT:                                 /* switch 1 */
                 this->alpha_124_19 = (this->unk1C[0] != 0.0f) ? (0xFF - (s32) ((this->unk1C[1] / this->unk1C[0]) * 255.0f)) : 0;
                 if (this->alpha_124_19 == 0) {
-                    this->unk124_11 = 0;
+                    this->alphaMode = ACTOR_ALPHA_MODE_0_OPAQUE;
                 }
                 break;
         }
     } else {
-        switch (this->unk124_11) {                        /* irregular */
-            case 1:
+        switch (this->alphaMode) {                        /* irregular */
+            case ACTOR_ALPHA_MODE_1_FADE_IN:
                 this->alpha_124_19 = MIN(255.0,this->alpha_124_19 + 7.0);
                 if (255.0 == this->alpha_124_19) {
-                    this->unk124_11 = 0;
+                    this->alphaMode = ACTOR_ALPHA_MODE_0_OPAQUE;
                 }
                 break;
 
-            case 2:
+            case ACTOR_ALPHA_MODE_2_FADE_OUT:
                 this->alpha_124_19 = MAX(0.0, this->alpha_124_19 - 7.0);
                 if (this->alpha_124_19 == 0) {
                     marker_despawn(this->marker);
@@ -559,7 +560,7 @@ void func_80326324(Actor *this) {
 }
 
 void func_80326894(Actor *this){
-    func_80326324(this);
+    actor_updateFade(this);
 }
 
 void func_803268B4(void) {
@@ -630,8 +631,8 @@ void func_803268B4(void) {
                     rotation[1] = (s32) actor->yaw;
                     rotation[2] = (s32) actor->roll;
                     func_8032F6A4(position, marker, rotation);
-                    if (actor->unk124_11) {
-                        func_80326324(actor);
+                    if (actor->alphaMode) {
+                        actor_updateFade(actor);
                     }
                     if (actor->unk148) {
                         if (!actor->despawn_flag) {
@@ -968,7 +969,7 @@ Actor *actor_new(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags){
             anctrl_start(suLastBaddie->anctrl, "subaddie.c", VER_SELECT(0x4A5, 0x4A6, 0, 0));
         }
     }//L80327BA8
-    suLastBaddie->unk124_11 = 0;
+    suLastBaddie->alphaMode = ACTOR_ALPHA_MODE_0_OPAQUE;
     suLastBaddie->alpha_124_19 = 0xff;
     suLastBaddie->depth_mode = MODEL_RENDER_DEPTH_FULL;
     suLastBaddie->unk124_0 = suLastBaddie->unk138_31 = 1;

@@ -152,7 +152,7 @@ void chmagiccarpet2_update(Actor *this){
             }
             break;
     }//L8038A6A4
-    this->unk124_11 = 0x3;
+    this->alphaMode = ACTOR_ALPHA_MODE_3_FIXED;
     this->pitch = 0.0f;
     if(this->partnerActor && sp24 && this->partnerActor->id == MARKER_AF_MAGIC_CARPET_SHADOW){
         sp24->position_x = this->position_x;

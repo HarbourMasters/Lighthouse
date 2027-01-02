@@ -196,6 +196,13 @@ typedef struct ch_sm_4070{
     s32 dialog_id;
 }ActorLocal_SM_4070;
 
+enum actor_alpha_mode_e {
+    ACTOR_ALPHA_MODE_0_OPAQUE,
+    ACTOR_ALPHA_MODE_1_FADE_IN,
+    ACTOR_ALPHA_MODE_2_FADE_OUT,
+    ACTOR_ALPHA_MODE_3_FIXED
+};
+
 typedef struct actor_s{
     ActorMarker* marker;
     TUPLE(f32,position);
@@ -294,7 +301,7 @@ typedef struct actor_s{
     TUPLE(f32, spawn_position); //0x118
     u32 unk124_31:12; // only used by GV Jinxy Head 2
     u32 alpha_124_19:8;
-    u32 unk124_11:2; //blend_mode? 
+    u32 alphaMode:2; // enum actor_alpha_mode_e
     u32 depth_mode:2; //render_mode (passed to modelRender_setDepthMode())
     u32 unk124_7:1;
     u32 unk124_6:1;

@@ -1032,7 +1032,7 @@ s32 glspline_fireWaypoint(Actor *arg0, Union_glspline *arg1, SplineList *arg2){
 
             case GLSPLINE_EVENT_7_FADE_DIALOG_LANDING:
                 if (((arg1->t0.unk10.word << 0x1e) >> 0x1f) == 1){
-                    arg0->unk124_11 = (arg1->t0.unk4.t7.bit31 == 0) ? (2) : ((sp64 == arg1->t0.unk4.t7.bit31) ? (1) : (0));
+                    arg0->alphaMode = (arg1->t0.unk4.t7.bit31 == 0) ? (ACTOR_ALPHA_MODE_2_FADE_OUT) : ((sp64 == arg1->t0.unk4.t7.bit31) ? (ACTOR_ALPHA_MODE_1_FADE_IN) : (ACTOR_ALPHA_MODE_0_OPAQUE));
                     arg0->unk1C[0] = (arg1->t0.unk4.t7.bit30 != 0) ? ((f32) (((f32) arg1->t0.unk4.t7.bit30) * 0.25)) : (0.0f);
                     arg0->unk1C[1] = 0.0f;
                 }

@@ -146,7 +146,7 @@ void func_80361BD0(uintptr_t arg0, uintptr_t arg1, uintptr_t arg2){
 
     actor->unk1C[0] = arg1_f;
     actor->unk1C[1] = 0.0f;
-    actor->unk124_11 = arg2;
+    actor->alphaMode = arg2;
 }
 
 void func_80361C24(VLA **arg0, f32 arg1, ActorMarker * arg2, s32 arg3){
