@@ -225,7 +225,7 @@ bool func_8032BD88(Actor *arg0, f32 arg1[3], s32 arg2, s32 arg3) {
 }
 
 bool func_8032C280(Actor *arg0, f32 arg1[3], s32 arg2, s32 arg3) {
-    if ((arg0->unk10_25 != 0) && !func_80307390(arg0->unk10_25 - 1, arg0->unk10_18 - 1)) {
+    if ((arg0->enemyArea != 0) && !enemyAreas_getCylinderFlag(arg0->enemyArea - 1, arg0->unk10_18 - 1)) {
         return false;
     }
     return func_8032BD88(arg0, arg1, arg2, arg3);
@@ -326,8 +326,8 @@ bool func_8032C6E0(Actor *actor, f32 arg1[3], s32 arg2, s32 arg3) {
 bool func_8032C79C(Actor *arg0, f32 arg1[3], s32 arg2, s32 arg3) {
     s32 temp_v0;
 
-    if (arg0->unk10_25 != 0) {
-        temp_v0 = func_80307258(arg0->position, arg0->unk10_25 - 1, arg0->unk10_18 - 1);
+    if (arg0->enemyArea != 0) {
+        temp_v0 = enemyAreas_findCylinderAt(arg0->position, arg0->enemyArea - 1, arg0->unk10_18 - 1);
         if (temp_v0 == -1) {
             arg0->position[0] = arg1[0];
             arg0->position[1] = arg1[1];

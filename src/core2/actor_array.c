@@ -843,7 +843,7 @@ Actor *actor_new(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags){
     suLastBaddie = &suBaddieActorArray->data[suBaddieActorArray->cnt - 1];
 
     suLastBaddie->actor_info = actorInfo;
-    suLastBaddie->unk10_25 = 0;
+    suLastBaddie->enemyArea = 0;
     suLastBaddie->unk10_18 = 0;
     suLastBaddie->state = actorInfo->startAnimation;
     suLastBaddie->position_x = (f32)pos_x;
@@ -980,14 +980,14 @@ Actor *actor_new(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags){
         ((s32 *)suLastBaddie->unkBC)[i] = 0;
     }
     if(flags & ACTOR_FLAG_UNKNOWN_0){
-        suLastBaddie->unk10_25 = func_80306DDC(position) + 1;
-        if(suLastBaddie->unk10_25 == 0){
-            suLastBaddie->unk10_25 = 0;
+        suLastBaddie->enemyArea = enemyAreas_findAt(position) + 1;
+        if(suLastBaddie->enemyArea == 0){
+            suLastBaddie->enemyArea = 0;
         }else{
             sp44[0] = (f32)position[0];
             sp44[1] = (f32)position[1];
             sp44[2] = (f32)position[2];
-            suLastBaddie->unk10_18 = func_80307258(sp44, suLastBaddie->unk10_25 - 1, 0) + 1;
+            suLastBaddie->unk10_18 = enemyAreas_findCylinderAt(sp44, suLastBaddie->enemyArea - 1, 0) + 1;
         }
     }//L80327D30
 
@@ -1156,7 +1156,7 @@ Actor *func_80328230(enum actor_e id, f32 pos[3], f32 rot[3]){
     for(i = 0; i < 3; i++){
         sp30[i] = (s32)pos[i];
     }
-    actor = func_803055E0(id, sp30, (f32) rot[1], 0, 0);
+    actor = actor_spawnWithYawOnPath_s32(id, sp30, (f32) rot[1], 0, 0);
     actor->pitch = rot[0];
     return actor;
 }
@@ -1504,14 +1504,14 @@ s32 func_80329054(Actor *arg0, s32 arg1) {
 bool func_80329078(Actor *this, s32 arg1, s32 arg2){
     f32 sp1C[3];
 
-    if(this->unk10_25 == 0)
+    if(this->enemyArea == 0)
         return true;
 
     sp1C[0] = this->position[0];
     sp1C[1] = this->position[1];
     sp1C[2] = this->position[2];
     func_80328478(sp1C, arg1, arg2);
-    if(func_80307258(sp1C, this->unk10_25 - 1, this->unk10_18 - 1) == -1){
+    if(enemyAreas_findCylinderAt(sp1C, this->enemyArea - 1, this->unk10_18 - 1) == -1){
         return false;
     }
     return true;
@@ -1537,8 +1537,8 @@ bool func_80329140(Actor *this, s32 arg1, s32 arg2){
 }
 
 int func_80329210(Actor * arg0, f32 (* arg1)[3]){
-    return arg0->unk10_25 < 1
-        || func_80307258(*arg1, arg0->unk10_25 - 1, arg0->unk10_18-1) != -1;
+    return arg0->enemyArea < 1
+        || enemyAreas_findCylinderAt(*arg1, arg0->enemyArea - 1, arg0->unk10_18-1) != -1;
 }
 
 bool func_80329260(Actor *this, f32 p1[3]){
@@ -1555,12 +1555,12 @@ bool func_80329260(Actor *this, f32 p1[3]){
 
 bool func_803292E0(Actor *this){
     f32 player_position[3];
-    if(this->unk10_25 == 0){
+    if(this->enemyArea == 0){
         return 1;
     }
 
     playerPosition_get(player_position);
-    return func_80307258(player_position, this->unk10_25 - 1, this->unk10_18 - 1) != -1;
+    return enemyAreas_findCylinderAt(player_position, this->enemyArea - 1, this->unk10_18 - 1) != -1;
 }
 
 bool func_80329354(Actor *this){
@@ -1573,12 +1573,12 @@ bool func_80329354(Actor *this){
 bool func_80329384(Actor *this, f32 arg1){
     f32 sp1C[3];
 
-    if(this->unk10_25 == 0)
+    if(this->enemyArea == 0)
         return true;
 
     playerPosition_get(sp1C);
 
-    return func_80307258(sp1C, this->unk10_25 - 1, this->unk10_18 - 1) != -1
+    return enemyAreas_findCylinderAt(sp1C, this->enemyArea - 1, this->unk10_18 - 1) != -1
         && (sp1C[1] < (this->position[1] + arg1))
         && ((this->position[1] - arg1) < sp1C[1]);
 }

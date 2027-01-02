@@ -25,21 +25,21 @@ bool func_80305C30(s32 arg0);
 typedef struct{
     s32 position[3];
     s32 radius;
-    u32 unk10_31: 28;
-    u32 unk10_3: 3; // is 1, 2, 4 or 7 (maybe a bitmask?)
+    u32 number: 28;
+    u32 stateMask: 3; // is 1, 2, 4 or 7 (maybe a bitmask?)
     u32 unk10_0: 1;
 } Struct_core2_7AF80_2;
 
 typedef struct {
     s32 count;
-    s32 unk4; // some sort of id or type?
-    Struct_core2_7AF80_2 *unk8;
+    s32 id; // some sort of id or type?
+    Struct_core2_7AF80_2 *cylinders;
 } Struct_core2_7AF80_1;
 
 NodeProp *cubeList_findNodePropByActorIdAndPosition_s32(enum actor_e actor_id, s32 arg1[3]);
 s32 func_80304FC4(enum actor_e *actor_id_list, NodeProp **node_list, s32 arg2);
 void cube_positionToIndices(s32 arg0[3], f32 arg1[3]);
-NodeProp *func_803080C8(s32 arg0);
+NodeProp *cubeList_findNodePropByNumber(s32 arg0);
 static void __code7AF80_func_80308984(void);
 void func_80308D2C(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 static void __code7AF80_func_80308F0C(Cube *cube);
@@ -53,25 +53,25 @@ extern ActorInfo gWorldExitPad;
 s32 sSpawnableActorSize = 0; //0x8036A9B0
 ActorSpawn *sSpawnableActorList = NULL; //0x8036A9B4
 
-// count / index of D_8036A9BC
-s32 D_8036A9B8 = 0;
-Struct_core2_7AF80_1 *D_8036A9BC = NULL;
+// count / index of sEnemyAreas
+s32 sEnemyAreaCount = 0;
+Struct_core2_7AF80_1 *sEnemyAreas = NULL;
 // pointer to cube(?) where bit6 == 7
-Struct_core2_7AF80_1 *D_8036A9C0 = NULL;
+Struct_core2_7AF80_1 *sEnemyAreaCursor = NULL;
 
-// count / index of D_8036A9C8
-s32 D_8036A9C4 = 0;
-Struct_core2_7AF80_1 *D_8036A9C8 = NULL;
+// count / index of sCameraZones
+s32 sCameraZoneCount = 0;
+Struct_core2_7AF80_1 *sCameraZones = NULL;
 // pointer to cube(?) where bit6 == 9
-Struct_core2_7AF80_1 *D_8036A9CC = NULL;
+Struct_core2_7AF80_1 *sCameraZoneCursor = NULL;
 
-// count / index of D_8036A9D4
-s32 D_8036A9D0 = 0;
-Struct_core2_7AF80_1 *D_8036A9D4 = NULL;
-Struct_core2_7AF80_1 *D_8036A9D8 = NULL;
+// count / index of sCollectibleZones
+s32 sCollectibleZoneCount = 0;
+Struct_core2_7AF80_1 *sCollectibleZones = NULL;
+Struct_core2_7AF80_1 *sCollectibleZoneCursor = NULL;
 
-Cube *D_8036A9DC = NULL;
-struct bitfield_s *D_8036A9E0 = NULL;
+Cube *sFoundNodeCube = NULL;
+struct bitfield_s *sTriggerMarkerSlots = NULL;
 
 u8 sMarkerToBitfield[] = {
                                0,    9,    2,    3,    4,    5,    6,    7,   -1,    8,  0xA,  0xB, 
@@ -132,7 +132,7 @@ struct {
     s32 cubeCnt; 
     s32 unk2C;
     s32 width[3];
-    Cube *unk3C; // fallback cube?
+    Cube *overflowCube; // fallback cube?
     Cube *unk40; // some other fallback cube?
     s32 unk44; // index of some sort
 } sCubeList;
@@ -269,7 +269,7 @@ void func_80301F50(Gfx **gfx, Mtx **mtx, Vtx **vtx, s32 arg3[3], s32 arg4[3], s3
         sp44 -= sCubeList.stride[0];
     }
 }
-u8 D_80381FE8[0x50];
+u8 sCameraZoneEnabled[0x50];
 
 void func_80302634(Gfx **gfx, Mtx **mtx, Vtx **vtx, s32 arg3[3], s32 arg4[3], s32 arg5[3]) {
     s32 sp54;
@@ -459,8 +459,8 @@ void func_80302C94(Gfx **gfx, Mtx **mtx, Vtx **vtx) {
             sp38[i] = vp_cube_indices[i] + width;
         }
     }
-    if (sCubeList.unk3C != NULL) {
-        func_8032D510(sCubeList.unk3C, gfx, mtx, vtx);
+    if (sCubeList.overflowCube != NULL) {
+        func_8032D510(sCubeList.overflowCube, gfx, mtx, vtx);
     }
 
     if (sCubeList.unk40 != NULL) {
@@ -532,7 +532,7 @@ static Cube *__code7AF80_getCubeAtPosition(s32 position[3]) {
         (sCubeList.max[1] < position[1]) ||
         (sCubeList.max[2] < position[2])
     ) {
-        return sCubeList.unk3C;
+        return sCubeList.overflowCube;
     }
 
     return sCubeList.cubes + 
@@ -554,7 +554,7 @@ Cube *cubeList_GetCubeAtPosition_s32(s32 position[3]) {
     if( (sp1C[0] < sCubeList.min[0]) || (sp1C[1] < sCubeList.min[1]) || (sp1C[2] < sCubeList.min[2])
         || (sCubeList.max[0] < sp1C[0]) || (sCubeList.max[1] < sp1C[1]) || (sCubeList.max[2] < sp1C[2])
     ){
-        return sCubeList.unk3C;
+        return sCubeList.overflowCube;
     }
     diff[0] = sp1C[0] - sCubeList.min[0];
     diff[1] = sp1C[1] - sCubeList.min[1];
@@ -578,9 +578,9 @@ Cube *func_8030364C(void){
     return sCubeList.unk40;
 }
 
-s32 D_803820A8[3];
+s32 sNumberedNodeCell[3];
 Cube *func_80303658(void){
-    return sCubeList.unk3C;
+    return sCubeList.overflowCube;
 }
 
 void __code7AF80_pad_func_80303664(s32 arg0[3], s32 arg1[3]){
@@ -753,16 +753,18 @@ void func_80303D78(ActorMarker *marker, f32 arg1, s32 arg2) {
     D_803820B8[sp5C] = 0;
 }
 
-void func_80303F38(void){
+// func_80303F38
+void cameraZones_enableAll(void){
     int i;
 
     for(i = 0; i < 0x50; i++){
-        D_80381FE8[i] = 1;
+        sCameraZoneEnabled[i] = 1;
     }
 }
 
-void func_80303F6C(s32 indx, s32 arg1){
-    D_80381FE8[indx] = arg1;
+// func_80303F6C
+void cameraZones_setEnabled(s32 indx, s32 arg1){
+    sCameraZoneEnabled[indx] = arg1;
 }
 
 ActorProp *func_80303F7C(ActorMarker *arg0, f32 arg1, s32 arg2, s32 arg3) {
@@ -799,17 +801,17 @@ void cubeList_free(){
     }
     bk_free(sCubeList.cubes);
     
-    if(sCubeList.unk3C){
-        cube_free(sCubeList.unk3C);
-        bk_free(sCubeList.unk3C);
+    if(sCubeList.overflowCube){
+        cube_free(sCubeList.overflowCube);
+        bk_free(sCubeList.overflowCube);
     }
 
     if(sCubeList.unk40){
         cube_free(sCubeList.unk40);
         bk_free(sCubeList.unk40);
     }
-    bitfield_free(D_8036A9E0);
-    D_8036A9E0 = NULL;
+    bitfield_free(sTriggerMarkerSlots);
+    sTriggerMarkerSlots = NULL;
 }
 
 void cubeList_init(){
@@ -817,7 +819,7 @@ void cubeList_init(){
     s32 diff[3];
     Cube *iCube;
     
-    func_80303F38();
+    cameraZones_enableAll();
     sCubeList.unk44 = 0;
     mapModel_getCubeBounds(sCubeList.min, sCubeList.max);
     sCubeList.unk2C = 0;
@@ -844,18 +846,18 @@ void cubeList_init(){
             }
         }
     }
-    sCubeList.unk3C = (Cube *)bk_malloc(sizeof(Cube));
-//  sCubeList.unk3C->x = 16;
-    sCubeList.unk3C->x = -16;
-//  sCubeList.unk3C->y = 16;
-    sCubeList.unk3C->y = -16;
-//  sCubeList.unk3C->z = 16;
-    sCubeList.unk3C->z = -16;
-    sCubeList.unk3C->prop2Ptr = NULL;
-    sCubeList.unk3C->prop1Ptr = NULL;
-    sCubeList.unk3C->prop2Cnt = 0;
-    sCubeList.unk3C->prop1Cnt = 0;
-    sCubeList.unk3C->unk0_4 = 0;
+    sCubeList.overflowCube = (Cube *)bk_malloc(sizeof(Cube));
+//  sCubeList.overflowCube->x = 16;
+    sCubeList.overflowCube->x = -16;
+//  sCubeList.overflowCube->y = 16;
+    sCubeList.overflowCube->y = -16;
+//  sCubeList.overflowCube->z = 16;
+    sCubeList.overflowCube->z = -16;
+    sCubeList.overflowCube->prop2Ptr = NULL;
+    sCubeList.overflowCube->prop1Ptr = NULL;
+    sCubeList.overflowCube->prop2Cnt = 0;
+    sCubeList.overflowCube->prop1Cnt = 0;
+    sCubeList.overflowCube->unk0_4 = 0;
 
 
     sCubeList.unk40 = (Cube *)bk_malloc(sizeof(Cube));
@@ -906,7 +908,7 @@ void cubeList_init(){
     }
 
     func_80320B24(__code7AF80_func_803036A0, __code7AF80_func_80303960, __code7AF80_func_80303AF0);
-    D_8036A9E0 = bitfield_new(0xF0);
+    sTriggerMarkerSlots = bitfield_new(0xF0);
     func_8032E070();
 }
 
@@ -946,7 +948,7 @@ void cubeList_fromFile(File *file_ptr) {
         }
     }
     file_isNextByteExpected(file_ptr, CUBE_SECTION_END_INDICATOR);
-    bitfield_setAll(D_8036A9E0, 0);
+    bitfield_setAll(sTriggerMarkerSlots, 0);
     for(cube_position[0] = cube_position_from[0]; cube_position[0] <= cube_position_to[0]; cube_position[0]++){
         for(cube_position[1] = cube_position_from[1]; cube_position[1] <= cube_position_to[1]; cube_position[1]++){
             for(cube_position[2] = cube_position_from[2]; cube_position[2] <= cube_position_to[2]; cube_position[2]++){
@@ -954,7 +956,7 @@ void cubeList_fromFile(File *file_ptr) {
                 if (cube->unk0_4) {
                     for(iPtr = cube->prop1Ptr; iPtr < &cube->prop1Ptr[cube->unk0_4] ;iPtr++){
                         if (!iPtr->bit0) {
-                            bitfield_setBit(D_8036A9E0, iPtr->markerId, 1);
+                            bitfield_setBit(sTriggerMarkerSlots, iPtr->markerId, 1);
                         }
                     }
                 }
@@ -1267,29 +1269,31 @@ void spawnableActorList_addIfMapVisited(ActorInfo *arg0, Actor *(*arg1)(s32[3], 
     }
 }
 
-NodeProp *func_80305510(s32 arg0) {
+// func_80305510
+NodeProp *cubeList_findNextPathPoint(s32 arg0) {
     NodeProp *var_v0;
     s32 sp20;
     u32 var_v1;
 
-    var_v0 = func_803080C8(arg0);
+    var_v0 = cubeList_findNodePropByNumber(arg0);
     sp20 = 1;
     while ((var_v0 != NULL) && ((sp20 == 1) || (var_v0->bit0 == 1)) && (var_v0->unk10_19 != 0)) {
         var_v1 = var_v0->unk10_19;
-        var_v0 = func_803080C8(var_v1);
+        var_v0 = cubeList_findNodePropByNumber(var_v1);
         sp20 = 0;
     }
     return ((sp20 == 1) || (var_v0 == NULL) || (var_v0->bit0 == 1)) ? NULL : var_v0;
 }
 
-Actor * func_803055E0(enum actor_e arg0, s32 position[3], s32 yaw, s32 arg3, s32 pad){
+// func_803055E0
+Actor * actor_spawnWithYawOnPath_s32(enum actor_e arg0, s32 position[3], s32 yaw, s32 arg3, s32 pad){
     Actor *actor = __actor_spawnWithYaw_s32(arg0, position, yaw);
     NodeProp *tmp;
     s32 sp34[3];
     f32 sp28[3];
 
     if(actor){
-        tmp = func_80305510(arg3);
+        tmp = cubeList_findNextPathPoint(arg3);
         if(tmp != NULL){
             nodeprop_getPosition_s32(tmp, sp34);
             actor->unk44_14 = func_80341D5C(position, sp34);
@@ -1440,48 +1444,48 @@ bool func_80305D14(void) {
 }
 
 void func_80305D38(void){
-    D_8036A9BC = bk_malloc(0);
-    D_8036A9B8 = 0;
+    sEnemyAreas = bk_malloc(0);
+    sEnemyAreaCount = 0;
 
-    D_8036A9C8 = bk_malloc(0);
-    D_8036A9C4 = 0;
+    sCameraZones = bk_malloc(0);
+    sCameraZoneCount = 0;
 
-    D_8036A9D4 = bk_malloc(0);
-    D_8036A9D0 = 0;
+    sCollectibleZones = bk_malloc(0);
+    sCollectibleZoneCount = 0;
 }
 
 void func_80305D94(void){
     Struct_core2_7AF80_1 *iPtr;
     Struct_core2_7AF80_1 *end_ptr;
     unsigned int j;
-    if(D_8036A9BC != NULL){
-        end_ptr = &D_8036A9BC[D_8036A9B8];
-        for(iPtr = D_8036A9BC; iPtr < end_ptr; iPtr++){
-            bk_free(iPtr->unk8);
+    if(sEnemyAreas != NULL){
+        end_ptr = &sEnemyAreas[sEnemyAreaCount];
+        for(iPtr = sEnemyAreas; iPtr < end_ptr; iPtr++){
+            bk_free(iPtr->cylinders);
         }
-        bk_free(D_8036A9BC);
-        D_8036A9BC = NULL;
-        D_8036A9B8 = 0;
+        bk_free(sEnemyAreas);
+        sEnemyAreas = NULL;
+        sEnemyAreaCount = 0;
     }
 
-    if(D_8036A9C8 != NULL){
-        end_ptr = &D_8036A9C8[D_8036A9C4];
-        for(iPtr = D_8036A9C8; iPtr < end_ptr; iPtr++){
-            bk_free(iPtr->unk8);
+    if(sCameraZones != NULL){
+        end_ptr = &sCameraZones[sCameraZoneCount];
+        for(iPtr = sCameraZones; iPtr < end_ptr; iPtr++){
+            bk_free(iPtr->cylinders);
         }
-        bk_free(D_8036A9C8);
-        D_8036A9C8 = NULL;
-        D_8036A9C4 = 0;
+        bk_free(sCameraZones);
+        sCameraZones = NULL;
+        sCameraZoneCount = 0;
     }
 
-    if(D_8036A9D4 != NULL){
-        end_ptr = &D_8036A9D4[D_8036A9D0];
-        for(iPtr = D_8036A9D4; iPtr < end_ptr; iPtr++){
-            bk_free(iPtr->unk8);
+    if(sCollectibleZones != NULL){
+        end_ptr = &sCollectibleZones[sCollectibleZoneCount];
+        for(iPtr = sCollectibleZones; iPtr < end_ptr; iPtr++){
+            bk_free(iPtr->cylinders);
         }
-        bk_free(D_8036A9D4);
-        D_8036A9D4 = NULL;
-        D_8036A9D0 = 0;
+        bk_free(sCollectibleZones);
+        sCollectibleZones = NULL;
+        sCollectibleZoneCount = 0;
     }
 }
 
@@ -1492,14 +1496,14 @@ void __code7AF80_concatElementsAndRemoveEmpty(s32 *count, Struct_core2_7AF80_1 *
     Struct_core2_7AF80_2 *a_elem;
     Struct_core2_7AF80_1 *a_list;
 
-    if ((D_8036A9BC != NULL) && (D_8036A9B8 != 0)) {
+    if ((sEnemyAreas != NULL) && (sEnemyAreaCount != 0)) {
         for(a_list = *arg1; a_list < *arg1 + *count; a_list++){
             for(b_list = a_list + 1; b_list < *arg1 + *count; b_list++) {
                 //same types and neither A or B are empty
-                if ((a_list->unk4 == b_list->unk4) &&  (a_list->count != 0) &&  (b_list->count != 0)) {
+                if ((a_list->id == b_list->id) &&  (a_list->count != 0) &&  (b_list->count != 0)) {
                     continue_loop = true;
-                    for(a_elem = a_list->unk8; (a_elem < a_list->unk8 + a_list->count) && continue_loop; a_elem++){
-                        for(b_elem = b_list->unk8; (b_elem < b_list->unk8 + b_list->count) && continue_loop; b_elem++) {
+                    for(a_elem = a_list->cylinders; (a_elem < a_list->cylinders + a_list->count) && continue_loop; a_elem++){
+                        for(b_elem = b_list->cylinders; (b_elem < b_list->cylinders + b_list->count) && continue_loop; b_elem++) {
                             if ((
                                 ((a_elem->position[0] - b_elem->position[0]) * (a_elem->position[0] - b_elem->position[0])) +
                                 ((a_elem->position[2] - b_elem->position[2]) * (a_elem->position[2] - b_elem->position[2]))
@@ -1507,13 +1511,13 @@ void __code7AF80_concatElementsAndRemoveEmpty(s32 *count, Struct_core2_7AF80_1 *
                                 (a_elem->radius + b_elem->radius) * (a_elem->radius + b_elem->radius)
                             )) {
                                 //concat b_list to end of a_list
-                                a_list->unk8 = (Struct_core2_7AF80_2 *) bk_realloc(a_list->unk8, (a_list->count + b_list->count)*sizeof(Struct_core2_7AF80_2));
-                                bk_memcpy(a_list->unk8 + a_list->count, b_list->unk8, b_list->count * sizeof(Struct_core2_7AF80_2));
+                                a_list->cylinders = (Struct_core2_7AF80_2 *) bk_realloc(a_list->cylinders, (a_list->count + b_list->count)*sizeof(Struct_core2_7AF80_2));
+                                bk_memcpy(a_list->cylinders + a_list->count, b_list->cylinders, b_list->count * sizeof(Struct_core2_7AF80_2));
                                 a_list->count = (s32) (a_list->count + b_list->count);
                                 
                                 b_list->count = 0;
-                                bk_free(b_list->unk8);
-                                b_list->unk8 = NULL;
+                                bk_free(b_list->cylinders);
+                                b_list->cylinders = NULL;
                                 
                                 b_list = a_list;
                                 continue_loop = false;
@@ -1533,7 +1537,7 @@ void __code7AF80_concatElementsAndRemoveEmpty(s32 *count, Struct_core2_7AF80_1 *
                         //swap A an B
                         bk_memcpy(a_list, b_list, sizeof(Struct_core2_7AF80_1));
                         b_list->count = 0;
-                        b_list->unk8 = NULL;
+                        b_list->cylinders = NULL;
 
                         continue_loop = false;
                     }
@@ -1550,76 +1554,81 @@ void __code7AF80_concatElementsAndRemoveEmpty(s32 *count, Struct_core2_7AF80_1 *
 }
 
 
-void func_803062D0(void) {
+// func_803062D0
+void cubeList_buildZones(void) {
     Cube* var_s0;
 
     for (var_s0 = sCubeList.cubes; var_s0 < (sCubeList.cubes + sCubeList.cubeCnt); var_s0++) {
         func_803303B8(var_s0);
     }
-    __code7AF80_concatElementsAndRemoveEmpty(&D_8036A9B8, &D_8036A9BC);
-    __code7AF80_concatElementsAndRemoveEmpty(&D_8036A9C4, &D_8036A9C8);
-    __code7AF80_concatElementsAndRemoveEmpty(&D_8036A9D0, &D_8036A9D4);
+    __code7AF80_concatElementsAndRemoveEmpty(&sEnemyAreaCount, &sEnemyAreas);
+    __code7AF80_concatElementsAndRemoveEmpty(&sCameraZoneCount, &sCameraZones);
+    __code7AF80_concatElementsAndRemoveEmpty(&sCollectibleZoneCount, &sCollectibleZones);
 }
 
 void __code7AF90_assignDecrementedD_8036A9BCToD_8036A9C0(void){
-    D_8036A9C0 = D_8036A9BC - 1;
+    sEnemyAreaCursor = sEnemyAreas - 1;
 }
 
 void func_803063A8(void){
-    D_8036A9CC = D_8036A9C8 - 1;
+    sCameraZoneCursor = sCameraZones - 1;
 }
 
 void func_803063C0(void){
-    D_8036A9D8 = D_8036A9D4 - 1;
+    sCollectibleZoneCursor = sCollectibleZones - 1;
 }
 
-Struct_core2_7AF80_1 *func_803063D8(s32 arg0) {
+// func_803063D8
+Struct_core2_7AF80_1 *enemyAreas_nextWithId(s32 arg0) {
     Struct_core2_7AF80_1 *phi_v1;
 
-    D_8036A9C0++;
-    phi_v1 = D_8036A9C0;
-    while (D_8036A9C0 < &D_8036A9BC[D_8036A9B8]) {
-        if (arg0 == D_8036A9C0->unk4) {
-            return D_8036A9C0;
+    sEnemyAreaCursor++;
+    phi_v1 = sEnemyAreaCursor;
+    while (sEnemyAreaCursor < &sEnemyAreas[sEnemyAreaCount]) {
+        if (arg0 == sEnemyAreaCursor->id) {
+            return sEnemyAreaCursor;
         }
-        D_8036A9C0++;
+        sEnemyAreaCursor++;
     }
     return NULL;
 }
 
-Struct_core2_7AF80_1 *func_8030644C(s32 arg0) {
+// func_8030644C
+Struct_core2_7AF80_1 *cameraZones_nextWithId(s32 arg0) {
     Struct_core2_7AF80_1 *phi_v1;
 
-    D_8036A9CC++;
-    phi_v1 = D_8036A9CC;
-    while (D_8036A9CC < &D_8036A9C8[D_8036A9C4]) {
-        if (arg0 == D_8036A9CC->unk4) {
-            return D_8036A9CC;
+    sCameraZoneCursor++;
+    phi_v1 = sCameraZoneCursor;
+    while (sCameraZoneCursor < &sCameraZones[sCameraZoneCount]) {
+        if (arg0 == sCameraZoneCursor->id) {
+            return sCameraZoneCursor;
         }
-        D_8036A9CC++;
+        sCameraZoneCursor++;
     }
     return NULL;
 }
 
-Struct_core2_7AF80_1 *func_803064C0(s32 arg0) {
+// func_803064C0
+Struct_core2_7AF80_1 *collectibleZones_nextWithId(s32 arg0) {
     Struct_core2_7AF80_1 *phi_v1;
 
-    D_8036A9D8++;
-    phi_v1 = D_8036A9D8;
-    while (D_8036A9D8 < &D_8036A9D4[D_8036A9D0]) {
-        if (arg0 == D_8036A9D8->unk4) {
-            return D_8036A9D8;
+    sCollectibleZoneCursor++;
+    phi_v1 = sCollectibleZoneCursor;
+    while (sCollectibleZoneCursor < &sCollectibleZones[sCollectibleZoneCount]) {
+        if (arg0 == sCollectibleZoneCursor->id) {
+            return sCollectibleZoneCursor;
         }
-        D_8036A9D8++;
+        sCollectibleZoneCursor++;
     }
     return NULL;
 }
 
 // is within radius?
-bool func_80306534(Struct_core2_7AF80_1 *arg0, s32 arg1, s32 position[3], s32 radius) {
+// func_80306534
+bool __code7AF80_zoneTouchesCircle(Struct_core2_7AF80_1 *arg0, s32 arg1, s32 position[3], s32 radius) {
     Struct_core2_7AF80_2 *iPtr;
 
-    for(iPtr = arg0->unk8; iPtr < &arg0->unk8[arg0->count]; iPtr++){
+    for(iPtr = arg0->cylinders; iPtr < &arg0->cylinders[arg0->count]; iPtr++){
         if((
             (position[0] - iPtr->position[0]) * (position[0] - iPtr->position[0]) +
             (position[2] - iPtr->position[2]) * (position[2] - iPtr->position[2])
@@ -1633,41 +1642,43 @@ bool func_80306534(Struct_core2_7AF80_1 *arg0, s32 arg1, s32 position[3], s32 ra
 }
 
 // some sort of init function if bit6 == 7
-void func_803065E4(s32 arg0, s32 position[3], s32 radius, s32 arg3, s32 arg4) {
+// func_803065E4
+void enemyAreas_addCylinder(s32 arg0, s32 position[3], s32 radius, s32 arg3, s32 arg4) {
     Struct_core2_7AF80_2 *temp_v1;
 
     __code7AF90_assignDecrementedD_8036A9BCToD_8036A9C0();
-    while(func_803063D8(arg0) != NULL){
-        if (func_80306534(D_8036A9C0, arg0, position, radius)) {
-            D_8036A9C0->count++;
-            D_8036A9C0->unk8 = bk_realloc(D_8036A9C0->unk8, D_8036A9C0->count * sizeof(Struct_core2_7AF80_2));
-            temp_v1 = &D_8036A9C0->unk8[D_8036A9C0->count - 1];
+    while(enemyAreas_nextWithId(arg0) != NULL){
+        if (__code7AF80_zoneTouchesCircle(sEnemyAreaCursor, arg0, position, radius)) {
+            sEnemyAreaCursor->count++;
+            sEnemyAreaCursor->cylinders = bk_realloc(sEnemyAreaCursor->cylinders, sEnemyAreaCursor->count * sizeof(Struct_core2_7AF80_2));
+            temp_v1 = &sEnemyAreaCursor->cylinders[sEnemyAreaCursor->count - 1];
             temp_v1->position[0] = position[0];
             temp_v1->position[1] = position[1];
             temp_v1->position[2] = position[2];
             temp_v1->radius = radius;
-            temp_v1->unk10_31 = arg3;
+            temp_v1->number = arg3;
             temp_v1->unk10_0 = arg4;
-            temp_v1->unk10_3 = 0;
+            temp_v1->stateMask = 0;
             return;
         }
     }
-    D_8036A9B8++;
-    D_8036A9BC = bk_realloc(D_8036A9BC, D_8036A9B8*sizeof(Struct_core2_7AF80_1));
-    D_8036A9BC[D_8036A9B8-1].count = 1;
-    D_8036A9BC[D_8036A9B8-1].unk4 = arg0;
-    D_8036A9BC[D_8036A9B8-1].unk8 = bk_malloc(sizeof(Struct_core2_7AF80_2));
-    temp_v1 = (D_8036A9BC + D_8036A9B8-1)->unk8;
+    sEnemyAreaCount++;
+    sEnemyAreas = bk_realloc(sEnemyAreas, sEnemyAreaCount*sizeof(Struct_core2_7AF80_1));
+    sEnemyAreas[sEnemyAreaCount-1].count = 1;
+    sEnemyAreas[sEnemyAreaCount-1].id = arg0;
+    sEnemyAreas[sEnemyAreaCount-1].cylinders = bk_malloc(sizeof(Struct_core2_7AF80_2));
+    temp_v1 = (sEnemyAreas + sEnemyAreaCount-1)->cylinders;
     temp_v1->position[0] = position[0];
     temp_v1->position[1] = position[1];
     temp_v1->position[2] = position[2];
     temp_v1->radius = radius;
-    temp_v1->unk10_31 = arg3;
+    temp_v1->number = arg3;
     temp_v1->unk10_0 = arg4;
-    temp_v1->unk10_3 = 0;
+    temp_v1->stateMask = 0;
 }
 
-s32 func_80306840(s32 arg0){
+// func_80306840
+s32 cameraZones_getStateMask(s32 arg0){
     switch(arg0){
         case 0: break;
         case 1: return 1;
@@ -1678,72 +1689,74 @@ s32 func_80306840(s32 arg0){
 }
 
 // some sort of init function if bit6 == 9
-void func_8030688C(s32 arg0, s32 position[3], s32 radius, s32 arg3){
+// func_8030688C
+void cameraZones_addCylinder(s32 arg0, s32 position[3], s32 radius, s32 arg3){
     Struct_core2_7AF80_2 *temp_v1;
 
     func_803063A8();
-    while(func_8030644C(arg0) != NULL){
-        if (func_80306534(D_8036A9CC, arg0, position, radius)) {
-            D_8036A9CC->count++;
-            D_8036A9CC->unk8 = bk_realloc(D_8036A9CC->unk8, D_8036A9CC->count * sizeof(Struct_core2_7AF80_2));
-            temp_v1 = &D_8036A9CC->unk8[D_8036A9CC->count - 1];
+    while(cameraZones_nextWithId(arg0) != NULL){
+        if (__code7AF80_zoneTouchesCircle(sCameraZoneCursor, arg0, position, radius)) {
+            sCameraZoneCursor->count++;
+            sCameraZoneCursor->cylinders = bk_realloc(sCameraZoneCursor->cylinders, sCameraZoneCursor->count * sizeof(Struct_core2_7AF80_2));
+            temp_v1 = &sCameraZoneCursor->cylinders[sCameraZoneCursor->count - 1];
             temp_v1->position[0] = position[0];
             temp_v1->position[1] = position[1];
             temp_v1->position[2] = position[2];
             temp_v1->radius = radius;
-            temp_v1->unk10_3 = func_80306840(arg3);
+            temp_v1->stateMask = cameraZones_getStateMask(arg3);
             return;
         }
     }
-    D_8036A9C4++;
-    D_8036A9C8 = bk_realloc(D_8036A9C8, D_8036A9C4*sizeof(Struct_core2_7AF80_1));
-    D_8036A9C8[D_8036A9C4-1].count = 1;
-    D_8036A9C8[D_8036A9C4-1].unk4 = arg0;
-    D_8036A9C8[D_8036A9C4-1].unk8 = bk_malloc(sizeof(Struct_core2_7AF80_2));
-    temp_v1 = (D_8036A9C8 + D_8036A9C4-1)->unk8;
+    sCameraZoneCount++;
+    sCameraZones = bk_realloc(sCameraZones, sCameraZoneCount*sizeof(Struct_core2_7AF80_1));
+    sCameraZones[sCameraZoneCount-1].count = 1;
+    sCameraZones[sCameraZoneCount-1].id = arg0;
+    sCameraZones[sCameraZoneCount-1].cylinders = bk_malloc(sizeof(Struct_core2_7AF80_2));
+    temp_v1 = (sCameraZones + sCameraZoneCount-1)->cylinders;
     temp_v1->position[0] = position[0];
     temp_v1->position[1] = position[1];
     temp_v1->position[2] = position[2];
     temp_v1->radius = radius;
-    temp_v1->unk10_3 = func_80306840(arg3);
+    temp_v1->stateMask = cameraZones_getStateMask(arg3);
 }
 
-void func_80306AA8(s32 arg0, s32 position[3], s32 radius){
+// func_80306AA8
+void collectibleZones_addCylinder(s32 arg0, s32 position[3], s32 radius){
     Struct_core2_7AF80_2 *temp_v1;
 
     func_803063C0();
-    while(func_803064C0(arg0) != NULL){
-        if (func_80306534(D_8036A9D8, arg0, position, radius)) {
-            D_8036A9D8->count++;
-            D_8036A9D8->unk8 = bk_realloc(D_8036A9D8->unk8, D_8036A9D8->count * sizeof(Struct_core2_7AF80_2));
-            temp_v1 = &D_8036A9D8->unk8[D_8036A9D8->count - 1];
+    while(collectibleZones_nextWithId(arg0) != NULL){
+        if (__code7AF80_zoneTouchesCircle(sCollectibleZoneCursor, arg0, position, radius)) {
+            sCollectibleZoneCursor->count++;
+            sCollectibleZoneCursor->cylinders = bk_realloc(sCollectibleZoneCursor->cylinders, sCollectibleZoneCursor->count * sizeof(Struct_core2_7AF80_2));
+            temp_v1 = &sCollectibleZoneCursor->cylinders[sCollectibleZoneCursor->count - 1];
             temp_v1->position[0] = position[0];
             temp_v1->position[1] = position[1];
             temp_v1->position[2] = position[2];
             temp_v1->radius = radius;
-            temp_v1->unk10_3 = 0;
+            temp_v1->stateMask = 0;
             return;
         }
     }
-    D_8036A9D0++;
-    D_8036A9D4 = bk_realloc(D_8036A9D4, D_8036A9D0*sizeof(Struct_core2_7AF80_1));
-    D_8036A9D4[D_8036A9D0-1].count = 1;
-    D_8036A9D4[D_8036A9D0-1].unk4 = arg0;
-    D_8036A9D4[D_8036A9D0-1].unk8 = bk_malloc(sizeof(Struct_core2_7AF80_2));
-    temp_v1 = (D_8036A9D4 + D_8036A9D0-1)->unk8;
+    sCollectibleZoneCount++;
+    sCollectibleZones = bk_realloc(sCollectibleZones, sCollectibleZoneCount*sizeof(Struct_core2_7AF80_1));
+    sCollectibleZones[sCollectibleZoneCount-1].count = 1;
+    sCollectibleZones[sCollectibleZoneCount-1].id = arg0;
+    sCollectibleZones[sCollectibleZoneCount-1].cylinders = bk_malloc(sizeof(Struct_core2_7AF80_2));
+    temp_v1 = (sCollectibleZones + sCollectibleZoneCount-1)->cylinders;
     temp_v1->position[0] = position[0];
     temp_v1->position[1] = position[1];
     temp_v1->position[2] = position[2];
     temp_v1->radius = radius;
-    temp_v1->unk10_3 = 0;
+    temp_v1->stateMask = 0;
 }
 
 bool __code7AF80_pad_func_80306C88(s32 arg0) {
     Struct_core2_7AF80_1 *phi_v1;
 
-    phi_v1 = D_8036A9BC;
-    while (phi_v1 < &D_8036A9BC[D_8036A9B8]) {
-        if (arg0 == phi_v1->unk4) {
+    phi_v1 = sEnemyAreas;
+    while (phi_v1 < &sEnemyAreas[sEnemyAreaCount]) {
+        if (arg0 == phi_v1->id) {
             return true;
         }
         phi_v1++;
@@ -1754,9 +1767,9 @@ bool __code7AF80_pad_func_80306C88(s32 arg0) {
 bool __code7AF80_pad_func_80306CE4(s32 arg0) {
     Struct_core2_7AF80_1 *phi_v1;
 
-    phi_v1 = D_8036A9C8;
-    while (phi_v1 < &D_8036A9C8[D_8036A9C4]) {
-        if (arg0 == phi_v1->unk4) {
+    phi_v1 = sCameraZones;
+    while (phi_v1 < &sCameraZones[sCameraZoneCount]) {
+        if (arg0 == phi_v1->id) {
             return true;
         }
         phi_v1++;
@@ -1765,16 +1778,16 @@ bool __code7AF80_pad_func_80306CE4(s32 arg0) {
 }
 
 s32 func_80306D40(s32 arg0){
-    Struct_core2_7AF80_1 *phi_v1 = D_8036A9C8 + arg0;
-    return phi_v1->unk4;
+    Struct_core2_7AF80_1 *phi_v1 = sCameraZones + arg0;
+    return phi_v1->id;
 }
 
 bool __code7AF80_pad_func_80306D60(s32 arg0) {
     Struct_core2_7AF80_1 *phi_v1;
 
-    phi_v1 = D_8036A9D4;
-    while (phi_v1 < &D_8036A9D4[D_8036A9D0]) {
-        if (arg0 == phi_v1->unk4) {
+    phi_v1 = sCollectibleZones;
+    while (phi_v1 < &sCollectibleZones[sCollectibleZoneCount]) {
+        if (arg0 == phi_v1->id) {
             return true;
         }
         phi_v1++;
@@ -1782,22 +1795,24 @@ bool __code7AF80_pad_func_80306D60(s32 arg0) {
     return false;
 }
 
-s32 func_80306DBC(s32 arg0){
-    Struct_core2_7AF80_1 *phi_v1 = D_8036A9D4 + arg0;
-    return phi_v1->unk4;
+// func_80306DBC
+s32 collectibleZones_getId(s32 arg0){
+    Struct_core2_7AF80_1 *phi_v1 = sCollectibleZones + arg0;
+    return phi_v1->id;
 }
 
-s32 func_80306DDC(s32 *position) {
+// func_80306DDC
+s32 enemyAreas_findAt(s32 *position) {
     Struct_core2_7AF80_1 *phi_v1;
     Struct_core2_7AF80_2 *phi_a0;
 
-    phi_v1 = D_8036A9BC;
-    while(phi_v1 < &D_8036A9BC[D_8036A9B8]){
-        phi_a0 = phi_v1->unk8;
-        while(phi_a0 < &phi_v1->unk8[phi_v1->count]){
+    phi_v1 = sEnemyAreas;
+    while(phi_v1 < &sEnemyAreas[sEnemyAreaCount]){
+        phi_a0 = phi_v1->cylinders;
+        while(phi_a0 < &phi_v1->cylinders[phi_v1->count]){
             if (((phi_a0->position[1] - 150) < position[1]) && (position[1] < (phi_a0->position[1] + 150))) {
                 if ((SQ(position[0] - phi_a0->position[0]) + SQ(position[2] - phi_a0->position[2])) < SQ(phi_a0->radius)) {
-                    return phi_v1 - D_8036A9BC;
+                    return phi_v1 - sEnemyAreas;
                 }
             }
             phi_a0++;
@@ -1807,33 +1822,34 @@ s32 func_80306DDC(s32 *position) {
     return -1;
 }
 
-s32 func_80306EF4(s32 arg0[3], s32 arg1, s32 arg2) {
+// func_80306EF4
+s32 cameraZones_findAt(s32 arg0[3], s32 arg1, s32 arg2) {
     s32 temp_s4;
     s32 temp_s6;
     Struct_core2_7AF80_2 *var_s0;
     Struct_core2_7AF80_1 *var_s1;
     temp_s4 = arg0[1] + arg1 / 2;
     temp_s6 = arg0[1] - arg1 / 2;
-    for(var_s1 = D_8036A9C8; var_s1 < D_8036A9C8 + D_8036A9C4; var_s1++) {
-        if (D_80381FE8[var_s1->unk4] != 0) {
+    for(var_s1 = sCameraZones; var_s1 < sCameraZones + sCameraZoneCount; var_s1++) {
+        if (sCameraZoneEnabled[var_s1->id] != 0) {
             if (arg2 & 1) {
-                var_s0 = var_s1->unk8;
-                for(var_s0 = var_s1->unk8; var_s0 < var_s1->unk8 + var_s1->count; var_s0++){
-                    if( (var_s0->unk10_3 & arg2)
+                var_s0 = var_s1->cylinders;
+                for(var_s0 = var_s1->cylinders; var_s0 < var_s1->cylinders + var_s1->count; var_s0++){
+                    if( (var_s0->stateMask & arg2)
                         && (temp_s4 >= var_s0->position[1]) && (temp_s6 < var_s0->position[1])
                         && (ml_vec3w_within_horizontal_distance(arg0, (void *) var_s0, var_s0->radius))
                     ) {
-                            return var_s1 - D_8036A9C8;
+                            return var_s1 - sCameraZones;
                         }
                 }
             }
             else{
-                for(var_s0 = var_s1->unk8; var_s0 < var_s1->unk8 + var_s1->count; var_s0++){
-                    if( (var_s0->unk10_3 & arg2)
-                        && ((var_s0->unk10_3 & 2) || ((temp_s4 >= var_s0->position[1]) && (temp_s6 < var_s0->position[1])))
+                for(var_s0 = var_s1->cylinders; var_s0 < var_s1->cylinders + var_s1->count; var_s0++){
+                    if( (var_s0->stateMask & arg2)
+                        && ((var_s0->stateMask & 2) || ((temp_s4 >= var_s0->position[1]) && (temp_s6 < var_s0->position[1])))
                         && (ml_vec3w_within_horizontal_distance(arg0, (void *) var_s0, var_s0->radius))
                     ) {
-                        return var_s1 - D_8036A9C8;
+                        return var_s1 - sCameraZones;
                     }
                 }
             }
@@ -1842,21 +1858,23 @@ s32 func_80306EF4(s32 arg0[3], s32 arg1, s32 arg2) {
     return -1;
 }
 
-s32 func_80307164(s32 arg0[3]) {
+// func_80307164
+s32 collectibleZones_findAt(s32 arg0[3]) {
     Struct_core2_7AF80_1 *phi_v1;
     Struct_core2_7AF80_2 *phi_a0;
 
-    for( phi_v1 = D_8036A9D4; phi_v1 < &D_8036A9D4[D_8036A9D0]; phi_v1++){
-        for(phi_a0 = phi_v1->unk8; phi_a0 < &phi_v1->unk8[phi_v1->count]; phi_a0++){
+    for( phi_v1 = sCollectibleZones; phi_v1 < &sCollectibleZones[sCollectibleZoneCount]; phi_v1++){
+        for(phi_a0 = phi_v1->cylinders; phi_a0 < &phi_v1->cylinders[phi_v1->count]; phi_a0++){
             if ((SQ(arg0[0] - phi_a0->position[0]) + SQ(arg0[2] - phi_a0->position[2])) < SQ(phi_a0->radius)) {
-                return phi_v1 - D_8036A9D4;
+                return phi_v1 - sCollectibleZones;
             }
         }
     }
     return -1;
 }
 
-s32 func_80307258(f32 arg0[3], s32 arg1, s32 arg2) {
+// func_80307258
+s32 enemyAreas_findCylinderAt(f32 arg0[3], s32 arg1, s32 arg2) {
     f32 temp_f14;
     f32 temp_f2;
     Struct_core2_7AF80_2 * temp_a0;
@@ -1864,28 +1882,30 @@ s32 func_80307258(f32 arg0[3], s32 arg1, s32 arg2) {
     Struct_core2_7AF80_2 *var_v1;
     Struct_core2_7AF80_1 *temp_v0;
 
-    temp_v0 = &D_8036A9BC[arg1];
-    var_v1 = temp_v0->unk8 + arg2;
+    temp_v0 = &sEnemyAreas[arg1];
+    var_v1 = temp_v0->cylinders + arg2;
 //  if (((arg0[0] - var_v1->position[0]) * (arg0[0] - var_v1->position[0])) + (((arg0[2] - var_v1->position[2]) * (arg0[2] - var_v1->position[2]))) < (var_v1->radius * var_v1->radius)) {
     if (arg2 >= 0 && ((arg0[0] - var_v1->position[0]) * (arg0[0] - var_v1->position[0])) + (((arg0[2] - var_v1->position[2]) * (arg0[2] - var_v1->position[2]))) < (var_v1->radius * var_v1->radius)) {
         return arg2;
     }
-    temp_a0 = temp_v0->unk8 + temp_v0->count;
-    for (var_v1 = temp_v0->unk8; var_v1 < temp_a0; var_v1++) {
+    temp_a0 = temp_v0->cylinders + temp_v0->count;
+    for (var_v1 = temp_v0->cylinders; var_v1 < temp_a0; var_v1++) {
         temp_f2 = arg0[2] - var_v1->position[2];
         temp_f14 = arg0[0] - var_v1->position[0];
         if (((temp_f2 * temp_f2) + (temp_f14 * temp_f14)) < (var_v1->radius * var_v1->radius)) {
-            return var_v1 - temp_v0->unk8;
+            return var_v1 - temp_v0->cylinders;
         }
     }
     return -1;
 }
 
-bool func_80307390(s32 arg0, s32 arg1) {
-    return (D_8036A9BC + arg0)->unk8[arg1].unk10_0;
+// func_80307390
+bool enemyAreas_getCylinderFlag(s32 arg0, s32 arg1) {
+    return (sEnemyAreas + arg0)->cylinders[arg1].unk10_0;
 }
 
-s32 func_803073CC(f32 arg0[3], s32 arg1, s32 arg2) {
+// func_803073CC
+s32 collectibleZones_findCylinderAt(f32 arg0[3], s32 arg1, s32 arg2) {
     f32 temp_f14;
     f32 temp_f2;
     Struct_core2_7AF80_2 * temp_a0;
@@ -1893,23 +1913,24 @@ s32 func_803073CC(f32 arg0[3], s32 arg1, s32 arg2) {
     Struct_core2_7AF80_2 *var_v1;
     Struct_core2_7AF80_1 *temp_v0;
 
-    temp_v0 = &D_8036A9D4[arg1];
-    var_v1 = temp_v0->unk8 + arg2;
+    temp_v0 = &sCollectibleZones[arg1];
+    var_v1 = temp_v0->cylinders + arg2;
     if (((arg0[0] - var_v1->position[0]) * (arg0[0] - var_v1->position[0])) + (((arg0[2] - var_v1->position[2]) * (arg0[2] - var_v1->position[2]))) < (var_v1->radius * var_v1->radius)) {
         return arg2;
     }
-    temp_a0 = temp_v0->unk8 + temp_v0->count;
-    for (var_v1 = temp_v0->unk8; var_v1 < temp_a0; var_v1++) {
+    temp_a0 = temp_v0->cylinders + temp_v0->count;
+    for (var_v1 = temp_v0->cylinders; var_v1 < temp_a0; var_v1++) {
         temp_f2 = arg0[2] - var_v1->position[2];
         temp_f14 = arg0[0] - var_v1->position[0];
         if (((temp_f2 * temp_f2) + (temp_f14 * temp_f14)) < (var_v1->radius * var_v1->radius)) {
-            return var_v1 - temp_v0->unk8;
+            return var_v1 - temp_v0->cylinders;
         }
     }
     return -1;
 }
 
-s32 func_80307504(f32 arg0[3], s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+// func_80307504
+s32 cameraZones_findCylinderAt(f32 arg0[3], s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Struct_core2_7AF80_2 *var_s0;
     Struct_core2_7AF80_1 *temp_s1;
     s32 min;
@@ -1917,16 +1938,16 @@ s32 func_80307504(f32 arg0[3], s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 sp4C[3];
 
     ml_vec3f_to_vec3w(sp4C, arg0);
-    temp_s1 = &D_8036A9C8[arg1];
-    if (D_80381FE8[temp_s1->unk4] == 0) {
+    temp_s1 = &sCameraZones[arg1];
+    if (sCameraZoneEnabled[temp_s1->id] == 0) {
         return -1;
     }
 
-    var_s0 = &temp_s1->unk8[arg2];
+    var_s0 = &temp_s1->cylinders[arg2];
     max = sp4C[1] + arg3 / 2;
     min = sp4C[1] - arg3 / 2;
     if (arg4 & 1) {
-        if (var_s0->unk10_3 & arg4) {
+        if (var_s0->stateMask & arg4) {
             if (!(max < var_s0->position[1]) && (min < var_s0->position[1])) {
                 if (ml_vec3w_within_horizontal_distance(sp4C, var_s0->position, var_s0->radius)) {
                     return arg2;
@@ -1935,56 +1956,57 @@ s32 func_80307504(f32 arg0[3], s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
     }
     else{
-        if( (var_s0->unk10_3 & arg4))
-            if( ((var_s0->unk10_3 & 2) || (!(max < var_s0->position[1]) && (min < var_s0->position[1]))))
+        if( (var_s0->stateMask & arg4))
+            if( ((var_s0->stateMask & 2) || (!(max < var_s0->position[1]) && (min < var_s0->position[1]))))
                 if (ml_vec3w_within_horizontal_distance(sp4C, var_s0->position, var_s0->radius))
                     return arg2;
     }
 
     if (arg4 & 1) {
-        for(var_s0 = temp_s1->unk8; var_s0 < temp_s1->unk8 + temp_s1->count; var_s0++){
-            if (var_s0->unk10_3 & arg4)
+        for(var_s0 = temp_s1->cylinders; var_s0 < temp_s1->cylinders + temp_s1->count; var_s0++){
+            if (var_s0->stateMask & arg4)
                 if (!(max < var_s0->position[1]) && (min < var_s0->position[1]))
                     if (ml_vec3w_within_horizontal_distance(sp4C, var_s0->position, var_s0->radius))
-                        return (var_s0 - temp_s1->unk8);
+                        return (var_s0 - temp_s1->cylinders);
         }
     }
     else{
-        for(var_s0 = temp_s1->unk8; var_s0 < temp_s1->unk8 + temp_s1->count; var_s0++){
-            if ((var_s0->unk10_3 & arg4))
-                if(((var_s0->unk10_3 & 2) || (!(max < var_s0->position[1]) && (min < var_s0->position[1]))))
+        for(var_s0 = temp_s1->cylinders; var_s0 < temp_s1->cylinders + temp_s1->count; var_s0++){
+            if ((var_s0->stateMask & arg4))
+                if(((var_s0->stateMask & 2) || (!(max < var_s0->position[1]) && (min < var_s0->position[1]))))
                     if (ml_vec3w_within_horizontal_distance(sp4C, var_s0->position, var_s0->radius))
-                        return var_s0 - temp_s1->unk8;
+                        return var_s0 - temp_s1->cylinders;
         }
     }
     return -1;
 }
 
-bool func_803077FC(f32 arg0[3], s32 *arg1, s32 *arg2, s32 arg3, u32 arg4) {
+// func_803077FC
+bool cameraZones_findCached(f32 arg0[3], s32 *arg1, s32 *arg2, s32 arg3, u32 arg4) {
     s32 sp3C[3];
 
     sp3C[0] = (s32) arg0[0];
     sp3C[1] = (s32) arg0[1];
     sp3C[2] = (s32) arg0[2];
     if (*arg1 == -1) {
-        *arg1 = func_80306EF4(sp3C, arg3, arg4);
+        *arg1 = cameraZones_findAt(sp3C, arg3, arg4);
         if (*arg1 == -1) {
             *arg2 = -1;
             return false;
         }
     }
-    *arg2 = func_80307504(arg0, *arg1, (*arg2 == -1) ? 0 : *arg2, arg3, arg4);
+    *arg2 = cameraZones_findCylinderAt(arg0, *arg1, (*arg2 == -1) ? 0 : *arg2, arg3, arg4);
     if (*arg2 >= 0) {
         return true;
     }
 
-    *arg1 = func_80306EF4(sp3C, arg3, arg4);
+    *arg1 = cameraZones_findAt(sp3C, arg3, arg4);
     if (*arg1 == -1) {
         *arg2 = -1;
         return false;
     }
 
-    *arg2 = func_80307504(arg0, *arg1, 0, arg3, arg4);
+    *arg2 = cameraZones_findCylinderAt(arg0, *arg1, 0, arg3, arg4);
     if (*arg2 >= 0) {
         return true;
     }
@@ -1993,7 +2015,8 @@ bool func_803077FC(f32 arg0[3], s32 *arg1, s32 *arg2, s32 arg3, u32 arg4) {
     return false;
 }
 
-Cube **func_80307948(s32 arg0[3]) {
+// func_80307948
+Cube **cubeList_getTriggerCubesAround(s32 arg0[3]) {
     int sp34[3];
     s32 cubeCount;
     int sp24[3];
@@ -2054,7 +2077,8 @@ Cube **func_80307948(s32 arg0[3]) {
 }
 
 
-void func_80307CA0(ActorMarker *marker) {
+// func_80307CA0
+void cubeList_touchNodesAroundMarker(ActorMarker *marker) {
     s32 marker_bitfield;
     s32 marker_position[3];
     s32 i;
@@ -2065,9 +2089,9 @@ void func_80307CA0(ActorMarker *marker) {
     s32 node_idx;
 
     marker_bitfield = sMarkerToBitfield[marker->id];
-    if ((marker_bitfield != 0xFF) && (bitfield_getBit(D_8036A9E0, marker_bitfield) == 1)) {
+    if ((marker_bitfield != 0xFF) && (bitfield_getBit(sTriggerMarkerSlots, marker_bitfield) == 1)) {
         codeA5BC0_getActorPosition(marker->propPtr, marker_position);
-        cubePtrList = func_80307948(marker_position);
+        cubePtrList = cubeList_getTriggerCubesAround(marker_position);
         for(i = 0; cubePtrList[i] != NULL; i++) {
             for(node_idx = 0; node_idx < cubePtrList[i]->unk0_4; node_idx++){
                 node = codeA5BC0_getPropNodeAtIndex(cubePtrList[i], node_idx);
@@ -2085,7 +2109,8 @@ void func_80307CA0(ActorMarker *marker) {
     }
 }
 
-u32 func_80307E1C(void) {
+// func_80307E1C
+u32 cubeList_getHighestNodeNumber(void) {
     Cube *phi_v0;
     s32 i;
     u32 phi_v1;
@@ -2105,7 +2130,8 @@ u32 func_80307E1C(void) {
     return phi_v1;
 }
 
-u32 func_80307EA8(s32 arg0, s32 position[3], s32 *arg2, s32 *arg3) {
+// func_80307EA8
+u32 cubeList_nextNumberedNode(s32 arg0, s32 position[3], s32 *arg2, s32 *arg3) {
     s32 temp_lo;
     s32 temp_t1;
     s32 temp_t6;
@@ -2114,42 +2140,42 @@ u32 func_80307EA8(s32 arg0, s32 position[3], s32 *arg2, s32 *arg3) {
     u32 var_s4;
     NodeProp *temp_a0;
     Cube *temp_v0;
-    static s32 D_803820B4;
+    static s32 sNumberedNodeIndex;
 
     var_s4 = 0;
     if (arg0 == 0) {
-        D_803820A8[0] = (s32) sCubeList.min[0];
-        D_803820A8[1] = (s32) sCubeList.min[1];
-        D_803820A8[2] = (s32) sCubeList.min[2];
-        D_803820B4 = 0;
+        sNumberedNodeCell[0] = (s32) sCubeList.min[0];
+        sNumberedNodeCell[1] = (s32) sCubeList.min[1];
+        sNumberedNodeCell[2] = (s32) sCubeList.min[2];
+        sNumberedNodeIndex = 0;
         return 0;
     }
     while(var_s4 == 0){
-        if (sCubeList.max[0] < D_803820A8[0]) {
+        if (sCubeList.max[0] < sNumberedNodeCell[0]) {
             return -1U;
         }
 
-        temp_v0 = __code7AF80_getCubeAtPosition(D_803820A8);
+        temp_v0 = __code7AF80_getCubeAtPosition(sNumberedNodeCell);
         if ((temp_v0 != NULL) && (temp_v0->prop1Cnt != 0)) {
-            var_s4 =  temp_v0->prop1Ptr[D_803820B4].unk10_31;
-            *arg2 =   temp_v0->prop1Ptr[D_803820B4].unk10_19;
-            *arg3 =   temp_v0->prop1Ptr[D_803820B4].bit0;
-            position[0] = temp_v0->prop1Ptr[D_803820B4].position_x;
-            position[1] = temp_v0->prop1Ptr[D_803820B4].position_y;
-            position[2] = temp_v0->prop1Ptr[D_803820B4].position_z;
-            D_803820B4++;
+            var_s4 =  temp_v0->prop1Ptr[sNumberedNodeIndex].unk10_31;
+            *arg2 =   temp_v0->prop1Ptr[sNumberedNodeIndex].unk10_19;
+            *arg3 =   temp_v0->prop1Ptr[sNumberedNodeIndex].bit0;
+            position[0] = temp_v0->prop1Ptr[sNumberedNodeIndex].position_x;
+            position[1] = temp_v0->prop1Ptr[sNumberedNodeIndex].position_y;
+            position[2] = temp_v0->prop1Ptr[sNumberedNodeIndex].position_z;
+            sNumberedNodeIndex++;
         }
-        if ((temp_v0 == NULL) || (D_803820B4 >= temp_v0->prop1Cnt)) {
-            D_803820B4 = 0;
-            D_803820A8[2]++;
-            if (sCubeList.max[2] < D_803820A8[2]) {
-                D_803820A8[2] = sCubeList.min[2];
-                D_803820A8[1]++;
-                if (sCubeList.max[1] < D_803820A8[1]) {
-                    D_803820A8[1] = sCubeList.min[1];
-                    D_803820A8[0]++;
-                    if (sCubeList.max[0] < D_803820A8[0]) {
-                        D_803820B4 = 0;
+        if ((temp_v0 == NULL) || (sNumberedNodeIndex >= temp_v0->prop1Cnt)) {
+            sNumberedNodeIndex = 0;
+            sNumberedNodeCell[2]++;
+            if (sCubeList.max[2] < sNumberedNodeCell[2]) {
+                sNumberedNodeCell[2] = sCubeList.min[2];
+                sNumberedNodeCell[1]++;
+                if (sCubeList.max[1] < sNumberedNodeCell[1]) {
+                    sNumberedNodeCell[1] = sCubeList.min[1];
+                    sNumberedNodeCell[0]++;
+                    if (sCubeList.max[0] < sNumberedNodeCell[0]) {
+                        sNumberedNodeIndex = 0;
                         return (var_s4 != 0) ? var_s4 : -1;
                     }
                 }
@@ -2160,7 +2186,8 @@ u32 func_80307EA8(s32 arg0, s32 position[3], s32 *arg2, s32 *arg3) {
     return var_s4;
 }
 
-NodeProp *func_803080C8(s32 arg0) {
+// func_803080C8
+NodeProp *cubeList_findNodePropByNumber(s32 arg0) {
     s32 sp3C[3];
     u32 var_v1;
     Cube *temp_v0;
@@ -2173,7 +2200,7 @@ NodeProp *func_803080C8(s32 arg0) {
                     if (temp_v0 != NULL) {
                         for(var_v1 = 0; var_v1 < temp_v0->prop1Cnt; var_v1++){
                             if (arg0 == temp_v0->prop1Ptr[var_v1].unk10_31) {
-                                D_8036A9DC = temp_v0;
+                                sFoundNodeCube = temp_v0;
                                 return &temp_v0->prop1Ptr[var_v1];
                             }
                         }
@@ -2183,12 +2210,13 @@ NodeProp *func_803080C8(s32 arg0) {
             }
         }
     }
-    D_8036A9DC = NULL;
+    sFoundNodeCube = NULL;
     return NULL;
 }
 
-Cube *func_80308224(void){
-    return D_8036A9DC;
+// func_80308224
+Cube *cubeList_getFoundNodeCube(void){
+    return sFoundNodeCube;
 }
 
 void cubeList_sort(bool absolute_positon) {
@@ -2331,7 +2359,7 @@ static void __code7AF80_defragStructCode27AF80(Struct_core2_7AF80_1 *this, s32 c
         return;
 
     for(i = this; i < this + count; i++){
-        i->unk8 = (Struct_core2_7AF80_2 *)defrag(i->unk8);
+        i->cylinders = (Struct_core2_7AF80_2 *)defrag(i->cylinders);
     }
 }
 
@@ -2382,25 +2410,25 @@ void cubeList_defrag() {
             sProp2TotalCounts = (s16*) defrag(sProp2TotalCounts);
         }
 
-        if (D_8036A9BC != NULL) {
-            D_8036A9BC = (Struct_core2_7AF80_1 *) defrag(D_8036A9BC);
+        if (sEnemyAreas != NULL) {
+            sEnemyAreas = (Struct_core2_7AF80_1 *) defrag(sEnemyAreas);
         }
 
-        if (D_8036A9C8 != NULL) {
-            D_8036A9C8 = (Struct_core2_7AF80_1 *) defrag(D_8036A9C8);
+        if (sCameraZones != NULL) {
+            sCameraZones = (Struct_core2_7AF80_1 *) defrag(sCameraZones);
         }
 
-        if (D_8036A9D4 != NULL) {
-            D_8036A9D4 = (Struct_core2_7AF80_1 *) defrag(D_8036A9D4);
+        if (sCollectibleZones != NULL) {
+            sCollectibleZones = (Struct_core2_7AF80_1 *) defrag(sCollectibleZones);
         }
 
         if (sSpawnableActorList != NULL) {
             sSpawnableActorList = (ActorSpawn *)defrag(sSpawnableActorList);
         }
     } else {
-        __code7AF80_defragStructCode27AF80(D_8036A9BC, D_8036A9B8);
-        __code7AF80_defragStructCode27AF80(D_8036A9C8, D_8036A9C4);
-        __code7AF80_defragStructCode27AF80(D_8036A9D4, D_8036A9D0);
+        __code7AF80_defragStructCode27AF80(sEnemyAreas, sEnemyAreaCount);
+        __code7AF80_defragStructCode27AF80(sCameraZones, sCameraZoneCount);
+        __code7AF80_defragStructCode27AF80(sCollectibleZones, sCollectibleZoneCount);
     }
 }
 

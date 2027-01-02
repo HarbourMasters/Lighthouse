@@ -363,7 +363,7 @@ void func_802CCC5C(Actor *this) {
                 }
             }
         }
-        if (this->unk10_25 != 0) {
+        if (this->enemyArea != 0) {
             if (ml_timer_update(&local->unk28, spB8) != 0) {
                 spBC = 2;
             }

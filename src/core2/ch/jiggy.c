@@ -36,13 +36,13 @@ enum jiggy_e getJiggyId(Actor *this) {
     position[1] = (s32)this->position[1]; 
     position[2] = (s32)this->position[2];
  
-    id = func_80307164(position);
+    id = collectibleZones_findAt(position);
 
     if (id < 0) {
         return 0;
     }
         
-    return func_80306DBC(id) + 1;
+    return collectibleZones_getId(id) + 1;
 }
 
 void playJiggyDestroyedSoundsAndReset(ActorMarker *marker, u32 resetSwitchFlag) {

@@ -344,7 +344,7 @@ void chScarabBeetle_update(Actor *this) {
             sfxSource_func_8030E2C4(local->sfxsourceIdx);
         }
     }
-    if (this->unk10_25) {
+    if (this->enemyArea) {
         if (ml_timer_update(&local->unk28, sp88)) {
             next_state = 2;
         }

@@ -4,9 +4,9 @@
 #include "variables.h"
 
 extern void sfxsource_setSampleRate(u8, s32);
-extern NodeProp *func_803080C8(s32 arg0);
-extern u32   func_80307E1C(void);
-extern u32 func_80307EA8(s32 arg0, s32 position[3], s32 *arg2, s32 *arg3);
+extern NodeProp *cubeList_findNodePropByNumber(s32 arg0);
+extern u32   cubeList_getHighestNodeNumber(void);
+extern u32 cubeList_nextNumberedNode(s32 arg0, s32 position[3], s32 *arg2, s32 *arg3);
 extern void func_80323240(struct56s *, f32, f32[3]);
 extern f32  func_803234FC(struct56s *, f32, f32);
 extern f32  func_80323540(struct56s *, f32, f32, f32);
@@ -557,7 +557,7 @@ void func_803411B0(void){
         D_803858A0[spE0] = 0;
     }
 
-    spE4 = func_80307E1C() + 1;
+    spE4 = cubeList_getHighestNodeNumber() + 1;
     if (spE4 <= 1) {
         return;
     }
@@ -568,10 +568,10 @@ void func_803411B0(void){
         (spD8 + spE0)->unk0 = -1;
     }
 
-    func_80307EA8(0, spCC, &spC8, &spC4);
+    cubeList_nextNumberedNode(0, spCC, &spC8, &spC4);
 
     do {
-        spE0 = func_80307EA8(1, spCC, &spC8, &spC4);
+        spE0 = cubeList_nextNumberedNode(1, spCC, &spC8, &spC4);
 
         if (spE0 >= 0) {
             (spD8+spE0)->unk0 = spC8;
@@ -642,7 +642,7 @@ void func_803411B0(void){
             for (; var_s2 != 0; a0 = (spD8+a0)->unk0) {
                 if (0);
                 if ((spD8+a0)->unk8_13 == 1) {
-                    temp_v0_16 = (Union_glspline *)func_803080C8(a0);
+                    temp_v0_16 = (Union_glspline *)cubeList_findNodePropByNumber(a0);
 #if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
                     temp_v0_16->t1.unk8.pad_bit7 = D_80371E78;
 #else
