@@ -65,14 +65,14 @@ static struct {
 void FP_func_8038AB60(s32 arg0){
     int i;
 
-    func_8028F8F8(0xe, arg0 ^ 1);
+    player_setCameraZonesEnabled(0xe, arg0 ^ 1);
 
     for (i = 0x14; i < 0x23; i++){
-        func_8028F8F8(i, arg0);
+        player_setCameraZonesEnabled(i, arg0);
     }
 
     for (i = 0x32; i < 0x38; i++){
-        func_8028F8F8(i, arg0);
+        player_setCameraZonesEnabled(i, arg0);
     }
 }
 
@@ -483,17 +483,17 @@ void maSlalom_setPlayerGate(s32 gate_num){
     }
 
     if(gate_num + 4 < 11){
-        func_8028F8F8(20, 1);
-        func_8028F8F8(20, 1);
-        func_8028F8F8(21, 1);
-        func_8028F8F8(22, 1);
-        func_8028F8F8(30, 0);
+        player_setCameraZonesEnabled(20, 1);
+        player_setCameraZonesEnabled(20, 1);
+        player_setCameraZonesEnabled(21, 1);
+        player_setCameraZonesEnabled(22, 1);
+        player_setCameraZonesEnabled(30, 0);
     }
     else{
-        func_8028F8F8(20, 0);
-        func_8028F8F8(21, 0);
-        func_8028F8F8(22, 0);
-        func_8028F8F8(30, 1);
+        player_setCameraZonesEnabled(20, 0);
+        player_setCameraZonesEnabled(21, 0);
+        player_setCameraZonesEnabled(22, 0);
+        player_setCameraZonesEnabled(30, 1);
     }
 
     switch(Me.boggyGate - Me.playerGate){

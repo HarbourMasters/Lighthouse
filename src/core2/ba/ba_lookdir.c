@@ -863,8 +863,9 @@ void player_setRotation(f32 rotation[3]){
     roll_applyIdeal();
 }
 
-void func_8028F8F8(s32 arg0, bool arg1){
-    func_8029026C(arg0, arg1);
+// func_8028F8F8
+void player_setCameraZonesEnabled(s32 arg0, bool arg1){
+    bacamera_setZonesEnabled(arg0, arg1);
 }
 
 void func_8028F918(s32 arg0){

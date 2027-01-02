@@ -66,7 +66,8 @@ static void __cameraNodeType1_setPosition(PivotCameraNode *this, f32 position[3]
     ml_vec3f_copy(this->position, position);
 }
 
-void code336F0_func_802BA7D8(PivotCameraNode *this, f32 arg1[3]) {
+// code336F0_func_802BA7D8
+void cameraNodeType1_getLookFromPosition(PivotCameraNode *this, f32 arg1[3]) {
     ml_vec3f_add(arg1, this->position, this->pitchYawRoll);
 }
 

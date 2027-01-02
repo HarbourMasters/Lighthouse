@@ -19,7 +19,8 @@ void func_80290220(void){
     playerPosition_get(D_8037C020);
 }
 
-void func_8029026C(s32 arg0, s32 arg1){
+// func_8029026C
+void bacamera_setZonesEnabled(s32 arg0, s32 arg1){
     cameraZones_setEnabled(arg0, arg1);
 }
 
@@ -51,6 +52,7 @@ void func_80290298(void) {
     }
 }
 
-s32 func_802903CC(void){
+// func_802903CC
+s32 bacamera_getZoneCameraId(void){
     return D_8037C018;
 }

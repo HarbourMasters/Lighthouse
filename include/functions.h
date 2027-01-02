@@ -379,7 +379,7 @@ enum hitbox_e player_getActiveHitbox(ActorMarker *marker);
 bool player_isDead(void);
 bool player_isStableWithExtraSteps(void);
 s32 func_8028F66C(enum bs_interrupt_e arg0);
-void func_8028F8F8(s32 arg0, bool arg1);
+void player_setCameraZonesEnabled(s32 arg0, bool arg1);
 void func_8028F918(s32 arg0);
 void code_7060_setVoidOutLocation(enum map_e map_id, s32 exit_id);
 bool player_setCarryObjectPoseInCylinder(f32[3], f32, f32, enum actor_e actor_id, Actor**);
@@ -1319,9 +1319,9 @@ void hazards_reset(void);
 void hazards_update(void);
 
 // --- core2/ba/ba_health.c ---
-s32 func_802903CC(void);
+s32 bacamera_getZoneCameraId(void);
 void func_80290220(void);
-void func_8029026C(s32 arg0, s32 arg1);
+void bacamera_setZonesEnabled(s32 arg0, s32 arg1);
 void func_8029028C(bool arg0);
 void func_80290298(void);
 
@@ -1718,7 +1718,7 @@ void func_803525A0(f32 arg0[3]);
 bool cameraNodeType1_getHits(PivotCameraNode *self);
 bool cameraNodeType1_getBee(PivotCameraNode *self);
 bool cameraNodeType1_getVFix(PivotCameraNode *self);
-void code336F0_func_802BA7D8(PivotCameraNode *self, f32 arg1[3]);
+void cameraNodeType1_getLookFromPosition(PivotCameraNode *self, f32 arg1[3]);
 
 // --- core2/nc/cameranode_type3.c ---
 bool cameraNodeType3_getBee(ZoomCameraNode *self);

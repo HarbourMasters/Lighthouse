@@ -244,7 +244,7 @@ void chTwinklyBox_completeMinigame(ActorMarker *marker){
     item_set(ITEM_6_HOURGLASS, false);
     fileProgressFlag_set(FILEPROG_13_COMPLETED_TWINKLIES_MINIGAME, true);
     FUNC_8030E624(SFX_416_ELECTRIC_ZAP, 0.8f, 32000);
-    func_8028F8F8(7, 0);
+    player_setCameraZonesEnabled(7, 0);
     this->unk1C[1] = 1.0f;
     timed_exitStaticCamera(1.7f);
     func_80324E38(1.7f, 0);
@@ -264,7 +264,7 @@ void chTwinklyBox_activateBox(ActorMarker *this_marker, ActorMarker *other_marke
         func_80324CD8(0.1f);
         func_8028F784(1);
         func_8028F490(D_8039237C);
-        func_8028F8F8(7, 1);
+        player_setCameraZonesEnabled(7, 1);
         this->unk1C[1] = 0.0f;
         coMusicPlayer_playMusic(COMUSIC_68_TWINKLY_MINIGAME, 25000);
         func_8025A58C(0, 4000);
@@ -287,7 +287,7 @@ void chTwinklyBox_update(Actor *this){
     if(maSlalom_isActive() || fileProgressFlag_get(FILEPROG_13_COMPLETED_TWINKLIES_MINIGAME)){
         this->marker->propPtr->unk8_3 = false;
         actor_collisionOff(this);
-        func_8028F8F8(7, false);
+        player_setCameraZonesEnabled(7, false);
         return;
     }
 
@@ -304,7 +304,7 @@ void chTwinklyBox_update(Actor *this){
         this->velocity[0] = 0.0f;
         this->velocity[1] = 0.0f;
         this->unk1C[0] = -1.0f;
-        func_8028F8F8(7, false);
+        player_setCameraZonesEnabled(7, false);
         if(volatileFlag_get(VOLATILE_FLAG_C1_IN_FINAL_CHARACTER_PARADE) && gcparade_8031B4F4() == -1){
             subaddie_set_state_with_direction(this, 3, 0.001f, 1);
             actor_playAnimationOnce(this);
@@ -402,7 +402,7 @@ void chTwinklyBox_update(Actor *this){
             this->unk38_31 = 0;
             item_set(ITEM_6_HOURGLASS, false);
             coMusicPlayer_playMusic(COMUSIC_3C_MINIGAME_LOSS, 28000);
-            func_8028F8F8(7, false);
+            player_setCameraZonesEnabled(7, false);
             this->unk1C[1] = 1.0f;
             func_8038D3D8();
             func_80347A14(1);

@@ -36,7 +36,8 @@ void func_80290B6C(void){
     batimer_set(7, 0.5f);
 }
 
-void func_80290BC0(s32 arg0){
+// func_80290BC0
+void bacamera_applyDistancePreset(s32 arg0){
     code35520_getDistanceVectors(arg0,
         &D_8037C064,&D_8037C068,&D_8037C06C,
         &D_8037C070,&D_8037C074,&D_8037C078,
@@ -60,7 +61,8 @@ void func_80290BC0(s32 arg0){
     }
 }
 
-int func_80290D48(void){
+// func_80290D48
+int bacamera_tryZoneCamera(void){
     int camera_node_index;
     RandomCameraNode *sp28;
     s32 sp24;
@@ -68,20 +70,20 @@ int func_80290D48(void){
     s32 sp1C;
 
 
-    camera_node_index = func_802903CC();
+    camera_node_index = bacamera_getZoneCameraId();
     if(camera_node_index == -1 || !ncCameraNodeList_nodeIsValid(camera_node_index)){
-        func_80290BC0(0);
+        bacamera_applyDistancePreset(0);
         return false;
     }
 
     sp1C = bs_getState();
     switch(ncCameraNodeList_getNodeType(camera_node_index)){
-        case 4:
+        case NC_CAMERA_NODE_TYPE_4_RANDOM:
             sp28 = ncCameraNodeList_getRandomCameraNode(camera_node_index);
             sp24 = code33250_func_802BA234(sp28);
-            func_80290BC0(sp24);
+            bacamera_applyDistancePreset(sp24);
             return false;
-        case 3: //L80290DD8
+        case NC_CAMERA_NODE_TYPE_3_ZOOM: //L80290DD8
             if(bsBeeFly_inSet(sp1C) && !cameraNodeType3_getBee(ncCameraNodeList_getZoomCameraNode(camera_node_index))){
                 return false;
             }
@@ -89,7 +91,7 @@ int func_80290D48(void){
             func_802BF798(camera_node_index);
             func_80291488(0x9);
             return true;
-        case 1://L80290E28
+        case NC_CAMERA_NODE_TYPE_1_PIVOT: //L80290E28
             if(bsBeeFly_inSet(sp1C) && !cameraNodeType1_getBee(ncCameraNodeList_getPivotCameraNode(camera_node_index))){
                 return false;
             }
@@ -182,7 +184,7 @@ int func_8029105C(s32 arg0){
 
 //_camera_mode_1_update
 void func_80291108(void){
-    if(!func_80290D48() && ncDynamicCamera_getState() == 0x10){
+    if(!bacamera_tryZoneCamera() && ncDynamicCamera_getState() == 0x10){
         func_80290F14();
         func_8029105C(8);
     }
@@ -191,7 +193,7 @@ void func_80291108(void){
 //_camera_mode_2_3_b_update
 void func_80291154(void){
     int tmp;
-    if(!func_80290D48() && !func_80290E8C()){
+    if(!bacamera_tryZoneCamera() && !func_80290E8C()){
 //      if(bakey_held(BUTTON_R)){
         if(EventSystem_Should(VB_CAMERA_FOLLOW, bakey_held(BUTTON_R))){
             ncDynamicCamera_setState(0x13);
@@ -209,7 +211,7 @@ void func_80291154(void){
 
 //_camera_mode_4 and_c_update
 void func_802911E0(void){
-    if( !func_80290D48() && !func_80290E8C() && !func_8029105C(7)){
+    if( !bacamera_tryZoneCamera() && !func_80290E8C() && !func_8029105C(7)){
         func_80290F14();
 //      if(bakey_held(BUTTON_R)){
         if(EventSystem_Should(VB_CAMERA_FOLLOW, bakey_held(BUTTON_R))){
@@ -224,7 +226,7 @@ void func_802911E0(void){
 
 //_camera_mode_7_update
 void func_80291268(void){
-    if( !func_80290D48() && !func_80290E8C()){
+    if( !bacamera_tryZoneCamera() && !func_80290E8C()){
         func_80290F14();
         if(!func_8029105C(7) && ncDynamicCamA_func_802C1EE0()){
             func_80291488(2);
@@ -234,7 +236,7 @@ void func_80291268(void){
 
 //_camera_mode_8_update
 void func_802912D0(void){
-    if(!func_80290D48()){
+    if(!bacamera_tryZoneCamera()){
         func_80290F14();
         if(!func_8029105C(8) && ncDynamicCamA_func_802C1EE0()){
             func_802914CC(0x10);
@@ -257,7 +259,7 @@ void cameraMode_update(void){
     func_8029028C(0);
     switch(D_8037C062){
         case 0x9: //L802913A0
-            if(func_80290D48())
+            if(bacamera_tryZoneCamera())
                 break;
             if(D_8037C060){
                 func_80291488(1);

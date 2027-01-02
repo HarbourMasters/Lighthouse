@@ -54,8 +54,8 @@ void chFrogMinigame_setState(Actor * arg0, u32 next_state){
 
     s0 = &arg0->bgs_6730;
     if(next_state == CH_FROG_MINIGAME_STATE_2_ENTER_BATTLE){
-        func_8028F8F8(0x12, 1);
-        func_8028F8F8(0x1F, 0);
+        player_setCameraZonesEnabled(0x12, 1);
+        player_setCameraZonesEnabled(0x1F, 0);
         mapSpecificFlags_set(BGS_SPECIFIC_FLAG_10_FROG_MINIGAME_FIRST_MET, 1);
         if(!fileProgressFlag_get(FILEPROG_1B_MET_YELLOW_FLIBBITS)){
             fileProgressFlag_set(FILEPROG_1B_MET_YELLOW_FLIBBITS, 1);
@@ -83,8 +83,8 @@ void chFrogMinigame_setState(Actor * arg0, u32 next_state){
     }
 
     if(arg0->state == CH_FROG_MINIGAME_STATE_3_BATTLE){
-        func_8028F8F8(0x12, 0);
-        func_8028F8F8(0x1F, 1);
+        player_setCameraZonesEnabled(0x12, 0);
+        player_setCameraZonesEnabled(0x1F, 1);
         if(next_state == CH_FROG_MINIGAME_STATE_1_IDLE){
             if(s0->unk4){
                 comusic_8025AB44(MUSIC_BGS_FLIBBIT_FIGHT, 18000, 100);
@@ -108,8 +108,8 @@ void chFrogMinigame_setState(Actor * arg0, u32 next_state){
         next_state = CH_FROG_MINIGAME_STATE_6_DESPAWN;
     }
     if(next_state == CH_FROG_MINIGAME_STATE_6_DESPAWN){
-        func_8028F8F8(0x12, 0);
-        func_8028F8F8(0x1F, 1);
+        player_setCameraZonesEnabled(0x12, 0);
+        player_setCameraZonesEnabled(0x1F, 1);
     }
     arg0->state = next_state;
 }
