@@ -87,7 +87,7 @@ constexpr std::pair<u8, u8> kMapWarps[] = {
     { 0x0B, 0x21 }, { 0x0B, 0x22 }, { 0x0A, 0x07 }, { 0x12, 0x15 }, { 0x15, 0x12 },
 };
 
-// Node categories (func_80334448, func_803303B8)
+// Node categories (warpDispatch_touchNode, cube_collectZones)
 constexpr s32 kCategoryWarp = 3;
 constexpr s32 kCategoryActor = 6;
 constexpr s32 kCategoryEnemyBoundary = 7;

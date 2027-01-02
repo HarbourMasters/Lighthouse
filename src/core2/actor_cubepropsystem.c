@@ -554,7 +554,8 @@ s32 func_8032D9C0(Cube *cube, Prop* prop){
     return 0;
 }
 
-void func_8032DB2C(Cube *cube, NodeProp *arg1) {
+// func_8032DB2C
+void cube_removeNode(Cube *cube, NodeProp *arg1) {
     s32 sp24;
 
     if(cube->prop1Cnt == 0)
@@ -579,13 +580,14 @@ void func_8032DB2C(Cube *cube, NodeProp *arg1) {
     }
 }
 
-void func_8032DC70(s32 arg0) {
+// func_8032DC70
+void cubeList_removeNodeByNumber(s32 arg0) {
     NodeProp *sp1C;
     s32 temp_v0;
 
     sp1C = cubeList_findNodePropByNumber(arg0);
     if (sp1C != NULL) {
-        func_8032DB2C(cubeList_getFoundNodeCube(), sp1C);
+        cube_removeNode(cubeList_getFoundNodeCube(), sp1C);
     }
 }
 
@@ -1541,7 +1543,8 @@ void cube_spawnActors(Cube *cube) {
 }
 
 // init "special" cubes?
-void func_803303B8(Cube *cube) {
+// func_803303B8
+void cube_collectZones(Cube *cube) {
     s32 position[3];
     NodeProp *last_node_prop_ptr;
     NodeProp *current_node_ptr;
@@ -1853,13 +1856,13 @@ s32 codeA5BC0_getPositionAndSelectorOrRadius(void *arg0_, s32 arg1[3]){
 }
 
 // is used to set global timer time?
-void codeA5BC0_setNodePropUnkC(NodeProp *arg0, s32 arg1){
+void codeA5BC0_setNodePropLastTouched(NodeProp *arg0, s32 arg1){
     // writes unkC_31 / unkC_22
     *(s32*)((uintptr_t)arg0 + 0xC) = arg1;
 }
 
 // is used to retrieve global timer time?
-s32 codeA5BC0_getNodePropUnkC(NodeProp *arg0){
+s32 codeA5BC0_getNodePropLastTouched(NodeProp *arg0){
     // reads unkC_31 / unkC_22
     return *(s32*)((uintptr_t)arg0 + 0xC);
 }

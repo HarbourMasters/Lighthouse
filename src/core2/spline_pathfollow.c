@@ -16,7 +16,7 @@ extern f32  func_80323FDC(struct56s *, f32, f32, s32 *);
 extern f32  func_803240E0(struct56s *, f32, f32, s32 *);
 extern void func_8032417C(struct56s *, f32, f32[3], f32[3]);
 extern void func_80328FF0(Actor *, f32);
-extern void func_8032DC70(s32);
+extern void cubeList_removeNodeByNumber(s32);
 
 // [port] Glspline bitfield structs use BE bit ordering (first member = MSB).
 // On LE platforms, C bitfields allocate first member at LSB, so we reverse
@@ -601,7 +601,7 @@ void func_803411B0(void){
                 && ((spD8+spE0)->unk8_15 != 0 || (spD8+spE0)->unk0 <= 0)
                 && ((spD8+spE0)->unk8_15 != 1 || (spD8+spE0)->unk0 <= 0)
                 && ((spD8+spE0)->unk8_15 != 1 || (spD8+spE0)->unk0 != 0)) {
-            func_8032DC70(spE0);
+            cubeList_removeNodeByNumber(spE0);
 
             (spD8+spE0)->unk0 = -1;
             (spD8+spE0)->unk8_13 = 0;

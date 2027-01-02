@@ -549,18 +549,19 @@ void func_80334430(NodeProp *arg0, ActorMarker *arg1){}
 
 void func_8033443C(NodeProp *arg0, ActorMarker *arg1){}
 
-void func_80334448(NodeProp *arg0, ActorMarker *arg1) {
+// func_80334448
+void warpDispatch_touchNode(NodeProp *arg0, ActorMarker *arg1) {
     s32 global_timer_time;
 
     switch(codeA5BC0_getNodePropCategory(arg0)) {
         case 3: // warp (L80334480)
             global_timer_time = globalTimer_getTime();
-//          if ((codeA5BC0_getNodePropUnkC(arg0) + 1) != global_timer_time) {
-            if (EventSystem_Should(VB_WARP_DISPATCH, (codeA5BC0_getNodePropUnkC(arg0) + 1) != global_timer_time, codeA5BC0_getNodePropActorId(arg0))) {
+//          if ((codeA5BC0_getNodePropLastTouched(arg0) + 1) != global_timer_time) {
+            if (EventSystem_Should(VB_WARP_DISPATCH, (codeA5BC0_getNodePropLastTouched(arg0) + 1) != global_timer_time, codeA5BC0_getNodePropActorId(arg0))) {
 //              ((CodeAD110Callback) sWarpFunctions[codeA5BC0_getNodePropActorId(arg0)])(arg0, arg1);
                 CALL_CANCELLABLE_EVENT(OnWarpDispatch, arg0, codeA5BC0_getNodePropActorId(arg0)) ((CodeAD110Callback) sWarpFunctions[codeA5BC0_getNodePropActorId(arg0)])(arg0, arg1);
             }
-            codeA5BC0_setNodePropUnkC(arg0, global_timer_time);
+            codeA5BC0_setNodePropLastTouched(arg0, global_timer_time);
             break;
 
         case 4: // radius trigger like camera (L803344E0)

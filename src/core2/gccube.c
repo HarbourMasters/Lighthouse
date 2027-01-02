@@ -1559,7 +1559,7 @@ void cubeList_buildZones(void) {
     Cube* var_s0;
 
     for (var_s0 = sCubeList.cubes; var_s0 < (sCubeList.cubes + sCubeList.cubeCnt); var_s0++) {
-        func_803303B8(var_s0);
+        cube_collectZones(var_s0);
     }
     __code7AF80_concatElementsAndRemoveEmpty(&sEnemyAreaCount, &sEnemyAreas);
     __code7AF80_concatElementsAndRemoveEmpty(&sCameraZoneCount, &sCameraZones);
@@ -2101,7 +2101,7 @@ void cubeList_touchNodesAroundMarker(ActorMarker *marker) {
                         && ((node_position[1] - node_radius) < marker_position[1]) && (marker_position[1] < (node_position[1] + node_radius)) 
                         && ((node_position[2] - node_radius) < marker_position[2]) && (marker_position[2] < (node_position[2] + node_radius))
                     ) {
-                        func_80334448(node, marker);
+                        warpDispatch_touchNode(node, marker);
                     }
                 }
             }

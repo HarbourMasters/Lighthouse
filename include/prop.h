@@ -431,7 +431,7 @@ typedef struct {
     u32 pad10_7:1;
     u32 unk10_6:1; // isInitialized flag?
     u32 pad10_5:4;
-    u32 unk10_0:2; // is only for used in func_803303B8
+    u32 unk10_0:2; // is only for used in cube_collectZones
 } NodeProp; // size = 20 (0x14) bytes
 
 typedef struct {

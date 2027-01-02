@@ -1884,7 +1884,7 @@ typedef enum VBehaviorID {
 
     // #### `result`
     // ```c
-    // (codeA5BC0_getNodePropUnkC(arg0) + 1) != global_timer_time
+    // (codeA5BC0_getNodePropLastTouched(arg0) + 1) != global_timer_time
     // ```
     // #### `args`
     // - `s32` (the warp's index in sWarpFunctions)
