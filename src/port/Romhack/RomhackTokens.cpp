@@ -128,8 +128,8 @@ bool RomhackTokens_Touch(const Circle& a, const Circle& b) {
     return dx * dx + dz * dz < reach * reach;
 }
 
-// collectibleZones_addCylinder's groups. __code7AF80_concatElementsAndRemoveEmpty merges touching groups of one id, but only on maps
-// with an enemy boundary
+// collectibleZones_addCylinder's groups. __code7AF80_concatElementsAndRemoveEmpty merges touching groups of one id, but
+// only on maps with an enemy boundary
 std::vector<FlagGroup> RomhackTokens_GroupFlags(const std::vector<FlagGroup>& flags, bool enemyBoundary) {
     std::vector<FlagGroup> groups;
     for (const FlagGroup& flag : flags) {
