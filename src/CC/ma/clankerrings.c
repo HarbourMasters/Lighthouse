@@ -7,7 +7,7 @@
 /* .data */
 f32 maClankerRingsJiggyPosition[3] = {0.0f, 1300.0f, -2800.0f};
 
-#define RINGS_TIMER VER_SELECT(48, 40, 0, 0) // Seconds
+#define RINGS_TIMER SECONDS_TO_FRAMES(48)
 #define RING_COUNT   9
 
 /* .bss */
@@ -26,7 +26,7 @@ void func_80387F80(void){
 }
 
 void maClankerRings_startMinigame(void){
-    item_set(ITEM_0_HOURGLASS_TIMER, RINGS_TIMER * 60 - 1);
+    item_set(ITEM_0_HOURGLASS_TIMER, RINGS_TIMER - 1);
     item_set(ITEM_6_HOURGLASS, 1);
     CALL_EVENT(OnChallengeTimerSet, JIGGY_1C_CC_RINGS); // [port]
     maClankerRings.isMinigameActive = 1;

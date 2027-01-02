@@ -296,9 +296,9 @@ void jigsawPicture_setState(Actor *this, s32 next_state){
             break;
 
         case 3: //L8038F3F4
-            func_803115C4(0xF7B);
-            func_803115C4(0xF80);
-            func_803115C4(0xF7F);
+            func_803115C4(ASSET_F7B_DIALOG_BOTTLES_JIGSAW_PICTURE_MEET);
+            func_803115C4(ASSET_F80_DIALOG_BOTTLES_MM_ENTRANCE_BEFORE_OPENING_AFTER_PODIUM);
+            func_803115C4(ASSET_F7F_DIALOG_BOTTLES_MM_ENTRANCE_BEFORE_OPENING_BEFORE_PODIUM);
 //          if (item_getCount(ITEM_26_JIGGY_TOTAL) > 0) {
             if (EventSystem_Should(VB_HAVE_JIGSAW_JIGGY, item_getCount(ITEM_26_JIGGY_TOTAL) > 0, this)) {
                 gcdialog_showDialog(fileProgressFlag_get(FILEPROG_16_STOOD_ON_JIGSAW_PODIUM) ? 0xF5A : 0xF59, 6, sp50, this->marker, bottlesInstructionsCallback, NULL);
@@ -368,9 +368,9 @@ void jigsawPicture_setState(Actor *this, s32 next_state){
         case 7: //L8038F724
         comusic_playTrack(COMUSIC_65_WORLD_OPENING_B);
         if (this->actorTypeSpecificField == 1) {
-            func_80324DBC(1.0f, 0xF7E, 4, NULL, this->marker, gruntyLaughCallback, NULL);
+            func_80324DBC(1.0f, ASSET_F7E_UNKNOWN, 4, NULL, this->marker, gruntyLaughCallback, NULL);
         } else if (this->actorTypeSpecificField == 0xA) {
-            func_80324DBC(1.0f, 0xFAC, 4, NULL, this->marker, gruntyLaughCallback, NULL);
+            func_80324DBC(1.0f, ASSET_FAC_UNKNOWN, 4, NULL, this->marker, gruntyLaughCallback, NULL);
         }
         timedFunc_set_1(2.0f, (GenFunction_1) afterPictureComplete, (uintptr_t)this->marker);
         this->lifetime_value = 3.0f;

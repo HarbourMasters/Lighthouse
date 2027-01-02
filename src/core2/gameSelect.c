@@ -30,6 +30,8 @@ extern void warp_lairEnterLairFromSMLevel(s32, s32);
 extern void warp_smExitBanjosHouse(s32, s32);
 extern void controller_copyJoystick(s32, f32*);
 
+u8 SM_func_8038AAB0(void);
+
 extern char *gcpausemenu_TimeToA(int);
 extern Vec3fArray *func_803097A0(void);
 
@@ -39,6 +41,7 @@ f32 INITIAL_CAMERA_POSITIONS[3][3] = {
     {110.0f, 340.0f, 110.0f},
     {-413.333313f, 353.333313f, -234.305511f}
 };
+#if VERSION != VERSION_PAL
 u8 *D_80365DF4[] = {
     "USE THE CONTROL STICK TO SELECT A GAME.",
     NULL,
@@ -54,6 +57,23 @@ u8 *D_80365DFC[] = {
     NULL,
     NULL,
 };
+#else
+u8 *CONTROL_STICK_INSTRUCTIONS[3] = {
+    "USE THE CONTROL STICK TO SELECT A GAME.",
+    "SbLECTIONNEZ UN FICHIER _ L'AIDE DU STICK.",
+    "W[HLE MIT DEM 3D-STICK"
+};
+u8 *ERASE_INSTRUCTIONS[3] = {
+    "PRESS A TO PLAY THE GAME OR Z TO ERASE IT!",
+    "APPUYEZ SUR A POUR JOUER OU SUR Z POUR EFFACER!",
+    "EIN SPIEL AUS. DR]CKE A, UM ZU SPIELEN, ODER DEN Z-TRIGGER, UM DEN SPIELSTAND ZU L\\SCHEN!"
+};
+u8 *ERASE_CONFIRMATION[3] = {
+    "ARE YOU SURE? PRESS A TO CONFIRM, OR B TO CANCEL.",
+    "dTES-VOUS SiR? APPUYEZ SUR A POUR CONFIRMER OU SUR B POUR ANNULER.",
+    "SICHER? DR]CKE A, UM ZU BEST[TIGEN, ODER B, UM ZU WIDERRUFEN."
+};
+#endif
 s32 gameNumber = -1;
 f32 INITIAL_CAMERA_TARGETS[3][3] = {
     {-435.0f,      278.0f,  -159.0f},
@@ -220,7 +240,15 @@ void setGameInformationZoombox(s32 gamenum){
         D_8037DCCE[gamenum] = (itemscore_timeScores_get(LEVEL_6_LAIR)) ? 1 : 0;
 
         bk_strcpy(upperTextLine, "");
+#if VERSION != VERSION_PAL
         bk_strcat(upperTextLine, sGamePrefix[lang]);
+#else
+        switch (code94620_func_8031B5B0()) {
+            case 1: bk_strcat(upperTextLine, "FICHIER "); break;
+            case 2: bk_strcat(upperTextLine, "SPIEL "); break;
+            default: bk_strcat(upperTextLine, "GAME "); break;
+        }
+#endif
         switch(gamenum){
             case CH_GAME_SELECT_SAVEFILE_0_BED: //L802C4820
                 bk_strIToA(upperTextLine, 1);
@@ -232,31 +260,71 @@ void setGameInformationZoombox(s32 gamenum){
                 bk_strIToA(upperTextLine, 2);
                 break;
         }//L802C4858
+#if VERSION != VERSION_PAL
         bk_strcat(upperTextLine, sTimeLabel[lang]);
+#else
+        switch (code94620_func_8031B5B0()) {
+            case 1: bk_strcat(upperTextLine, ": TEMPS "); break;
+            case 2: bk_strcat(upperTextLine, ": ZEIT "); break;
+            default: bk_strcat(upperTextLine, ": TIME "); break;
+        }
+#endif
         bk_strcat(upperTextLine, gcpausemenu_TimeToA(itemscore_timeScores_getTotal()));
         bk_strcat(upperTextLine, ",");
         bk_strcat(upperTextLine, "");
 
         bk_strcpy(lowerTextLine, "");
         bk_strIToA(lowerTextLine, jiggyscore_total());
+#if VERSION != VERSION_PAL
         bk_strcat(lowerTextLine, sJigsawLabel[lang]);
         if(jiggyscore_total() != 1){
             bk_strcat(lowerTextLine, sJigsawPlural[lang]);
         }
+#else
+        switch (code94620_func_8031B5B0()) {
+            case 1: bk_strcat(lowerTextLine, " PIcCE"); break;
+            case 2: bk_strcat(lowerTextLine, " PUZZLETEIL"); break;
+            default: bk_strcat(lowerTextLine, " JIGSAW"); break;
+        }
+        if (jiggyscore_total() != 1) {
+            if (code94620_func_8031B5B0() == 2) bk_strcat(lowerTextLine, "E");
+            else bk_strcat(lowerTextLine, "S");
+        }
+#endif
         bk_strcat(lowerTextLine, ", ");
         bk_strIToA(lowerTextLine, itemscore_noteScores_getTotal());
+#if VERSION != VERSION_PAL
         bk_strcat(lowerTextLine, sNoteLabel[lang]);
         if(itemscore_noteScores_getTotal() != 1){
 //          bk_strcat(lowerTextLine, "S");
             bk_strcat(lowerTextLine, sNotePlural[lang]);
         }
+#else
+        switch (code94620_func_8031B5B0()) {
+            case 1: bk_strcat(lowerTextLine, " NOTE"); break;
+            case 2: bk_strcat(lowerTextLine, " NOTE"); break;
+            default: bk_strcat(lowerTextLine, " NOTE"); break;
+        }
+        if (itemscore_noteScores_getTotal() != 1) {
+            if (code94620_func_8031B5B0() == 2) bk_strcat(lowerTextLine, "N");
+            else bk_strcat(lowerTextLine, "S");
+        }
+#endif
         bk_strcat(lowerTextLine, ".");
         bk_strcat(lowerTextLine, "");
     }//L802C49AC
     else{
         D_8037DCCE[gamenum] = 0;
         bk_strcpy(upperTextLine, "");
+#if VERSION != VERSION_PAL
         bk_strcat(upperTextLine, sGamePrefix[lang]);
+#else
+        switch (code94620_func_8031B5B0()) {
+            case 1: bk_strcat(upperTextLine, "FICHIER "); break;
+            case 2: bk_strcat(upperTextLine, "SPIEL "); break;
+            default: bk_strcat(upperTextLine, "GAME "); break;
+        }
+#endif
         switch (gamenum){
             case CH_GAME_SELECT_SAVEFILE_0_BED:
                 bk_strIToA(upperTextLine, 1);
@@ -268,7 +336,15 @@ void setGameInformationZoombox(s32 gamenum){
                 bk_strIToA(upperTextLine, 2);
                 break;
         }//L802C4A40
+#if VERSION != VERSION_PAL
         bk_strcat(upperTextLine, sEmptyLabel[lang]);
+#else
+        switch (code94620_func_8031B5B0()) {
+            case 1: bk_strcat(upperTextLine, ": VIDE"); break;
+            case 2: bk_strcat(upperTextLine, ": LEER"); break;
+            default: bk_strcat(upperTextLine, ": EMPTY"); break;
+        }
+#endif
         bk_strcpy(lowerTextLine, "");
     }//L802C4A68
 
@@ -276,6 +352,11 @@ void setGameInformationZoombox(s32 gamenum){
     CALL_EVENT(OnFileSelectInfoBuild, gamenum, (char *) upperTextLine, (char *) lowerTextLine);
     sp20[0] = upperTextLine;\
     sp20[1] = lowerTextLine;
+
+#if VERSION == VERSION_PAL
+    chGameSelectBottomZoombox->unk1A4_9 = 1;
+#endif
+
     func_8031877C(chGameSelectBottomZoombox);
     gczoombox_setStrings(chGameSelectBottomZoombox, 2, (char **)sp20);
     gczoombox_maximize(chGameSelectBottomZoombox);
@@ -411,7 +492,7 @@ void gameSelect_update(Actor *this){
             }//L802C4ED4
             break;
         }//L802C4ED4
-        if(!func_8038AAB0()){
+        if(!SM_func_8038AAB0()){
             switch(this->state){
                 case 1://L802C4F10
                     if(EventSystem_Should(VB_GAMESELECT_FILE_EXTRAS, true, this)){
@@ -495,7 +576,11 @@ void gameSelect_update(Actor *this){
                         if(gameFile_isNotEmpty(game_number)){
                             func_8031877C(chGameSelectTopZoombox);
                             CALL_CANCELLABLE_EVENT(LocalizeFileSelectPrompt, 1, chGameSelectTopZoombox) {
+#if VERSION != VERSION_PAL
                                 func_803183A4(chGameSelectTopZoombox, D_80365DFC[code94620_func_8031B5B0()]);
+#else
+                                func_803183A4(chGameSelectTopZoombox, ERASE_CONFIRMATION[code94620_func_8031B5B0()]);
+#endif
                             }
                             isTopTextNotFinishedDisplaying = 1;
                             subaddie_set_state(this, 5);
@@ -630,8 +715,13 @@ void gameSelect_update(Actor *this){
 
 void gameSelect_initAndUpdate(Actor * this){
     int i = code94620_func_8031B5B0();
+#if VERSION != VERSION_PAL
     selectInstructions.controlInstruction = D_80365DF4[i];
     selectInstructions.eraseInstruction = D_80365DF8[i];
+#else
+    selectInstructions.controlInstruction = CONTROL_STICK_INSTRUCTIONS[i];
+    selectInstructions.eraseInstruction = ERASE_INSTRUCTIONS[i];
+#endif
 
     if(!this->initialized){
         gameFile_8033CE40();
@@ -656,8 +746,7 @@ void gameSelect_initAndUpdate(Actor * this){
         isFileMoving = 0;
         debugScoreStates();
         clearScoreStates();
-        previousGameNumber = CH_GAME_SELECT_SAVEFILE_0_BED;
-        gameNumber = CH_GAME_SELECT_SAVEFILE_0_BED;
+        gameNumber = previousGameNumber = CH_GAME_SELECT_SAVEFILE_0_BED;
         cameraPositions[1][0] = INITIAL_CAMERA_POSITIONS[0][0];
         cameraPositions[1][1] = INITIAL_CAMERA_POSITIONS[0][1];
         cameraPositions[1][2] = INITIAL_CAMERA_POSITIONS[0][2];
@@ -666,11 +755,11 @@ void gameSelect_initAndUpdate(Actor * this){
         cameraPositions[0][1] = INITIAL_CAMERA_TARGETS[0][1];
         cameraPositions[0][2] = INITIAL_CAMERA_TARGETS[0][2];
         gameSelectCameraDelta = 0.75f;
-        cycleInstructionsTimer = func_8038AAB0() ? 20.0 : 0.0;
+        cycleInstructionsTimer = SM_func_8038AAB0() ? 20.0 : 0.0;
         actor_collisionOff(this);
         coMusicPlayer_playMusic(COMUSIC_73_GAMEBOY, 0);
     }//L802C5940
-    if(!func_8038AAB0()){
+    if(!SM_func_8038AAB0()){
         if(chGameSelectBottomZoombox)
             gczoombox_update(chGameSelectBottomZoombox);
         if(chGameSelectTopZoombox)

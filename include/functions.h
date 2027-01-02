@@ -2972,7 +2972,6 @@ Actor *__bundle_spawnFromFirstActor(enum bundle_e bundle_id, Actor *actor);
 bool func_8038DD14(void);
 
 // --- SM/version_compat.c ---
-int func_8038AAB0(void);
 
 // --- GV/crc.c ---
 void code3B10_checkGVChecksums(void);

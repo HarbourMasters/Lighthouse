@@ -979,8 +979,8 @@ void func_80387730(Actor *this) {
 //  if (!fileProgressFlag_get(this->actorTypeSpecificField + FILEPROG_39_CCW_OPEN) && player_isAbilityUnlocked(ABILITY_13_1ST_NOTEDOOR)) {
     if (EventSystem_Should(VB_NOTEDOOR_CLOSED, !fileProgressFlag_get(this->actorTypeSpecificField + FILEPROG_39_CCW_OPEN) && player_isAbilityUnlocked(ABILITY_13_1ST_NOTEDOOR), this)) {
         player_getPosition(spAC);
-//      if ((ml_vec3f_distance(spAC, this->position) < 500.0f) && (gcdialog_getCurrentTextId() != 0xF64)) {
-        if (EventSystem_Should(VB_NOTEDOOR_SHOW_NOTE_COUNT, (ml_vec3f_distance(spAC, this->position) < 500.0f) && (gcdialog_getCurrentTextId() != 0xF64), this)) {
+//      if ((ml_vec3f_distance(spAC, this->position) < 500.0f) && (gcdialog_getCurrentTextId() != ASSET_F64_DIALOG_NOTEDOORS_LEARN)) {
+        if (EventSystem_Should(VB_NOTEDOOR_SHOW_NOTE_COUNT, (ml_vec3f_distance(spAC, this->position) < 500.0f) && (gcdialog_getCurrentTextId() != ASSET_F64_DIALOG_NOTEDOORS_LEARN), this)) {
             code_73640_printItemCount(0xC);
         }
 //      if (itemscore_noteScores_getTotal() >= D_8039347C[this->actorTypeSpecificField - 1]) {
