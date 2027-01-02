@@ -65,251 +65,19 @@ extern f32 fabsf(f32);
 
 f32 cosf(f32);
 
-
-// --- core2/propModelList.c ---
-BKModelBin *propModelList_getModelIfActive(s32 arg0);
-BKSpriteDisplayData *propModelList_getSpriteDisplayList(s32 arg0);
-BKSprite *propModelList_getSprite(s32 arg0);
-BKModelBin *propModelList_getModel(s32);
-
-// --- core2/actor_cubepropsystem.c ---
-BKModelBin *marker_loadModelBin(ActorMarker *marker);
-ActorMarker *func_8032DCAC(void);
-BKVertexList *func_80330CFC(Actor *self, s32 arg1);
-BKModelBin *func_80330E28(Actor *self);
-BKSpriteDisplayData *func_80330E54(ActorMarker *marker, BKSprite **sprite_ptr);
-BKSpriteDisplayData *func_80330F30(ActorMarker *marker);
-BKSprite *func_80330F50(ActorMarker *marker);
-BKSprite *codeB3A80_getSprite(enum asset_e sprite_id, BKSpriteDisplayData **arg1);
-NodeProp *codeA5BC0_getPropNodeAtIndex(Cube *cube, s32 prop_index);
-ActorMarker *func_8032FBE4(f32 *pos, MarkerDrawFunc arg1, int arg2, enum asset_e model_id);
-ActorMarker *marker_init(s32 *pos, MarkerDrawFunc draw_func, int arg2, int marker_id, int arg4);
-BKModelBin *  func_80330DE4(ActorMarker *marker);
-BKVertexList *func_80330C74(Actor *actor);
-Prop *func_8032F528(void);
-void marker_callCollisionFunc(ActorMarker *, ActorMarker *, enum marker_collision_func_type_e);
-void marker_setActorUpdate2Func(ActorMarker *marker, ActorUpdateFunc method);
-void marker_setActorUpdateFunc(ActorMarker *marker, ActorUpdateFunc method);
-void marker_setCollisionScripts(ActorMarker *marker, MarkerCollisionFunc ow_func, MarkerCollisionFunc arg2, MarkerCollisionFunc die_func);
-void marker_setFreeMethod(ActorMarker *, void (*)(Actor *));
-
-// --- core2/gccube.c ---
-NodeProp *cubeList_findNodePropByActorIdAndPosition_s32(enum actor_e actor_id, s32 position[3]);
-NodeProp *cubeList_findNextPathPoint(s32 arg0);
-BKCollisionTriangle *func_80303800(f32 volume_p1[3], f32 volume_p2[3], f32 arg2[3], u32 arg3);
-NodeProp *nodeprop_findByActorIdAndPosition_s16(enum actor_e actor_id, s16 *position);
-Actor * actor_spawnWithYawOnPath_s32(enum actor_e id, s32 pos[3], s32 arg2, s32 arg3, s32 arg4);
-NodeProp *nodeprop_findByActorIdAndActorPosition(enum actor_e actor_id, Actor *actor_ptr);
-NodeProp *nodeprop_findByActorIdAndPosition_f32(enum actor_e actor_id, f32 position[3]);
-void nodeprop_getPosition(NodeProp *, f32[3]);
-void spawnableActorList_add(ActorInfo *arg0, Actor *(*arg1)(s32[3], s32, ActorInfo *, u32), u32 arg2);
-void spawnableActorList_addIfMapVisited(ActorInfo *arg0, Actor *(*arg1)(s32[3], s32, ActorInfo *, u32), u32 arg2, enum map_e arg3);
-
-// --- core2/actor_cubepropsystem.c ---
-BKCollisionTriangle *func_803311D4(Cube *cube, f32 arg1[3], f32 arg2[3], f32 arg3[3], u32 arg4);
-
-// --- core2/gameloop.c ---
-u8 GetCurrentMap();
-void transitionToMap(enum map_e map, s32 exit, s32 transition);
-
-// --- core2/map/list.c ---
-BKCollisionTriangle *func_8029463C(void);
-BKModelBin *func_802946A8(void);
-BKCollisionTriangle *func_802946CC(void);
-
-// --- core2/collision/raycast.c ---
-BKCollisionTriangle *func_8031BABC(f32 *arg0, f32 arg1, f32 arg2, u32 arg3, struct86s *arg4);
-BKCollisionTriangle *func_8031BBA0(f32 *self, f32 arg1, f32 arg2, u32 arg3, struct86s *arg4);
-BKCollisionTriangle *func_8031C5EC(struct0 *self);
-BKCollisionTriangle *func_8031C5F4(struct0 *self);
-BKModelBin *func_8031C5DC(struct0 *self);
-struct0 *func_8031B9D8(void);
-
-// --- core2/collision/dispatch.c ---
-BKCollisionTriangle *func_80320B98(f32 arg0[3], f32 arg1[3], f32 arg2[3], u32 arg3);
-// func_80320C94, func_80320DB0 return BKCollisionTriangle* but
-// have conflicting local externs (bool/s32/int) in decomp source files.
-void *func_803209EC(void);
-
-// --- core1/collision.c ---
-BKCollisionTriangle *func_80244E54(f32 arg0[3], f32 arg1[3], f32 arg2[3], u32 arg3, f32 arg4, f32 arg5);
-BKCollisionTriangle *func_8024575C(f32 arg0[3], f32 arg1[3], f32 arg2, f32 arg3[3], s32 arg4, u32 arg5);
-BKCollisionTriangle *func_802457C4(f32 arg0[3], f32 arg1[3], f32 arg2, f32 arg3, f32 arg4[3], s32 arg5, u32 arg6);
-
-// --- core2/actor_array.c ---
-BKModelBin *func_803257B4(ActorMarker *marker);
-Actor *actorArray_findActorFromMarkerId(enum marker_e marker_id);
-void *actors_appendToSavestate(void *begin, void *end);
-Actor * __actor_spawnWithYaw_s32(enum actor_e id, s32 pos[3], s32 yaw);
-Actor * spawn_child_actor(enum actor_e id, Actor ** parent);
-Actor *actorArray_findActorFromActorId(enum actor_e);
-Actor *actorArray_findClosestActorFromActorId(f32 position[3], enum actor_e actor_id, s32 arg2, f32 *min_distance_ptr);
-Actor *actor_draw(ActorMarker *, Gfx**, Mtx**, Vtx **);
-Actor *actor_drawFullDepth(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx);
-Actor *actor_new(s32 position[3], s32 yaw, ActorInfo *actorInfo, u32 flags);
-Actor *actor_spawnWithYaw_f32(enum actor_e actor_id, f32 position[3], s32 yaw);
-Actor *actor_spawnWithYaw_s16(enum actor_e id, s16 (*pos)[3], s32 yaw);
-Actor *func_80325340(ActorMarker *, Gfx **, Mtx **, Vtx **);
-Actor *fxTouchSparkle_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx);
-Actor *func_8032A7AC(Actor *);
-Actor *marker_getActor(ActorMarker *);
-Actor *marker_getActorAndRotation(ActorMarker *marker, f32 rotation[3]);
-Actor *subaddie_getLinkedActor(Actor *);
-ActorMarker *func_8032B16C(enum jiggy_e jiggy_id);
-bool  func_80329078(Actor *, s32, s32);
-bool  func_80329480(Actor *);
-bool subaddie_maybe_set_state_position_direction(Actor *, s32, f32, s32, f32 );
-int  func_8032863C(AnimCtrl *, f32, f32);
-int  func_80328A2C(Actor *, f32, s32, f32);
-int  func_80329030(Actor *, s32);
-int  subaddie_maybe_set_state(Actor *, s32, f32);
-int actor_animationIsAt(Actor*, f32);
-s32  subaddie_getYawToPlayer(Actor *);
-s32 asset_getFlag(enum asset_e arg0);
-Vec3fArray *func_80329934(void);
-void actor_collisionOff(Actor *);
-void actor_collisionOn(Actor *);
-void actor_loopAnimation(Actor *);
-void actor_playAnimationOnce(Actor *);
-void actor_predrawMethod(Actor *);
-void actor_update_func_80326224(Actor *actor);
-void func_80326244(Actor *);
-void func_80326310(Actor *actor); // actor_setBlendStateFadeOut ??
-void func_80328CEC(Actor *, s32, s32, s32);
-void subaddie_turnToYaw(Actor *, f32);
-void func_80329878(Actor *, f32);
-void suSetSpriteScale(Actor *, f32);
-void marker_despawn(ActorMarker *marker);
-void subaddie_set_state(Actor *, u32);
-void subaddie_set_state_forward(Actor *, s32);
-void subaddie_set_state_with_direction(Actor * actor, s32 myAnimId, f32 anim_start_position, s32 direction);
-
-// --- core2/spline_pathfollow.c ---
-struct56s *func_80342038(s32 indx);
-struct56s *glspline_getPathWithKnotAt(f32 arg0[3]);
-struct56s *glspline_getPathFromActorId(s32 arg0);
-struct56s *func_80343F00(s32 indx, f32 arg1[3]);
-
-// --- core2/collision/polydetect.c ---
-Struct83s *func_803406B0(void);
-Struct83s *func_803406D4(Struct83s *self);
-
-// --- core2/vtx/colorapply.c ---
-Struct70s *func_8034C344(s32 arg0);
-Struct70s *func_8034C448(s32 arg0);
-Struct70s *func_8034C630(void *arg0);
-Struct70s *func_8034C2C4(ActorMarker *marker, s32 arg1);
-
-// --- core2/particle/samplerate.c ---
-Struct5Ds *func_802F47D0(void);
-Struct5Ds *func_802F499C(Struct5Ds *self);
-
-// --- core2/font/render.c ---
-BKSpriteTextureBlock *func_802E4D5C(s32 arg0, char arg1);
-
-// --- core2/font/print.c ---
-BKSpriteTextureBlock *print_getBoldFontLetterSprite(s32 letterId, s32 *fontType);
-
-// --- core2/anim/anim_spriteframe.c / particle/typeindex.c etc. ---
-ParticleEmitter *func_802EDD8C(f32 pos[3], f32 xz_range, f32 arg2);
-ParticleEmitter *func_802F1EC8(f32 *position);
-ParticleEmitter *func_802F3E98(f32 pos[3], enum asset_e sprite_id);
-ParticleEmitter *func_802F4274(f32 arg0[3]);
-
-// --- core2/bundle.c ---
-Actor *bundle_spawn_f32(enum bundle_e bundle_id, f32 position[3]);
-Actor *bundle_spawn_s32(enum bundle_e bundle_id, s32 position[3]);
-void bundle_setYaw(f32);
-
-// --- core2/actor_array.c (jiggy actors) ---
-Actor **actorArray_findJiggyActors(void);
-
-// --- core2/anim/anim_buffer.c ---
-BoneTransformList *anim_getTransform(Animation *self, s32 index);
-BoneTransformList *animcache_getCurrentTransform(Animation *self);
-BoneTransformList *anim_getStartTransform(Animation *self);
-BoneTransformList *anim_getTargetTransform(Animation *self);
-
-// --- core2/anim/anim_sequencehandler.c ---
-u8 *func_8032479C(void);
-
-// --- core2/anim/anim_defrag.c (animMtxList) ---
 // AnimMtxList already typedef'd via anctrl.h (included earlier via prop.h)
 // BoneTransformList needs forward declaration (bonetransform.h not in include chain)
 #ifndef _BONE_TRANSFORMATION_H_
 typedef struct bone_transform_list_s BoneTransformList;
 #endif
 
-// FLOAT-RETURNING FUNCTIONS
-
-f32 alCents2Ratio(s32 cents);
-f32 babuzz_80290890(f32 arg0);
-f32 babuzz_80290920(f32 arg0, f32 arg1, f32 arg2);
-f32 baeyes_getEyePosition(s32 id);
-f32 baanim_getTimer(void);
-f32 bafalldamage_get_distance_fallen(void);
-f32 bastick_calculateZonePosition(f32 arg0, f32 arg1, f32 arg2);
-f32 bastick_getX(void);
-f32 bastick_getAngle(void);
-f32 baModel_getYaw(void);
-f32 climb_getRadius(void);
-f32 func_8029B3B0(f32 arg0);
-f32 func_8029B56C(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-f32 func_8029B9C0(void);
-f32 func_8029B9FC(void);
-f32 func_8029BA44(void);
-f32 func_8029CED0(void);
-f32 func_802BB34C(s32 arg0);
-f32 func_802BB938(f32 arg0[3], f32 arg1[3]);
-f32 func_802BBD48(void);
-f32 func_802BBEA4(f32 arg0[3], f32 arg1[3], f32 arg2, s32 arg3, s32 arg4);
-f32 func_802A2858(void);
-f32 bsbtrot_getMaxTargetVelocity(void);
-f32 bsbtrot_getMinTargetVelocity(void);
-f32 bsbtrot_getFastestDuration(void);
-f32 bsbtrot_getSlowestDuration(void);
-f32 func_802A716C(void);
-f32 func_802B051C(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
-f32 __bscroc_getMaxVelocity(void);
-f32 func_802D7038(Actor *self);
-f32 player_getYaw(void);
-
-
-// These return pointers but are commonly listed with utility functions.
-// Only functions that return pointers or have no conflicting local externs.
-NodeProp *cube_findNodePropByActorId(Cube *cube, enum actor_e actor_id);
-
-// --- core2/nc/cameranodelist.c ---
-PivotCameraNode *ncCameraNodeList_getPivotCameraNode(int camera_node_index);
-StaticCameraNode *ncCameraNodeList_getStaticCameraNode(int camera_node_index);
-ZoomCameraNode *ncCameraNodeList_getZoomCameraNode(int camera_node_index);
-RandomCameraNode *ncCameraNodeList_getRandomCameraNode(int camera_node_index);
-
-// COMMONLY MISSING PROTOTYPES
-
-// --- core2/jiggyscore.c ---
-u32 jiggyscore_isCollected(enum jiggy_e jiggy_id);
-int jiggyscore_isSpawned(enum jiggy_e jiggy_id);
-
-// --- core2/honeycombscore.c ---
-bool honeycombscore_get(enum honeycomb_e indx);
-
-// --- core2/level/levelspecificflags.c ---
-s32 levelSpecificFlags_get(s32 i);
-void levelSpecificFlags_set(s32, s32);
-void levelSpecificFlags_getSizeAndPtr(s32 *size, u8 **addr);
-
-// --- core2/gamestate.c ---
-s32 item_empty(enum item_e item);
-void item_set(s32 item, s32 val);
-
-// --- port/Network/Anchor ---
 enum AnchorFlagSpace {
     ANCHOR_FLAGSPACE_FILE_PROGRESS = 0,
     ANCHOR_FLAGSPACE_VOLATILE = 1,
     ANCHOR_FLAGSPACE_LEVEL_SPECIFIC = 2,
     ANCHOR_FLAGSPACE_MAP_SPECIFIC = 3,
 };
+
 enum AnchorCollectibleSpace {
     ANCHOR_COLLECTIBLE_JIGGY = 0,
     ANCHOR_COLLECTIBLE_HONEYCOMB = 1,
@@ -324,6 +92,7 @@ enum AnchorCollectibleSpace {
     ANCHOR_COLLECTIBLE_GOLD = 10,
     ANCHOR_COLLECTIBLE_ORANGE = 11,
 };
+
 // Anchor puzzles with no game flag; progress is a bitmask per puzzle.
 enum AnchorPuzzle {
     ANCHOR_PUZZLE_BGS_TANKTUP = 1,
@@ -349,6 +118,7 @@ enum AnchorPuzzle {
     // SM intro Bottles: bit 0 = the tutorial choice has been made.
     ANCHOR_PUZZLE_SM_TUTORIAL = 15,
 };
+
 // Anchor puzzle counts: the team's total of a step anyone can repeat.
 enum AnchorPuzzleCount {
     ANCHOR_COUNT_CCW_EYRIE_FED = 0,
@@ -358,21 +128,705 @@ enum AnchorPuzzleCount {
     ANCHOR_COUNT_CC_JIGGY_TOOTH_EGGS = 4,
 };
 
-// --- core2/dialog/progressDialog.c ---
-void progressDialog_setAndTriggerDialog_0(enum volatile_flags_e arg0);
+// --- core2/propModelList.c ---
+BKModelBin *propModelList_getModelIfActive(s32 arg0);
+BKSpriteDisplayData *propModelList_getSpriteDisplayList(s32 arg0);
+BKSprite *propModelList_getSprite(s32 arg0);
+BKModelBin *propModelList_getModel(s32);
+void propModelList_free(void);
+void propModelList_init(void);
+void propModelList_flush(s32 arg0);
+
+// --- core2/actor_cubepropsystem.c ---
+BKModelBin *marker_loadModelBin(ActorMarker *marker);
+ActorMarker *func_8032DCAC(void);
+BKVertexList *func_80330CFC(Actor *self, s32 arg1);
+BKModelBin *func_80330E28(Actor *self);
+BKSpriteDisplayData *func_80330E54(ActorMarker *marker, BKSprite **sprite_ptr);
+BKSpriteDisplayData *func_80330F30(ActorMarker *marker);
+BKSprite *func_80330F50(ActorMarker *marker);
+NodeProp *codeA5BC0_getPropNodeAtIndex(Cube *cube, s32 prop_index);
+ActorMarker *func_8032FBE4(f32 *pos, MarkerDrawFunc arg1, int arg2, enum asset_e model_id);
+ActorMarker *marker_init(s32 *pos, MarkerDrawFunc draw_func, int arg2, int marker_id, int arg4);
+BKModelBin *  func_80330DE4(ActorMarker *marker);
+BKVertexList *func_80330C74(Actor *actor);
+Prop *func_8032F528(void);
+void marker_callCollisionFunc(ActorMarker *, ActorMarker *, enum marker_collision_func_type_e);
+void marker_setActorUpdate2Func(ActorMarker *marker, ActorUpdateFunc method);
+void marker_setActorUpdateFunc(ActorMarker *marker, ActorUpdateFunc method);
+void marker_setCollisionScripts(ActorMarker *marker, MarkerCollisionFunc ow_func, MarkerCollisionFunc arg2, MarkerCollisionFunc die_func);
+void marker_setFreeMethod(ActorMarker *, void (*)(Actor *));
+BKCollisionTriangle *func_803311D4(Cube *cube, f32 arg1[3], f32 arg2[3], f32 arg3[3], u32 arg4);
+NodeProp *cube_findNodePropByActorId(Cube *cube, enum actor_e actor_id);
+bool func_8032E398(Cube *cube, bool (*arg1)(NodeProp *), bool (*arg2)(Prop *));
+bool func_80330534(Actor *actor);
+bool func_8033056C(Actor *actor);
+bool func_80331158(ActorMarker *arg0, f32 *arg1, f32 *arg2);
+s32 actor_getAnimatedTexturesCacheId(Actor *actor);
+s32 codeA5BC0_getNodePropCategory(NodeProp *arg0);
+s32 codeA5BC0_getNodePropActorId(NodeProp *arg0);
+s32 codeA5BC0_getNodePropMarkerId(NodeProp *arg0);
+s32 codeA5BC0_getNodePropLastTouched(NodeProp *arg0);
+s32 func_8032E49C(Cube *cube, enum actor_e *actor_id_list, NodeProp **node_list, s32 node_list_capacity);
+s32 func_8032E5A8(Cube *cube, s32 arg1, f32 (*arg2)[3], s32 capacity);
+s32 func_8032F170(Cube **arg0, void **arg1);
+void code7AF80_initCubeFromFile(File *file_ptr, Cube *cube);
+void codeA5BC0_getActorPosition(ActorProp *prop, s32 dst[3]);
+void codeA5BC0_setNodePropLastTouched(NodeProp *arg0, s32 arg1);
+void code_A5BC0_initCubePropActorProp(Cube*);
+void cube_free(Cube *cube);
+void cube_sortAbsolute(Cube *cube);
+void cube_sortRelative(Cube *cube);
+void func_8032D3A8(void);
+void core2_A5BC0_drawScreenOverlayMarkers(Gfx **gdl, Mtx **mptr, Vtx **vptr);
+void func_8032E070(void);
+void func_8032EE2C(s32 arg0[3], s32 arg1, s32 arg2);
+void func_8032EE80(Cube *cube);
+void func_8032F464(bool arg0);
+void func_8032F64C(f32 *pos, ActorMarker * marker);
+void func_8032F6A4(s32 *pos, ActorMarker * marker, s32 *rot);
+void func_8032FFD4(ActorMarker *self, s32 arg1);
+void func_80330078(ActorMarker *marker, ActorMarker *other_marker, s16 *arg2);
+void func_803300B8(ActorMarker *marker, MarkerCollisionFunc method);
+void func_803300C0(ActorMarker *marker, s32 (*method)(ActorMarker *, ActorMarker *));
+void cube_spawnActors(Cube *cube);
+void cube_collectZones(Cube *cube);
+void func_803305AC(void);
+void func_803306C8(s32 arg0);
+void func_803308A0(void);
+void func_80330FCC(ActorMarker *marker, s32 arg1[3]);
+void func_80330FF4(void);
+void func_80332790(s32 arg0);
+void func_80332894(void);
+void func_8033297C(void);
+void func_803329AC(void);
+void func_80332A38(void);
+void marker_free(ActorMarker *self);
+void marker_setModelId(ActorMarker *self, enum asset_e modelIndex);
+s32 codeA5BC0_getPositionAndSelectorOrRadius(void *arg0, s32 arg1[3]);
+void core2_A5BC0_drawUnknownMarkers(Gfx **gfx, Mtx **mtx, Vtx **vtx);
+
+// --- core2/anim/anim_bonetransform.c ---
+BKSprite *codeB3A80_getSprite(enum asset_e sprite_id, BKSpriteDisplayData **arg1);
+s32 asset_getFlag(enum asset_e arg0);
+bool codeB3A80_releaseSprite(BKSprite **sprite_ptr, BKSpriteDisplayData **sprite_gfx_ptr);
+bool func_8033B388(BKSprite **sprite_ptr, BKSpriteDisplayData **arg1);
+s32 code_B3A80_func_8033BDAC(enum asset_e id, void *dst, s32 size);
+s32 func_8033B678(void);
+void assetCache_free(void *arg0);
+void assetCache_init(void);
+void assetcache_update_ptr(void * arg0, void* arg1);
+void func_8033B5FC(void);
+void func_8033B61C(void);
+void assetcache_func_8033B788(void);
+void func_8033BD6C(void);
+bool func_8033BD8C(void* arg0);
+void assetcache_release(void *);
+void func_8033BD20(BKModelBin **arg0);
+void *assetcache_get(enum asset_e assetId);
+void *assetcache_reload(enum asset_e assetId);
+
+// --- core2/gccube.c ---
+NodeProp *cubeList_findNodePropByActorIdAndPosition_s32(enum actor_e actor_id, s32 position[3]);
+NodeProp *cubeList_findNextPathPoint(s32 arg0);
+BKCollisionTriangle *func_80303800(f32 volume_p1[3], f32 volume_p2[3], f32 arg2[3], u32 arg3);
+NodeProp *nodeprop_findByActorIdAndPosition_s16(enum actor_e actor_id, s16 *position);
+Actor * actor_spawnWithYawOnPath_s32(enum actor_e id, s32 pos[3], s32 arg2, s32 arg3, s32 arg4);
+NodeProp *nodeprop_findByActorIdAndActorPosition(enum actor_e actor_id, Actor *actor_ptr);
+NodeProp *nodeprop_findByActorIdAndPosition_f32(enum actor_e actor_id, f32 position[3]);
+void nodeprop_getPosition(NodeProp *, f32[3]);
+void spawnableActorList_add(ActorInfo *arg0, Actor *(*arg1)(s32[3], s32, ActorInfo *, u32), u32 arg2);
+void spawnableActorList_addIfMapVisited(ActorInfo *arg0, Actor *(*arg1)(s32[3], s32, ActorInfo *, u32), u32 arg2, enum map_e arg3);
+Actor * __actor_spawnWithYaw_s32(enum actor_e id, s32 pos[3], s32 yaw);
+bool nodeProp_findPositionFromActorId(enum actor_e actor_id, f32 *arg1);
+bool cameraZones_findCached(f32 arg0[3], s32 *arg1, s32 *arg2, s32 arg3, u32 arg4);
+bool func_80305C30(s32 arg0);
+bool func_80308F54(s32 cube_index);
+bool nodeprop_findPositionFromActorId(enum actor_e actor_id, s32 *position);
+s32 func_80306D40(s32 arg0);
+s32 cameraZones_findAt(s32 arg0[3], s32 arg1, s32 arg2);
+s32 cameraZones_findCylinderAt(f32 arg0[3], s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+bool func_80305248(f32 arg0[3], s32 arg1, f32 *arg2);
+bool func_8030526C(f32 arg0[3], s32 arg1, f32 *arg2);
+bool func_80305290(bool (* arg0)(NodeProp *), bool (* arg1)(Prop *));
+bool nodeprop_findYawFromActorId(s32 arg0, u32 *arg1);
+bool func_80305D14(void);
+bool enemyAreas_getCylinderFlag(s32 arg0, s32 arg1);
+enum actor_e nodeprop_getExitActorId(s32 arg0);
+s32 func_803048E0(s32 arg0[3], void *arg1, void *arg2, s32 arg3, s32 arg4);
+s32 func_80304FC4(enum actor_e *actor_id_list, NodeProp **node_list, s32 arg2);
+s32 func_8030508C(s32 arg0, f32 arg1[3], s32 arg2);
+s32 collectibleZones_getId(s32 arg0);
+s32 enemyAreas_findAt(s32 *position);
+s32 collectibleZones_findAt(s32 arg0[3]);
+s32 enemyAreas_findCylinderAt(f32 arg0[3], s32 arg1, s32 arg2);
+s32 nodeprop_getRadius(NodeProp *arg0);
+s32 nodeprop_getScale(NodeProp *nodeProp);
+u32 nodeProp_getYaw(NodeProp *nodeProp);
+void code7AF80_freeTotalCounts(void);
+void cubeList_defrag();
+void cubeList_free();
+void cubeList_fromFile(File *file_ptr);
+void cubeList_init();
+void func_80302C94(Gfx **gfx, Mtx **mtx, Vtx **vtx);
+void cameraZones_setEnabled(s32 indx, s32 arg1);
+void func_803045CC(s32 arg0, s32 arg1);
+void func_803045D8();
+void cubeList_spawnActors(void);
+void func_80305990(s32 mode);
+void func_80305D38(void);
+void func_80305D94(void);
+void cubeList_buildZones(void);
+void enemyAreas_addCylinder(s32 arg0, s32 position[3], s32 radius, s32 arg3, s32 arg4);
+void cameraZones_addCylinder(s32 arg0, s32 position[3], s32 radius, s32 arg3);
+void collectibleZones_addCylinder(s32 arg0, s32 position[3], s32 radius);
+void cubeList_touchNodesAroundMarker(ActorMarker *marker);
+void nodeprop_getPosition_s32(NodeProp *nodeProp, s32 dst[3]);
+void spawnableActorList_free(void);
+void spawnableActorList_new(void);
+
+// --- core2/gameloop.c ---
+u8 GetCurrentMap();
+void transitionToMap(enum map_e map, s32 exit, s32 transition);
+bool game_update(void);
+bool func_802E4A08(void);
+s32 game_getHardcodedExitX(s32 arg0);
+s32 game_getHardcodedExitY(s32 arg0);
+s32 game_getHardcodedExitZ(s32 arg0);
+s32 game_getHardcodedExitCameraX(s32 arg0);
+s32 game_getHardcodedExitCameraY(s32 arg0);
+s32 game_getHardcodedExitCameraZ(s32 arg0);
+s32 game_getHardcodedExitCameraYaw(s32 arg0);
+s32 game_defrag(void);
+u8 game_getKeepLevelState(void);
+void game_transitionToMapResettingLevel(s32 map, s32 exit, s32 transition);
+void game_setMapChangeRequest(s32 arg0);
+void game_setNextMap(s32 map, s32 exit);
+void game_setMapTransition(s32 transition);
+void game_setMapTransitionWithStyle(s32 arg0, s32 arg1);
+void game_free(void);
+void game_init(enum map_e map_id);
+void func_802E4384(void);
+void game_setKeepLevelState(void);
+void game_clearKeepLevelState(void);
+void game_draw(bool arg0);
+int game_is_frozen(void);
+s32 game_getHardcodedExitYaw(s32 arg0);
+
+// --- core2/collision/climbsurface.c ---
+BKCollisionTriangle *func_8029463C(void);
+BKModelBin *func_802946A8(void);
+BKCollisionTriangle *func_802946CC(void);
+s32 func_8029453C(void);
+BKCollisionTriangle *func_802946F0(void);
+f32  func_80294438(void);
+f32  floor_getCurrentFloorYPosition(void);
+void func_80293D48(f32, f32);
+bool floor_isCurrentFloorunk59(void);
+int func_80294560(void);
+s32 func_802944F4(void);
+s32 func_80294524(void);
+s32 func_80294530(void);
+s32 func_80294548(void);
+s32 func_80294554(void);
+u32 func_80294610(u32 mask);
+u32 func_80294660(void);
+void func_80293D2C(f32 *arg0, f32 * arg1);
+void func_80293D74(void);
+void func_80293DA4(void);
+void func_80293E88(void);
+void func_80293F0C(void);
+void func_8029436C(s32 arg0);
+void func_80294378(s32 arg0);
+void func_8029445C(f32 arg0[3]);
+void func_80294480(f32 arg0[3]);
+void func_802944D0(f32 dst[3]);
+s32 func_80294684(void);
+void func_80294750(void);
+
+// --- core2/collision/raycast.c ---
+BKCollisionTriangle *func_8031BABC(f32 *arg0, f32 arg1, f32 arg2, u32 arg3, struct86s *arg4);
+BKCollisionTriangle *func_8031BBA0(f32 *self, f32 arg1, f32 arg2, u32 arg3, struct86s *arg4);
+BKCollisionTriangle *func_8031C5EC(struct0 *self);
+BKCollisionTriangle *func_8031C5F4(struct0 *self);
+BKModelBin *func_8031C5DC(struct0 *self);
+struct0 *func_8031B9D8(void);
+s32 func_8031C59C(struct0 *self);
+s32 func_8031C5A4(struct0 *self);
+u8 func_8031C594(struct0 *self);
+void func_8031BA7C(struct0 *self);
+void func_8031BA9C(struct0 *self);
+void func_8031C44C(struct0 *arg0);
+void func_8031C608(struct0 *self);
+void func_8031C618(struct0 *self, f32 *arg1);
+void func_8031C638(struct0 *self, s32 arg1);
+
+// --- core2/collision/dispatch.c ---
+BKCollisionTriangle *func_80320B98(f32 arg0[3], f32 arg1[3], f32 arg2[3], u32 arg3);
+// func_80320C94, func_80320DB0 return BKCollisionTriangle* but
+// have conflicting local externs (bool/s32/int) in decomp source files.
+void *func_803209EC(void);
+void func_80320B24(void *arg0, void *arg1, void *arg2);
+void func_80320B44(void *arg0, void *arg1, void *arg2, void *arg3);
+bool func_803209F8(f32 arg0[3], f32 arg1[3], f32 *arg2, f32 arg3[3]);
+void func_80320B7C(void);
+void func_80320B84(void);
+
+// --- core1/collision.c ---
+BKCollisionTriangle *func_80244E54(f32 arg0[3], f32 arg1[3], f32 arg2[3], u32 arg3, f32 arg4, f32 arg5);
+BKCollisionTriangle *func_8024575C(f32 arg0[3], f32 arg1[3], f32 arg2, f32 arg3[3], s32 arg4, u32 arg5);
+BKCollisionTriangle *func_802457C4(f32 arg0[3], f32 arg1[3], f32 arg2, f32 arg3, f32 arg4[3], s32 arg5, u32 arg6);
+int collisionTri_isHitFromAbove_actor(f32 arg0[3], Actor *arg1, s32 arg2);
+int collisionTri_isHitFromAbove_marker(f32 position[3], ActorMarker *marker, s32 verticalOffset);
+s32 func_8024559C(f32 arg0[3], intptr_t *arg1, f32 *arg2);
+void collisionTri_copy(BKCollisionTriangle *dst, BKCollisionTriangle *src);
+void func_802450DC(f32 arg0[3], f32 arg1[3], f32 arg2[3], f32 arg3[3], f32 arg4[3]);
+void func_802451A4(f32 arg0[3], f32 arg1[3], f32 arg2[3], f32 arg3[3], f32 arg4[3], s32 arg5);
+bool func_80245524(f32 arg0[3], void *arg1, intptr_t *arg2, f32 *arg3);
 
 // --- core2/actor_array.c ---
+BKModelBin *func_803257B4(ActorMarker *marker);
+Actor *actorArray_findActorFromMarkerId(enum marker_e marker_id);
+void *actors_appendToSavestate(void *begin, void *end);
+Actor * spawn_child_actor(enum actor_e id, Actor ** parent);
+Actor *actorArray_findActorFromActorId(enum actor_e);
+Actor *actorArray_findClosestActorFromActorId(f32 position[3], enum actor_e actor_id, s32 arg2, f32 *min_distance_ptr);
+Actor *actor_draw(ActorMarker *, Gfx**, Mtx**, Vtx **);
+Actor *actor_drawFullDepth(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx);
+Actor *actor_new(s32 position[3], s32 yaw, ActorInfo *actorInfo, u32 flags);
+Actor *actor_spawnWithYaw_f32(enum actor_e actor_id, f32 position[3], s32 yaw);
+Actor *actor_spawnWithYaw_s16(enum actor_e id, s16 (*pos)[3], s32 yaw);
+Actor *func_80325340(ActorMarker *, Gfx **, Mtx **, Vtx **);
+Actor *fxTouchSparkle_draw(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx);
+Actor *func_8032A7AC(Actor *);
+Actor *marker_getActor(ActorMarker *);
+Actor *marker_getActorAndRotation(ActorMarker *marker, f32 rotation[3]);
+Actor *subaddie_getLinkedActor(Actor *);
+ActorMarker *func_8032B16C(enum jiggy_e jiggy_id);
+bool  func_80329078(Actor *, s32, s32);
+bool  func_80329480(Actor *);
+bool subaddie_maybe_set_state_position_direction(Actor *, s32, f32, s32, f32 );
+int  func_8032863C(AnimCtrl *, f32, f32);
+int  func_80328A2C(Actor *, f32, s32, f32);
+int  func_80329030(Actor *, s32);
+int  subaddie_maybe_set_state(Actor *, s32, f32);
+int actor_animationIsAt(Actor*, f32);
+s32  subaddie_getYawToPlayer(Actor *);
+Vec3fArray *func_80329934(void);
+void actor_collisionOff(Actor *);
+void actor_collisionOn(Actor *);
+void actor_loopAnimation(Actor *);
+void actor_playAnimationOnce(Actor *);
+void actor_predrawMethod(Actor *);
+void actor_update_func_80326224(Actor *actor);
+void func_80326244(Actor *);
+void func_80326310(Actor *actor); // actor_setBlendStateFadeOut ??
+void func_80328CEC(Actor *, s32, s32, s32);
+void subaddie_turnToYaw(Actor *, f32);
+void func_80329878(Actor *, f32);
+void suSetSpriteScale(Actor *, f32);
+void marker_despawn(ActorMarker *marker);
+void subaddie_set_state(Actor *, u32);
+void subaddie_set_state_forward(Actor *, s32);
+void subaddie_set_state_with_direction(Actor * actor, s32 myAnimId, f32 anim_start_position, s32 direction);
+Actor **actorArray_findJiggyActors(void);
 bool subaddie_playerIsWithinSphereAndActive(Actor *self, s32 dist);
 s32 subaddie_getYawToPosition(Actor *arg0, f32 arg1[3]);
 s32 func_80329054(Actor *arg0, s32 arg1); // decomp has s32 arg0 but callers pass Actor*
 void subaddie_set_ideal_yaw(Actor *self, int arg1);
 bool subaddie_playerIsWithinSphere(Actor *self, s32 dist);
 Actor *actor_spawnWithYaw_s32(enum actor_e id, s32 (*pos)[3], s32 rot);
+void func_8032728C(f32[3], f32, s32, int(*)(Actor *));
+Struct64s* func_8032994C(void);
+bool func_80329140(Actor *self, s32 arg1, s32 arg2);
+bool func_80329260(Actor *self, f32 p1[3]);
+bool func_803292E0(Actor *self);
+bool func_8032944C(Actor *self);
+bool func_803294B4(Actor *self, s32 arg1);
+bool func_803294F0(Actor *self, s32 arg1, s32 arg2);
+bool func_803296D8(Actor *self, s32 dist);
+bool func_8032A9E4(s32 arg0, s32 arg1, s32 arg2);
+bool func_8032BBE8(Actor *self);
+bool subaddie_playerIsWithinAsymmetricCylinder(Actor *self, s32 radius, s32 d_upper, s32 d_lower);
+bool subaddie_playerIsWithinCylinder(Actor *self, s32 radius, s32 d_y);
+int func_80329210(Actor * arg0, f32 (* arg1)[3]);
+s32 actorArray_actorCount(enum actor_e actor_id);
+s32 func_80326218(void);
+s32 func_8032627C(Actor *self);
+s32 func_8032970C(Actor *self);
+void actorArray_defrag(void);
+void actorArray_free(void);
+void actor_setOpacity(Actor *self, s32 alpha);
+void func_803255FC(Actor *self);
+void func_80325F8C(void);
+void func_803262B8(Actor *self);
+void func_803262E4(Actor *self);
+void func_80326894(Actor *self);
+void func_803268B4(void);
+void func_80326C24(s32 arg0);
+void func_803283BC(void);
+void func_803283D4(void);
+void actorArray_endDespawnDefer(void);
+void func_80328CA8(Actor *self, s32 angle);
+void func_803297FC(Actor *arg0, f32 *o1, f32 *o2);
+s32 func_80329904(ActorMarker *arg0, s32 arg1, f32 *arg2);
+void func_8032A5F8(void);
+void func_8032A82C(Actor *arg0, s32 arg1);
+void func_8032A95C(Actor *arg0, s32 arg1, s32 arg2);
+void func_8032AA9C(void);
+void func_8032AABC(void);
+void func_8032AB84(Actor *arg0);
+void func_8032ACA8(Actor *arg0);
+void func_8032AD7C(s32 arg0);
+void func_8032AEB4(void);
+void func_8032B258(Actor *self, enum collision_e arg1);
+void func_8032B4DC(Actor *self, ActorMarker *arg1, s32 arg2);
+void func_8032BB88(Actor *self, s32 arg1, s32 arg2);
+void func_8032BC18(Actor *self);
+void func_8032BC60(Actor *self, s32 arg1, f32 arg2[3]);
+void subaddie_set_state_looped(Actor * self, u32 arg1);
 
-// --- core2/gccube.c ---
-bool nodeProp_findPositionFromActorId(enum actor_e actor_id, f32 *arg1);
+// --- core2/spline_pathfollow.c ---
+struct56s *func_80342038(s32 indx);
+struct56s *glspline_getPathWithKnotAt(f32 arg0[3]);
+struct56s *glspline_getPathFromActorId(s32 arg0);
+struct56s *func_80343F00(s32 indx, f32 arg1[3]);
+void func_80343DEC(Actor *self);
+void func_80344040(Actor *self);
+int glspline_updateActor(Actor *self, s32 arg1, s32 arg2, s32 arg3);
+s32 glspline_findPathWithKnotAt_s32(s32 arg0[3]);
+s32 glspline_findPathWithSegment_s32(s32 arg0[3], s32 arg1[3]);
+s32 glspline_findPathFromActorId(s32 arg0);
+s32 glspline_getHeadingFlags(Actor *self);
+void glspline_buildPaths(void);
+void func_80341A54(void);
+void glspline_defrag(void);
+s32 glspline_findPathWithKnotAt(f32 arg0[3]);
+
+// --- core2/collision/polydetect.c ---
+Struct83s *func_803406B0(void);
+Struct83s *func_803406D4(Struct83s *self);
+void func_80340690(Struct83s *self);
+
+// --- core2/vtx/colorapply.c ---
+Struct70s *func_8034C344(s32 arg0);
+Struct70s *func_8034C2C4(ActorMarker *marker, s32 arg1);
+void func_8034BF54(ActorMarker *marker);
+void func_8034BFF8(ActorMarker *marker);
+void func_8034C21C(ActorMarker *marker);
+
+// --- core2/vtx/transform.c ---
+Struct70s *func_8034C448(s32 arg0);
+Struct70s *func_8034C630(void *arg0);
+int func_8034C4CC(void);
+void * func_8034C9D4(void);
+void func_8034C8D8(void);
+void func_8034C97C(void);
+void func_8034C9B0(int arg0);
+BKModel *func_8034C4F0(Struct70s *arg0);
+Struct70s *func_8034C528(s32);
+Struct70s *func_8034C5AC(s32);
+s16 func_8034C50C(Struct70s *arg0);
+
+// --- core2/particle/samplerate.c ---
+Struct5Ds *func_802F47D0(void);
+Struct5Ds *func_802F499C(Struct5Ds *self);
+void func_802F4798(Struct5Ds *self);
+void func_802F487C(Struct5Ds *self, void (*arg1)(Struct5Ds *, s32));
+void func_802F4894(Struct5Ds *self, f32 arg1[3]);
+void func_802F48B4(Struct5Ds *self, void (*arg1)(Struct5Ds *, s32));
+void func_802F48BC(Struct5Ds *self);
+void func_802F48E0(Struct5Ds *self);
+void func_802F4900(Struct5Ds *self, s32 arg1);
+void func_802F4924(Struct5Ds *self);
+void func_802F4978(Struct5Ds *self);
+
+// --- core2/font/render.c ---
+BKSpriteTextureBlock *func_802E4D5C(s32 arg0, char arg1);
+void func_802E5F10(Gfx **gdl);
+void func_802E5F38(void);
+void func_802E5F68(void);
+void func_802E67AC(void);
+void func_802E67C4(void);
+void func_802E6820(s32 arg0);
+
+// --- core2/font/print.c ---
+BKSpriteTextureBlock *print_getBoldFontLetterSprite(s32 letterId, s32 *fontType);
+void print_free(void);
+void print_resetBoldFontTexture(void);
+void print_init(void);
+void print_freeBoldLetterFont(void);
+void text_setNormalTextColor(s32 arg0, s32 arg1, s32 arg2);
+void printbuffer_defrag(void);
+void printbuffer_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
+
+// --- core2/particle/scale1.c ---
+ParticleEmitter *func_802EDD8C(f32 pos[3], f32 xz_range, f32 arg2);
+void func_802EDD20(void);
+void func_802EDD44(void);
+
+// --- core2/particle/typeindex.c ---
+ParticleEmitter *func_802F1EC8(f32 *position);
+void func_802F1E80(void);
+void func_802F1EA4(void);
+
+// --- core2/particle/emitter2.c ---
+ParticleEmitter *func_802F3E98(f32 pos[3], enum asset_e sprite_id);
+void func_802F3E50(void);
+void func_802F3E74(void);
+
+// --- core2/particle/velocityset.c ---
+ParticleEmitter *func_802F4274(f32 arg0[3]);
+void func_802F4200(f32 arg0[3]);
+void func_802F422C(void);
+void func_802F4250(void);
+
+// --- core2/bundle.c ---
+Actor *bundle_spawn_f32(enum bundle_e bundle_id, f32 position[3]);
+Actor *bundle_spawn_s32(enum bundle_e bundle_id, s32 position[3]);
+void bundle_setYaw(f32);
+bool func_802C9C14(Actor *actor);
+void bundle_free(void);
+void bundle_reset(void);
+void bundle_update(Actor *actor);
+Actor *__bundle_spawnFromFirstActor(enum bundle_e bundle_id, Actor *actor);
+
+// --- core2/anim/anim_buffer.c ---
+BoneTransformList *anim_getTransform(Animation *self, s32 index);
+BoneTransformList *animcache_getCurrentTransform(Animation *self);
+BoneTransformList *anim_getStartTransform(Animation *self);
+BoneTransformList *anim_getTargetTransform(Animation *self);
+void anim_802897D4(AnimMtxList **this_ptr, BKAnimationList *arg0, Animation *dst);
+void anim_drawSetup(Animation *self);
+void anim_release(Animation *self);
+void anim_resetNow(Animation *self);
+void anim_resetSmooth(Animation *self);
+void anim_setIndex(Animation *self, enum asset_e arg1);
+void anim_update(Animation *self);
+
+// --- core2/inventory_slots.c ---
+u8 *func_8032479C(void);
+void func_803246F0(u8* self, s32 indx);
+void func_80324700(u8* self);
+void func_80324770(u8* self, s32 indx, s32 value);
+void func_8032477C(u8 *self);
+
+// --- lib/ultralib/audio/cents2ratio.c ---
+f32 alCents2Ratio(s32 cents);
+
+// --- core2/ba/babuzz.c ---
+f32 babuzz_80290890(f32 arg0);
+f32 babuzz_80290920(f32 arg0, f32 arg1, f32 arg2);
+void babuzz_release(void);
+void babuzz_reset(void);
+
+// --- core2/ba/baeyes.c ---
+f32 baeyes_getEyePosition(s32 id);
+void baeyes_close(void);
+void baeyes_open(void);
+void baeyes_reset(void);
+void baeyes_update(void);
+void baeyes_openSingleEye(s32, f32);
+
+// --- core2/ba/anim.c ---
+f32 baanim_getTimer(void);
+bool baanim_isStopped(void);
+bool baanim_isAnimID(enum asset_e anim_id);
+AnimCtrl *baanim_getAnimCtrlPtr(void);
+bool  baanim_isAt(f32);
+void baanim_playForDuration_loopSmooth(enum asset_e anim_id, f32 duration);
+void baanim_playForDuration_loopSmoothStartingAt(enum asset_e anim_id, f32, f32);
+void baanim_playForDuration_onceSmooth(enum asset_e anim_id, f32 duration);
+void baanim_playForDuration_once(enum asset_e, f32);
+void baanim_playForDuration_onceSmoothStartingAt(enum asset_e anim_id, f32 duration, f32 arg2);
+void baanim_scaleDuration(f32);
+void baanim_setDurationRange(f32, f32);
+void baanim_setEnd(f32);
+void baanim_setEndAndDuration(f32, f32);
+void baanim_setVelocityMapRanges(f32, f32, f32, f32);
+void baAnim_defrag(void);
+void baAnim_free(void);
+void baAnim_init(void);
+void baAnim_update(void);
+void baanim_80289F30(void);
+enum baanim_update_type_e baanim_getUpdateType(void);
+void baanim_applyBottlesBonusMask(uintptr_t arg0, s32 mask);
+s32 baanim_getActiveBottlesBonusMask(void);
+void baanim_setModifyMethod(void (*arg0)(uintptr_t, uintptr_t));
+void baanim_setUpdateType(enum baanim_update_type_e arg0);
+
+// --- core2/ba/falldamage.c ---
+f32 bafalldamage_get_distance_fallen(void);
+s32 bafalldamage_get_damage(s32 *damage);
+s32 bafalldamage_get_state(void);
+void bafalldamage_init(void);
+void bafalldamage_set_state(s32 arg0);
+void bafalldamage_update(void);
+void bafalldamage_start(void);
+
+// --- core2/ba/bastick.c ---
+f32 bastick_calculateZonePosition(f32 arg0, f32 arg1, f32 arg2);
+f32 bastick_getX(void);
+f32 bastick_getAngle(void);
+void bastick_lockAtzero(bool arg0);
+void bastick_reset(void);
+void bastick_resetZones(void);
+void bastick_update(void);
+s32 bastick_getZone(void);
+f32  bastick_distance(void);
+f32  bastick_getAngleRelativeToBanjo(void);
+f32  bastick_getY(void);
+f32  bastick_getZonePosition(void);
+void bastick_setZoneMax(s32, f32);
+
+// --- core2/ba/model.c ---
+f32 baModel_getYaw(void);
+enum asset_e baModel_getModelId(void);
+s32 baModel_isVisible(void);
+void baModel_8029223C(f32 arg0[3]);
+void baModel_80292260(f32 arg0[3]);
+void baModel_80292284(f32 arg0[3], s32 arg1);
+void baModel_802924B8(f32 arg0[3]);
+void baModel_802924E8(f32 arg0[3]);
+void baModel_80292554(f32 arg0[3]);
+void baModel_80292578(f32 arg0[3]);
+void baModel_defrag(void);
+void baModel_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
+void baModel_free(void);
+enum player_model_direction_e baModel_getDirection(void);
+void baModel_getPosition(f32* dst);
+void baModel_reset(void);
+void baModel_setEnvAlpha(s32 alpha);
+void baModel_setPostDraw(void (*draw_func)(Gfx **gfx, Mtx **mtx, Vtx **vtx));
+void baModel_update(void);
+void baModel_updateModel(void);
+f32  baModel_80292230(void);
+void baModel_80291A50(s32 arg0, f32* arg1);
+void baModel_80292078(s32, f32);
+void baModel_80292158(f32);
+
+// --- core2/climb.c ---
+f32 climb_getRadius(void);
+u8 func_8029825C(void);
+void climb_clear(void);
+void climb_release(void);
+void climb_regrab_update(void);
+f32 climb_getBottomY(void);
+f32 climb_getTopY(void);
+void climb_getBottom(f32 dst[3]);
+
+// --- core2/bs/player_spawn.c ---
+f32 func_8029B3B0(f32 arg0);
+f32 func_8029B56C(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
+f32 func_8029B9C0(void);
+f32 func_8029B9FC(void);
+f32 func_8029BA44(void);
+bool func_8029BDE8(void);
+enum bs_e bs_getIdleState(void);
+enum bs_e bs_getTypeOfJump(void);
+enum bs_e func_8029B504(void);
+enum bs_e func_8029BA80(void);
+enum bs_e func_8029BD90(void);
+enum bs_e func_8029BDBC(void);
+enum bs_e func_8029BE5C(void);
+enum bs_e func_8029BED4(void);
+enum bs_e func_8029BF4C(void);
+s32 func_8029C9C0(s32 arg0);
+s32 func_8029CA94(s32 arg0);
+void func_8029B6F0(void);
+void func_8029B890(void);
+void func_8029B930(void);
+void func_8029BCAC(enum asset_e *anim_id, f32 *anim_duration);
+void func_8029BCF8(enum asset_e *anim_id, f32 *anim_duration);
+void func_8029BD44(enum asset_e *anim_id, f32 *anim_duration);
+void func_8029BE10(enum asset_e *anim_id, f32 *anim_duration);
+void func_8029BE88(enum asset_e *anim_id, f32 *anim_duration);
+void func_8029BF00(enum asset_e *anim_id, f32 *anim_duration);
+void func_8029C0D0(void);
+void func_8029C22C(void);
+void func_8029C304(s32 arg0);
+void func_8029C348(void);
+void func_8029C4E4(bool arg0);
+void func_8029C5E8(void);
+void func_8029C674(void);
+void func_8029C6D0(void);
+void func_8029C748(void);
+void code_14420_setUpdateTypes(enum baanim_update_type_e arg0, enum yaw_state_e yaw_state, s32 arg2, BaPhysicsType arg3);
+void code_14420_setVoidOutLocation(enum map_e map_id, s32 exit_id);
+void func_8029C848(AnimCtrl *arg0);
+void func_8029C984(void);
+void func_8029CB84(void);
+void func_8029CCC4(void);
+void func_8029CDA0(void);
+void update_void_return_Location(void);
+void func_8029BC60(enum asset_e *anim_id, f32 *anim_duration);
+ParticleEmitter *func_8029B950(f32[3],f32);
+f32  func_8029B41C(void);
+void func_8029C3E8(f32, f32);
+
+// --- core2/ba/ba_underwater.c ---
+f32 func_8029CED0(void);
+bool func_8029CF20(s32 arg0);
+s32 func_8029CEB0(void);
+void func_8029CF6C(void);
+void func_8029CF48(s32, s32, f32);
+
+// --- core2/nc/camera_motor2.c ---
+f32 func_802BB34C(s32 arg0);
+void func_802BB2A0(void);
+void func_802BB2A8(void);
+void func_802BB3C4(s32 arg0);
+void func_802BB41C(s32 arg0);
+void func_802BB4D8(f32 position[3], f32 rotation[3]);
+void func_802BB3DC(s32, f32, f32);
+
+// --- core2/nc/camera_nodemanager.c ---
+f32 func_802BB938(f32 arg0[3], f32 arg1[3]);
+f32 func_802BBD48(void);
+f32 func_802BBEA4(f32 arg0[3], f32 arg1[3], f32 arg2, s32 arg3, s32 arg4);
+bool func_802BB720(s32 arg0, f32 arg1[3], f32 arg2[3], s32 *arg3);
+bool func_802BB884(f32 arg0[3], f32 *arg1);
+bool func_802BC428(void);
+s32 ncCamera_getType(void);
+void camera_setType(enum camera_type_e camera_type);
+void func_802BBD0C(Gfx **gdl, Mtx **mptr, Vtx **vptr);
+void core2_34790_getClipDistances(f32 *arg0, f32 *arg1);
+void nccamera_init(void);
+void func_802BC10C(void);
+void func_802BC21C(s32 arg0, s32 arg1);
+void func_802BC280(void);
+void func_802BC2CC(s32 arg0);
+void func_802BC434(f32 arg0[3], f32 arg1[3], f32 arg2[3]);
+void ncCamera_update(void);
+
+// --- core2/bs/bFlap.c ---
+f32 func_802A2858(void);
+
+// --- core2/bs/bTrot.c ---
+f32 bsbtrot_getMaxTargetVelocity(void);
+f32 bsbtrot_getMinTargetVelocity(void);
+f32 bsbtrot_getFastestDuration(void);
+f32 bsbtrot_getSlowestDuration(void);
+int bsbtrot_inSet(s32 move_indx);
+
+// --- core2/bs/bSwim.c ---
+f32 func_802A716C(void);
+bool bsbswim_inSet(enum bs_e move_id);
+
+// --- core2/bs/dronexform.c ---
+f32 func_802B051C(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
+
+// --- core2/bs/croc.c ---
+f32 __bscroc_getMaxVelocity(void);
+int bscroc_hitboxActive(void);
+int bscroc_ate_wrong_thing(void);
+void bscroc_set_ate_wrong_thing(void);
+
+// --- core2/fx/badShad.c ---
+f32 func_802D7038(Actor *self);
 
 // --- core2/ba/ba_lookdir.c ---
+f32 player_getYaw(void);
 enum bsgroup_e player_movementGroup(void);
 enum hitbox_e player_getActiveHitbox(ActorMarker *marker);
 bool player_isDead(void);
@@ -389,6 +843,164 @@ void func_8028E7EC(f32 arg0[3]);
 void player_getPosition(f32 dst[3]);
 void player_getRotation(f32 *dst);
 void player_setThrowTargetPosition(f32[3]);
+bool func_8028F280(void);
+void bacarriedobj_incWithExtraSteps(enum actor_e actor_id);
+void bacarriedobj_decWithExtraSteps(enum actor_e actor_id);
+void bacarriedobj_displayOnHudWithExtraSteps(enum actor_e actor_id);
+bool func_8028EFC8(void);
+bool func_8028EFEC(void);
+bool func_8028F070(void);
+bool func_8028F098(void);
+bool player_isBanjoOrWishywashy(void);
+bool func_8028F150(void);
+bool player_isInFirstPersonView(void);
+bool func_8028F1E0(void);
+bool func_8028F25C(void);
+bool func_8028F2A0(void);
+bool func_8028F2DC(void);
+bool func_8028F2FC(void);
+bool func_8028F428(s32 arg0, ActorMarker *marker);
+bool func_8028F45C(s32 arg0, f32 arg1[3]);
+bool func_8028F490(f32 arg0[3]);
+bool player_checkHazardInterrupt(s32 arg0);
+bool func_8028F530(s32 arg0);
+bool func_8028F55C(s32 arg0, ActorMarker *marker);
+bool func_8028F590(s32 arg0, ActorMarker *marker);
+bool func_8028F5F8(f32 arg0[3]);
+bool player_transform(enum transformation_e xform_id);
+bool func_8028FBD4(f32 arg0[3]);
+bool player_is_in_jiggy_jig(void);
+bool player_is_present(void);
+bool player_throwCarriedObject(void);
+enum actor_e carriedObj_getActorId(void);
+enum bswatergroup_e player_getWaterState(void);
+enum marker_e bacarry_getMarkerId(void);
+f32 func_8028EC64(f32 arg0[3]);
+bool player_isAbilityUnlocked(enum ability_e uid);
+int func_8028EC04(void);
+s32 player_getExitId(void);
+s32 func_8028F68C(enum bs_interrupt_e arg0, ActorMarker *marker);
+s32 func_8028F6B8(enum bs_interrupt_e arg0, enum asset_e model_id);
+s32 func_8028F6E4(enum bs_interrupt_e arg0, f32 arg1[3]);
+void player_spawnAtMapExit(void);
+void func_8028E644(void);
+void func_8028E6EC(s32 arg0);
+void func_8028E71C(void);
+void func_8028E84C(f32 arg0[3]);
+void func_8028E964(f32 pos[3]);
+void func_8028E9C4(s32 arg0, f32 arg1[3]);
+void func_8028EF28(f32 arg0[3]);
+void func_8028F784(bool arg0);
+void func_8028F7C8(bool arg0);
+void func_8028F7F4(s32 arg0, s32 arg1);
+void func_8028F85C(f32 arg0[3]);
+void func_8028FA34(enum actor_e, Actor *);
+void func_8028FA74(f32 dst[3]);
+void func_8028FAB0(f32 arg0[3]);
+u32 func_8028FB48(u32 mask);
+void func_8028FB68(void);
+void func_8028FC8C(f32 arg0[3]);
+void func_8028FCAC(void);
+void func_8028FCBC(void);
+void player_setModelVisible(bool arg0);
+void func_8028FCE8(void);
+void player_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
+void player_getPosition_s32(s32 arg0[3]);
+void player_getVelocity(f32 dst[3]);
+void player_setIdealRotation(f32 rotation[3]);
+void player_setRotation(f32 rotation[3]);
+void func_8028F94C(s32 arg0, f32 arg1[3]);
+
+// --- core2/nc/cameranodelist.c ---
+PivotCameraNode *ncCameraNodeList_getPivotCameraNode(int camera_node_index);
+StaticCameraNode *ncCameraNodeList_getStaticCameraNode(int camera_node_index);
+ZoomCameraNode *ncCameraNodeList_getZoomCameraNode(int camera_node_index);
+RandomCameraNode *ncCameraNodeList_getRandomCameraNode(int camera_node_index);
+s32 __ncCameraNodeList_capacity();
+s32 ncCameraNodeList_getNodeType(int camera_node_index);
+s32 ncCameraNodeList_nodeIsValid(int camera_node_index);
+void ncCameraNodeList_defrag();
+void ncCameraNodeList_free();
+void ncCameraNodeList_fromFile(File *file_ptr);
+void ncCameraNodeList_init();
+
+// --- core2/jiggyscore.c ---
+u32 jiggyscore_isCollected(enum jiggy_e jiggy_id);
+int jiggyscore_isSpawned(enum jiggy_e jiggy_id);
+s32 jiggyscore_leveltotal(s32 lvl);
+s32 jiggyscore_total(void);
+void * jiggyscore_clearAllSpawned(void);
+void jiggyscore_clearAll(void);
+void jiggyscore_debug(void);
+void jiggyscore_getSizeAndPtr(s32 *size, u8 **addr);
+void jiggyscore_setCollected(s32 indx,  s32 val);
+void jiggyscore_setSpawned(s32, s32);
+
+// --- core2/honeycombscore.c ---
+bool honeycombscore_get(enum honeycomb_e indx);
+s32 honeycombscore_get_level_total(enum level_e level_id);
+s32 honeycombscore_get_total(void);
+void honeycombscore_clear(void);
+void honeycombscore_debug(void);
+void honeycombscore_getSizeAndPtr(s32 *size, u8 **addr);
+void honeycombscore_set(enum honeycomb_e indx,  bool val);
+
+// --- core2/level/levelspecificflags.c ---
+s32 levelSpecificFlags_get(s32 i);
+void levelSpecificFlags_set(s32, s32);
+void levelSpecificFlags_getSizeAndPtr(s32 *size, u8 **addr);
+s32 levelSpecificFlags_getN(s32 i, s32 n);
+s32 levelSpecificFlags_getSet(s32 arg0, s32 arg1);
+s32 levelSpecificFlags_validateCRC1(void);
+s32 levelSpecificFlags_validateCRC2(void);
+void levelSpecificFlags_clear(void);
+void levelSpecificFlags_setN(s32 index, s32 val, s32 n);
+
+// --- core2/gamestate.c ---
+s32 item_empty(enum item_e item);
+void item_set(s32 item, s32 val);
+enum item_e carriedobj_actorId2ItemId(enum actor_e actor_id);
+s32 item_adjustByDiffWithHud(enum item_e item, s32 diff);
+s32 item_getCount(enum item_e item);
+s32 itemscore_noteScores_getTotal(void);
+s32 itemscore_timeScores_getTotal(void);
+u16 itemscore_timeScores_get(enum level_e level_id);
+void func_803465BC(void);
+void func_803465DC(void);
+void func_803465E4(void);
+void func_80346CA8(void);
+void func_80346CE8(void);
+void func_8034789C(void);
+void func_80347958(void);
+void func_80347984(void);
+void func_8034798C(void);
+void func_803479C0(u8 *arg0);
+void func_80347A70(void);
+void func_80347A7C(void);
+void func_80347AA8(void);
+void item_adjustByDiffWithoutHud(enum item_e item, s32 diff);
+void item_dec(enum item_e item);
+void item_inc(enum item_e item);
+void item_setItemsStartCounts(void);
+void item_setMaxCount(s32 item);
+void itemscore_highNoteScores_fromSaveData(u8 *savedata);
+void itemscore_levelReset(enum level_e level);
+void notescore_getSizeAndPtr(s32 *size, void **ptr);
+void itemscore_noteScores_getSizeAndPtr(s32 *size, u8 **addr);
+void saveditem_getSizeAndPtr(s32 *size, u8 **buffer);
+void timeScores_getSizeAndPtr(s32 *size, void **ptr);
+void itemscore_timeScores_fromSaveData(u16 *savedata);
+s32 itemscore_noteScores_get(enum level_e lvl_id);
+void func_80346C10(enum bs_e *retVal, enum bs_e fail_state, enum bs_e success_state, enum item_e item_id, int use_item);
+void func_80347A14(s32);
+void itemscore_noteScores_clear(void);
+void itemscore_timeScores_clear(void);
+
+// --- core2/dialog/progressDialog.c ---
+void progressDialog_setAndTriggerDialog_0(enum volatile_flags_e arg0);
+void progressDialog_showDialogMaskZero(enum file_progress_e progress_flag);
+void progressDialog_setAndTriggerDialog_4(enum volatile_flags_e arg0);
+void progressDialog_setAndTriggerDialog_E(enum volatile_flags_e arg0);
 
 // --- core2/sfx/source.c ---
 void func_8030DD90(u8 indx, s32 arg1);
@@ -429,60 +1041,62 @@ void sfxsource_playSfxAtVolume(u8, f32);
 void sfxsource_setSfxId(u8 indx, enum sfx_e uid);
 void sfxsource_set_fade_distances(u8, f32, f32);
 void sfxsource_set_position(u8, f32[3]);
+int func_8030ED70(enum sfx_e uid);
+s32 sfxSource_getSampleRate(u8 indx);
+void func_8030D86C(void);
+void func_8030D8A8(s32 arg0, s32 arg);
+void func_8030D8DC(void);
+void func_8030DCCC(u8, s32);
+void sfxSource_setCallbackByIndex(u8 indx, void (*arg1)(u8));
+void sfxSource_triggerCallbackByIndex(u8 indx);
+void func_8030DFB4(u8 indx, s32 arg1);
 
 // --- core2/nc/camera_motor1.c ---
 void gcStaticCamera_activate(s32 arg0);
 bool func_802BB270(void);
+s32 func_802BB294(void);
+void func_802BAF20(void);
+void func_802BAF40(void);
 
 // --- core2/gc/dialog.c ---
 void func_803114D0(void);
 int gcdialog_hasCurrentTextId(void);
 bool gcdialog_showDialog(s32 text_id, s32 arg1, f32 *pos, ActorMarker *marker, void(*callback)(ActorMarker *, enum asset_e, s32), void(*arg5)(ActorMarker *, enum asset_e, s32));
+int gcdialog_showPathDialog(s32 next_state, s32 arg1, s32 arg2, s32 arg3, s32 (*arg4)(ActorMarker *, enum asset_e, s32));
+int gcdialog_showDialogConditional(s32 text_id, s32 arg1, f32 *pos, ActorMarker *marker, void(*callback)(ActorMarker *, enum asset_e, s32), void(*arg5)(ActorMarker *, enum asset_e, s32), s32(*arg6)(ActorMarker *, s32, s32));
+int gcdialog_getCurrentTextId(void);
+bool func_803115C4(s32 textId);
+void func_8030F1D0(void);
+void func_80310D2C(void);
+void gcdialog_incrementYPositionModifier(void);
+void gcdialog_decrementYPositionModifier(void);
+void func_80311714(int next_state);
+void gcdialog_defrag(void);
+void gcdialog_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
+void gcdialog_init(void);
 
 // --- core2/map/cutscene_skip.c ---
 void func_8031CD20(NodeProp *arg0, s32 arg1, s32 arg2);
-
-// --- core2/collision/polydetect.c ---
-void func_80340690(Struct83s *self);
-
-// --- core2/gccube.c ---
-bool cameraZones_findCached(f32 arg0[3], s32 *arg1, s32 *arg2, s32 arg3, u32 arg4);
-bool func_80305C30(s32 arg0);
-bool func_80308F54(s32 cube_index);
-bool nodeprop_findPositionFromActorId(enum actor_e actor_id, s32 *position);
-s32 func_80306D40(s32 arg0);
-s32 cameraZones_findAt(s32 arg0[3], s32 arg1, s32 arg2);
-s32 cameraZones_findCylinderAt(f32 arg0[3], s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-
-// --- core2/actor_cubepropsystem.c ---
-bool func_8032E398(Cube *cube, bool (*arg1)(NodeProp *), bool (*arg2)(Prop *));
-bool func_80330534(Actor *actor);
-bool func_8033056C(Actor *actor);
-bool func_80331158(ActorMarker *arg0, f32 *arg1, f32 *arg2);
-
-// --- core2/ba/ba_lookdir.c ---
-bool func_8028F280(void);
-
-// --- core2/ba/anim.c ---
-bool baanim_isStopped(void);
-bool baanim_isAnimID(enum asset_e anim_id);
-AnimCtrl *baanim_getAnimCtrlPtr(void);
-bool  baanim_isAt(f32);
-void baanim_playForDuration_loopSmooth(enum asset_e anim_id, f32 duration);
-void baanim_playForDuration_loopSmoothStartingAt(enum asset_e anim_id, f32, f32);
-void baanim_playForDuration_onceSmooth(enum asset_e anim_id, f32 duration);
-void baanim_playForDuration_once(enum asset_e, f32);
-void baanim_playForDuration_onceSmoothStartingAt(enum asset_e anim_id, f32 duration, f32 arg2);
-void baanim_scaleDuration(f32);
-void baanim_setDurationRange(f32, f32);
-void baanim_setEnd(f32);
-void baanim_setEndAndDuration(f32, f32);
-void baanim_setVelocityMapRanges(f32, f32, f32, f32);
+s32 cutscenetrigger_update(void);
+void func_8031CC8C(NodeProp *arg0, s32 arg1);
+void func_8031CC40(enum map_e map_id, s32 arg1);
+void func_8031D04C(enum map_e arg0, s32 exit_id);
+void func_8031D06C(enum map_e arg0, s32 arg1);
+void func_8031D0C0(NodeProp *arg0, ActorMarker *arg1);
+void func_8031F9E0(void);
+void func_8031F9E8();
+void func_8031F9F4(s32 arg0);
+void clearScoreStates(void);
+void debugScoreStates(void);
+void warp_mmmEnterLoggo(NodeProp *arg0, ActorMarker *arg1);
 
 // --- core2/ba/hazards.c ---
 bool isOnFloor(void);
 bool isPlayerInHazard(void);
 bool canTakeGroundDamage(void);
+void freeHazardSfxId(void);
+void hazards_reset(void);
+void hazards_update(void);
 
 // --- core2/ba/modelappendages.c ---
 bool modelAppendages_hideTurboTrainers(void);
@@ -495,20 +1109,36 @@ bool modelAppendages_showKazooiesUpperHalf(void);
 bool modelAppendages_showKazooiesAss(void);
 bool modelAppendages_showKazooiesFeetAndShoes(void);
 bool modelAppendages_hideWadingBoots(void);
+void modelAppendages_loadAppendage(void);
+void modelAppendages_reset(void);
+void modelAppendages_setKazooiesAssVisibility(bool);
+void modelAppendages_setKazooiesFeetAndShoesVisibility(bool);
+void modelAppendages_setKazooiesUpperHalfVisibility(bool);
+void modelAppendages_setTurboTrainersVisibility(bool);
+void modelAppendages_setSledVisibility(bool);
+void modelAppendages_setWadingBootsVisibility(bool);
+void modelAppendages_kazooiesUpperHalfVisibilityTimer(void);
 
 // --- core2/ba/carriedobj.c ---
 bool player_setCarryObjectPose(enum actor_e actor_id, Actor **arg1);
-
-// --- core2/nc/camera_nodemanager.c ---
-bool func_802BB720(s32 arg0, f32 arg1[3], f32 arg2[3], s32 *arg3);
-bool func_802BB884(f32 arg0[3], f32 *arg1);
-bool func_802BC428(void);
+void bacarriedobj_dec(enum actor_e actor_id);
+void bacarriedobj_displayOnHud(enum actor_e actor_id);
+void bacarriedobj_inc(enum actor_e actor_id);
+void bacarriedobj_spawn(enum actor_e actor_id);
+void func_8028DEEC(enum actor_e actor_id, Actor *actor);
 
 // --- core2/nc/camera_fog.c ---
 bool core2_37E50_isCameraUnderwater(void);
+void core2_37E50_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
+void func_802BEF70(void);
+void core2_37E50_reset(void);
+void core2_37E50_update(void);
 
 // --- core2/nc/camera_focus.c ---
 bool func_802BAC1C(void);
+void func_802BABD8(void);
+void func_802BAC10(void);
+void func_802BAC58(void);
 
 // --- core2/nc/dynamicCamera.c ---
 bool func_802BC640(f32 arg0[3], f32 arg1[3], f32 arg2, s32 arg3);
@@ -517,38 +1147,77 @@ f32  func_802BD8D4(void);
 void func_802BD8A4(f32, f32, f32);
 void func_802BE230(f32, f32);
 void func_802BE244(f32, f32);
+int func_802BE60C(void);
+int func_802BE834(f32 arg0[3]);
+int ncDynamicCamera_getState(void);
+s32 func_802BC84C(s32 arg0);
+void func_802BCBD4(void);
+void func_802BCD30(void);
+void func_802BD3CC(f32 arg0[3]);
+void func_802BD4C0(f32 arg0[3]);
+void func_802BD720(f32 arg0[3]);
+void func_802BD840(void);
+void func_802BD904(f32 target_rotation[3]);
+void func_802BE190(f32 arg0[3]);
+void func_802BE6FC(f32 arg0[3], f32 arg1[3]);
+void func_802BE720(void);
+void func_802BE794(void);
+void func_802BE894(f32 position[3], f32 rotation[3]);
+void ncDynamicCamera_enterFirstPerson(void);
+void ncDynamicCamera_exitFirstPerson(void);
+void ncDynamicCamera_getPosition(f32 arg0[3]);
+void ncDynamicCamera_getRotation(f32 arg0[3]);
+void ncDynamicCamera_setPosition(f32 arg0[3]);
+void ncDynamicCamera_setRotation(f32 arg0[3]);
+void ncDynamicCamera_setState(s32 state);
+void ncDynamicCamera_setUpdateEnabled(bool arg0);
+void ncDynamicCamera_update(void);
 
 // --- core2/nc/dynamicCam12.c ---
 bool __is_flying_in_FP(void);
 bool func_802C189C(void);
+void dynamicCam12_init(void);
+void func_802C0F4C(void);
+void ncDynamicCam12_end(void);
+void ncDynamicCam12_update(void);
 
 // --- core2/nc/dynamicCam13.c ---
 bool func_802C0640(void);
+void func_802C095C(void);
+void ncDynamicCam13_end(void);
+void ncDynamicCam13_init(void);
+void ncDynamicCam13_update(void);
 
 // --- core2/nc/dynamicCamA.c ---
 bool ncDynamicCamA_func_802C1EE0(void);
 bool  ncDynamicCamA_func_802C1DB0(f32);
+void ncDynamicCamA_end(void);
+void ncDynamicCamA_init(void);
+void ncDynamicCamA_update(void);
 
 // --- core2/nc/1p.c ---
 bool __ncba1p_fullyZoomedIn(void);
-
-// --- core2/collision/dispatch.c ---
-void func_80320B24(void *arg0, void *arg1, void *arg2);
-void func_80320B44(void *arg0, void *arg1, void *arg2, void *arg3);
-
-// --- core2/collision/climbsurface.c ---
-s32 func_8029453C(void);
-BKCollisionTriangle *func_802946F0(void);
-f32  func_80294438(void);
-f32  floor_getCurrentFloorYPosition(void);
-void func_80293D48(f32, f32);
-
-// --- core2/spline_pathfollow.c ---
-void func_80343DEC(Actor *self);
+s32 ncba1p_getState(void);
+void ncba1p_getPositionAndRotation(f32 position[3], f32 rotation[3]);
+void ncba1p_getZoomedInRotation(f32 dst[3]);
+void ncba1p_reset(void);
+void ncba1p_setState(enum nc_first_person_state state);
+void ncba1p_setZoomedOutPosition(f32 src[3]);
+void ncba1p_setZoomedOutRotation(f32 src[3]);
 
 // --- core2/fx/commonParticle.c ---
 void commonParticle_add(ActorMarker *arg0, s32 arg1, FuncUnk40 arg2);
 int commonParticle_new(enum common_particle_e particle_id, int arg1);
+s32 func_8033E8AC(void);
+u8 func_8033E93C(void);
+void commonParticle_init(void);
+void commonParticle_freeAllParticles(void);
+void commonParticle_update(void);
+void commonParticle_freeParticleByActorMarker(ActorMarker *arg0);
+void commonParticle_freeParticleByIndex(s32 arg0);
+void commonParticle_stashCurrentIndex(void);
+void commonParticle_applyIndexStash(void);
+void commonParticle_setActive(s32 arg0, s32 arg1);
 
 // --- core2/particle/particle.c ---
 void particleEmitter_setModel(ParticleEmitter *self, enum asset_e model_id);
@@ -582,12 +1251,50 @@ void particleEmitter_setStartingFrameRange(ParticleEmitter *emitter, s32 arg1, s
 void particleEmitter_setStartingScaleRange(ParticleEmitter *, f32, f32);
 void particleEmitter_update(ParticleEmitter *self);
 void particleEmitter_setVelocityAndAccelerationRanges(ParticleEmitter *, ParticleSettingsVelocityAcceleration *);
+int particleEmitter_isDone(ParticleEmitter *self);
+void func_802F053C(ParticleEmitter *self, f32 arg1[3]);
+void func_802F066C(ParticleEmitter *self, f32 position[3]);
+void func_802F0E80(void* arg0, s32 arg1);
+void partEmitMgr_defrag(void);
+void partEmitMgr_draw(Gfx **gdl, Mtx **mptr, Vtx **vptr);
+void partEmitMgr_drawPass0(Gfx **gdl, Mtx **mptr, Vtx **vptr);
+void partEmitMgr_drawPass1(Gfx **gdl, Mtx **mptr, Vtx **vptr);
+void partEmitMgr_free(void);
+void partEmitMgr_init(void);
+void partEmitMgr_update(void);
+void particleEmitter_draw(ParticleEmitter *self, Gfx **gdl, Mtx **mPtr, Vtx **vPtr);
+void particleEmitter_emitUniformLine(ParticleEmitter *self, f32 start[3], f32 end[3], s32 count);
+void particleEmitter_free(ParticleEmitter *self);
+void particleEmitter_manualFree(ParticleEmitter *self);
 
 // --- core2/quiz/game.c ---
 void code_4C020_setHourglassTimer(s32 seconds);
 void func_802D4A9C(Actor *self, s32 arg1);
 void func_802D4AC0(Actor *self, s32 arg1, enum file_progress_e arg2);
 void func_802D6264(f32, enum map_e, s32, s32, s32, enum file_progress_e);
+bool func_802D4608(void);
+enum actor_e func_802D67DC(enum actor_e arg0);
+enum map_e func_802D677C(enum map_e arg0);
+int func_802D6088(void);
+int func_802D60C4(void);
+int func_802D686C(void);
+int func_802D6A38(enum map_e map_id);
+s32 func_802D67AC(s32 arg0);
+s32 func_802D680C(s32 arg0);
+s32 func_802D683C(s32 arg0);
+void func_802D3CE8(Actor *self);
+void func_802D3D74(Actor *self);
+void func_802D48B8(Actor *self);
+void func_802D48F0(void);
+void func_802D4928(Actor *self, s32 arg1, s32 arg2, s32 arg3);
+void func_getCameraViewFromLevel(enum map_e map_id, s32 arg1, bool arg2);
+void func_802D520C(Gfx **gfx, Mtx **mtx, Vtx **vtx);
+void func_802D5628(void);
+void func_802D6114(void);
+void func_802D6344(void);
+void func_802D63D4(void);
+void func_802D6924(void);
+void func_802D6948(void);
 
 // --- core2/fx/projectile_blueegg.c ---
 void func_80353580(ActorMarker *marker);
@@ -599,23 +1306,60 @@ void func_8025AEA0(enum comusic_e track_id, s32 arg1);
 void comusic_8025AB44(enum comusic_e track_id, s32 arg1, s32 arg2);
 void comusic_playTrack(enum comusic_e);
 void coMusicPlayer_playMusic(enum comusic_e, s32);
+int func_8025AEEC(void);
+void func_8025A23C(enum comusic_e track_id);
+void func_8025A2B0(void);
+void func_8025A2D8(void);
+void func_8025A2FC(s32 arg0, s32 arg1);
+void func_8025A388(s32 arg0, s32 arg1);
+void func_8025A430(s32 arg0, s32 arg1, s32 arg2);
+void func_8025A4C4(s32 arg0, s32 arg1, s32 *arg2);
+void coMusicPlayer_playMusicWeak(enum comusic_e track_id, s32 volume);
+void func_8025A7DC(enum comusic_e);
+void func_8025A8B8(enum comusic_e track_id, s32 arg1);
+void func_8025A904(void);
+void func_8025A9D4(void);
+void func_8025AB00(void);
 
 // --- core1/stopnswop.c ---
 bool sns_get_item_state(enum StopNSwop_Item item, s32 set);
+bool DEBUG_use_special_bootmap(void);
+void sns_backup_items_and_unlock_all(void);
+void sns_find_and_parse_payload(void);
+void sns_init_base_payloads(void);
+void sns_restore_backed_up_items(void);
+void sns_load_global_data(void);
+void sns_set_item_and_update_payload(enum StopNSwop_Item item, s32 set, s32 state);
+void sns_write_payload_over_heap(void);
 
 // --- FP/ma/slalom.c ---
 bool maSlalom_isActive(void);
+bool maSlolam_WithinRadiusOfBoggy(f32 position[3], s32 radius);
+void maSlalom_end();
+void maSlalom_init(void);
+void maSlalom_linkActiveFlag(ActorMarker *marker);
+void maSlalom_linkBoggy(ActorMarker *marker);
+void maSlalom_linkDummyFlag(ActorMarker *marker);
+void maSlalom_setBoggyGate(s32 gate_num);
+void maSlalom_setPlayerGate(s32 gate_num);
+void maSlalom_start(void);
+void maSlalom_unlinkBoggy(void);
+void maSlalom_update(void);
 
 // --- FP/ch/boggy2.c ---
 bool func_8038A1A0(ActorMarker *marker);
+void func_8038A09C(f32 arg0[3]);
 
 // --- CC/model_renderstate.c ---
 void code13C0_checkCCChecksums(void);
 void CC_func_80387D4C(void);
 
+// --- provided by libultraship ---
 // OS function prototypes
 extern uintptr_t osVirtualToPhysical(void *addr);
+s32 osPiReadIo(u32, u32 *);
 
+// --- port/Resource/GfxBridge.c ---
 // GBI function prototypes
 void gSPSegment(void* value, int segNum, uintptr_t target);
 void gSPSegmentLoadRes(void* value, int segNum, uintptr_t target);
@@ -653,6 +1397,7 @@ void chMudHut_checkBGSChecksums(void);
 
 // --- BGS/ch/tanktup.c ---
 void func_8038F51C(Actor *self);
+s32 func_8038F570(s16 *arg0);
 
 // --- BGS/ch/tiptup.c ---
 void chTiptup_choirHitReaction(ActorMarker *self, s32 arg1);
@@ -682,6 +1427,8 @@ void func_803870EC(s32 arg0);
 void maClankerRings_release(void);
 void maClankerRings_init(void);
 void maClankerRings_update(void);
+s32 maClankerRings_isMinigameActive(void);
+void maClankerRings_passRing(s32);
 
 // --- CC/ma/clanker.c ---
 int CC_func_80388CA0(void);
@@ -695,13 +1442,11 @@ void maClanker_defrag(void);
 void maClanker_release(void);
 void maClanker_init(void);
 void maClanker_update(void);
-s32 maClankerRings_isMinigameActive(void);
-void maClankerRings_passRing(s32);
 
 // --- CCW/ccwspawnqueue.c ---
 void CCW_addSpawnableActors(void);
 
-// --- CCW/nabnut_winter.c ---
+// --- CCW/ch/outsideautumnnabnut.c ---
 void chAutumnOutsideNabnut_getPosition(f32 dst[3]);
 
 // --- CCW/eyrie_baby.c ---
@@ -719,27 +1464,12 @@ void chZubbaFight_zubbaScore(ActorMarker *marker, s32 *score, s32 *total);
 // --- FP/fpspawnqueue.c ---
 void FP_addSpawnableActors(void);
 
-// --- FP/ch/boggy2.c ---
-void func_8038A09C(f32 arg0[3]);
-
 // --- FP/ch/twinkly.c ---
 void chTwinkly_decideShatterColor(f32 position[3], enum marker_e marker_id);
 
 // --- FP/ch/twinklybox.c ---
 bool preventSnowmanAttack(ActorMarker *marker);
-
-// --- FP/ma/slalom.c ---
-bool maSlolam_WithinRadiusOfBoggy(f32 position[3], s32 radius);
-void maSlalom_end();
-void maSlalom_init(void);
-void maSlalom_linkActiveFlag(ActorMarker *marker);
-void maSlalom_linkBoggy(ActorMarker *marker);
-void maSlalom_linkDummyFlag(ActorMarker *marker);
-void maSlalom_setBoggyGate(s32 gate_num);
-void maSlalom_setPlayerGate(s32 gate_num);
-void maSlalom_start(void);
-void maSlalom_unlinkBoggy(void);
-void maSlalom_update(void);
+bool func_8038DD14(void);
 
 // --- FP/ma/snowbutton.c ---
 void maSnowButton_decRemaining(void);
@@ -794,6 +1524,8 @@ void func_80386608(void);
 // --- GV/gv_helpers.c ---
 s32 func_8038E178(void);
 void func_8038E18C(void);
+void rubeeEggPot_addedEggToPot(void);
+s32 rubeeEggPot_getEggGoal(void);
 
 // --- GV/matchinggame.c ---
 void gv_matchingGame_init(void);
@@ -932,22 +1664,6 @@ void maCastle_update(void);
 // --- core1/audio_instruments.c ---
 // (see include/core1/music.h)
 
-// --- core1/musicplayer.c ---
-int func_8025AEEC(void);
-void func_8025A23C(enum comusic_e track_id);
-void func_8025A2B0(void);
-void func_8025A2D8(void);
-void func_8025A2FC(s32 arg0, s32 arg1);
-void func_8025A388(s32 arg0, s32 arg1);
-void func_8025A430(s32 arg0, s32 arg1, s32 arg2);
-void func_8025A4C4(s32 arg0, s32 arg1, s32 *arg2);
-void coMusicPlayer_playMusicWeak(enum comusic_e track_id, s32 volume);
-void func_8025A7DC(enum comusic_e);
-void func_8025A8B8(enum comusic_e track_id, s32 arg1);
-void func_8025A904(void);
-void func_8025A9D4(void);
-void func_8025AB00(void);
-
 // --- core1/audio_soundplayer.c ---
 bool func_802445C4(void *bank, s16 arg1);
 s32 func_802445AC(void *arg0);
@@ -955,14 +1671,6 @@ void * func_80244608(void *bank, s16 arg1, struct46s *arg2);
 void func_80244814(void *arg0);
 void func_80244978(intptr_t arg0, s16 type, s32 arg2);
 void func_80244A98(s32 arg0);
-
-// --- core1/collision.c ---
-int collisionTri_isHitFromAbove_actor(f32 arg0[3], Actor *arg1, s32 arg2);
-int collisionTri_isHitFromAbove_marker(f32 position[3], ActorMarker *marker, s32 verticalOffset);
-s32 func_8024559C(f32 arg0[3], intptr_t *arg1, f32 *arg2);
-void collisionTri_copy(BKCollisionTriangle *dst, BKCollisionTriangle *src);
-void func_802450DC(f32 arg0[3], f32 arg1[3], f32 arg2[3], f32 arg3[3], f32 arg4[3]);
-void func_802451A4(f32 arg0[3], f32 arg1[3], f32 arg2[3], f32 arg3[3], f32 arg4[3], s32 arg5);
 
 // --- boot/inflate.c ---
 int bk_inflate(void);
@@ -982,6 +1690,8 @@ void func_802555C4(void);
 void func_80255A04(void);
 void func_80255A14(void);
 void func_80255ACC(void);
+void *defrag(void *);
+void *defrag_asset(void *);
 
 // --- core1/mlmtx.c ---
 void func_802515D4(f32 arg0[3][3]);
@@ -989,150 +1699,6 @@ void func_802515D4(f32 arg0[3][3]);
 // --- core1/sns.c ---
 void snspayload_finalise_outgoing_payload(struct SnsPayload *payload);
 void snspayload_rewind_outgoing(void);
-
-// --- core1/stopnswop.c ---
-bool DEBUG_use_special_bootmap(void);
-void sns_backup_items_and_unlock_all(void);
-void sns_find_and_parse_payload(void);
-void sns_init_base_payloads(void);
-void sns_restore_backed_up_items(void);
-void sns_load_global_data(void);
-void sns_set_item_and_update_payload(enum StopNSwop_Item item, s32 set, s32 state);
-void sns_write_payload_over_heap(void);
-
-// --- core2/actor_array.c ---
-void func_8032728C(f32[3], f32, s32, int(*)(Actor *));
-Struct64s* func_8032994C(void);
-bool func_80329140(Actor *self, s32 arg1, s32 arg2);
-bool func_80329260(Actor *self, f32 p1[3]);
-bool func_803292E0(Actor *self);
-bool func_8032944C(Actor *self);
-bool func_803294B4(Actor *self, s32 arg1);
-bool func_803294F0(Actor *self, s32 arg1, s32 arg2);
-bool func_803296D8(Actor *self, s32 dist);
-bool func_8032A9E4(s32 arg0, s32 arg1, s32 arg2);
-bool func_8032BBE8(Actor *self);
-bool subaddie_playerIsWithinAsymmetricCylinder(Actor *self, s32 radius, s32 d_upper, s32 d_lower);
-bool subaddie_playerIsWithinCylinder(Actor *self, s32 radius, s32 d_y);
-int func_80329210(Actor * arg0, f32 (* arg1)[3]);
-s32 actorArray_actorCount(enum actor_e actor_id);
-s32 func_80326218(void);
-s32 func_8032627C(Actor *self);
-s32 func_8032970C(Actor *self);
-void actorArray_defrag(void);
-void actorArray_free(void);
-void actor_setOpacity(Actor *self, s32 alpha);
-void func_803255FC(Actor *self);
-void func_80325F8C(void);
-void func_803262B8(Actor *self);
-void func_803262E4(Actor *self);
-void func_80326894(Actor *self);
-void func_803268B4(void);
-void func_80326C24(s32 arg0);
-void func_803283BC(void);
-void func_803283D4(void);
-void actorArray_endDespawnDefer(void);
-void func_80328CA8(Actor *self, s32 angle);
-void func_803297FC(Actor *arg0, f32 *o1, f32 *o2);
-s32 func_80329904(ActorMarker *arg0, s32 arg1, f32 *arg2);
-void func_8032A5F8(void);
-void func_8032A82C(Actor *arg0, s32 arg1);
-void func_8032A95C(Actor *arg0, s32 arg1, s32 arg2);
-void func_8032AA9C(void);
-void func_8032AABC(void);
-void func_8032AB84(Actor *arg0);
-void func_8032ACA8(Actor *arg0);
-void func_8032AD7C(s32 arg0);
-void func_8032AEB4(void);
-void func_8032B258(Actor *self, enum collision_e arg1);
-void func_8032B4DC(Actor *self, ActorMarker *arg1, s32 arg2);
-void func_8032BB88(Actor *self, s32 arg1, s32 arg2);
-void func_8032BC18(Actor *self);
-void func_8032BC60(Actor *self, s32 arg1, f32 arg2[3]);
-void subaddie_set_state_looped(Actor * self, u32 arg1);
-
-// --- core2/gccube.c ---
-bool func_80305248(f32 arg0[3], s32 arg1, f32 *arg2);
-bool func_8030526C(f32 arg0[3], s32 arg1, f32 *arg2);
-bool func_80305290(bool (* arg0)(NodeProp *), bool (* arg1)(Prop *));
-bool nodeprop_findYawFromActorId(s32 arg0, u32 *arg1);
-bool func_80305D14(void);
-bool enemyAreas_getCylinderFlag(s32 arg0, s32 arg1);
-enum actor_e nodeprop_getExitActorId(s32 arg0);
-s32 func_803048E0(s32 arg0[3], void *arg1, void *arg2, s32 arg3, s32 arg4);
-s32 func_80304FC4(enum actor_e *actor_id_list, NodeProp **node_list, s32 arg2);
-s32 func_8030508C(s32 arg0, f32 arg1[3], s32 arg2);
-s32 collectibleZones_getId(s32 arg0);
-s32 enemyAreas_findAt(s32 *position);
-s32 collectibleZones_findAt(s32 arg0[3]);
-s32 enemyAreas_findCylinderAt(f32 arg0[3], s32 arg1, s32 arg2);
-s32 nodeprop_getRadius(NodeProp *arg0);
-s32 nodeprop_getScale(NodeProp *nodeProp);
-u32 nodeProp_getYaw(NodeProp *nodeProp);
-void code7AF80_freeTotalCounts(void);
-void cubeList_defrag();
-void cubeList_free();
-void cubeList_fromFile(File *file_ptr);
-void cubeList_init();
-void func_80302C94(Gfx **gfx, Mtx **mtx, Vtx **vtx);
-void cameraZones_setEnabled(s32 indx, s32 arg1);
-void func_803045CC(s32 arg0, s32 arg1);
-void func_803045D8();
-void cubeList_spawnActors(void);
-void func_80305990(s32 mode);
-void func_80305D38(void);
-void func_80305D94(void);
-void cubeList_buildZones(void);
-void enemyAreas_addCylinder(s32 arg0, s32 position[3], s32 radius, s32 arg3, s32 arg4);
-void cameraZones_addCylinder(s32 arg0, s32 position[3], s32 radius, s32 arg3);
-void collectibleZones_addCylinder(s32 arg0, s32 position[3], s32 radius);
-void cubeList_touchNodesAroundMarker(ActorMarker *marker);
-void nodeprop_getPosition_s32(NodeProp *nodeProp, s32 dst[3]);
-void spawnableActorList_free(void);
-void spawnableActorList_new(void);
-
-// --- core2/actor_cubepropsystem.c ---
-s32 actor_getAnimatedTexturesCacheId(Actor *actor);
-s32 codeA5BC0_getNodePropCategory(NodeProp *arg0);
-s32 codeA5BC0_getNodePropActorId(NodeProp *arg0);
-s32 codeA5BC0_getNodePropMarkerId(NodeProp *arg0);
-s32 codeA5BC0_getNodePropLastTouched(NodeProp *arg0);
-s32 func_8032E49C(Cube *cube, enum actor_e *actor_id_list, NodeProp **node_list, s32 node_list_capacity);
-s32 func_8032E5A8(Cube *cube, s32 arg1, f32 (*arg2)[3], s32 capacity);
-s32 func_8032F170(Cube **arg0, void **arg1);
-void code7AF80_initCubeFromFile(File *file_ptr, Cube *cube);
-void codeA5BC0_getActorPosition(ActorProp *prop, s32 dst[3]);
-void codeA5BC0_setNodePropLastTouched(NodeProp *arg0, s32 arg1);
-void code_A5BC0_initCubePropActorProp(Cube*);
-void cube_free(Cube *cube);
-void cube_sortAbsolute(Cube *cube);
-void cube_sortRelative(Cube *cube);
-void func_8032D3A8(void);
-void core2_A5BC0_drawScreenOverlayMarkers(Gfx **gdl, Mtx **mptr, Vtx **vptr);
-void func_8032E070(void);
-void func_8032EE2C(s32 arg0[3], s32 arg1, s32 arg2);
-void func_8032EE80(Cube *cube);
-void func_8032F464(bool arg0);
-void func_8032F64C(f32 *pos, ActorMarker * marker);
-void func_8032F6A4(s32 *pos, ActorMarker * marker, s32 *rot);
-void func_8032FFD4(ActorMarker *self, s32 arg1);
-void func_80330078(ActorMarker *marker, ActorMarker *other_marker, s16 *arg2);
-void func_803300B8(ActorMarker *marker, MarkerCollisionFunc method);
-void func_803300C0(ActorMarker *marker, s32 (*method)(ActorMarker *, ActorMarker *));
-void cube_spawnActors(Cube *cube);
-void cube_collectZones(Cube *cube);
-void func_803305AC(void);
-void func_803306C8(s32 arg0);
-void func_803308A0(void);
-void func_80330FCC(ActorMarker *marker, s32 arg1[3]);
-void func_80330FF4(void);
-void func_80332790(s32 arg0);
-void func_80332894(void);
-void func_8033297C(void);
-void func_803329AC(void);
-void func_80332A38(void);
-void marker_free(ActorMarker *self);
-void marker_setModelId(ActorMarker *self, enum asset_e modelIndex);
 
 // --- core2/actor_motioncurve.c ---
 s32 func_80296560(void);
@@ -1152,29 +1718,6 @@ void func_803500E8(void);
 void func_80350174(void);
 void func_80350250(void);
 
-// --- core2/anim/anim_bonetransform.c ---
-bool codeB3A80_releaseSprite(BKSprite **sprite_ptr, BKSpriteDisplayData **sprite_gfx_ptr);
-bool func_8033B388(BKSprite **sprite_ptr, BKSpriteDisplayData **arg1);
-s32 code_B3A80_func_8033BDAC(enum asset_e id, void *dst, s32 size);
-s32 func_8033B678(void);
-void assetCache_free(void *arg0);
-void assetCache_init(void);
-void assetcache_update_ptr(void * arg0, void* arg1);
-void func_8033B5FC(void);
-void func_8033B61C(void);
-void assetcache_func_8033B788(void);
-void func_8033BD6C(void);
-bool func_8033BD8C(void* arg0);
-
-// --- core2/anim/anim_buffer.c ---
-void anim_802897D4(AnimMtxList **this_ptr, BKAnimationList *arg0, Animation *dst);
-void anim_drawSetup(Animation *self);
-void anim_release(Animation *self);
-void anim_resetNow(Animation *self);
-void anim_resetSmooth(Animation *self);
-void anim_setIndex(Animation *self, enum asset_e arg1);
-void anim_update(Animation *self);
-
 // --- core2/anim/animcache.c ---
 bool animCache_inUse(s16 index);
 s16 animCache_getNew(void);
@@ -1184,6 +1727,7 @@ void animCache_free(void);
 void animCache_init(void);
 void animCache_release(s16 index);
 void animCache_update(void);
+int animCache_getBoneTransformList(s16 index, BoneTransformList **arg1);
 
 // --- core2/anim/anim_sequencehandler.c ---
 void func_80361DC4(Actor *self);
@@ -1198,6 +1742,7 @@ void func_8033A57C(BoneTransformList *self, s32 bone_id, f32 arg2[4]);
 void func_8033A6B0(BoneTransformList *self, s32 bone_id, f32 arg2[3]);
 void func_8033A8F0(BoneTransformList *self, s32 bone_id, f32 arg2[4]);
 void func_8033A968(BoneTransformList *self, s32 bone_id, f32 arg2[3]);
+void boneTransformList_reset(BoneTransformList *self);
 
 // --- core2/anim/anseq.c ---
 void anSeq_free(void **ppAnSeq);
@@ -1213,47 +1758,11 @@ void sfxInstruments_func_803353BC(intptr_t arg0, u16 arg1);
 void sfxInstruments_func_803353F4(intptr_t arg0, s32 arg1);
 void sfxInstruments_func_80335418(intptr_t arg0, s32 arg1);
 void sfxInstruments_init(void);
-
-// --- core2/ba/anim.c ---
-void baAnim_defrag(void);
-void baAnim_free(void);
-void baAnim_init(void);
-void baAnim_update(void);
-void baanim_80289F30(void);
-enum baanim_update_type_e baanim_getUpdateType(void);
-void baanim_applyBottlesBonusMask(uintptr_t arg0, s32 mask);
-s32 baanim_getActiveBottlesBonusMask(void);
-void baanim_setModifyMethod(void (*arg0)(uintptr_t, uintptr_t));
-void baanim_setUpdateType(enum baanim_update_type_e arg0);
-
-// --- core2/ba/modelappendages.c ---
-void modelAppendages_loadAppendage(void);
-void modelAppendages_reset(void);
-void modelAppendages_setKazooiesAssVisibility(bool);
-void modelAppendages_setKazooiesFeetAndShoesVisibility(bool);
-void modelAppendages_setKazooiesUpperHalfVisibility(bool);
-void modelAppendages_setTurboTrainersVisibility(bool);
-void modelAppendages_setSledVisibility(bool);
-void modelAppendages_setWadingBootsVisibility(bool);
-void modelAppendages_kazooiesUpperHalfVisibilityTimer(void);
+void sfxInstruments_func_8033543C(Struct81s *arg0);
 
 // --- core2/ba/babounds.c ---
 void babounds_init(void);
 void babounds_update(void);
-
-// --- core2/ba/babuzz.c ---
-void babuzz_release(void);
-void babuzz_reset(void);
-
-// --- core2/ba/carriedobj.c ---
-void bacarriedobj_dec(enum actor_e actor_id);
-void bacarriedobj_displayOnHud(enum actor_e actor_id);
-void bacarriedobj_inc(enum actor_e actor_id);
-void bacarriedobj_spawn(enum actor_e actor_id);
-void bacarriedobj_incWithExtraSteps(enum actor_e actor_id);
-void bacarriedobj_decWithExtraSteps(enum actor_e actor_id);
-void bacarriedobj_displayOnHudWithExtraSteps(enum actor_e actor_id);
-void func_8028DEEC(enum actor_e actor_id, Actor *actor);
 
 // --- core2/ba/drone.c ---
 enum bs_e badrone_802926E8(void);
@@ -1268,6 +1777,7 @@ s32 baiFrame_getState(void);
 void baiFrame_reset(void);
 void baiFrame_start(void);
 void baiFrame_update(void);
+void baiFrame_startWithValue(f32);
 
 // --- core2/ba/ba_eyeblink_data.c ---
 void func_80290070(void);
@@ -1283,29 +1793,11 @@ void func_802C74F4(Actor *actor, s32 arg1, f32 arg2);
 void func_802C75A0(Actor *actor, s32 arg1);
 void func_802C79C4(void);
 
-// --- core2/ba/baeyes.c ---
-void baeyes_close(void);
-void baeyes_open(void);
-void baeyes_reset(void);
-void baeyes_update(void);
-
-// --- core2/ba/falldamage.c ---
-s32 bafalldamage_get_damage(s32 *damage);
-s32 bafalldamage_get_state(void);
-void bafalldamage_init(void);
-void bafalldamage_set_state(s32 arg0);
-void bafalldamage_update(void);
-
-// --- core2/ba/ba_falling.c ---
+// --- core2/fx/lensflare.c ---
 void lensflare_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 void lensflare_free(void);
 void lensflare_init(void);
 void lensflare_update(void);
-
-// --- core2/ba/hazards.c ---
-void freeHazardSfxId(void);
-void hazards_reset(void);
-void hazards_update(void);
 
 // --- core2/ba/ba_health.c ---
 s32 bacamera_getZoneCameraId(void);
@@ -1341,6 +1833,8 @@ void bainput_update(void);
 s32 func_80291660(void);
 void func_80291590(void);
 void func_802915B8(void);
+f32  func_802915D8(void);
+f32  func_80291604(void);
 
 // --- core2/ba/bakey.c ---
 int bakey_getAndSetState(s32 button_indx, s32 val);
@@ -1349,6 +1843,8 @@ int bakey_released(s32 button_indx);
 void bakey_disableAll(s32 arg0);
 void bakey_reset(void);
 void bakey_update(void);
+int bakey_pressed(s32);
+u32 bakey_held(s32);
 
 // --- core2/ba/balookat.c ---
 int balookat_try_get_position(f32 arg0[3]);
@@ -1359,70 +1855,6 @@ void balookat_push(s32 arg0);
 void balookat_set_position(f32 arg0[3]);
 void balookat_end(void);
 void balookat_update(void);
-
-// --- core2/ba/ba_lookdir.c ---
-bool func_8028EFC8(void);
-bool func_8028EFEC(void);
-bool func_8028F070(void);
-bool func_8028F098(void);
-bool player_isBanjoOrWishywashy(void);
-bool func_8028F150(void);
-bool player_isInFirstPersonView(void);
-bool func_8028F1E0(void);
-bool func_8028F25C(void);
-bool func_8028F2A0(void);
-bool func_8028F2DC(void);
-bool func_8028F2FC(void);
-bool func_8028F428(s32 arg0, ActorMarker *marker);
-bool func_8028F45C(s32 arg0, f32 arg1[3]);
-bool func_8028F490(f32 arg0[3]);
-bool player_checkHazardInterrupt(s32 arg0);
-bool func_8028F530(s32 arg0);
-bool func_8028F55C(s32 arg0, ActorMarker *marker);
-bool func_8028F590(s32 arg0, ActorMarker *marker);
-bool func_8028F5F8(f32 arg0[3]);
-bool player_transform(enum transformation_e xform_id);
-bool func_8028FBD4(f32 arg0[3]);
-bool player_is_in_jiggy_jig(void);
-bool player_is_present(void);
-bool player_throwCarriedObject(void);
-enum actor_e carriedObj_getActorId(void);
-enum bswatergroup_e player_getWaterState(void);
-enum marker_e bacarry_getMarkerId(void);
-f32 func_8028EC64(f32 arg0[3]);
-bool player_isAbilityUnlocked(enum ability_e uid);
-int func_8028EC04(void);
-s32 player_getExitId(void);
-s32 func_8028F68C(enum bs_interrupt_e arg0, ActorMarker *marker);
-s32 func_8028F6B8(enum bs_interrupt_e arg0, enum asset_e model_id);
-s32 func_8028F6E4(enum bs_interrupt_e arg0, f32 arg1[3]);
-void player_spawnAtMapExit(void);
-void func_8028E644(void);
-void func_8028E6EC(s32 arg0);
-void func_8028E71C(void);
-void func_8028E84C(f32 arg0[3]);
-void func_8028E964(f32 pos[3]);
-void func_8028E9C4(s32 arg0, f32 arg1[3]);
-void func_8028EF28(f32 arg0[3]);
-void func_8028F784(bool arg0);
-void func_8028F7C8(bool arg0);
-void func_8028F7F4(s32 arg0, s32 arg1);
-void func_8028F85C(f32 arg0[3]);
-void func_8028FA34(enum actor_e, Actor *);
-void func_8028FA74(f32 dst[3]);
-void func_8028FAB0(f32 arg0[3]);
-u32 func_8028FB48(u32 mask);
-void func_8028FB68(void);
-void func_8028FC8C(f32 arg0[3]);
-void func_8028FCAC(void);
-void func_8028FCBC(void);
-void player_setModelVisible(bool arg0);
-void func_8028FCE8(void);
-void player_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
-void player_getPosition_s32(s32 arg0[3]);
-void player_getVelocity(f32 dst[3]);
-void player_setIdealRotation(f32 rotation[3]);
-void player_setRotation(f32 rotation[3]);
 
 // --- core2/ba/marker.c ---
 bool baMarker_isCollidable(void);
@@ -1437,28 +1869,7 @@ void baMarker_free(void);
 void baMarker_init(void);
 void baMarker_setCarriedObject(enum actor_e actor_id);
 void baMarker_update(void);
-
-// --- core2/ba/model.c ---
-void assetcache_release(void *);
-enum asset_e baModel_getModelId(void);
-s32 baModel_isVisible(void);
-void baModel_8029223C(f32 arg0[3]);
-void baModel_80292260(f32 arg0[3]);
-void baModel_80292284(f32 arg0[3], s32 arg1);
-void baModel_802924B8(f32 arg0[3]);
-void baModel_802924E8(f32 arg0[3]);
-void baModel_80292554(f32 arg0[3]);
-void baModel_80292578(f32 arg0[3]);
-void baModel_defrag(void);
-void baModel_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
-void baModel_free(void);
-enum player_model_direction_e baModel_getDirection(void);
-void baModel_getPosition(f32* dst);
-void baModel_reset(void);
-void baModel_setEnvAlpha(s32 alpha);
-void baModel_setPostDraw(void (*draw_func)(Gfx **gfx, Mtx **mtx, Vtx **vtx));
-void baModel_update(void);
-void baModel_updateModel(void);
+ActorMarker *baMarker_get(void);
 
 // --- core2/ba/playermodel.c ---
 void playerModel_set(void);
@@ -1492,6 +1903,9 @@ void get_talk_target_position(f32 dst[3]);
 void get_throw_target_position(f32 dst[3]);
 void set_talk_target_position(f32 src[3]);
 void set_throw_target_position(f32 src[3]);
+f32  get_slope_timer(void);
+f32  get_turbo_duration(void);
+void func_80294980(f32 arg0[3]);
 
 // --- core2/ba/basfx.c ---
 void basfx_80299AAC(void);
@@ -1505,6 +1919,11 @@ void basfx_debug(void);
 void basfx_free(void);
 void basfx_reset(void);
 void basfx_update(void);
+void basfx_80299CF4(enum sfx_e, f32, s32);
+void basfx_80299D2C(enum sfx_e, f32, s32);
+void basfx_playJumpSfx(f32, f32);
+void basfx_playOwSfx(f32);
+void basfx_updateClockSfxSource(f32, f32);
 
 // --- core2/ba/ba_camera.c ---
 void cameraMode_update(void);
@@ -1532,21 +1951,13 @@ void func_8032320C(void);
 void func_80323230(void);
 void func_80323238(void);
 
-// --- core2/ba/bastick.c ---
-void bastick_lockAtzero(bool arg0);
-void bastick_reset(void);
-void bastick_resetZones(void);
-void bastick_update(void);
-
-// --- core2/ba/ba_underwater.c ---
-bool func_8029CF20(s32 arg0);
-s32 func_8029CEB0(void);
-void func_8029CF6C(void);
-
 // --- core2/ba/ba_yaw.c ---
 void func_802992F0(void);
 void func_802993C8(void);
 void func_8029957C(s32 arg0);
+void func_8029932C(f32);
+void func_80299594(s32, f32);
+void func_80299628(s32);
 
 // --- core2/bs/ant.c ---
 int bsant_inSet(s32 move_indx);
@@ -1563,12 +1974,6 @@ int bslongleg_inSet(s32 move_indx);
 
 // --- core2/bs/bPeck.c ---
 s32 bsbpeck_hitboxActive(void);
-
-// --- core2/bs/bSwim.c ---
-bool bsbswim_inSet(enum bs_e move_id);
-
-// --- core2/bs/bTrot.c ---
-int bsbtrot_inSet(s32 move_indx);
 
 // --- core2/bs/bbuster.c ---
 s32 bsbbuster_hitboxActive(void);
@@ -1590,17 +1995,17 @@ void bsStoredState_clear(void);
 void bsStoredState_clearTimers(void);
 void bsStoredState_debug(void);
 void player_setTransformation(enum transformation_e xform_id);
+f32  bsStoredState_getLongLegTimer(void);
+f32  bsStoredState_getTurboTimer(void);
+void bsStoredState_setLongLegTimer(f32);
+void bsStoredState_setTrot(bool);
+void bsStoredState_setTurboTimer(f32);
 
 // --- core2/bs/carry.c ---
 int bscarry_inSet(enum bs_e state);
 
 // --- core2/bs/climb.c ---
 int bsclimb_inSet(s32 move_indx);
-
-// --- core2/bs/croc.c ---
-int bscroc_hitboxActive(void);
-int bscroc_ate_wrong_thing(void);
-void bscroc_set_ate_wrong_thing(void);
 
 // --- core2/bs/crouch.c ---
 enum bs_e func_802ADCD4(enum bs_e arg0);
@@ -1632,6 +2037,7 @@ bool bsswim_inset(enum bs_e state_id);
 
 // --- core2/bs/walk.c ---
 void func_802B6FA8(void);
+f32  func_802B6F9C(void);
 
 // --- core2/bs/walrus.c ---
 int bswalrus_inSledSet(enum bs_e state);
@@ -1641,47 +2047,6 @@ void func_802C2250(void);
 void func_802C2258(void);
 void func_802C22C0(f32 target_position[3], f32 target_rotation[3]);
 
-// --- core2/nc/camera_focus.c ---
-void func_802BABD8(void);
-void func_802BAC10(void);
-void func_802BAC58(void);
-
-// --- core2/nc/camera_fog.c ---
-void core2_37E50_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
-void func_802BEF70(void);
-void core2_37E50_reset(void);
-void core2_37E50_update(void);
-
-// --- core2/propModelList.c ---
-void propModelList_free(void);
-void propModelList_init(void);
-void propModelList_flush(s32 arg0);
-
-// --- core2/nc/camera_motor1.c ---
-s32 func_802BB294(void);
-void func_802BAF20(void);
-void func_802BAF40(void);
-
-// --- core2/nc/camera_motor2.c ---
-void func_802BB2A0(void);
-void func_802BB2A8(void);
-void func_802BB3C4(s32 arg0);
-void func_802BB41C(s32 arg0);
-void func_802BB4D8(f32 position[3], f32 rotation[3]);
-
-// --- core2/nc/camera_nodemanager.c ---
-s32 ncCamera_getType(void);
-void camera_setType(enum camera_type_e camera_type);
-void func_802BBD0C(Gfx **gdl, Mtx **mptr, Vtx **vptr);
-void core2_34790_getClipDistances(f32 *arg0, f32 *arg1);
-void nccamera_init(void);
-void func_802BC10C(void);
-void func_802BC21C(s32 arg0, s32 arg1);
-void func_802BC280(void);
-void func_802BC2CC(s32 arg0);
-void func_802BC434(f32 arg0[3], f32 arg1[3], f32 arg2[3]);
-void ncCamera_update(void);
-
 // --- core2/sfx/trackmanager.c ---
 int func_80322914(void);
 s32 core2_9B650_getMusicTrackFromMap(enum map_e map_id);
@@ -1690,6 +2055,7 @@ s32 core2_9B650_getCurrentSecondaryMusicTrack(void);
 s32 core2_9B650_getCurrentMusicFlags(void);
 void func_80322764(void);
 void func_8032278C(s32 arg0, s32 arg1);
+void musicKeepsPlaying(void);
 
 // --- core2/nc/camera_position.c ---
 void func_802BE940(void);
@@ -1710,15 +2076,6 @@ bool cameraNodeType3_getHits(ZoomCameraNode *self);
 // --- core2/nc/cameranode_type4.c ---
 s32 code33250_func_802BA234(RandomCameraNode *self);
 
-// --- core2/nc/cameranodelist.c ---
-s32 __ncCameraNodeList_capacity();
-s32 ncCameraNodeList_getNodeType(int camera_node_index);
-s32 ncCameraNodeList_nodeIsValid(int camera_node_index);
-void ncCameraNodeList_defrag();
-void ncCameraNodeList_free();
-void ncCameraNodeList_fromFile(File *file_ptr);
-void ncCameraNodeList_init();
-
 // --- core2/nc/dynamicCam1.c ---
 void ncDynamicCam1_end(void);
 void ncDynamicCam1_init(void);
@@ -1735,22 +2092,11 @@ void ncDynamicCam11_end(void);
 void ncDynamicCam11_init(void);
 void ncDynamicCam11_update(void);
 
-// --- core2/nc/dynamicCam12.c ---
-void dynamicCam12_init(void);
-void func_802C0F4C(void);
-void ncDynamicCam12_end(void);
-void ncDynamicCam12_update(void);
-
-// --- core2/nc/dynamicCam13.c ---
-void func_802C095C(void);
-void ncDynamicCam13_end(void);
-void ncDynamicCam13_init(void);
-void ncDynamicCam13_update(void);
-
 // --- core2/nc/dynamicCam3.c ---
 void ncDynamicCam3_end(void);
 void ncDynamicCam3_init(void);
 void ncDynamicCam3_update(void);
+void func_802C1B20(f32);
 
 // --- core2/nc/fly.c ---
 void ncbafly_end(void);
@@ -1775,11 +2121,6 @@ void ncDynamicCam9_end(void);
 void ncDynamicCam9_init(void);
 void ncDynamicCam9_update(void);
 
-// --- core2/nc/dynamicCamA.c ---
-void ncDynamicCamA_end(void);
-void ncDynamicCamA_init(void);
-void ncDynamicCamA_update(void);
-
 // --- core2/nc/dynamicCamB.c ---
 void ncDynamicCamB_end(void);
 void ncDynamicCamB_init(void);
@@ -1794,47 +2135,12 @@ void ncDynamicCamC_update(void);
 void ncbadie_end(void);
 void ncbadie_init(void);
 void ncbadie_update(void);
+void ncbadie_func_802BF2C0(f32);
 
 // --- core2/nc/dynamicCamF.c ---
 void ncDynamicCamF_end(void);
 void ncDynamicCamF_init(void);
 void ncDynamicCamF_update(void);
-
-// --- core2/nc/dynamicCamera.c ---
-int func_802BE60C(void);
-int func_802BE834(f32 arg0[3]);
-int ncDynamicCamera_getState(void);
-s32 func_802BC84C(s32 arg0);
-void func_802BCBD4(void);
-void func_802BCD30(void);
-void func_802BD3CC(f32 arg0[3]);
-void func_802BD4C0(f32 arg0[3]);
-void func_802BD720(f32 arg0[3]);
-void func_802BD840(void);
-void func_802BD904(f32 target_rotation[3]);
-void func_802BE190(f32 arg0[3]);
-void func_802BE6FC(f32 arg0[3], f32 arg1[3]);
-void func_802BE720(void);
-void func_802BE794(void);
-void func_802BE894(f32 position[3], f32 rotation[3]);
-void ncDynamicCamera_enterFirstPerson(void);
-void ncDynamicCamera_exitFirstPerson(void);
-void ncDynamicCamera_getPosition(f32 arg0[3]);
-void ncDynamicCamera_getRotation(f32 arg0[3]);
-void ncDynamicCamera_setPosition(f32 arg0[3]);
-void ncDynamicCamera_setRotation(f32 arg0[3]);
-void ncDynamicCamera_setState(s32 state);
-void ncDynamicCamera_setUpdateEnabled(bool arg0);
-void ncDynamicCamera_update(void);
-
-// --- core2/nc/1p.c ---
-s32 ncba1p_getState(void);
-void ncba1p_getPositionAndRotation(f32 position[3], f32 rotation[3]);
-void ncba1p_getZoomedInRotation(f32 dst[3]);
-void ncba1p_reset(void);
-void ncba1p_setState(enum nc_first_person_state state);
-void ncba1p_setZoomedOutPosition(f32 src[3]);
-void ncba1p_setZoomedOutRotation(f32 src[3]);
 
 // --- core2/nc/randomCamera.c ---
 void ncRandomCamera_end(void);
@@ -1876,6 +2182,8 @@ s32 chBottlesBonusCursor_func_802E06B4(void);
 s32 chBottlesBonusCursor_getState(void);
 void chBottlesBonusCursor_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 void chBottlesBonusCursor_lose(void);
+void chBottlesBonusCursor_func_802DF460(s32 indx, ActorMarker *caller, f32 arg2[3]);
+s32 chBottlesBonusCursor_func_802E0538(s32 indx);
 
 // --- core2/fx/drips.c ---
 void func_80359A40(f32 position[3], void *arg1, s32 cnt);
@@ -1885,8 +2193,10 @@ void func_802D8BE4(bool gold_feather);
 
 // --- core2/ch/honeycomb.c ---
 enum honeycomb_e func_802CA1C4(Actor *self);
-enum mumbotoken_e func_802E0CB0(Actor *self);
 void func_802CA1CC(enum honeycomb_e id);
+
+// --- core2/ch/mumbotoken.c ---
+enum mumbotoken_e func_802E0CB0(Actor *self);
 
 // --- core2/ch/jiggy.c ---
 enum jiggy_e chjiggy_getJiggyId(Actor *self);
@@ -1927,24 +2237,13 @@ void chtrainers_pickup(Actor *self);
 bool chwadingboots_802D6E0C(Actor *self);
 void chwadingboots_802D6E54(Actor *self);
 
-// --- core2/climb.c ---
-u8 func_8029825C(void);
-void climb_clear(void);
-void climb_release(void);
-void climb_regrab_update(void);
-
-// --- core2/bundle.c ---
-bool func_802C9C14(Actor *actor);
-void bundle_free(void);
-void bundle_reset(void);
-void bundle_update(Actor *actor);
-
 // --- core2/scorequeue/dispatch.c ---
 void func_802FB020(struct8s *self, s32 arg1);
 void func_802FB104(s32, struct8s *);
 void func_802FB15C(s32 arg0, struct8s * arg1);
 void func_802FB194(s32 arg0, struct8s * arg1);
 void func_802FB1CC(void);
+s32 func_802FB0D4(void *self);
 
 // --- core2/scorequeue/manager.c ---
 bool func_802FADD4(enum item_e item_id);
@@ -1962,34 +2261,12 @@ void itemPrint_free(void);
 void itemPrint_init(void);
 void itemPrint_reset(void);
 void itemPrint_update(void);
+void func_802FAD64(enum item_e);
 
 // --- core2/time_framedelta.c ---
 void func_8033DC04(void);
 void func_8033DC10(void);
 void func_8033DC18(void);
-
-// --- core2/collision/climbsurface.c ---
-bool floor_isCurrentFloorunk59(void);
-int func_80294560(void);
-s32 func_802944F4(void);
-s32 func_80294524(void);
-s32 func_80294530(void);
-s32 func_80294548(void);
-s32 func_80294554(void);
-u32 func_80294610(u32 mask);
-u32 func_80294660(void);
-void func_80293D2C(f32 *arg0, f32 * arg1);
-void func_80293D74(void);
-void func_80293DA4(void);
-void func_80293E88(void);
-void func_80293F0C(void);
-void func_8029436C(s32 arg0);
-void func_80294378(s32 arg0);
-void func_8029445C(f32 arg0[3]);
-void func_80294480(f32 arg0[3]);
-void func_802944D0(f32 dst[3]);
-s32 func_80294684(void);
-void func_80294750(void);
 
 // --- core2/collision/filter.c ---
 ActorMarker * func_80351794(Struct68s *arg0);
@@ -2006,11 +2283,6 @@ void func_80351B28(Struct68s *arg0, f32 arg1[3]);
 void func_80351C2C(Struct68s *arg0, f32 arg1[3]);
 void func_80351C48(void);
 
-// --- core2/collision/dispatch.c ---
-bool func_803209F8(f32 arg0[3], f32 arg1[3], f32 *arg2, f32 arg3[3]);
-void func_80320B7C(void);
-void func_80320B84(void);
-
 // --- core2/collision/hitboxdata.c ---
 bool func_8033D410(ActorMarker *arg0, ActorMarker *arg1);
 s32 collision_getPlayerInteraction(CollisionParams *arg0);
@@ -2019,23 +2291,13 @@ s32 collision_getDamageToPlayer(CollisionParams *arg0);
 s32 collision_getHitsToTrigger(CollisionParams *arg0);
 s32 collision_getDropBundleNum(CollisionParams *arg0);
 void func_8033D2F4(void);
+enum marker_collision_func_type_e collision_getNextState(CollisionParams *arg0);
 
 // --- core2/map/envcolor.c ---
 void func_8031B710(void);
 void func_8031B718(void);
 void func_8031B790(void);
 void func_8031B990(s32 red, s32 blue, s32 green);
-
-// --- core2/collision/raycast.c ---
-s32 func_8031C59C(struct0 *self);
-s32 func_8031C5A4(struct0 *self);
-u8 func_8031C594(struct0 *self);
-void func_8031BA7C(struct0 *self);
-void func_8031BA9C(struct0 *self);
-void func_8031C44C(struct0 *arg0);
-void func_8031C608(struct0 *self);
-void func_8031C618(struct0 *self, f32 *arg1);
-void func_8031C638(struct0 *self, s32 arg1);
 
 // --- core2/collision/spherecast.c ---
 s32 func_8032CA80(Actor *actor, s32 arg1);
@@ -2057,20 +2319,6 @@ void func_802C0120(void);
 void func_802C0148(void);
 void func_802C0150(s32 arg0);
 void func_802C02D4(f32 arg0[3]);
-
-// --- core2/map/cutscene_skip.c ---
-s32 cutscenetrigger_update(void);
-void func_8031CC8C(NodeProp *arg0, s32 arg1);
-void func_8031CC40(enum map_e map_id, s32 arg1);
-void func_8031D04C(enum map_e arg0, s32 exit_id);
-void func_8031D06C(enum map_e arg0, s32 arg1);
-void func_8031D0C0(NodeProp *arg0, ActorMarker *arg1);
-void func_8031F9E0(void);
-void func_8031F9E8();
-void func_8031F9F4(s32 arg0);
-void clearScoreStates(void);
-void debugScoreStates(void);
-void warp_mmmEnterLoggo(NodeProp *arg0, ActorMarker *arg1);
 
 // --- core2/map/warp_dispatch.c ---
 s32 func_8033451C(s32 arg0);
@@ -2098,17 +2346,6 @@ void dialogBin_terminate(void);
 void dialogBin_update(void);
 void func_8031B62C(void);
 
-// --- core2/dialog/progressDialog.c ---
-void progressDialog_showDialogMaskZero(enum file_progress_e progress_flag);
-void progressDialog_setAndTriggerDialog_4(enum volatile_flags_e arg0);
-void progressDialog_setAndTriggerDialog_E(enum volatile_flags_e arg0);
-
-// --- core2/inventory_slots.c ---
-void func_803246F0(u8* self, s32 indx);
-void func_80324700(u8* self);
-void func_80324770(u8* self, s32 indx, s32 value);
-void func_8032477C(u8 *self);
-
 // --- core2/fileselect.c ---
 bool gameFile_anyNonEmpty(void);
 bool gameFile_isNotEmpty(s32 gamenum);
@@ -2118,47 +2355,6 @@ void gameFile_clear(s32 gamenum);
 void gameFile_load(s32 gamenum);
 void gameFile_save(s32 gamenum);
 
-// --- core2/font/print.c ---
-void print_free(void);
-void print_resetBoldFontTexture(void);
-void print_init(void);
-void print_freeBoldLetterFont(void);
-void text_setNormalTextColor(s32 arg0, s32 arg1, s32 arg2);
-void printbuffer_defrag(void);
-void printbuffer_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
-
-// --- core2/font/render.c ---
-void func_802E5F10(Gfx **gdl);
-void func_802E5F38(void);
-void func_802E5F68(void);
-void func_802E67AC(void);
-void func_802E67C4(void);
-void func_802E6820(s32 arg0);
-
-// --- core2/frame/rendermem.c ---
-bool game_update(void);
-bool func_802E4A08(void);
-s32 game_getHardcodedExitX(s32 arg0);
-s32 game_getHardcodedExitY(s32 arg0);
-s32 game_getHardcodedExitZ(s32 arg0);
-s32 game_getHardcodedExitCameraX(s32 arg0);
-s32 game_getHardcodedExitCameraY(s32 arg0);
-s32 game_getHardcodedExitCameraZ(s32 arg0);
-s32 game_getHardcodedExitCameraYaw(s32 arg0);
-s32 game_defrag(void);
-u8 game_getKeepLevelState(void);
-void game_transitionToMapResettingLevel(s32 map, s32 exit, s32 transition);
-void game_setMapChangeRequest(s32 arg0);
-void game_setNextMap(s32 map, s32 exit);
-void game_setMapTransition(s32 transition);
-void game_setMapTransitionWithStyle(s32 arg0, s32 arg1);
-void game_free(void);
-void game_init(enum map_e map_id);
-void func_802E4384(void);
-void game_setKeepLevelState(void);
-void game_clearKeepLevelState(void);
-void game_draw(bool arg0);
-
 // --- core2/frame/rendermem.c ---
 void dummy_func_802E35D0(void);
 void func_802E3580(void);
@@ -2167,9 +2363,17 @@ void func_802E35D8(void);
 // --- core2/scorequeue/airscore.c ---
 s32 fxairscore_count_to_time(s32 count);
 s32 fxairscore_time_to_count(s32 time);
+struct7s *fxairscore_new(s32);
+void fxairscore_draw(enum item_e, struct8s *, Gfx**, Mtx**, Vtx **);
+void fxairscore_free(s32, struct7s *);
+void fxairscore_update(enum item_e, struct7s *);
 
 // --- core2/scorequeue/common2score.c ---
 enum item_e func_802FDD0C(struct8s *arg0);
+struct8s *fxcommon2score_new(enum item_e);
+void fxcommon2score_draw(enum item_e, struct8s *, Gfx**, Mtx**, Vtx **);
+void fxcommon2score_free(enum item_e, struct8s *);
+void fxcommon2score_update(s32, struct8s *);
 
 // --- core2/fx/effect_colordata.c ---
 bool vec4f_isAlmostZero(f32 arg0[4]);
@@ -2178,6 +2382,7 @@ void func_80345274(f32 arg0[4], f32 arg1[3][3]);
 void func_80345C78(f32 arg0[4], f32 arg1[3]);
 void func_80345CD4(f32 arg0[4], f32 arg1[4]);
 void func_80345D30(f32 arg0[4], f32 arg1[4], f32 arg2[4]);
+void vec4f_clone(f32 dst[4], f32 src[4]);
 
 // --- core2/fx/eggshatter.c ---
 void eggShatter_defrag(void);
@@ -2205,6 +2410,9 @@ void func_802DF11C(s32 arg0, s32 arg1);
 
 // --- core2/fx/effect_playerspray.c ---
 void func_802929F8(void);
+void func_802927E0(f32, f32);
+void func_80292900(f32, f32);
+void func_80292974(f32, f32, f32);
 
 // --- core2/fx/effect_simplesprite.c ---
 void func_802DC110(f32 *position, enum asset_e sprite_id);
@@ -2212,33 +2420,24 @@ void func_802DC110(f32 *position, enum asset_e sprite_id);
 // --- core2/fx/banjokazooiesign.c ---
 void func_802DC9A4(s32 arg0, s32 arg1);
 void func_802DC9DC(s32 arg0, s32 arg1);
+Actor *func_802DC7E0(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx);
 
-// --- core2/scorequeue/honeycarrierscore.c ---
+// --- core2/gc/pauseMenu.c ---
 void gcpausemenu_80314AC8(int arg0);
+int gcpausemenu_80314B00(void);
+s32 gcPauseMenu_update(void);
+void gcpausemenu_80314B24(void);
+void gcpausemenu_defrag(void);
+void gcpausemenu_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
+void gcpausemenu_free(void);
+void gcpausemenu_init(void);
+void gcpausemenu_returnToLair(void);
 
 // --- core2/fx/ripple.c ---
 void fxRipple_802F3554(s32 arg0, f32 position[3]);
 void fxRipple_802F3584(s32 arg0, f32 position[3], uintptr_t arg2);
 void fxRipple_free(void);
 void fxRipple_init(void);
-
-// --- core2/honeycombscore.c ---
-s32 honeycombscore_get_level_total(enum level_e level_id);
-s32 honeycombscore_get_total(void);
-void honeycombscore_clear(void);
-void honeycombscore_debug(void);
-void honeycombscore_getSizeAndPtr(s32 *size, u8 **addr);
-void honeycombscore_set(enum honeycomb_e indx,  bool val);
-
-// --- core2/jiggyscore.c ---
-s32 jiggyscore_leveltotal(s32 lvl);
-s32 jiggyscore_total(void);
-void * jiggyscore_clearAllSpawned(void);
-void jiggyscore_clearAll(void);
-void jiggyscore_debug(void);
-void jiggyscore_getSizeAndPtr(s32 *size, u8 **addr);
-void jiggyscore_setCollected(s32 indx,  s32 val);
-void jiggyscore_setSpawned(s32, s32);
 
 // --- core2/fx/effect_jiggy_list.c ---
 void codeABC00_spawnJiggyAtLocation(enum jiggy_e, f32[3]);
@@ -2250,6 +2449,7 @@ void func_803333DC(Struct81s *arg0, Actor *arg1);
 void jiggylist_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 void jiggylist_map_actors(void);
 void jiggylist_set_level(enum map_e map_id);
+void jiggy_spawn(enum jiggy_e jiggy_id, f32 pos[3]);
 
 // --- core2/mumboscore.c ---
 bool mumboscore_get(enum mumbotoken_e indx);
@@ -2273,6 +2473,7 @@ void fxSparkle_init(void);
 void fxSparkle_mumboToken(s16 position[3]);
 void fxSparkle_musicNote(s16 position[3]);
 void fxSparkle_redFeather(s16 position[3]);
+void fxSparkle_chTreasure(s16[3]);
 
 // --- core2/gameSelect.c ---
 s32 gameSelect_getGameNumber(void);
@@ -2282,20 +2483,6 @@ void gameSelect_resetGameNumber(void);
 
 // --- core2/flags_bitfield.c ---
 void volatileFlag_getSizeAndPtr(s32 *size, u8 **addr);
-
-// --- core2/gc/dialog.c ---
-int gcdialog_showPathDialog(s32 next_state, s32 arg1, s32 arg2, s32 arg3, s32 (*arg4)(ActorMarker *, enum asset_e, s32));
-int gcdialog_showDialogConditional(s32 text_id, s32 arg1, f32 *pos, ActorMarker *marker, void(*callback)(ActorMarker *, enum asset_e, s32), void(*arg5)(ActorMarker *, enum asset_e, s32), s32(*arg6)(ActorMarker *, s32, s32));
-int gcdialog_getCurrentTextId(void);
-bool func_803115C4(s32 textId);
-void func_8030F1D0(void);
-void func_80310D2C(void);
-void gcdialog_incrementYPositionModifier(void);
-void gcdialog_decrementYPositionModifier(void);
-void func_80311714(int next_state);
-void gcdialog_defrag(void);
-void gcdialog_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
-void gcdialog_init(void);
 
 // --- core2/gc/parade.c ---
 int gcparade_8031B4CC(void);
@@ -2307,16 +2494,6 @@ void gcparade_beginFFParade(void);
 void gcparade_free(void);
 void gcparade_init(void);
 void gcparade_update(void);
-
-// --- core2/gc/pauseMenu.c ---
-int gcpausemenu_80314B00(void);
-s32 gcPauseMenu_update(void);
-void gcpausemenu_80314B24(void);
-void gcpausemenu_defrag(void);
-void gcpausemenu_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
-void gcpausemenu_free(void);
-void gcpausemenu_init(void);
-void gcpausemenu_returnToLair(void);
 
 // --- core2/gc/section.c ---
 enum level_e map_getLevel(enum map_e map);
@@ -2336,28 +2513,12 @@ void func_80315084(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 void func_80315110(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 void func_803151D0(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 
-// --- core2/spline_pathfollow.c ---
-void func_80344040(Actor *self);
-int glspline_updateActor(Actor *self, s32 arg1, s32 arg2, s32 arg3);
-s32 glspline_findPathWithKnotAt_s32(s32 arg0[3]);
-s32 glspline_findPathWithSegment_s32(s32 arg0[3], s32 arg1[3]);
-s32 glspline_findPathFromActorId(s32 arg0);
-s32 glspline_getHeadingFlags(Actor *self);
-void glspline_buildPaths(void);
-void func_80341A54(void);
-void glspline_defrag(void);
-
 // --- core2/level/metadata.c ---
 int barebound_set_active(enum ba_rebound_id id);
 s32 barebound_802987B4(void);
-
-// --- core2/level/levelspecificflags.c ---
-s32 levelSpecificFlags_getN(s32 i, s32 n);
-s32 levelSpecificFlags_getSet(s32 arg0, s32 arg1);
-s32 levelSpecificFlags_validateCRC1(void);
-s32 levelSpecificFlags_validateCRC2(void);
-void levelSpecificFlags_clear(void);
-void levelSpecificFlags_setN(s32 index, s32 val, s32 n);
+f32  barebound_get_vertical_velocity(void);
+f32  barebound_get_horizontal_velocity(void);
+f32  barebound_get_gravity(void);
 
 // --- core2/map/loadzone.c ---
 void codeA960_forceLoadzone(s32);
@@ -2394,9 +2555,6 @@ void mapModel_opa_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 void mapModel_setEnvColor(s32 r, s32 g, s32 b);
 void mapModel_xlu_draw(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 
-// --- core2/map/mapsavestate.c ---
-int game_is_frozen(void);
-
 // --- core2/map/list.c ---
 void core2_12F30_getPlayerTint(s32 arg0[3]);
 void core2_12F30_reset(void);
@@ -2406,6 +2564,7 @@ void core2_12F30_update(void);
 // --- core2/fx/projectile_system.c ---
 void func_8033F9C0(void);
 void func_8033FA24(void);
+void func_8033F7F0(u8 indx, Gfx **gfx, Mtx **mtx, Vtx **vtx);
 
 // --- core2/model/meshbounds.c ---
 void func_8033F738(ActorMarker *arg0);
@@ -2433,6 +2592,7 @@ void func_8029AE1C(void);
 void func_8029AE48(void);
 void func_8029AE74(s32 arg0);
 void func_8029AF1C(void);
+void func_8029AD28(f32, s32);
 
 // --- core2/particle/dustemitter.c ---
 bool dustEmitter_isActive(s32 arg0);
@@ -2445,10 +2605,6 @@ void func_802F3CB0(void);
 void func_802F3CD4(void);
 void func_802F3CF8(f32 arg0[3], s32 arg1, s32 arg2);
 
-// --- core2/particle/emitter2.c ---
-void func_802F3E50(void);
-void func_802F3E74(void);
-
 // --- core2/particle/initcallback.c ---
 s32 commonParticleType_80352C7C(enum common_particle_e id);
 void commonParticleType_init(void);
@@ -2459,97 +2615,18 @@ void func_802F1858(void *arg0, Gfx **gfx, Mtx **mtx, Vtx **vtx);
 void func_802F1884(void *arg0);
 void func_802F1934(void *arg0, s32 arg1);
 
-// --- core2/particle/particle.c ---
-int particleEmitter_isDone(ParticleEmitter *self);
-void func_802F053C(ParticleEmitter *self, f32 arg1[3]);
-void func_802F066C(ParticleEmitter *self, f32 position[3]);
-void func_802F0E80(void* arg0, s32 arg1);
-void partEmitMgr_defrag(void);
-void partEmitMgr_draw(Gfx **gdl, Mtx **mptr, Vtx **vptr);
-void partEmitMgr_drawPass0(Gfx **gdl, Mtx **mptr, Vtx **vptr);
-void partEmitMgr_drawPass1(Gfx **gdl, Mtx **mptr, Vtx **vptr);
-void partEmitMgr_free(void);
-void partEmitMgr_init(void);
-void partEmitMgr_update(void);
-void particleEmitter_draw(ParticleEmitter *self, Gfx **gdl, Mtx **mPtr, Vtx **vPtr);
-void particleEmitter_emitUniformLine(ParticleEmitter *self, f32 start[3], f32 end[3], s32 count);
-void particleEmitter_free(ParticleEmitter *self);
-
-// --- core2/bs/player_spawn.c ---
-bool func_8029BDE8(void);
-enum bs_e bs_getIdleState(void);
-enum bs_e bs_getTypeOfJump(void);
-enum bs_e func_8029B504(void);
-enum bs_e func_8029BA80(void);
-enum bs_e func_8029BD90(void);
-enum bs_e func_8029BDBC(void);
-enum bs_e func_8029BE5C(void);
-enum bs_e func_8029BED4(void);
-enum bs_e func_8029BF4C(void);
-s32 func_8029C9C0(s32 arg0);
-s32 func_8029CA94(s32 arg0);
-void func_8029B6F0(void);
-void func_8029B890(void);
-void func_8029B930(void);
-void func_8029BCAC(enum asset_e *anim_id, f32 *anim_duration);
-void func_8029BCF8(enum asset_e *anim_id, f32 *anim_duration);
-void func_8029BD44(enum asset_e *anim_id, f32 *anim_duration);
-void func_8029BE10(enum asset_e *anim_id, f32 *anim_duration);
-void func_8029BE88(enum asset_e *anim_id, f32 *anim_duration);
-void func_8029BF00(enum asset_e *anim_id, f32 *anim_duration);
-void func_8029C0D0(void);
-void func_8029C22C(void);
-void func_8029C304(s32 arg0);
-void func_8029C348(void);
-void func_8029C4E4(bool arg0);
-void func_8029C5E8(void);
-void func_8029C674(void);
-void func_8029C6D0(void);
-void func_8029C748(void);
-void code_14420_setUpdateTypes(enum baanim_update_type_e arg0, enum yaw_state_e yaw_state, s32 arg2, BaPhysicsType arg3);
-void code_14420_setVoidOutLocation(enum map_e map_id, s32 exit_id);
-void func_8029C848(AnimCtrl *arg0);
-void func_8029C984(void);
-void func_8029CB84(void);
-void func_8029CCC4(void);
-void func_8029CDA0(void);
-void update_void_return_Location(void);
-
 // --- core2/particle/positionset.c ---
 void func_803541C0(s32 arg0);
 void func_803541CC(s32 arg0);
-
-// --- core2/particle/samplerate.c ---
-void func_802F4798(Struct5Ds *self);
-void func_802F487C(Struct5Ds *self, void (*arg1)(Struct5Ds *, s32));
-void func_802F4894(Struct5Ds *self, f32 arg1[3]);
-void func_802F48B4(Struct5Ds *self, void (*arg1)(Struct5Ds *, s32));
-void func_802F48BC(Struct5Ds *self);
-void func_802F48E0(Struct5Ds *self);
-void func_802F4900(Struct5Ds *self, s32 arg1);
-void func_802F4924(Struct5Ds *self);
-void func_802F4978(Struct5Ds *self);
-
-// --- core2/particle/scale1.c ---
-void func_802EDD20(void);
-void func_802EDD44(void);
 
 // --- core2/particle/spawn.c ---
 void func_802F3FE4(f32 pos[3]);
 void func_802F404C(void);
 void func_802F4070(void);
-
-// --- core2/particle/typeindex.c ---
-void func_802F1E80(void);
-void func_802F1EA4(void);
+ParticleEmitter *func_802F4094(f32[3], f32);
 
 // --- core2/particle/velocityrange.c ---
 void func_802F3300(void);
-
-// --- core2/particle/velocityset.c ---
-void func_802F4200(f32 arg0[3]);
-void func_802F422C(void);
-void func_802F4250(void);
 
 // --- core2/map/cutscene_triggers.c ---
 void func_803223AC(void);
@@ -2561,6 +2638,10 @@ void func_803225B0(s32 arg0, s32 arg1);
 void pitch_applyIdeal(void);
 void pitch_reset(void);
 void pitch_update(void);
+f32  pitch_getIdeal(void);
+f32 pitch_get(void);
+void pitch_setAngVel(f32, f32);
+void pitch_setIdeal(f32);
 
 // --- core2/playerutils.c ---
 bool func_8028B254(s32 arg0);
@@ -2596,13 +2677,15 @@ s32 can_wonderwing(void);
 s32 func_8028B120(void);
 void func_8028B6FC(void);
 void func_8028B71C(void);
+bool  func_8028AED4(f32*, f32);
+bool player_inWater(void);
 
 // --- core2/gc/gameoversign.c ---
 void func_802DC528(NodeProp *arg0, ActorMarker *arg1);
 void func_802DC560(NodeProp*, ActorMarker*);
 void func_802DC604(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 
-// --- core2/gc/transition.c ---
+// --- core2/map/world_reset.c ---
 int level_enteredFromLair(void);
 enum level_e level_get(void);
 void level_load(enum map_e map);
@@ -2614,31 +2697,6 @@ void level_update(void);
 void quizQuestionAskedBitfield_defrag(void);
 void quizQuestionAskedBitfield_free(void);
 void quizQuestionAskedBitfield_init(void);
-
-// --- core2/quiz/game.c ---
-bool func_802D4608(void);
-enum actor_e func_802D67DC(enum actor_e arg0);
-enum map_e func_802D677C(enum map_e arg0);
-int func_802D6088(void);
-int func_802D60C4(void);
-int func_802D686C(void);
-int func_802D6A38(enum map_e map_id);
-s32 func_802D67AC(s32 arg0);
-s32 func_802D680C(s32 arg0);
-s32 func_802D683C(s32 arg0);
-void func_802D3CE8(Actor *self);
-void func_802D3D74(Actor *self);
-void func_802D48B8(Actor *self);
-void func_802D48F0(void);
-void func_802D4928(Actor *self, s32 arg1, s32 arg2, s32 arg3);
-void func_getCameraViewFromLevel(enum map_e map_id, s32 arg1, bool arg2);
-void func_802D520C(Gfx **gfx, Mtx **mtx, Vtx **vtx);
-void func_802D5628(void);
-void func_802D6114(void);
-void func_802D6344(void);
-void func_802D63D4(void);
-void func_802D6924(void);
-void func_802D6948(void);
 
 // --- core2/quiz/questionmanager.c ---
 bool gcquiz_showQuestion(enum ff_question_type_e q_type, s32 q_index, s32 arg2, s32 arg3, s32 arg4, void (*arg5)(s32, s8));
@@ -2666,6 +2724,9 @@ void sfx_rand_sync_to_rand(void);
 void roll_applyIdeal(void);
 void roll_reset(void);
 void roll_update(void);
+f32 roll_get(void);
+void roll_setAngularVelocity(f32, f32);
+void roll_setIdeal(f32);
 
 // --- core2/savedata.c ---
 int savedata_8033CCD0(s32 filenum);
@@ -2675,6 +2736,9 @@ void saveData_create(void *savedata);
 void saveData_load(void *savedata);
 void savedata_init(void);
 void savedata_update_crc(void *buffer, s32 size);
+int savedata_8033CE40(void *buffer);
+int savedata_8033CC98(s32 filenum, void *buffer);
+void savedata_clear(void *savedata);
 
 // --- core2/fx/weather_snow.c ---
 void func_802F8FF0(void);
@@ -2702,6 +2766,7 @@ void func_802F8B8C(struct6s *self);
 void func_802F8C90(struct6s *self);
 void func_802F8CB0(struct6s *self);
 void func_802F8CD0(struct6s * self);
+struct6s *func_802F8BE0(s32 arg0);
 
 // --- core2/sfx/randompitch.c ---
 int func_802F9C0C(s32 arg0);
@@ -2714,21 +2779,15 @@ void func_802FA028(s32 arg0, s32 arg1);
 void func_802FA0B0(s32 arg0, s32 arg1);
 void func_802FA4E0(void);
 void func_802FA508(void);
+s32 func_802F9AA8(enum sfx_e);
+void func_802F9DB8(s32, f32, f32, f32);
+void func_802F9F80(s32, f32, f32, f32);
+void func_802F9FD0(s32, f32, f32, f32);
+void func_802FA060(s32, s32, s32, f32);
 
 // --- core2/sfx/sequenceindex.c ---
 s32 func_8030C77C(void);
 void func_8030C740(void);
-
-// --- core2/sfx/source.c ---
-int func_8030ED70(enum sfx_e uid);
-s32 sfxSource_getSampleRate(u8 indx);
-void func_8030D86C(void);
-void func_8030D8A8(s32 arg0, s32 arg);
-void func_8030D8DC(void);
-void func_8030DCCC(u8, s32);
-void sfxSource_setCallbackByIndex(u8 indx, void (*arg1)(u8));
-void sfxSource_triggerCallbackByIndex(u8 indx);
-void func_8030DFB4(u8 indx, s32 arg1);
 
 // --- core2/fx/weather_rain.c ---
 void func_802F80F0(struct3s *self);
@@ -2737,6 +2796,7 @@ void func_802F8214(struct3s * self);
 void func_802F8338(struct3s *self);
 void func_802F8358(struct3s *self);
 void func_802F83AC(struct3s *arg0);
+struct3s *func_802F8264(s32 arg0);
 
 // --- core2/sfx/volume.c ---
 void func_8034F6F0(Gfx **gdl, Mtx **mptr, s32 vptr);
@@ -2751,18 +2811,6 @@ void func_802FBDFC(void);
 
 // --- core2/scorequeue/queue_major_items.c ---
 bool func_802FC390(void);
-
-// --- core2/fx/commonParticle.c ---
-s32 func_8033E8AC(void);
-u8 func_8033E93C(void);
-void commonParticle_init(void);
-void commonParticle_freeAllParticles(void);
-void commonParticle_update(void);
-void commonParticle_freeParticleByActorMarker(ActorMarker *arg0);
-void commonParticle_freeParticleByIndex(s32 arg0);
-void commonParticle_stashCurrentIndex(void);
-void commonParticle_applyIndexStash(void);
-void commonParticle_setActive(s32 arg0, s32 arg1);
 
 // --- core2/sprite/render.c ---
 s32 codeBD100_getSpriteType(BKSpriteDisplayData *self);
@@ -2789,38 +2837,6 @@ void func_80338370(void);
 void func_8033837C(s32 arg0);
 void spriteRender_draw(Gfx **gfx, Vtx **vtx, BKSprite *sp, u32 frame);
 
-// --- core2/gamestate.c ---
-enum item_e carriedobj_actorId2ItemId(enum actor_e actor_id);
-s32 item_adjustByDiffWithHud(enum item_e item, s32 diff);
-s32 item_getCount(enum item_e item);
-s32 itemscore_noteScores_getTotal(void);
-s32 itemscore_timeScores_getTotal(void);
-u16 itemscore_timeScores_get(enum level_e level_id);
-void func_803465BC(void);
-void func_803465DC(void);
-void func_803465E4(void);
-void func_80346CA8(void);
-void func_80346CE8(void);
-void func_8034789C(void);
-void func_80347958(void);
-void func_80347984(void);
-void func_8034798C(void);
-void func_803479C0(u8 *arg0);
-void func_80347A70(void);
-void func_80347A7C(void);
-void func_80347AA8(void);
-void item_adjustByDiffWithoutHud(enum item_e item, s32 diff);
-void item_dec(enum item_e item);
-void item_inc(enum item_e item);
-void item_setItemsStartCounts(void);
-void item_setMaxCount(s32 item);
-void itemscore_highNoteScores_fromSaveData(u8 *savedata);
-void itemscore_levelReset(enum level_e level);
-void notescore_getSizeAndPtr(s32 *size, void **ptr);
-void itemscore_noteScores_getSizeAndPtr(s32 *size, u8 **addr);
-void saveditem_getSizeAndPtr(s32 *size, u8 **buffer);
-void timeScores_getSizeAndPtr(s32 *size, void **ptr);
-
 // --- core2/timedfuncqueue.c ---
 void func_80324C58(void);
 void func_80324DBC(f32 time, enum asset_e text_id, s32 arg2, f32 position[3], ActorMarker *caller, void (*callback_method_1)(ActorMarker *, enum asset_e, s32), void (*callback_method_2)(ActorMarker *, enum asset_e, s32));
@@ -2829,14 +2845,19 @@ void timedFuncQueue_flush(void);
 void timedFuncQueue_free(void);
 void timedFuncQueue_init(void);
 void timedFuncQueue_update(void);
+bool timedFuncQueue_is_empty(void);
+void func_80324D2C(f32, enum comusic_e);
+void func_80324D54(f32, enum sfx_e, f32, s32, f32 [3], f32, f32);
+void func_80324E38(f32, s32);
+void timed_exitStaticCamera(f32 time);
+void timed_playSfx(f32, enum sfx_e, f32, s32);
+void timed_setStaticCameraToNode(f32, s32);
 
 // --- core2/vtx/alphablend.c ---
 s32 func_8034E698(Struct73s *arg0);
-
-// --- core2/vtx/colorapply.c ---
-void func_8034BF54(ActorMarker *marker);
-void func_8034BFF8(ActorMarker *marker);
-void func_8034C21C(ActorMarker *marker);
+void func_8034E71C(Struct73s *arg0, s32 arg1, f32 arg2);
+void func_8034E78C(Struct73s *arg0, s32 arg1, f32 arg2);
+void func_8034E7B8(Struct73s *, s32, f32, s32, f32);
 
 // --- core2/vtx/gclights.c ---
 void lightingVectorList_fromFile(File *file_ptr);
@@ -2851,13 +2872,13 @@ void func_8034E174(Struct6Ds *arg0);
 void func_8034E254(Struct6Ds *arg0, void (*arg1)(Struct6Ds *));
 void func_8034E25C(Struct6Ds *arg0, void (*arg1)(Struct6Ds *));
 void func_8034E264(Struct6Ds *arg0, s32 arg1);
-
-// --- core2/vtx/transform.c ---
-int func_8034C4CC(void);
-void * func_8034C9D4(void);
-void func_8034C8D8(void);
-void func_8034C97C(void);
-void func_8034C9B0(int arg0);
+void setStruct6DsOpacity(Struct6Ds *arg0, s32 arg1);
+void func_8034DC08(Struct6Ds *, f32[3], f32[3], f32, s32);
+void func_8034DDF0(Struct6Ds *arg0, f32 arg1[3], f32 arg2[3], f32 arg3, s32 arg4);
+void subaddie_positionMoveVertical(Struct6Ds *, f32, f32, f32, s32);
+void func_8034DEB4(Struct6Ds *, f32);
+void func_8034DFB0(Struct6Ds *arg0, s32 arg1[4], s32 arg2[4], f32 arg3);
+void func_8034E1A4(Struct6Ds *arg0, enum sfx_e, f32, f32);
 
 // --- cutscenes/cutscenesspawnqueue.c ---
 void cutscene_addSpawnableActors(void);
@@ -2889,18 +2910,20 @@ u32 __osGetSR(void);
 void osCreateThread(OSThread* thread, OSId id, void* entry, void* arg, void* sp, OSPri p);
 void osDestroyThread(OSThread* thread);
 void osSetThreadPri(OSThread* thread, OSPri p);
-void osSpTaskYield(void);
 void osStartThread(OSThread* thread);
 void osStopThread(OSThread* t);
 u32 bkGetSR(void);
-float gu_sqrtf(float val);
 void osViExtendVStart(u32 arg0);
-OSYieldResult osSpTaskYielded(OSTask* task);
 void __osError(s16 error_code, s16 num_args, ...);
 
 // --- port/OS/OS_RCP.cpp ---
+void osSpTaskYield(void);
+OSYieldResult osSpTaskYielded(OSTask* task);
 u32 osDpGetStatus(void);
 void osDpSetStatus(u32 data);
+
+// --- lib/ultralib/gu/gu_pc.c ---
+float gu_sqrtf(float val);
 
 // --- port/OS/OS_VI.cpp ---
 void* osViGetCurrentFramebuffer(void);
@@ -2909,77 +2932,13 @@ void* osViGetNextFramebuffer(void);
 // --- port/Patches/SpritePatches.cpp ---
 BKSpriteDisplayData *SpritePatches_GetOrCreateDisplayData(BKSprite *sprite);
 
-// --- provided by libultraship ---
-s32 osPiReadIo(u32, u32 *);
-
-// --- core2/ba/bastick.c ---
-s32 bastick_getZone(void);
-
-// --- core2/ba/ba_lookdir.c ---
-void func_8028F94C(s32 arg0, f32 arg1[3]);
-
-// --- core2/scorequeue/dispatch.c ---
-s32 func_802FB0D4(void *self);
-
-// --- core2/particle/particle.c ---
-void particleEmitter_manualFree(ParticleEmitter *self);
-
-// --- core2/anim/anim_bonetransform.c ---
-void func_8033BD20(BKModelBin **arg0);
-
-// --- core2/timedfuncqueue.c ---
-bool timedFuncQueue_is_empty(void);
-
-// --- core2/fx/effect_colordata.c ---
-void vec4f_clone(f32 dst[4], f32 src[4]);
-
-// --- core2/bundle.c ---
-Actor *__bundle_spawnFromFirstActor(enum bundle_e bundle_id, Actor *actor);
-
-// --- FP/ch/twinklybox.c ---
-bool func_8038DD14(void);
-
 // --- GV/crc.c ---
 void code3B10_checkGVChecksums(void);
-
-// --- BGS/ch/tanktup.c ---
-s32 func_8038F570(s16 *arg0);
-
-// --- core1/collision.c ---
-bool func_80245524(f32 arg0[3], void *arg1, intptr_t *arg2, f32 *arg3);
-
-// --- core2/bs/player_spawn.c ---
-void func_8029BC60(enum asset_e *anim_id, f32 *anim_duration);
-
-// --- core2/frame/rendermem.c ---
-s32 game_getHardcodedExitYaw(s32 arg0);
-
-// --- core2/sfx/instruments.c ---
-void sfxInstruments_func_8033543C(Struct81s *arg0);
-
-// --- core2/fx/projectile_system.c ---
-void func_8033F7F0(u8 indx, Gfx **gfx, Mtx **mtx, Vtx **vtx);
-
-// --- core2/spline_pathfollow.c ---
-s32 glspline_findPathWithKnotAt(f32 arg0[3]);
 
 // --- core2/vtx/normalset.c ---
 void func_8034CF6C(void *arg0);
 void func_8034CF74(void *arg0, s32 arg1, BKModel *arg2, s32 arg3);
 void func_8034CF90(void *arg0, BKModel *arg1, s32 arg2);
-
-// --- core2/vtx/renderstart.c ---
-void setStruct6DsOpacity(Struct6Ds *arg0, s32 arg1);
-
-// --- core2/anim/animcache.c ---
-int animCache_getBoneTransformList(s16 index, BoneTransformList **arg1);
-
-// --- core2/anim/bonetransformlist.c ---
-void boneTransformList_reset(BoneTransformList *self);
-
-// --- core2/ch/bottlesbonuscursor.c ---
-void chBottlesBonusCursor_func_802DF460(s32 indx, ActorMarker *caller, f32 arg2[3]);
-s32 chBottlesBonusCursor_func_802E0538(s32 indx);
 
 // --- core2/ch/collectible.c ---
 s32 chCollectible_collectEgg(ActorProp *arg0);
@@ -2989,43 +2948,12 @@ bool chCollectible_collectRedFeather(ActorProp *arg0);
 // --- TTC/ch/nipper.c ---
 bool chNipper_isInState7(s16 arg0[3]);
 
-// --- core2/actor_cubepropsystem.c ---
-s32 codeA5BC0_getPositionAndSelectorOrRadius(void *arg0, s32 arg1[3]);
-
-// --- core2/gamestate.c ---
-void itemscore_timeScores_fromSaveData(u16 *savedata);
-
-// --- core2/savedata.c ---
-int savedata_8033CE40(void *buffer);
-int savedata_8033CC98(s32 filenum, void *buffer);
-void savedata_clear(void *savedata);
-
 // --- port/MemShims.c ---
 void bkmemcpy64(void *dest, void *src, s32 size);
 void bkmemset64(void *dest, s32 value, s32 size);
 
 // --- RBB/ch/engineparts.c ---
 f32 func_8038A6B8(ActorMarker *);
-
-// --- core1/memory.c ---
-void *defrag(void *);
-void *defrag_asset(void *);
-
-// --- core2/anim/anim_bonetransform.c ---
-void *assetcache_get(enum asset_e assetId);
-void *assetcache_reload(enum asset_e assetId);
-
-// --- core2/sfx/trackmanager.c ---
-void musicKeepsPlaying(void);
-
-// --- core2/ba/iFrame.c ---
-void baiFrame_startWithValue(f32);
-
-// --- core2/ba/baeyes.c ---
-void baeyes_openSingleEye(s32, f32);
-
-// --- core2/ba/falldamage.c ---
-void bafalldamage_start(void);
 
 // --- core2/ba/baflag.c ---
 bool baflag_isFalse(enum misc_flag_e arg0);
@@ -3034,52 +2962,6 @@ void baflag_clear(enum misc_flag_e arg0);
 void baflag_clearAll(void);
 void baflag_set(enum misc_flag_e arg0);
 void baflag_toggle(enum misc_flag_e arg0);
-
-// --- core2/ba/ba_intensity.c ---
-f32  func_802915D8(void);
-f32  func_80291604(void);
-
-// --- core2/ba/bakey.c ---
-int bakey_pressed(s32);
-u32 bakey_held(s32);
-
-// --- core2/ba/marker.c ---
-ActorMarker *baMarker_get(void);
-
-// --- core2/ba/model.c ---
-f32  baModel_80292230(void);
-void baModel_80291A50(s32 arg0, f32* arg1);
-void baModel_80292078(s32, f32);
-void baModel_80292158(f32);
-
-// --- core2/ba/physics.c ---
-f32  get_slope_timer(void);
-
-// --- core2/ba/ba_recoil.c ---
-f32  get_turbo_duration(void);
-void func_80294980(f32 arg0[3]);
-
-// --- core2/ba/basfx.c ---
-void basfx_80299CF4(enum sfx_e, f32, s32);
-void basfx_80299D2C(enum sfx_e, f32, s32);
-void basfx_playJumpSfx(f32, f32);
-void basfx_playOwSfx(f32);
-void basfx_updateClockSfxSource(f32, f32);
-
-// --- core2/ba/bastick.c ---
-f32  bastick_distance(void);
-f32  bastick_getAngleRelativeToBanjo(void);
-f32  bastick_getY(void);
-f32  bastick_getZonePosition(void);
-void bastick_setZoneMax(s32, f32);
-
-// --- core2/ba/ba_underwater.c ---
-void func_8029CF48(s32, s32, f32);
-
-// --- core2/ba/ba_yaw.c ---
-void func_8029932C(f32);
-void func_80299594(s32, f32);
-void func_80299628(s32);
 
 // --- core2/bs/bs_statemachine.c ---
 enum bs_interrupt_e bs_getInterruptType(void);
@@ -3092,53 +2974,11 @@ void bs_setState(s32 state_id);
 void bs_updateState(void);
 void bs_setInterruptResponse(s32 arg0);
 
-// --- core2/bs/bsStoredState.c ---
-f32  bsStoredState_getLongLegTimer(void);
-f32  bsStoredState_getTurboTimer(void);
-void bsStoredState_setLongLegTimer(f32);
-void bsStoredState_setTrot(bool);
-void bsStoredState_setTurboTimer(f32);
-
-// --- core2/bs/walk.c ---
-f32  func_802B6F9C(void);
-
-// --- core2/nc/camera_motor2.c ---
-void func_802BB3DC(s32, f32, f32);
-
-// --- core2/nc/dynamicCam3.c ---
-void func_802C1B20(f32);
-
-// --- core2/nc/die.c ---
-void ncbadie_func_802BF2C0(f32);
-
-// --- core2/climb.c ---
-f32 climb_getBottomY(void);
-f32 climb_getTopY(void);
-void climb_getBottom(f32 dst[3]);
-
-// --- core2/scorequeue/manager.c ---
-void func_802FAD64(enum item_e);
-
-// --- core2/collision/hitboxdata.c ---
-enum marker_collision_func_type_e collision_getNextState(CollisionParams *arg0);
-
-// --- core2/scorequeue/airscore.c ---
-struct7s *fxairscore_new(s32);
-void fxairscore_draw(enum item_e, struct8s *, Gfx**, Mtx**, Vtx **);
-void fxairscore_free(s32, struct7s *);
-void fxairscore_update(enum item_e, struct7s *);
-
 // --- core2/scorequeue/common1score.c ---
 struct7s *fxcommon1score_new(enum asset_e item_id);
 void fxcommon1score_draw(enum item_e arg0, struct8s *arg1, Gfx **arg2, Mtx **arg3, Vtx **arg4);
 void fxcommon1score_free(enum item_e item_id, struct8s *);
 void fxcommon1score_update(enum item_e, struct8s *);
-
-// --- core2/scorequeue/common2score.c ---
-struct8s *fxcommon2score_new(enum item_e);
-void fxcommon2score_draw(enum item_e, struct8s *, Gfx**, Mtx**, Vtx **);
-void fxcommon2score_free(enum item_e, struct8s *);
-void fxcommon2score_update(s32, struct8s *);
 
 // --- core2/scorequeue/common3score.c ---
 void *fxcommon3score_new(enum item_e);
@@ -3153,14 +2993,6 @@ Actor *func_802C8AF8(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags);
 Actor *func_802C8B4C(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags);
 Actor *func_802C8BA8(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags);
 Actor *func_802C8C04(s32 position[3], s32 yaw, ActorInfo* actorInfo, u32 flags);
-
-// --- core2/fx/effect_playerspray.c ---
-void func_802927E0(f32, f32);
-void func_80292900(f32, f32);
-void func_80292974(f32, f32, f32);
-
-// --- core2/fx/banjokazooiesign.c ---
-Actor *func_802DC7E0(ActorMarker *marker, Gfx **gfx, Mtx **mtx, Vtx **vtx);
 
 // --- core2/scorequeue/healthscore.c ---
 struct7s *fxhealthscore_new(enum item_e);
@@ -3186,102 +3018,11 @@ void fxlifescore_draw(enum item_e, struct8s *, Gfx**, Mtx**, Vtx **);
 void fxlifescore_free(s32, struct8s *);
 void fxlifescore_update(enum item_e, struct8s *);
 
-// --- core2/fx/effect_jiggy_list.c ---
-void jiggy_spawn(enum jiggy_e jiggy_id, f32 pos[3]);
-
-// --- core2/fx/sparkle.c ---
-void fxSparkle_chTreasure(s16[3]);
-
-// --- core2/gamestate.c ---
-s32 itemscore_noteScores_get(enum level_e lvl_id);
-void func_80346C10(enum bs_e *retVal, enum bs_e fail_state, enum bs_e success_state, enum item_e item_id, int use_item);
-void func_80347A14(s32);
-void itemscore_noteScores_clear(void);
-void itemscore_timeScores_clear(void);
-
-// --- core2/level/metadata.c ---
-f32  barebound_get_vertical_velocity(void);
-f32  barebound_get_horizontal_velocity(void);
-f32  barebound_get_gravity(void);
-
-// --- MMM/bathroom_particles.c ---
-void func_8029AD28(f32, s32);
-
-// --- core2/bs/player_spawn.c ---
-ParticleEmitter *func_8029B950(f32[3],f32);
-f32  func_8029B41C(void);
-void func_8029C3E8(f32, f32);
-
 // --- core2/particle/scale2.c ---
 void func_802EE278(Actor *, s32, s32, s32, f32, f32);
 
-// --- core2/particle/spawn.c ---
-ParticleEmitter *func_802F4094(f32[3], f32);
-
-// --- core2/pitch.c ---
-f32  pitch_getIdeal(void);
-f32 pitch_get(void);
-void pitch_setAngVel(f32, f32);
-void pitch_setIdeal(f32);
-
-// --- core2/playerutils.c ---
-bool  func_8028AED4(f32*, f32);
-bool player_inWater(void);
-
-// --- core2/roll.c ---
-f32 roll_get(void);
-void roll_setAngularVelocity(f32, f32);
-void roll_setIdeal(f32);
-
-// --- core2/fx/weather_leaves.c ---
-struct6s *func_802F8BE0(s32 arg0);
-
-// --- core2/sfx/randompitch.c ---
-s32 func_802F9AA8(enum sfx_e);
-void func_802F9DB8(s32, f32, f32, f32);
-void func_802F9F80(s32, f32, f32, f32);
-void func_802F9FD0(s32, f32, f32, f32);
-void func_802FA060(s32, s32, s32, f32);
-
-// --- core2/fx/weather_rain.c ---
-struct3s *func_802F8264(s32 arg0);
-
 // --- core2/fx/projectile_anim.c ---
 void func_80352CF4(f32 *, f32 *, f32, f32);
-
-// --- core2/timedfuncqueue.c ---
-void func_80324D2C(f32, enum comusic_e);
-void func_80324D54(f32, enum sfx_e, f32, s32, f32 [3], f32, f32);
-void func_80324E38(f32, s32);
-void timed_exitStaticCamera(f32 time);
-void timed_playSfx(f32, enum sfx_e, f32, s32);
-void timed_setStaticCameraToNode(f32, s32);
-
-// --- core2/vtx/alphablend.c ---
-void func_8034E71C(Struct73s *arg0, s32 arg1, f32 arg2);
-void func_8034E78C(Struct73s *arg0, s32 arg1, f32 arg2);
-void func_8034E7B8(Struct73s *, s32, f32, s32, f32);
-
-// --- core2/vtx/renderstart.c ---
-void func_8034DC08(Struct6Ds *, f32[3], f32[3], f32, s32);
-void func_8034DDF0(Struct6Ds *arg0, f32 arg1[3], f32 arg2[3], f32 arg3, s32 arg4);
-void subaddie_positionMoveVertical(Struct6Ds *, f32, f32, f32, s32);
-void func_8034DEB4(Struct6Ds *, f32);
-void func_8034DFB0(Struct6Ds *arg0, s32 arg1[4], s32 arg2[4], f32 arg3);
-void func_8034E1A4(Struct6Ds *arg0, enum sfx_e, f32, f32);
-
-// --- core2/vtx/transform.c ---
-BKModel *func_8034C4F0(Struct70s *arg0);
-Struct70s *func_8034C528(s32);
-Struct70s *func_8034C5AC(s32);
-s16 func_8034C50C(Struct70s *arg0);
-
-// --- GV/gv_helpers.c ---
-void rubeeEggPot_addedEggToPot(void);
-s32 rubeeEggPot_getEggGoal(void);
-
-// --- core2/actor_cubepropsystem.c ---
-void core2_A5BC0_drawUnknownMarkers(Gfx **gfx, Mtx **mtx, Vtx **vtx);
 
 // --- core2/crc_bootvalidation.c ---
 void codeCF5F0_init(void);
